@@ -1,0 +1,69 @@
+const palettes = {
+  yellow: '#ffe666', // #ffd600 ffe14d
+  light_yellow: '#fff6cc',
+  brown: '#5d4037',
+  black: '#000',
+  white: '#fff',
+  light_gray: '#c1bebe', //f8f4f4 f2f2f2
+  medium_gray: '#6e6969', //c1bebe
+  dark_gray: '#333333', //#0c0c0c
+  blue: '#3fa9f5',
+  red: '#ff5252',
+};
+
+export const colors = {
+  PRIMARY: palettes.yellow,
+  SECONDARY: palettes.brown,
+  BACKGROUND: palettes.light_yellow, // banana
+  BANANA: palettes.light_yellow,
+  BLACK: palettes.black,
+  WHITE: palettes.white,
+  LIGHT_GRAY: palettes.light_gray, //f8f4f4 f2f2f2
+  MEDIUM_GRAY: palettes.medium_gray, //c1bebe
+  DARK_GRAY: palettes.dark_gray, //#0c0c0c
+  BLUE: palettes.blue,
+  RED: palettes.red,
+};
+
+export const fontColors = {
+  PRIMARY: palettes.yellow,
+  SECONDARY: palettes.brown,
+  BACKGROUND: palettes.light_yellow, // banana
+  BANANA: palettes.light_yellow,
+  BLACK: palettes.black,
+  WHITE: palettes.white,
+  LIGHT_GRAY: palettes.light_gray, //f8f4f4 f2f2f2
+  MEDIUM_GRAY: palettes.medium_gray, //c1bebe
+  DARK_GRAY: palettes.dark_gray, //#0c0c0c
+  BLUE: palettes.blue,
+  RED: palettes.red,
+};
+
+// const colors = {
+//   primary: {
+//     light: '#F8AF02',
+//     medium: '#F8A21F',
+//     dark: '#F29102',
+//   },
+//   accent: {
+//     red: '#F54337',
+//     blue: '#3682B9',
+//     darkBlue: '#2f77b0',
+//     green: '#00CC7E',
+//     white: '#ffffff',
+//     black: '#000000',
+//     semiGreen: '#00C5731A',
+//   },
+//   grayscale: {
+//     first: '#212529',
+//     second: '#495057',
+//     third: '#868E96',
+//     fourth: '#ADB5BD',
+//     fifth: '#CED4DA',
+//     sixth: '#DEE2E6',
+//     seventh: '#F1F3F5',
+//     eighth: '#F8F9FA',
+//   },
+// }
+
+// export default colors
