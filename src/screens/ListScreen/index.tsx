@@ -1,19 +1,73 @@
 import React from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Screen } from '@components';
-import { STATUS_BAR_HEIGHT } from '@constants';
+import { colors, STATUS_BAR_HEIGHT } from '@constants';
+
+const TEMP_FILTER_LIST = [
+  {
+    id: 1,
+    name: 'Open',
+    onPress: () => console.log('Open pressed'),
+  },
+  {
+    id: 2,
+    name: 'Opens soon',
+    onPress: () => console.log('Opens soon pressed'),
+  },
+  {
+    id: 3,
+    name: 'Under $5',
+    onPress: () => console.log('Under $5'),
+  },
+];
+
+const TEMP_IMAGE_LIST = [
+  {
+    albumId: 1,
+    id: 1,
+    title: 'accusamus beatae ad facilis cum similique qui sunt',
+    url: 'https://via.placeholder.com/600/92c952',
+    thumbnailUrl: 'https://via.placeholder.com/150/92c952',
+  },
+  {
+    albumId: 1,
+    id: 2,
+    title: 'reprehenderit est deserunt velit ipsam',
+    url: 'https://via.placeholder.com/600/771796',
+    thumbnailUrl: 'https://via.placeholder.com/150/771796',
+  },
+  {
+    albumId: 1,
+    id: 3,
+    title: 'officia porro iure quia iusto qui ipsa ut modi',
+    url: 'https://via.placeholder.com/600/24f355',
+    thumbnailUrl: 'https://via.placeholder.com/150/24f355',
+  },
+  {
+    albumId: 1,
+    id: 4,
+    title: 'culpa odio esse rerum omnis laboriosam voluptate repudiandae',
+    url: 'https://via.placeholder.com/600/d32776',
+    thumbnailUrl: 'https://via.placeholder.com/150/d32776',
+  },
+];
 
 const TEMP_PLACE_LIST = [
   {
     id: 1,
     title: 'New York Public Library',
-    subTitle: 'Stephen A. Schwartzman Building',
+    subtitle: 'Stephen A. Schwartzman Building',
+    generalCategory: 'Public', //should make objects/arrays for categories, types
+    specificCategory: 'Library',
     coordinates: {
       latitude: 40.75318,
       longitude: -73.98225,
     },
-    category: 'Public', //should make objects/arrays for categories, types
-    type: 'Library',
+    mainImageList: TEMP_IMAGE_LIST,
+    tip: 'The 3rd floor restrooms are the cleanest of them all.',
+    createdAt: null,
+    updatedAt: null,
+    //! hours
     hours: [
       'Open 24 hours',
       'Open 24 hours',
@@ -71,7 +125,6 @@ const TEMP_PLACE_LIST = [
       },
     ],
     notes: ['GF = Ground Floor'],
-    tip: 'The 3rd floor restrooms are the cleanest of them all.',
     rating: 3.2,
     doors: [
       { latitude: 40.753727, longitude: -73.981876 },
@@ -99,12 +152,16 @@ const TEMP_PLACE_LIST = [
     id: 2,
     title: "Scarr's Pizza",
     subtitle: '',
+    generalCategory: 'Food spot', // restaurant?
+    specificCategory: 'Pizza place',
     coordinates: {
       latitude: 40.75029,
       longitude: -73.99332,
     },
-    category: 'Food spot', // restaurant?
-    type: 'Pizza place',
+    mainImageList: TEMP_IMAGE_LIST,
+    tip: "If you don't wanna pay, tell the workers that you're going to the bar section in the back.",
+    createdAt: null,
+    updatedAt: null,
     hours: [
       { day: 'Sun', open: 12, close: 22 },
       { day: 'Mon', open: 16.5, close: 22 },
@@ -134,7 +191,6 @@ const TEMP_PLACE_LIST = [
         },
       },
     ],
-    tip: "If you don't wanna pay, tell the workers that you're going to the bar section in the back.",
     rating: 2.5,
     // doors: "",
     image: 'https://via.placeholder.com/600/771796',
@@ -151,11 +207,18 @@ const TEMP_PLACE_LIST = [
   },
   {
     id: 3,
-    latitude: 40.76145,
-    longitude: -73.98937,
     title: 'Washington Square Park Public Restroom',
-    category: 'Public',
-    type: 'Park',
+    subtitle: '',
+    generalCategory: 'Public',
+    specificCategory: 'Park',
+    coordinates: {
+      latitude: 40.76145,
+      longitude: -73.98937,
+    },
+    mainImageList: TEMP_IMAGE_LIST,
+    tip: 'Decent public park restroom',
+    createdAt: null,
+    updatedAt: null,
     hours: [
       { day: 'Sun', open: 11, close: 19 },
       { day: 'Mon', open: 10, close: 20 },
@@ -179,7 +242,6 @@ const TEMP_PLACE_LIST = [
         passcode: '1234',
       },
     ],
-    tip: 'Decent public park restroom',
     rating: 2.3,
     doors: [{ latitude: 40.730771, longitude: -73.998304 }],
     image: 'https://via.placeholder.com/600/24f355',
@@ -187,11 +249,18 @@ const TEMP_PLACE_LIST = [
   },
   {
     id: 4,
-    latitude: 40.76457,
-    longitude: -73.97403,
     title: 'The Plaza Food Hall',
-    category: 'Public',
-    type: 'Food court',
+    subtitle: '',
+    generalCategory: 'Public',
+    specificCategory: 'Food court',
+    coordinates: {
+      latitude: 40.76457,
+      longitude: -73.97403,
+    },
+    mainImageList: TEMP_IMAGE_LIST,
+    tip: 'One of the best restrooms in Manhattan',
+    createdAt: null,
+    updatedAt: null,
     hours: [
       { day: 'Sun', open: 11, close: 19 },
       { day: 'Mon', open: 11, close: 19 },
@@ -224,7 +293,6 @@ const TEMP_PLACE_LIST = [
         },
       },
     ],
-    tip: 'One of the best restrooms in Manhattan',
     rating: 4.4,
     doors: [
       { latitude: 40.764597, longitude: -73.973985 },
@@ -234,76 +302,123 @@ const TEMP_PLACE_LIST = [
   },
 ];
 
-const TEMP_IMAGE_LIST = [
-  {
-    albumId: 1,
-    id: 1,
-    title: 'accusamus beatae ad facilis cum similique qui sunt',
-    url: 'https://via.placeholder.com/600/92c952',
-    thumbnailUrl: 'https://via.placeholder.com/150/92c952',
-  },
-  {
-    albumId: 1,
-    id: 2,
-    title: 'reprehenderit est deserunt velit ipsam',
-    url: 'https://via.placeholder.com/600/771796',
-    thumbnailUrl: 'https://via.placeholder.com/150/771796',
-  },
-  {
-    albumId: 1,
-    id: 3,
-    title: 'officia porro iure quia iusto qui ipsa ut modi',
-    url: 'https://via.placeholder.com/600/24f355',
-    thumbnailUrl: 'https://via.placeholder.com/150/24f355',
-  },
-  {
-    albumId: 1,
-    id: 4,
-    title: 'culpa odio esse rerum omnis laboriosam voluptate repudiandae',
-    url: 'https://via.placeholder.com/600/d32776',
-    thumbnailUrl: 'https://via.placeholder.com/150/d32776',
-  },
-];
+const Button = ({
+  title,
+  backgroundColor,
+  borderRadius,
+  paddingVertical,
+  color,
+  fontWeight,
+  onPress,
+  onPressIn,
+  onPressOut,
+  style,
+}) => {
+  return (
+    <TouchableOpacity
+      style={[styles.button, { backgroundColor, borderRadius, paddingVertical }, style]}
+      onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+    >
+      <Text style={[styles.text, { color, fontWeight }]}>{title}</Text>
+    </TouchableOpacity>
+  );
+};
+
+const ListCard = ({ placeInfo }) => {
+  const { title, mainImageList } = placeInfo;
+  return (
+    <View style={styles.card_wrapper}>
+      <FlatList
+        data={mainImageList}
+        renderItem={({ item }) => (
+          <Image source={{ uri: item.thumbnailUrl }} resizeMode={'cover'} style={{ width: 250, height: 150 }} />
+        )}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        // style={{ borderColor: 'orange', borderWidth: 5 }}
+        // contentContainerStyle={{ borderColor: 'blue', borderWidth: 5 }}
+      />
+      <View style={styles.card_content_wrapper}>
+        <Text>{title}</Text>
+        <Text>Hello</Text>
+        <Text>Hello</Text>
+        <Text>Hello</Text>
+      </View>
+    </View>
+  );
+};
 
 const ListScreen = () => {
   return (
     <Screen style={styles.screen_wrapper}>
-      <Text>ListScreen</Text>
-      <View style={styles.card_wrapper}>
-        <FlatList
-          data={TEMP_IMAGE_LIST}
-          renderItem={({ item }) => (
-            <Image source={{ uri: item.thumbnailUrl }} resizeMode={'cover'} style={{ width: 300, height: 150 }} />
-          )}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          // style={{ borderColor: 'orange', borderWidth: 5 }}
-          // contentContainerStyle={{ borderColor: 'blue', borderWidth: 5 }}
-        />
-        <View style={styles.card_content_wrapper}>
-          <Text>New York Public Library</Text>
-          <Text>Hello</Text>
-          <Text>Hello</Text>
-          <Text>Hello</Text>
-        </View>
-      </View>
+      <ScrollView horizontal style={styles.top_buttons_scroll_view}>
+        {TEMP_FILTER_LIST.map((filter) => {
+          return <Button key={filter.id} title={filter.name} onPress={filter.onPress} />;
+        })}
+        {/* <Text>ListScreen</Text>
+        <Text>ListScreen</Text>
+        <Text>ListScreen</Text>
+        <Text>ListScreen</Text> */}
+      </ScrollView>
+      <FlatList
+        data={TEMP_PLACE_LIST}
+        renderItem={({ item }) => <ListCard placeInfo={item} />}
+        ItemSeparatorComponent={() => <View style={{ height: 20 }} />}
+        style={styles.flat_list_wrapper}
+        contentContainerStyle={styles.flat_list_content_wrapper}
+      />
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  screen_wrapper: {
-    paddingTop: STATUS_BAR_HEIGHT,
+  //! Button
+  button: {
+    borderColor: 'red',
+    borderWidth: 1,
   },
+  text: {
+    padding: 20,
+    borderColor: 'blue',
+    borderWidth: 5,
+  },
+
+  //! ListCard
   card_wrapper: {
     alignSelf: 'stretch',
     marginHorizontal: 20,
-    borderColor: 'red',
-    borderWidth: 2,
+    borderRadius: 10, // temp value
+    backgroundColor: colors.WHITE,
+    overflow: 'hidden',
+    // borderColor: 'red',
+    // borderWidth: 2,
   },
   card_content_wrapper: {
-    borderColor: 'blue',
-    borderWidth: 2,
+    padding: 20,
+    // borderColor: 'blue',
+    // borderWidth: 2,
+  },
+
+  //! ListScreen
+  screen_wrapper: {
+    paddingTop: STATUS_BAR_HEIGHT,
+    backgroundColor: colors.PRIMARY,
+  },
+  top_buttons_scroll_view: {
+    borderColor: 'purple',
+    borderWidth: 1,
+  },
+  flat_list_wrapper: {
+    backgroundColor: colors.BACKGROUND,
+    // borderColor: 'blue',
+    // borderWidth: 5,
+  },
+  flat_list_content_wrapper: {
+    paddingVertical: 20,
+    // borderColor: 'orange',
+    // borderWidth: 5,
   },
 });
 

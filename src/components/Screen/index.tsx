@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   screen_wrapper: {
     flex: 1,
     // justifyContent: 'flex-end',
-    alignItems: 'center',
+    // alignItems: 'center',
     backgroundColor: colors.BACKGROUND,
   },
 });
