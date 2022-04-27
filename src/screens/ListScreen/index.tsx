@@ -19,6 +19,21 @@ const TEMP_FILTER_LIST = [
     name: 'Under $5',
     onPress: () => console.log('Under $5'),
   },
+  {
+    id: 4,
+    name: 'Text 1',
+    onPress: () => console.log('Text 1'),
+  },
+  {
+    id: 5,
+    name: 'Text 2',
+    onPress: () => console.log('Text 2'),
+  },
+  {
+    id: 6,
+    name: 'Text 3',
+    onPress: () => console.log('Text 3'),
+  },
 ];
 
 const TEMP_IMAGE_LIST = [
@@ -59,13 +74,14 @@ const TEMP_PLACE_LIST = [
     subtitle: 'Stephen A. Schwartzman Building',
     generalCategory: 'Public', //should make objects/arrays for categories, types
     specificCategory: 'Library',
+    isFree: true, // need this because of places like Starbucks
     coordinates: {
       latitude: 40.75318,
       longitude: -73.98225,
     },
     mainImageList: TEMP_IMAGE_LIST,
-    tip: 'The 3rd floor restrooms are the cleanest of them all.',
-    createdAt: null,
+    tip: 'The 3rd floor restrooms are the cleanest of them all.', // ???
+    createdAt: null, // or isNew (boolean)
     updatedAt: null,
     //! hours
     hours: [
@@ -77,20 +93,125 @@ const TEMP_PLACE_LIST = [
       'Open 24 hours',
       'Open 24 hours',
     ],
-    cost: {
-      value: '$1', // free, $1, $3, $5, $10
-      cheapest: {
-        name: 'water bottle w/ cheese curly fries',
-        // name: "water bottle",
-        price: 0.9,
+    restrooms: [
+      {
+        id: 1,
+        generalLocation: 'GF',
+        specificLocation: null,
+        nearbyPlace: 'Bartos Forum',
+        details: [
+          {
+            gender: 'female',
+            type: 'standard',
+            stalls: { urinal: 0, toilet: 3 },
+          },
+          {
+            gender: 'female',
+            type: 'accessibility',
+            stalls: { urinal: 0, toilet: 1 },
+          },
+          {
+            gender: 'female',
+            type: 'family',
+            stalls: { urinal: 0, toilet: 1 },
+          },
+        ],
       },
-      popular: {
-        name: 'grilled cheese w/ extra cheese ',
-        // name: "cheese",
-        price: 7.5,
+      {
+        id: 2,
+        generalLocation: '2F',
+        specificLocation: null,
+        nearbyPlace: 'Wertheim Study',
+        details: [
+          {
+            gender: 'female',
+            type: 'standard',
+            stalls: { urinal: 0, toilet: 4 },
+          },
+          {
+            gender: 'female',
+            type: 'accessibility',
+            stalls: { urinal: 0, toilet: 1 },
+          },
+          {
+            gender: 'male',
+            type: 'standard',
+            stalls: { urinal: 3, toilet: 3 },
+          },
+          {
+            gender: 'male',
+            type: 'accessibility',
+            stalls: { urinal: 1, toilet: 1 },
+          },
+        ],
       },
-    },
-    hasPasscode: false,
+      {
+        id: 3,
+        generalLocation: '3F',
+        specificLocation: 'south',
+        nearbyPlace: 'Wallach Division',
+        details: [
+          {
+            gender: 'female',
+            type: 'standard',
+            stalls: { urinal: 0, toilet: 5 },
+          },
+        ],
+      },
+      {
+        id: 4,
+        generalLocation: '3F',
+        specificLocation: 'north',
+        nearbyPlace: 'Berg Collection',
+        details: [
+          {
+            gender: 'male',
+            type: 'standard',
+            stalls: { urinal: 4, toilet: 4 },
+          },
+          {
+            gender: 'male',
+            type: 'accessibility',
+            stalls: { urinal: 1, toilet: 1 },
+          },
+          {
+            gender: 'male',
+            type: 'family',
+            stalls: { urinal: 0, toilet: 1 },
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: 1,
+        name: 'Water Bottle w/ Cheese Curly Fries',
+        type: 'cheapest',
+        price: 4.5,
+        currency: 'USD',
+        imageUrl: '',
+      },
+      {
+        id: 2,
+        name: 'Grilled Cheese Swag Platter w/ Extra Cheese ',
+        type: 'popular',
+        price: 8.05,
+        currency: 'USD',
+        imageUrl: '',
+      },
+    ],
+    // items: {
+    //   // value: '$1', // free, $1, $3, $5, $10
+    //   cheapest: {
+    //     name: 'water bottle w/ cheese curly fries',
+    //     price: 0.9,
+    //   },
+    //   popular: {
+    //     name: 'grilled cheese w/ extra cheese ',
+    //     price: 7.5,
+    //   },
+    // },
+    // hasPasscode: false,
     info: [
       {
         location: 'GF',
@@ -127,24 +248,27 @@ const TEMP_PLACE_LIST = [
     notes: ['GF = Ground Floor'],
     rating: 3.2,
     doors: [
-      { latitude: 40.753727, longitude: -73.981876 },
-      { latitude: 40.753011, longitude: -73.981844 },
+      { id: 1, entranceName: 'Fifth Avenue Entrance', coordinates: { latitude: 40.753727, longitude: -73.981876 } },
+      { id: 2, entranceName: '42nd Street Entrance', coordinates: { latitude: 40.753011, longitude: -73.981844 } },
     ],
-    image: 'https://via.placeholder.com/600/92c952',
+    // image: 'https://via.placeholder.com/600/92c952',
     indoorGuide: [
       {
-        image:
+        id: 1,
+        imageUrl:
           'https://nypost.com/wp-content/uploads/sites/2/2020/06/200327_Yang_NYP_Features___Covid___NYPL_3.jpg?quality=90&strip=all&w=1236&h=820&crop=1',
-        direction: 'Enter building from main entrance.',
+        directionText: 'Enter building from main entrance.',
       },
       {
-        image: 'https://media.timeout.com/images/100451541/630/472/image.jpg',
-        direction: 'Walk up the stairs on the right.',
+        id: 2,
+        imageUrl: 'https://media.timeout.com/images/100451541/630/472/image.jpg',
+        directionText: 'Walk up the stairs on the right.',
       },
       {
-        image:
+        id: 3,
+        imageUrl:
           'http://www.mountainsoftravelphotos.com/USA%20-%20New%20York%20City/18%20Public%20Library/slides/13%20Hallway%20To%20The%20Map%20Division%20New%20York%20City%20Public%20Library%20Main%20Branch.jpg',
-        direction: 'Go straight down the hall and take a left.',
+        directionText: 'Go straight down the hall and take a left.',
       },
     ],
   },
@@ -154,6 +278,7 @@ const TEMP_PLACE_LIST = [
     subtitle: '',
     generalCategory: 'Food spot', // restaurant?
     specificCategory: 'Pizza place',
+    isFree: false,
     coordinates: {
       latitude: 40.75029,
       longitude: -73.99332,
@@ -170,6 +295,39 @@ const TEMP_PLACE_LIST = [
       { day: 'Thurs', open: 15, close: 22 },
       { day: 'Fri', open: 12, close: 22 },
       { day: 'Sat', open: 12, close: 22 },
+    ],
+    restrooms: [
+      {
+        id: 1,
+        generalLocation: '1F',
+        specificLocation: 'Far end',
+        nearbyPlace: null,
+        details: [
+          {
+            gender: 'unisex',
+            type: 'standard',
+            stalls: { urinal: 0, toilet: 1 },
+          },
+        ],
+      },
+    ],
+    items: [
+      {
+        id: 1,
+        name: 'Original slice',
+        type: 'cheapest',
+        price: 2.0,
+        currency: 'USD',
+        imageUrl: '',
+      },
+      {
+        id: 2,
+        name: 'Grandma slice',
+        type: 'popular',
+        price: 3.5,
+        currency: 'USD',
+        imageUrl: '',
+      },
     ],
     cost: {
       value: '$3',
@@ -211,6 +369,7 @@ const TEMP_PLACE_LIST = [
     subtitle: '',
     generalCategory: 'Public',
     specificCategory: 'Park',
+    isFree: true,
     coordinates: {
       latitude: 40.76145,
       longitude: -73.98937,
@@ -227,6 +386,26 @@ const TEMP_PLACE_LIST = [
       { day: 'Thurs', open: 10, close: 19 },
       { day: 'Fri', open: 10, close: 19 },
       { day: 'Sat', open: 10, close: 20 },
+    ],
+    restrooms: [
+      {
+        id: 1,
+        generalLocation: null,
+        specificLocation: null,
+        nearbyPlace: null,
+        details: [
+          {
+            gender: 'female',
+            type: 'standard',
+            stalls: { urinal: 0, toilet: 6 },
+          },
+          {
+            gender: 'male',
+            type: 'standard',
+            stalls: { urinal: 4, toilet: 5 },
+          },
+        ],
+      },
     ],
     cost: {
       value: 'free',
@@ -253,6 +432,7 @@ const TEMP_PLACE_LIST = [
     subtitle: '',
     generalCategory: 'Public',
     specificCategory: 'Food court',
+    isFree: false,
     coordinates: {
       latitude: 40.76457,
       longitude: -73.97403,
@@ -269,6 +449,26 @@ const TEMP_PLACE_LIST = [
       { day: 'Thurs', open: 11, close: 19 },
       { day: 'Fri', open: 11, close: 19 },
       { day: 'Sat', open: 11, close: 19 },
+    ],
+    restrooms: [
+      {
+        id: 1,
+        generalLocation: 'B1',
+        specificLocation: null,
+        nearbyPlace: 'Magnolia Bakery',
+        details: [
+          {
+            gender: 'female',
+            type: 'standard',
+            stalls: { urinal: 0, toilet: 4 },
+          },
+          {
+            gender: 'male',
+            type: 'standard',
+            stalls: { urinal: 3, toilet: 3 },
+          },
+        ],
+      },
     ],
     cost: {
       value: '$5',
@@ -316,7 +516,15 @@ const Button = ({
 }) => {
   return (
     <TouchableOpacity
-      style={[styles.button, { backgroundColor, borderRadius, paddingVertical }, style]}
+      style={[
+        styles.button,
+        {
+          // backgroundColor,
+          // borderRadius,
+          paddingVertical,
+        },
+        style,
+      ]}
       onPress={onPress}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
@@ -327,7 +535,7 @@ const Button = ({
 };
 
 const ListCard = ({ placeInfo }) => {
-  const { title, mainImageList } = placeInfo;
+  const { title, specificCategory, mainImageList } = placeInfo;
   return (
     <View style={styles.card_wrapper}>
       <FlatList
@@ -342,7 +550,7 @@ const ListCard = ({ placeInfo }) => {
       />
       <View style={styles.card_content_wrapper}>
         <Text>{title}</Text>
-        <Text>Hello</Text>
+        <Text>{specificCategory}</Text>
         <Text>Hello</Text>
         <Text>Hello</Text>
       </View>
@@ -353,7 +561,12 @@ const ListCard = ({ placeInfo }) => {
 const ListScreen = () => {
   return (
     <Screen style={styles.screen_wrapper}>
-      <ScrollView horizontal style={styles.top_buttons_scroll_view}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.top_buttons_scroll_view}
+        contentContainerStyle={styles.top_buttons_scroll_view_content_wrapper}
+      >
         {TEMP_FILTER_LIST.map((filter) => {
           return <Button key={filter.id} title={filter.name} onPress={filter.onPress} />;
         })}
@@ -376,13 +589,23 @@ const ListScreen = () => {
 const styles = StyleSheet.create({
   //! Button
   button: {
-    borderColor: 'red',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 5,
+    borderRadius: 20,
+    borderColor: colors.SECONDARY,
     borderWidth: 1,
+    backgroundColor: 'white',
   },
   text: {
-    padding: 20,
-    borderColor: 'blue',
-    borderWidth: 5,
+    includeFontPadding: false,
+    height: 20, // temp
+    marginVertical: 7.5,
+    paddingHorizontal: 10,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
 
   //! ListCard
@@ -407,8 +630,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.PRIMARY,
   },
   top_buttons_scroll_view: {
-    borderColor: 'purple',
-    borderWidth: 1,
+    // borderColor: 'purple',
+    // borderWidth: 1,
+  },
+  top_buttons_scroll_view_content_wrapper: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 20,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   flat_list_wrapper: {
     backgroundColor: colors.BACKGROUND,
