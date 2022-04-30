@@ -1,4 +1,5 @@
 export { colors, fontColors } from './colors';
+export { fontSizes, fontTypes } from './fonts';
 export {
   BOTTOM_INSET,
   DEVICE_BOTTOM_INSET,
@@ -8,3 +9,4 @@ export {
   isNewIOS,
   STATUS_BAR_HEIGHT,
 } from './dimensions';
+export { default as defaultStyles } from './styles';

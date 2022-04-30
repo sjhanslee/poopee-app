@@ -9,7 +9,11 @@ import { colors, fontColors } from '@constants';
 const Tab = createBottomTabNavigator();
 
 const HomeTabs = () => (
-  <Tab.Navigator tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+  <Tab.Navigator
+    tabBar={(props) => <TabBar {...props} />}
+    screenOptions={{ headerShown: false }}
+    initialRouteName={routes.LIST}
+  >
     <Tab.Screen
       name={routes.MAP}
       component={MapScreen}

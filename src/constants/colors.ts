@@ -6,7 +6,7 @@ const palettes = {
   white: '#fff',
   light_gray: '#c1bebe', //f8f4f4 f2f2f2
   medium_gray: '#6e6969', //c1bebe
-  dark_gray: '#333333', //#0c0c0c
+  dark_gray: '#1C1B1B', //#0c0c0c #333333
   blue: '#3fa9f5',
   red: '#ff5252',
 };
@@ -38,6 +38,12 @@ export const fontColors = {
   BLUE: palettes.blue,
   RED: palettes.red,
 };
+
+// color_primary_blue: '#002C5F',
+// color_darkgray: '#1C1B1B',
+// color_gray: '#7F7F7E',
+// color_lightgray: '#EAEAEA',
+// color_white: '#FFFFFF',
 
 // const colors = {
 //   primary: {

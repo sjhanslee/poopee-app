@@ -10,4 +10,5 @@ export default Object.freeze({
   LIST: 'List',
   MAP: 'Map',
   MENU: 'Menu',
+  PLACE_DETAILS: 'Place Details',
 });
