@@ -20,7 +20,7 @@ export default {
   shadow_light: {
     ...Platform.select({
       android: {
-        elevation: 25,
+        elevation: 10,
       },
       ios: {
         shadowColor: colors.LIGHT_GRAY,

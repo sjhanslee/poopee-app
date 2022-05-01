@@ -6,12 +6,17 @@ interface TextProps {
   type?: string;
   children: any;
   numberOfLines?: number;
+  excludeFontPadding?: boolean;
   style?: any;
 }
 
-const AppText = ({ type = 'b1', children, numberOfLines, style, ...props }: TextProps) => {
+const AppText = ({ type = 'b1', children, numberOfLines, excludeFontPadding, style, ...props }: TextProps) => {
   return (
-    <Text numberOfLines={numberOfLines} style={[styles.default_text, styles[type], style]} {...props}>
+    <Text
+      numberOfLines={numberOfLines}
+      style={[styles.default_text, styles[type], { includeFontPadding: !excludeFontPadding }, style]}
+      {...props}
+    >
       {children}
     </Text>
   );
