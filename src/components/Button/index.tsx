@@ -46,7 +46,7 @@ export default AppButton;
 const styles = StyleSheet.create({
   default_button: {
     justifyContent: 'center',
-    marginRight: 5, // might have to move this out later
+    marginRight: 5, //! might have to move this out later
     borderRadius: 30,
     paddingVertical: 7.5,
     paddingHorizontal: 10,

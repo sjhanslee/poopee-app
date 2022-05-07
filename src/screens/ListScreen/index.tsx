@@ -23,12 +23,11 @@ const ListScreen = ({ navigation }) => {
     setTimeout(() => {
       setFilterList(TEMP_FILTER_LIST);
       setPlaceList(PLACE_DATA.data);
-      // setPlaceList(TEMP_PLACE_LIST);
     }, 1000);
   }, []);
 
-  const onCardPress = (placeBasicInfo) => {
-    navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo });
+  const onCardPress = (basicPlaceInfo) => {
+    navigation.navigate(routes.PLACE_DETAILS, { basicPlaceInfo });
   };
 
   return (
