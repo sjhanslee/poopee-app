@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
-import { Screen } from '@components';
+import { FlatList, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Screen, Text } from '@components';
+import { colors, defaultStyles, fontColors } from '@constants';
 
 const TEMP_PLACE_DETAILS = {
   // id: 1,
@@ -267,9 +268,11 @@ const DetailsScreen = ({ navigation, route }) => {
   // console.log('detailedPlaceInfo:', JSON.stringify(detailedPlaceInfo?.restroomLocations, null, 2));
 
   const { basicPlaceInfo } = route.params;
-  console.log('DetailsScreen basicPlaceInfo:', JSON.stringify(basicPlaceInfo, null, 2));
-  const { id, title, subtitle, specificCategory, coordinates, numberOfRestroomLocations, isFree } = basicPlaceInfo;
-  console.log('isFree:', isFree);
+  // console.log('DetailsScreen basicPlaceInfo:', JSON.stringify(basicPlaceInfo, null, 2));
+  const { id, title, subtitle, specificCategory, coordinates, imageList, numberOfRestroomLocations, isFree, items } =
+    basicPlaceInfo;
+  // console.log('isFree:', isFree);
+  console.log('imageList:', imageList);
 
   // useEffect(() => {
   //  fetch(`....${id}`)
@@ -283,40 +286,47 @@ const DetailsScreen = ({ navigation, route }) => {
     setDetailedPlaceInfo(TEMP_PLACE_DETAILS);
   }, []);
 
-  // const renderOpenStatus = (status) => {
-  //   switch (status) {
-  //     case 'A':
-  //       return (
-  //         <Text type={'sh2'} excludeFontPadding style={[styles.open_closed_status_text, { color: fontColors.GREEN }]}>
-  //           Open
-  //         </Text>
-  //       );
-  //     case 'B':
-  //       return (
-  //         <Text type={'sh2'} excludeFontPadding style={[styles.open_closed_status_text, { color: fontColors.GREEN }]}>
-  //           Open <Text style={{ color: fontColors.ORANGE }}>(closes soon)</Text>
-  //         </Text>
-  //       );
-  //     case 'C':
-  //       return (
-  //         <Text type={'sh2'} excludeFontPadding style={[styles.open_closed_status_text, { color: fontColors.RED }]}>
-  //           Closed <Text style={{ color: fontColors.ORANGE }}>(opens soon)</Text>
-  //         </Text>
-  //       );
-  //     case 'D':
-  //       return (
-  //         <Text type={'sh2'} excludeFontPadding style={[styles.open_closed_status_text, { color: fontColors.RED }]}>
-  //           Closed
-  //         </Text>
-  //       );
-  //     default:
-  //       break;
-  //   }
-  // };
+  const getPricePoint = () => {
+    if (isFree) return 'Free';
+    const cheapestItemIndex = items.findIndex((item) => item.type === 'cheapest');
+    const budget = Math.ceil(items[cheapestItemIndex].price);
+    return `$${budget}`;
+  };
+
+  const renderOpenStatus = (status) => {
+    switch (status) {
+      case 'A':
+        return (
+          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
+            Open
+          </Text>
+        );
+      case 'B':
+        return (
+          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
+            Open <Text style={{ color: fontColors.ORANGE }}>(closes soon)</Text>
+          </Text>
+        );
+      case 'C':
+        return (
+          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.RED, fontWeight: 'bold' }}>
+            Closed <Text style={{ color: fontColors.ORANGE }}>(opens soon)</Text>
+          </Text>
+        );
+      case 'D':
+        return (
+          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.RED, fontWeight: 'bold' }}>
+            Closed
+          </Text>
+        );
+      default:
+        break;
+    }
+  };
 
   return (
     <Screen style={styles.screen_wrapper}>
-      {/* <View>
+      <View style={styles.top_images_wrapper}>
         <FlatList
           data={imageList}
           renderItem={({ item }) => (
@@ -326,20 +336,53 @@ const DetailsScreen = ({ navigation, route }) => {
           showsHorizontalScrollIndicator={false}
           style={styles.image_flat_list}
         />
-      </View> */}
-      <Text>title: {title}</Text>
-      <Text>subtitle: {subtitle}</Text>
-      <Text>specificCategory: {specificCategory}</Text>
-      {/* {basicPlaceInfo.items.map((item) => {
-        return <Text key={item.id}>{item.name}</Text>;
-      })} */}
-      {/* <Text>{tip}</Text> */}
-      <Text>
-        {coordinates.latitude} {coordinates.longitude}
-      </Text>
-      <Text>number of restroom locations: {numberOfRestroomLocations}</Text>
-      <Text>isFree: {isFree ? 'true' : 'false'}</Text>
-      <Text>{title}</Text>
+      </View>
+      <View style={styles.keywords_content_wrapper}>
+        <View style={styles.keyword_wrapper}>{renderOpenStatus('B')}</View>
+        <View style={styles.keyword_wrapper}>
+          <Text type={'sh2'} excludeFontPadding style={{ fontWeight: 'bold' }}>
+            {getPricePoint()}
+          </Text>
+        </View>
+        <View style={styles.keyword_wrapper}>
+          <Text type={'sh2'} excludeFontPadding>
+            {specificCategory}
+          </Text>
+        </View>
+        <View style={styles.keyword_wrapper}>
+          <Text type={'sh2'} excludeFontPadding>
+            New
+          </Text>
+        </View>
+        <View style={styles.keyword_wrapper}>
+          <Text type={'sh2'} excludeFontPadding>
+            🔑
+          </Text>
+        </View>
+      </View>
+      <View style={styles.basic_info_wrapper}>
+        <Text type={'h2'} numberOfLines={2} style={styles.title_text}>
+          {title}
+          {subtitle && <Text type={'sh2'}> ({subtitle})</Text>}
+        </Text>
+        <Text>specificCategory: {specificCategory}</Text>
+        {items.map((item) => {
+          return <Text key={item.id}>{item.name}</Text>;
+        })}
+        {/* <Text>{tip}</Text> */}
+        <Text>
+          {coordinates.latitude} {coordinates.longitude}
+        </Text>
+        <Text>number of restroom locations: {numberOfRestroomLocations}</Text>
+        <Text>isFree: {isFree ? 'true' : 'false'}</Text>
+        <Text>{title}</Text>
+      </View>
+      <View style={styles.detailed_info_wrapper}>
+        <Text>details</Text>
+      </View>
+      <View style={styles.map_wrapper}>
+        <Text>Map Marker</Text>
+      </View>
     </Screen>
   );
 };
@@ -349,13 +392,50 @@ const styles = StyleSheet.create({
     borderColor: 'red',
     borderWidth: 5,
   },
+  top_images_wrapper: {
+    //
+  },
   image_flat_list: {
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
+    //
   },
   image: {
     width: 300,
     height: 150,
+  },
+  basic_info_wrapper: {
+    padding: 20,
+    borderColor: 'green',
+    borderWidth: 5,
+  },
+  keywords_content_wrapper: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingTop: 20,
+    paddingLeft: 20,
+    paddingRight: 10,
+    borderColor: 'dodgerblue',
+    borderWidth: 5,
+  },
+  keyword_wrapper: {
+    alignSelf: 'flex-start', //! temp, need this for ratings_wrapper and temp key emoji
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    marginRight: 10,
+    marginBottom: 10,
+    borderRadius: 100, //! should I find actually 1/2 value of width or height?
+    backgroundColor: colors.WHITE, // #F6F3F2 , #EAEAEA
+    ...defaultStyles.shadow_light,
+  },
+  detailed_info_wrapper: {
+    borderColor: 'blue',
+    borderWidth: 5,
+  },
+  map_wrapper: {
+    height: 200,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderColor: 'orange',
+    borderWidth: 5,
   },
 });
 

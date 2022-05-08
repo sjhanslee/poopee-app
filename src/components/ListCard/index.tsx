@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     marginRight: 10,
-    borderRadius: 100,
+    borderRadius: 100, //! should I find actually 1/2 value of width or height?
     backgroundColor: '#EAEAEA', // #F6F3F2 , #EAEAEA
   },
   ratings_wrapper: {
