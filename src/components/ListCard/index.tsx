@@ -87,7 +87,7 @@ const ListCard = ({ placeInfo, onPress }) => {
               </Text>
             </View> */}
             <View style={styles.keyword_wrapper}>
-              <Text type={'sh2'} excludeFontPadding>
+              <Text type={'sh2'} excludeFontPadding style={{ fontSize: 13 }}>
                 🔑
               </Text>
             </View>
@@ -113,20 +113,16 @@ const ListCard = ({ placeInfo, onPress }) => {
       <TouchableWithoutFeedback onPress={onPress}>
         <View style={styles.card_content_wrapper}>
           <View style={styles.card_content_line_one_wrapper}>
-            {renderKeywords()}
+            <Text type={'h2'} numberOfLines={1} style={styles.title_text}>
+              {title}
+              {subtitle && <Text type={'sh2'}> ({subtitle})</Text>}
+            </Text>
             <View style={styles.ratings_wrapper}>
               <Text>😀</Text>
               <Text>{rating}</Text>
             </View>
           </View>
-
-          <View style={styles.card_content_line_two_wrapper}>
-            <Text type={'h2'} numberOfLines={1} style={styles.title_text}>
-              {title}
-              {subtitle && <Text type={'sh2'}> ({subtitle})</Text>}
-            </Text>
-          </View>
-
+          <View style={styles.card_content_line_two_wrapper}>{renderKeywords()}</View>
           <View style={styles.card_content_line_three_wrapper}>
             <View style={styles.restroom_features_wrapper}>
               {restroomFeatures.map((feature) => {
@@ -179,6 +175,29 @@ const styles = StyleSheet.create({
   },
   card_content_line_one_wrapper: {
     flexDirection: 'row',
+    marginTop: 20,
+    // marginBottom: 10,
+    marginHorizontal: 20,
+    // borderColor: 'red',
+    // borderWidth: 2,
+  },
+  title_text: {
+    flex: 1,
+    marginRight: 10,
+    // borderColor: 'blue',
+    // borderWidth: 2,
+  },
+  ratings_wrapper: {
+    // position: 'absolute',
+    // marginTop: 20,
+    // marginLeft: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    // borderColor: 'green',
+    // borderWidth: 2,
+  },
+  card_content_line_two_wrapper: {
+    // flexDirection: 'row',
     // borderColor: 'blue',
     // borderWidth: 2,
   },
@@ -187,44 +206,26 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   keywords_scroll_view_content_wrapper: {
-    minWidth: '85%', //! temp, '100%' without ratings_wrapper
+    minWidth: '100%',
     // borderColor: 'blue',
     // borderWidth: 1,
   },
   keywords_content_wrapper: {
     flexDirection: 'row',
     width: '100%',
-    paddingTop: 20,
-    paddingBottom: 10, //! not working because ratings_wrapper's height is excessive
+    paddingVertical: 10,
     paddingLeft: 20,
     paddingRight: 10,
     // borderColor: 'dodgerblue',
     // borderWidth: 1,
   },
   keyword_wrapper: {
-    alignSelf: 'flex-start', //! temp, need this for ratings_wrapper
+    // alignSelf: 'flex-start', //! temp, need this for ratings_wrapper
     paddingHorizontal: 7,
     paddingVertical: 2,
     marginRight: 10,
     borderRadius: 100, //! should I find actually 1/2 value of width or height?
     backgroundColor: '#EAEAEA', // #F6F3F2 , #EAEAEA
-  },
-  ratings_wrapper: {
-    marginTop: 20,
-    marginLeft: 10,
-    marginRight: 20,
-    // borderColor: 'green',
-    // borderWidth: 2,
-  },
-  card_content_line_two_wrapper: {
-    marginBottom: 10,
-    marginHorizontal: 20,
-    // borderColor: 'red',
-    // borderWidth: 2,
-  },
-  title_text: {
-    // borderColor: 'blue',
-    // borderWidth: 2,
   },
   card_content_line_three_wrapper: {
     flexDirection: 'row',
