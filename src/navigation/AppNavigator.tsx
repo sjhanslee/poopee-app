@@ -31,7 +31,11 @@ const AppNavigator = () => {
     >
       {/* <Stack.Screen name={routes.MAP} component={MapScreen} options={{ headerShown: false }} /> */}
       <Stack.Screen name={routes.HOME_TABS} component={HomeTabs} options={{ headerShown: false }} />
-      <Stack.Screen name={routes.PLACE_DETAILS} component={DetailsScreen} options={{ presentation: 'modal' }} />
+      <Stack.Screen
+        name={routes.PLACE_DETAILS}
+        component={DetailsScreen}
+        // options={{ presentation: 'modal' }}
+      />
       {/* <Stack.Screen name={routes.VIEW_IMAGE} component={ViewImageScreen} /> */}
       {/* <Stack.Screen name={routes.ADD_RESTROOM_1} component={AddRestroomScreen1} /> */}
       {/* <Stack.Screen name={routes.ADD_RESTROOM_2} component={AddRestroomScreen2} /> */}

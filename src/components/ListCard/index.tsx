@@ -118,7 +118,7 @@ const ListCard = ({ placeInfo, onPress }) => {
               {subtitle && <Text type={'sh2'}> ({subtitle})</Text>}
             </Text>
             <View style={styles.ratings_wrapper}>
-              <Text>😀</Text>
+              <Text style={{ marginRight: 2 }}>😀</Text>
               <Text>{rating}</Text>
             </View>
           </View>
@@ -156,7 +156,7 @@ const ListCard = ({ placeInfo, onPress }) => {
 const styles = StyleSheet.create({
   card_wrapper: {
     marginHorizontal: 20,
-    borderRadius: 10, // temp value
+    borderRadius: 10, //! temp value
     backgroundColor: colors.WHITE,
     overflow: isIOS ? 'visible' : 'hidden',
     ...defaultStyles.shadow_light,
@@ -176,7 +176,6 @@ const styles = StyleSheet.create({
   card_content_line_one_wrapper: {
     flexDirection: 'row',
     marginTop: 20,
-    // marginBottom: 10,
     marginHorizontal: 20,
     // borderColor: 'red',
     // borderWidth: 2,
@@ -188,16 +187,12 @@ const styles = StyleSheet.create({
     // borderWidth: 2,
   },
   ratings_wrapper: {
-    // position: 'absolute',
-    // marginTop: 20,
-    // marginLeft: 20,
     flexDirection: 'row',
     alignItems: 'center',
     // borderColor: 'green',
     // borderWidth: 2,
   },
   card_content_line_two_wrapper: {
-    // flexDirection: 'row',
     // borderColor: 'blue',
     // borderWidth: 2,
   },
@@ -220,7 +215,6 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   keyword_wrapper: {
-    // alignSelf: 'flex-start', //! temp, need this for ratings_wrapper
     paddingHorizontal: 7,
     paddingVertical: 2,
     marginRight: 10,

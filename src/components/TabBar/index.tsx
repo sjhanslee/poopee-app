@@ -1,10 +1,15 @@
-import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
 import TabBarItem from '../TabBarItem';
 import { colors, DEVICE_BOTTOM_INSET, DEVICE_WIDTH, isNewIOS } from '@constants';
+import routes from '@routes';
 import ImagePoopeeButton from '@images/poopee_button.png';
 
 const TabBar = ({ state, descriptors, navigation }) => {
+  const isCurrentlyOnMapScreen = state.index === 0;
+  const poopeeButtonVerticalAnimation = useRef(new Animated.Value(0)).current;
+  const poopeeButtonOpacityAnimation = useRef(new Animated.Value(0)).current;
+
   // console.log('state:', JSON.stringify(state, null, 2));
 
   // ask other developers about this (if it's better to create a function once or if it's okay to create a function every iteration in map method)
@@ -30,9 +35,49 @@ const TabBar = ({ state, descriptors, navigation }) => {
   //   });
   // };
 
+  useEffect(() => {
+    console.log('useEffect isCurrentlyOnMapScreen', isCurrentlyOnMapScreen);
+    if (isCurrentlyOnMapScreen) {
+      Animated.parallel([
+        Animated.timing(poopeeButtonOpacityAnimation, {
+          toValue: 1,
+          useNativeDriver: true,
+          duration: 500,
+          delay: 200,
+          // easing: Easing.out(Easing.ease),
+        }),
+        Animated.timing(poopeeButtonVerticalAnimation, {
+          toValue: -30,
+          useNativeDriver: true,
+          duration: 500,
+          delay: 200,
+          // easing: Easing.out(Easing.ease),
+        }),
+      ]).start();
+    } else {
+      Animated.parallel([
+        Animated.timing(poopeeButtonOpacityAnimation, {
+          toValue: 0,
+          useNativeDriver: true,
+          duration: 500,
+          delay: 200,
+          // easing: Easing.out(Easing.ease),
+        }),
+        Animated.timing(poopeeButtonVerticalAnimation, {
+          toValue: 50,
+          useNativeDriver: true,
+          duration: 500,
+          delay: 200,
+          // easing: Easing.out(Easing.ease),
+        }),
+      ]).start();
+    }
+  }, [isCurrentlyOnMapScreen]);
+
   return (
     <View style={styles.tab_bar_wrapper}>
       {state.routes.map((route, index) => {
+        // console.log('route.name', route.name);
         const { options } = descriptors[route.key];
         // console.log("options:", options);
         const label =
@@ -75,7 +120,18 @@ const TabBar = ({ state, descriptors, navigation }) => {
               onPress={onPress}
               onLongPress={onLongPress}
             />
-            {index === 1 && <Image source={ImagePoopeeButton} style={styles.poopee_button} />}
+            {index === 1 && (
+              <Animated.Image
+                source={ImagePoopeeButton}
+                style={[
+                  styles.poopee_button,
+                  {
+                    transform: [{ translateY: poopeeButtonVerticalAnimation }],
+                    opacity: poopeeButtonOpacityAnimation,
+                  },
+                ]}
+              />
+            )}
           </View>
         );
       })}
@@ -101,6 +157,91 @@ const styles = StyleSheet.create({
   poopee_button: {
     width: DEVICE_WIDTH / 5,
     height: DEVICE_WIDTH / 5,
-    bottom: 30,
+    // bottom: 30,
   },
 });
+
+// const risingFontAnimation = useRef(new Animated.Value(0)).current
+// const iconAnimation = useRef(new Animated.Value(0)).current
+// const opacityAnimation = useRef(new Animated.Value(0)).current
+
+// const upwardAnimation = {
+//   transform: [
+//     {
+//       translateY: risingFontAnimation.interpolate({
+//         inputRange: [0, 1],
+//         outputRange: [0, -45],
+//       }),
+//     },
+//   ],
+// }
+
+// const upAndDownAnimationIcon = {
+//   transform: [
+//     {
+//       translateY: iconAnimation,
+//     },
+//   ],
+// }
+
+// const fadeInAnimationBackground = {
+//   opacity: opacityAnimation.interpolate({
+//     inputRange: [0, 1],
+//     outputRange: [0.1, 0.8],
+//   }),
+// }
+
+// const fadeInAnimationIcon = {
+//   opacity: opacityAnimation.interpolate({
+//     inputRange: [0, 1],
+//     outputRange: [0.05, 1],
+//   }),
+// }
+
+// const fadeInAnimation = {
+//   opacity: opacityAnimation.interpolate({
+//     inputRange: [0, 1],
+//     outputRange: [0.5, 1],
+//   }),
+// }
+
+// useEffect(() => {
+//   Animated.parallel([
+//     Animated.timing(risingFontAnimation, {
+//       toValue: 1,
+//       useNativeDriver: true,
+//       duration: 500,
+//       delay: 200,
+//       easing: Easing.out(Easing.ease),
+//     }),
+//     Animated.timing(opacityAnimation, {
+//       toValue: 1,
+//       useNativeDriver: true,
+//       duration: 500,
+//       delay: 200,
+//       easing: Easing.out(Easing.ease),
+//     }),
+//     Animated.timing(iconAnimation, {
+//       toValue: -100,
+//       useNativeDriver: true,
+//       duration: 500,
+//       delay: 200,
+//       easing: Easing.out(Easing.ease),
+//     }),
+//   ]).start(() => {
+//     Animated.timing(iconAnimation, {
+//       toValue: -74,
+//       useNativeDriver: true,
+//       duration: 1000,
+//       delay: 600,
+//       easing: Easing.out(Easing.ease),
+//     }).start(() => {
+//       Animated.timing(opacityAnimation, {
+//         toValue: -2,
+//         useNativeDriver: true,
+//         duration: 400,
+//         delay: 600,
+//       }).start()
+//     })
+//   })
+// }, [risingFontAnimation, opacityAnimation, iconAnimation])

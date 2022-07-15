@@ -272,7 +272,9 @@ const DetailsScreen = ({ navigation, route }) => {
   const { id, title, subtitle, specificCategory, coordinates, imageList, numberOfRestroomLocations, isFree, items } =
     basicPlaceInfo;
   // console.log('isFree:', isFree);
-  console.log('imageList:', imageList);
+  // console.log('imageList:', imageList);
+
+  console.log('detailedPlaceInfo?.restroomLocations.length', detailedPlaceInfo?.restroomLocations?.length);
 
   // useEffect(() => {
   //  fetch(`....${id}`)
@@ -325,7 +327,7 @@ const DetailsScreen = ({ navigation, route }) => {
   };
 
   return (
-    <Screen style={styles.screen_wrapper}>
+    <ScrollView style={styles.scroll_view} contentContainerStyle={styles.scroll_view_content_wrapper}>
       <View style={styles.top_images_wrapper}>
         <FlatList
           data={imageList}
@@ -337,7 +339,8 @@ const DetailsScreen = ({ navigation, route }) => {
           style={styles.image_flat_list}
         />
       </View>
-      <View style={styles.keywords_content_wrapper}>
+
+      {/* <View style={styles.keywords_content_wrapper}>
         <View style={styles.keyword_wrapper}>{renderOpenStatus('B')}</View>
         <View style={styles.keyword_wrapper}>
           <Text type={'sh2'} excludeFontPadding style={{ fontWeight: 'bold' }}>
@@ -355,11 +358,12 @@ const DetailsScreen = ({ navigation, route }) => {
           </Text>
         </View>
         <View style={styles.keyword_wrapper}>
-          <Text type={'sh2'} excludeFontPadding>
+          <Text type={'sh2'} excludeFontPadding style={{ fontSize: 13 }}>
             🔑
           </Text>
         </View>
-      </View>
+      </View> */}
+
       <View style={styles.basic_info_wrapper}>
         <Text type={'h2'} numberOfLines={2} style={styles.title_text}>
           {title}
@@ -370,27 +374,76 @@ const DetailsScreen = ({ navigation, route }) => {
           return <Text key={item.id}>{item.name}</Text>;
         })}
         {/* <Text>{tip}</Text> */}
-        <Text>
-          {coordinates.latitude} {coordinates.longitude}
-        </Text>
         <Text>number of restroom locations: {numberOfRestroomLocations}</Text>
         <Text>isFree: {isFree ? 'true' : 'false'}</Text>
         <Text>{title}</Text>
       </View>
+
       <View style={styles.detailed_info_wrapper}>
-        <Text>details</Text>
+        <Text>DETAILS</Text>
+        <View style={styles.table}>
+          <View style={styles.table_row}>
+            <Text style={styles.table_cell_location}>Locations</Text>
+            <Text style={styles.table_cell_feature}>Features</Text>
+            <Text style={styles.table_cell_image}>Images</Text>
+            <Text style={styles.table_cell_floor_map}>Floor map</Text>
+          </View>
+          {detailedPlaceInfo?.restroomLocations?.length > 0 &&
+            detailedPlaceInfo?.restroomLocations.map((location) => {
+              const { id, generalLocation, specificLocation } = location;
+              return (
+                <View key={id} style={styles.table_row}>
+                  <Text style={styles.table_cell_location}>
+                    {generalLocation}
+                    {specificLocation && <Text> ({specificLocation})</Text>}
+                  </Text>
+                  <View style={styles.table_cell_feature}>
+                    <View style={styles.table_cell_feature_gender_row}>
+                      <Text>Ms</Text>
+                      <Text>Ma</Text>
+                      <Text>Mf</Text>
+                    </View>
+                    <View style={styles.table_cell_feature_gender_row}>
+                      <Text>Fs</Text>
+                      <Text>Fa</Text>
+                      <Text>Ff</Text>
+                    </View>
+                    <View style={styles.table_cell_feature_gender_row}>
+                      <Text>Us</Text>
+                      <Text>Ua</Text>
+                      <Text>Uf</Text>
+                    </View>
+                  </View>
+                  <View style={styles.table_cell_image}>
+                    <Image source={{ uri: 'https://picsum.photos/50/50' }} style={styles.some_image} />
+                  </View>
+                  <View style={styles.table_cell_floor_map}>
+                    <Image source={{ uri: 'https://picsum.photos/50/50' }} style={styles.some_image} />
+                  </View>
+                </View>
+              );
+            })}
+        </View>
       </View>
+
       <View style={styles.map_wrapper}>
-        <Text>Map Marker</Text>
+        <Text>
+          {coordinates.latitude}, {coordinates.longitude}
+        </Text>
       </View>
-    </Screen>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  screen_wrapper: {
-    borderColor: 'red',
-    borderWidth: 5,
+  scroll_view: {
+    backgroundColor: colors.BACKGROUND,
+    // borderColor: 'red',
+    // borderWidth: 5,
+  },
+  scroll_view_content_wrapper: {
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
   top_images_wrapper: {
     //
@@ -430,12 +483,53 @@ const styles = StyleSheet.create({
     borderColor: 'blue',
     borderWidth: 5,
   },
+  table: {
+    // marginHorizontal: 20,
+    borderColor: 'red',
+    borderWidth: 5,
+  },
+  table_row: {
+    flexDirection: 'row',
+    borderColor: 'orange',
+    borderWidth: 5,
+  },
+  table_cell_location: {
+    flex: 1,
+    backgroundColor: 'yellow',
+  },
+  table_cell_feature: {
+    flex: 1,
+    backgroundColor: 'green',
+  },
+  table_cell_feature_gender_row: {
+    flexDirection: 'row',
+    alignItems: 'center', //? height가 없으면 필요없을 듯
+    borderColor: 'red',
+    borderWidth: 5,
+  },
+  table_cell_image: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'blue',
+  },
+  some_image: {
+    width: 50,
+    height: 50,
+  },
+  table_cell_floor_map: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'purple',
+  },
   map_wrapper: {
     height: 200,
     justifyContent: 'center',
     alignItems: 'center',
     borderColor: 'orange',
     borderWidth: 5,
+    backgroundColor: 'lightgreen',
   },
 });
 
