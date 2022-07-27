@@ -1,0 +1,111 @@
+{
+  "success": true,
+  "place": {
+    "id": 1,
+    "mainImageUrl": "https://picsum.photos/200/300",
+    "imageList": [
+      {
+        "id": 1,
+        "gender": "female",
+        "type": "standard",
+        "description": "accusamus beatae ad facilis cum similique qui sunt",
+        "url": "https://via.placeholder.com/600/92c952"
+      },
+      {
+        "id": 2,
+        "gender": "female",
+        "type": "accessibility",
+        "description": "reprehenderit est deserunt velit ipsam",
+        "url": "https://via.placeholder.com/600/771796"
+      },
+      {
+        "id": 3,
+        "gender": "female",
+        "type": "family",
+        "description": "officia porro iure quia iusto qui ipsa ut modi",
+        "url": "https://via.placeholder.com/600/24f355"
+      },
+      {
+        "id": 4,
+        "gender": "male",
+        "type": "standard",
+        "description": "accusamus beatae ad facilis cum similique qui sunt",
+        "url": "https://via.placeholder.com/600/92c952"
+      },
+      {
+        "id": 5,
+        "gender": "male",
+        "type": "accessibility",
+        "description": "reprehenderit est deserunt velit ipsam",
+        "url": "https://via.placeholder.com/600/771796"
+      },
+      {
+        "id": 6,
+        "gender": "male",
+        "type": "family",
+        "description": "officia porro iure quia iusto qui ipsa ut modi",
+        "url": "https://via.placeholder.com/600/24f355"
+      },
+      {
+        "id": 7,
+        "gender": "unisex",
+        "type": "standard",
+        "description": "accusamus beatae ad facilis cum similique qui sunt",
+        "url": "https://via.placeholder.com/600/92c952"
+      },
+      {
+        "id": 8,
+        "gender": "unisex",
+        "type": "accessibility",
+        "description": "reprehenderit est deserunt velit ipsam",
+        "url": "https://via.placeholder.com/600/771796"
+      },
+      {
+        "id": 9,
+        "gender": "unisex",
+        "type": "family",
+        "description": "officia porro iure quia iusto qui ipsa ut modi",
+        "url": "https://via.placeholder.com/600/24f355"
+      }
+    ],
+    "isOpen": true,
+    "isTemporarilyClosed": false,
+    "hours": [
+      { "dayNum": 0, "openingTime": "12:00", "closingTime": "22:00" },
+      { "dayNum": 1, "openingTime": "12:00", "closingTime": "22:00" },
+      { "dayNum": 2, "openingTime": "12:00", "closingTime": "22:00" },
+      { "dayNum": 3, "openingTime": "12:00", "closingTime": "22:00" },
+      { "dayNum": 4, "openingTime": "12:00", "closingTime": "22:00" },
+      { "dayNum": 5, "openingTime": "12:00", "closingTime": "22:00" },
+      { "dayNum": 6, "openingTime": "12:00", "closingTime": "22:00" }
+    ],
+    "restroomFeatures": [
+      {
+        "gender": "female",
+        "type": "standard",
+        "imageList": [{ "id": 1, "description": "blah", "url": "https://via.placeholder.com/600/92c952" }]
+      },
+      { "gender": "female", "type": "accessibility" },
+      { "gender": "female", "type": "family" },
+      { "gender": "male", "type": "standard" },
+      { "gender": "male", "type": "accessibility" },
+      { "gender": "male", "type": "family" },
+      { "gender": "unisex", "type": "standard" },
+      { "gender": "unisex", "type": "accessibility" },
+      { "gender": "unisex", "type": "family" }
+    ],
+    "hasMultipleEntrances": true,
+    "entrances": [
+      {
+        "id": 1,
+        "entranceName": "Fifth Avenue Entrance",
+        "coordinates": { "latitude": 40.753727, "longitude": -73.981876 }
+      },
+      {
+        "id": 2,
+        "entranceName": "42nd Street Entrance",
+        "coordinates": { "latitude": 40.753011, "longitude": -73.981844 }
+      }
+    ]
+  }
+}

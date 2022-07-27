@@ -1,0 +1,154 @@
+{
+  "success": true,
+  "places": [
+    {
+      "id": 1,
+      "title": "New York Public Library",
+      "subtitle": "Bryant Park",
+      "generalCategory": "Public",
+      "specificCategory": "Library",
+      "coordinates": {
+        "latitude": 40.75318,
+        "longitude": -73.98225
+      },
+      "mainImageUrl": "https://picsum.photos/200/300",
+      "imageList": [
+        {
+          "id": 1,
+          "description": "accusamus beatae ad facilis cum similique qui sunt",
+          "url": "https://via.placeholder.com/600/92c952"
+        },
+        {
+          "id": 2,
+          "description": "reprehenderit est deserunt velit ipsam",
+          "url": "https://via.placeholder.com/600/771796"
+        },
+        {
+          "id": 3,
+          "description": "officia porro iure quia iusto qui ipsa ut modi",
+          "url": "https://via.placeholder.com/600/24f355"
+        },
+        {
+          "id": 4,
+          "description": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
+          "url": "https://via.placeholder.com/600/d32776"
+        }
+      ],
+      "isOpen": true,
+      "isTemporarilyClosed": false,
+      "hours": [
+        { "dayNum": 0, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 1, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 2, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 3, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 4, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 5, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 6, "openingTime": "12:00", "closingTime": "22:00" }
+      ],
+      "isFree": true,
+      "cheapestItem": {
+        "price": 4.5,
+        "currency": "USD"
+      },
+      "paymentMethod": ["cash", "credit"],
+      "numberOfRestroomLocations": 4,
+      "restroomFeatures": [
+        { "gender": "female", "type": "standard" },
+        { "gender": "female", "type": "accessibility" },
+        { "gender": "female", "type": "family" },
+        { "gender": "male", "type": "standard" },
+        { "gender": "male", "type": "accessibility" },
+        { "gender": "male", "type": "family" },
+        { "gender": "unisex", "type": "standard" },
+        { "gender": "unisex", "type": "accessibility" },
+        { "gender": "unisex", "type": "family" }
+      ],
+      "hasPasscode": false,
+      "rating": 3.2,
+      "numberOfReviews": 24,
+      "createdAt": "2022-04-30T13:59:28.163Z",
+      "updatedAt": "2022-04-30T13:59:28.163Z"
+    },
+    {
+      "id": 2,
+      "title": "Scarr's Pizza",
+      "subtitle": null,
+      "generalCategory": "Food spot",
+      "specificCategory": "Pizza spot",
+      "coordinates": {
+        "latitude": 40.75029,
+        "longitude": -73.99332
+      },
+      "mainImageUrl": "https://picsum.photos/200/300",
+      "imageList": [
+        {
+          "id": 1,
+          "description": "accusamus beatae ad facilis cum similique qui sunt",
+          "url": "https://via.placeholder.com/600/92c952"
+        },
+        {
+          "id": 2,
+          "description": "reprehenderit est deserunt velit ipsam",
+          "url": "https://via.placeholder.com/600/771796"
+        },
+        {
+          "id": 3,
+          "description": "officia porro iure quia iusto qui ipsa ut modi",
+          "url": "https://via.placeholder.com/600/24f355"
+        },
+        {
+          "id": 4,
+          "description": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
+          "url": "https://via.placeholder.com/600/d32776"
+        }
+      ],
+      "isOpen": true,
+      "isTemporarilyClosed": false,
+      "hours": [
+        { "dayNum": 0, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 1, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 2, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 3, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 4, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 5, "openingTime": "12:00", "closingTime": "22:00" },
+        { "dayNum": 6, "openingTime": "12:00", "closingTime": "22:00" }
+      ],
+      "isFree": false,
+      "cheapestItem": {
+        "price": 2.25,
+        "currency": "USD"
+      },
+      "paymentMethod": ["cash"],
+      "numberOfRestroomLocations": 1,
+      "restroomFeatures": [
+        { "gender": "female", "type": "standard" },
+        { "gender": "female", "type": "accessibility" },
+        { "gender": "female", "type": "family" },
+        { "gender": "male", "type": "standard" },
+        { "gender": "male", "type": "accessibility" },
+        { "gender": "male", "type": "family" },
+        { "gender": "unisex", "type": "standard" },
+        { "gender": "unisex", "type": "accessibility" },
+        { "gender": "unisex", "type": "family" }
+      ],
+      "hasPasscode": false,
+      "hasMultipleEntrances": true,
+      "entrances": [
+        {
+          "id": 1,
+          "entranceName": "Fifth Avenue Entrance",
+          "coordinates": { "latitude": 40.753727, "longitude": -73.981876 }
+        },
+        {
+          "id": 2,
+          "entranceName": "42nd Street Entrance",
+          "coordinates": { "latitude": 40.753011, "longitude": -73.981844 }
+        }
+      ],
+      "rating": 2.5,
+      "numberOfReviews": 11,
+      "createdAt": "2022-04-30T13:59:28.163Z",
+      "updatedAt": "2022-04-30T13:59:28.163Z"
+    }
+  ]
+}

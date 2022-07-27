@@ -11,34 +11,31 @@
         "latitude": 40.75318,
         "longitude": -73.98225
       },
-      "imageList":[
+      "mainImageUrl": "https://picsum.photos/200/300",
+      "imageList": [
         {
-          "albumId": 1,
           "id": 1,
-          "title": "accusamus beatae ad facilis cum similique qui sunt",
-          "url": "https://via.placeholder.com/600/92c952",
-          "thumbnailUrl": "https://picsum.photos/300/150"
+          "type": "main",
+          "description": "accusamus beatae ad facilis cum similique qui sunt",
+          "url": "https://via.placeholder.com/600/92c952"
         },
         {
-          "albumId": 1,
           "id": 2,
-          "title": "reprehenderit est deserunt velit ipsam",
-          "url": "https://via.placeholder.com/600/771796",
-          "thumbnailUrl": "https://picsum.photos/300/150"
+          "type": "men",
+          "description": "reprehenderit est deserunt velit ipsam",
+          "url": "https://via.placeholder.com/600/771796"
         },
         {
-          "albumId": 1,
           "id": 3,
-          "title": "officia porro iure quia iusto qui ipsa ut modi",
-          "url": "https://via.placeholder.com/600/24f355",
-          "thumbnailUrl": "https://picsum.photos/300/150"
+          "type": "women",
+          "description": "officia porro iure quia iusto qui ipsa ut modi",
+          "url": "https://via.placeholder.com/600/24f355"
         },
         {
-          "albumId": 1,
           "id": 4,
-          "title": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
-          "url": "https://via.placeholder.com/600/d32776",
-          "thumbnailUrl": "https://picsum.photos/300/150"
+          "type": "unisex",
+          "description": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
+          "url": "https://via.placeholder.com/600/d32776"
         }
       ],
       "createdAt": "2022-04-30",
@@ -96,34 +93,31 @@
         "latitude": 40.75029,
         "longitude": -73.99332
       },
-      "imageList":[
+      "mainImageUrl": "https://picsum.photos/200/300",
+      "imageList": [
         {
-          "albumId": 1,
           "id": 1,
-          "title": "accusamus beatae ad facilis cum similique qui sunt",
-          "url": "https://via.placeholder.com/600/92c952",
-          "thumbnailUrl": "https://picsum.photos/300/150"
+          "type": "men",
+          "description": "accusamus beatae ad facilis cum similique qui sunt",
+          "url": "https://via.placeholder.com/600/92c952"
         },
         {
-          "albumId": 1,
           "id": 2,
-          "title": "reprehenderit est deserunt velit ipsam",
-          "url": "https://via.placeholder.com/600/771796",
-          "thumbnailUrl": "https://picsum.photos/300/150"
+          "type": "women",
+          "description": "reprehenderit est deserunt velit ipsam",
+          "url": "https://via.placeholder.com/600/771796"
         },
         {
-          "albumId": 1,
           "id": 3,
-          "title": "officia porro iure quia iusto qui ipsa ut modi",
-          "url": "https://via.placeholder.com/600/24f355",
-          "thumbnailUrl": "https://picsum.photos/300/150"
+          "type": "unisex",
+          "description": "officia porro iure quia iusto qui ipsa ut modi",
+          "url": "https://via.placeholder.com/600/24f355"
         },
         {
-          "albumId": 1,
           "id": 4,
-          "title": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
-          "url": "https://via.placeholder.com/600/d32776",
-          "thumbnailUrl": "https://picsum.photos/300/150"
+          "type": "men",
+          "description": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
+          "url": "https://via.placeholder.com/600/d32776"
         }
       ],
       "createdAt": "2022-04-30",
@@ -171,7 +165,7 @@
         "latitude": 40.76145,
         "longitude": -73.98937
       },
-      "imageList":[
+      "imageList": [
         {
           "albumId": 1,
           "id": 1,
@@ -232,7 +226,7 @@
         "latitude": 40.76457,
         "longitude": -73.97403
       },
-      "imageList":[
+      "imageList": [
         {
           "albumId": 1,
           "id": 1,
