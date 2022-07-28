@@ -12,7 +12,7 @@
         "longitude": -73.98225
       },
       "mainImageUrl": "https://picsum.photos/200/300",
-      "imageList": [
+      "images": [
         {
           "id": 1,
           "type": "main",
@@ -94,7 +94,7 @@
         "longitude": -73.99332
       },
       "mainImageUrl": "https://picsum.photos/200/300",
-      "imageList": [
+      "images": [
         {
           "id": 1,
           "type": "men",
@@ -165,7 +165,7 @@
         "latitude": 40.76145,
         "longitude": -73.98937
       },
-      "imageList": [
+      "images": [
         {
           "albumId": 1,
           "id": 1,
@@ -226,7 +226,7 @@
         "latitude": 40.76457,
         "longitude": -73.97403
       },
-      "imageList": [
+      "images": [
         {
           "albumId": 1,
           "id": 1,

@@ -8,7 +8,7 @@ const ListCard = ({ placeInfo, onPress }) => {
     title,
     subtitle,
     specificCategory,
-    imageList,
+    images,
     hours,
     restroomFeatures,
     numberOfRestroomLocations,
@@ -101,7 +101,7 @@ const ListCard = ({ placeInfo, onPress }) => {
     <View style={styles.card_wrapper}>
       <View>
         <FlatList
-          data={imageList}
+          data={images}
           renderItem={({ item }) => (
             <Image source={{ uri: item.thumbnailUrl }} resizeMode={'cover'} style={styles.image} />
           )}
