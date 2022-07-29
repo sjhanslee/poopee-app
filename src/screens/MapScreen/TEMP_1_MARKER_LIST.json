@@ -1,12 +1,9 @@
 {
   "success": true,
+  "total": 2,
   "places": [
     {
       "id": 1,
-      "title": "New York Public Library",
-      "subtitle": "Bryant Park",
-      "generalCategory": "Public",
-      "specificCategory": "Library",
       "coordinates": {
         "latitude": 40.75318,
         "longitude": -73.98225
@@ -17,20 +14,11 @@
         "price": 4.5,
         "currency": "USD"
       },
-      "paymentMethod": ["cash", "credit", "quarters"],
-      "hasPasscode": false,
-      "numberOfRestroomLocations": 4,
-      "rating": 3.2,
-      "numberOfReviews": 24,
       "createdAt": "2022-04-30T13:59:28.163Z",
       "updatedAt": "2022-04-30T13:59:28.163Z"
     },
     {
       "id": 2,
-      "title": "Scarr's Pizza",
-      "subtitle": null,
-      "generalCategory": "Restaurant",
-      "specificCategory": "Pizza spot",
       "coordinates": {
         "latitude": 40.75029,
         "longitude": -73.99332
@@ -41,11 +29,6 @@
         "price": 2.25,
         "currency": "USD"
       },
-      "paymentMethod": ["cash"],
-      "hasPasscode": false,
-      "numberOfRestroomLocations": 1,
-      "rating": 2.5,
-      "numberOfReviews": 11,
       "createdAt": "2022-04-30T13:59:28.163Z",
       "updatedAt": "2022-04-30T13:59:28.163Z"
     }
