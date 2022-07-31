@@ -242,7 +242,7 @@ const TEMP_PLACE_DETAILS = {
     { id: 1, entranceName: 'Fifth Avenue Entrance', coordinates: { latitude: 40.753727, longitude: -73.981876 } },
     { id: 2, entranceName: '42nd Street Entrance', coordinates: { latitude: 40.753011, longitude: -73.981844 } },
   ],
-  indoorGuide: [
+  indoorDirections: [
     {
       id: 1,
       imageUrl:

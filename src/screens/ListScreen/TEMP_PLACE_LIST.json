@@ -16,25 +16,25 @@
         {
           "id": 1,
           "type": "main",
-          "description": "accusamus beatae ad facilis cum similique qui sunt",
+          "caption": "accusamus beatae ad facilis cum similique qui sunt",
           "url": "https://via.placeholder.com/600/92c952"
         },
         {
           "id": 2,
           "type": "men",
-          "description": "reprehenderit est deserunt velit ipsam",
+          "caption": "reprehenderit est deserunt velit ipsam",
           "url": "https://via.placeholder.com/600/771796"
         },
         {
           "id": 3,
           "type": "women",
-          "description": "officia porro iure quia iusto qui ipsa ut modi",
+          "caption": "officia porro iure quia iusto qui ipsa ut modi",
           "url": "https://via.placeholder.com/600/24f355"
         },
         {
           "id": 4,
           "type": "unisex",
-          "description": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
+          "caption": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
           "url": "https://via.placeholder.com/600/d32776"
         }
       ],
@@ -64,7 +64,7 @@
       "items": [
         {
           "id": 1,
-          "name": "Water Bottle w/ Cheese Curly Fries",
+          "title": "Water Bottle w/ Cheese Curly Fries",
           "type": "cheapest",
           "price": 4.5,
           "currency": "USD",
@@ -72,7 +72,7 @@
         },
         {
           "id": 2,
-          "name": "Grilled Cheese Swag Platter w/ Extra Cheese ",
+          "title": "Grilled Cheese Swag Platter w/ Extra Cheese ",
           "type": "popular",
           "price": 8.05,
           "currency": "USD",
@@ -98,25 +98,25 @@
         {
           "id": 1,
           "type": "men",
-          "description": "accusamus beatae ad facilis cum similique qui sunt",
+          "caption": "accusamus beatae ad facilis cum similique qui sunt",
           "url": "https://via.placeholder.com/600/92c952"
         },
         {
           "id": 2,
           "type": "women",
-          "description": "reprehenderit est deserunt velit ipsam",
+          "caption": "reprehenderit est deserunt velit ipsam",
           "url": "https://via.placeholder.com/600/771796"
         },
         {
           "id": 3,
           "type": "unisex",
-          "description": "officia porro iure quia iusto qui ipsa ut modi",
+          "caption": "officia porro iure quia iusto qui ipsa ut modi",
           "url": "https://via.placeholder.com/600/24f355"
         },
         {
           "id": 4,
           "type": "men",
-          "description": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
+          "caption": "culpa odio esse rerum omnis laboriosam voluptate repudiandae",
           "url": "https://via.placeholder.com/600/d32776"
         }
       ],
@@ -136,7 +136,7 @@
       "items": [
         {
           "id": 1,
-          "name": "Original slice",
+          "title": "Original slice",
           "type": "cheapest",
           "price": 2.0,
           "currency": "USD",
@@ -144,7 +144,7 @@
         },
         {
           "id": 2,
-          "name": "Grandma slice",
+          "title": "Grandma slice",
           "type": "popular",
           "price": 3.5,
           "currency": "USD",
@@ -277,7 +277,7 @@
       "items": [
         {
           "id": 1,
-          "name": "Red velvet cupcake",
+          "title": "Red velvet cupcake",
           "type": "cheapest",
           "price": 4.5,
           "currency": "USD",
@@ -285,7 +285,7 @@
         },
         {
           "id": 2,
-          "name": "Banana pudding",
+          "title": "Banana pudding",
           "type": "popular",
           "price": 7.0,
           "currency": "USD",
