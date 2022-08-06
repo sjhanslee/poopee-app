@@ -1,111 +1,101 @@
 {
   "success": true,
   "place": {
-    "id": 1,
-    "mainImageUrl": "https://picsum.photos/200/300",
-    "imageList": [
+    "id": 1, // is it best practice to receive this info again?
+    "title": "New York Public Library",
+    "subtitle": "Bryant Park",
+    "category": "Library",
+    //"generalCategory": "Public",
+    //"specificCategory": "Library",
+    // "mainImageUrl": "https://picsum.photos/200/300",
+    "placeImages": [{ "caption": "Main entrance", "url": "https://picsum.photos/200/300" }],
+    "restroomImages": [
       {
-        "id": 1,
         "gender": "female",
         "type": "standard",
-        "description": "accusamus beatae ad facilis cum similique qui sunt",
-        "url": "https://via.placeholder.com/600/92c952"
+        "numberOfLocations": 3,
+        "images": [{ "caption": "Women's restroom interior", "url": "https://via.placeholder.com/600/92c952" }]
       },
       {
-        "id": 2,
-        "gender": "female",
-        "type": "accessibility",
-        "description": "reprehenderit est deserunt velit ipsam",
-        "url": "https://via.placeholder.com/600/771796"
-      },
-      {
-        "id": 3,
-        "gender": "female",
-        "type": "family",
-        "description": "officia porro iure quia iusto qui ipsa ut modi",
-        "url": "https://via.placeholder.com/600/24f355"
-      },
-      {
-        "id": 4,
         "gender": "male",
         "type": "standard",
-        "description": "accusamus beatae ad facilis cum similique qui sunt",
-        "url": "https://via.placeholder.com/600/92c952"
+        "numberOfLocations": 2,
+        "images": [{ "caption": "Men's restroom interior", "url": "https://via.placeholder.com/600/92c952" }]
       },
       {
-        "id": 5,
-        "gender": "male",
-        "type": "accessibility",
-        "description": "reprehenderit est deserunt velit ipsam",
-        "url": "https://via.placeholder.com/600/771796"
-      },
-      {
-        "id": 6,
-        "gender": "male",
-        "type": "family",
-        "description": "officia porro iure quia iusto qui ipsa ut modi",
-        "url": "https://via.placeholder.com/600/24f355"
-      },
-      {
-        "id": 7,
         "gender": "unisex",
         "type": "standard",
-        "description": "accusamus beatae ad facilis cum similique qui sunt",
-        "url": "https://via.placeholder.com/600/92c952"
-      },
-      {
-        "id": 8,
-        "gender": "unisex",
-        "type": "accessibility",
-        "description": "reprehenderit est deserunt velit ipsam",
-        "url": "https://via.placeholder.com/600/771796"
-      },
-      {
-        "id": 9,
-        "gender": "unisex",
-        "type": "family",
-        "description": "officia porro iure quia iusto qui ipsa ut modi",
-        "url": "https://via.placeholder.com/600/24f355"
+        "numberOfLocations": 5,
+        "images": [{ "caption": "Unisex restroom interior", "url": "https://via.placeholder.com/600/92c952" }]
       }
     ],
     "isOpen": true,
     "isTemporarilyClosed": false,
-    "hours": [
-      { "dayNum": 0, "openingTime": "12:00", "closingTime": "22:00" },
-      { "dayNum": 1, "openingTime": "12:00", "closingTime": "22:00" },
-      { "dayNum": 2, "openingTime": "12:00", "closingTime": "22:00" },
-      { "dayNum": 3, "openingTime": "12:00", "closingTime": "22:00" },
-      { "dayNum": 4, "openingTime": "12:00", "closingTime": "22:00" },
-      { "dayNum": 5, "openingTime": "12:00", "closingTime": "22:00" },
-      { "dayNum": 6, "openingTime": "12:00", "closingTime": "22:00" }
+    "openingHours": [
+      {
+        "dayNumber": 2,
+        "timeRanges": [
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "23:59" }
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "timeRanges": [
+          { "openTime": "00:00", "closeTime": "04:00" },
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "23:59" }
+        ]
+      }
     ],
+    "paymentMethods": ["cash", "credit", "coin", "token", "tip"],
+    //"numberOfRestroomLocations": 4,
     "restroomFeatures": [
       {
         "gender": "female",
         "type": "standard",
-        "imageList": [{ "id": 1, "description": "blah", "url": "https://via.placeholder.com/600/92c952" }]
+        "numberOfLocations": 3,
+        "images": [
+          { "caption": "Women's restroom interior", "url": "https://via.placeholder.com/600/92c952" },
+          { "caption": "Women's toilet stall", "url": "https://via.placeholder.com/600/92c952" }
+        ]
       },
       { "gender": "female", "type": "accessibility" },
       { "gender": "female", "type": "family" },
-      { "gender": "male", "type": "standard" },
+      {
+        "gender": "male",
+        "type": "standard",
+        "numberOfLocations": 3,
+        "images": [
+          { "caption": "Men's restroom interior", "url": "https://via.placeholder.com/600/92c952" },
+          { "caption": "Men's toilet stall", "url": "https://via.placeholder.com/600/92c952" },
+          { "caption": "Men's urinals", "url": "https://via.placeholder.com/600/92c952" }
+        ]
+      },
       { "gender": "male", "type": "accessibility" },
       { "gender": "male", "type": "family" },
-      { "gender": "unisex", "type": "standard" },
+      {
+        "gender": "unisex",
+        "type": "standard",
+        "numberOfLocations": 3,
+        "images": [
+          { "caption": "Unisex restroom interior", "url": "https://via.placeholder.com/600/92c952" },
+          { "caption": "Unisex toilet", "url": "https://via.placeholder.com/600/92c952" }
+        ]
+      },
       { "gender": "unisex", "type": "accessibility" },
       { "gender": "unisex", "type": "family" }
     ],
+    "hasPasscode": false,
     "hasMultipleEntrances": true,
     "entrances": [
-      {
-        "id": 1,
-        "entranceName": "Fifth Avenue Entrance",
-        "coordinates": { "latitude": 40.753727, "longitude": -73.981876 }
-      },
-      {
-        "id": 2,
-        "entranceName": "42nd Street Entrance",
-        "coordinates": { "latitude": 40.753011, "longitude": -73.981844 }
-      }
-    ]
+      { "title": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
+      { "title": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
+    ],
+    //"cleanlinessLevel": 2.3,
+    "rating": 3.2,
+    //"numberOfReviews": 24,
+    "createdAt": "2022-04-30T13:59:28.163Z",
+    "updatedAt": "2022-04-30T13:59:28.163Z"
   }
 }
