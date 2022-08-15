@@ -92,6 +92,12 @@
       { "title": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
       { "title": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
     ],
+    "hasStandardParking": true,
+    "hasAccessibleParking": true,
+    "parkingLocations": [
+      { "title": "Parking Lot 1", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
+      { "title": "Parking Lot 2", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
+    ],
     //"cleanlinessLevel": 2.3,
     "rating": 3.2,
     //"numberOfReviews": 24,
