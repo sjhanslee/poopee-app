@@ -18,7 +18,7 @@ interface Props {
 const AppButton = ({
   title,
   buttonType,
-  textType,
+  textType = 'button', // choice between 'button' and 'bottom_button'
   onPressIn,
   onPressOut,
   onPress,
@@ -34,7 +34,11 @@ const AppButton = ({
       onPress={onPress}
       onLongPress={onLongPress}
     >
-      <Text type={textType} style={[styles.text, textStyle]}>
+      <Text
+        type={textType}
+        excludeFontPadding // for some reason this solves the problem of android text being below center
+        style={[styles.text, textStyle]}
+      >
         {title}
       </Text>
     </Pressable>
@@ -45,17 +49,18 @@ export default AppButton;
 
 const styles = StyleSheet.create({
   default_button: {
-    justifyContent: 'center',
-    marginRight: 5, //! might have to move this out later
+    justifyContent: 'center', // ! not sure if needed
+    marginRight: 5, // ! might have to move this out later
     borderRadius: 30,
-    paddingVertical: 7.5,
-    paddingHorizontal: 10,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     backgroundColor: colors.WHITE,
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
+  // todo: delete 'text' style
   text: {
-    includeFontPadding: false, // for some reason this solves the problem of android text being below center
-    textAlign: 'center',
-    color: fontColors.SECONDARY,
+    // includeFontPadding: false, // for some reason this solves the problem of android text being below center
   },
 
   // * button types

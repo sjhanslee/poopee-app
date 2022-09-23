@@ -1,13 +1,15 @@
 import { Platform } from 'react-native';
 
 export const fontSizes = {
-  heading_1: 31,
-  heading_2: 20,
-  subheading_1: 18,
-  subheading_2: 16,
-  body_1: 14,
-  body_2: 12,
-  button: 14,
+  // heading_large: 32,
+  heading: 24,
+  heading_small: 20,
+  // label_large: 24,
+  label: 20,
+  // body_large: 20,
+  body: 16,
+  button: 16,
+  bottom_button: 24,
 };
 
 export const fontTypes = {

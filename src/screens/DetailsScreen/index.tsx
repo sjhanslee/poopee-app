@@ -299,25 +299,25 @@ const DetailsScreen = ({ navigation, route }) => {
     switch (status) {
       case 'A':
         return (
-          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
             Open
           </Text>
         );
       case 'B':
         return (
-          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
             Open <Text style={{ color: fontColors.ORANGE }}>(closes soon)</Text>
           </Text>
         );
       case 'C':
         return (
-          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.RED, fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ color: fontColors.RED, fontWeight: 'bold' }}>
             Closed <Text style={{ color: fontColors.ORANGE }}>(opens soon)</Text>
           </Text>
         );
       case 'D':
         return (
-          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.RED, fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ color: fontColors.RED, fontWeight: 'bold' }}>
             Closed
           </Text>
         );
@@ -343,31 +343,31 @@ const DetailsScreen = ({ navigation, route }) => {
       {/* <View style={styles.keywords_content_wrapper}>
         <View style={styles.keyword_wrapper}>{renderOpenStatus('B')}</View>
         <View style={styles.keyword_wrapper}>
-          <Text type={'sh2'} excludeFontPadding style={{ fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ fontWeight: 'bold' }}>
             {getPricePoint()}
           </Text>
         </View>
         <View style={styles.keyword_wrapper}>
-          <Text type={'sh2'} excludeFontPadding>
+          <Text type={'button'} excludeFontPadding>
             {specificCategory}
           </Text>
         </View>
         <View style={styles.keyword_wrapper}>
-          <Text type={'sh2'} excludeFontPadding>
+          <Text type={'button'} excludeFontPadding>
             New
           </Text>
         </View>
         <View style={styles.keyword_wrapper}>
-          <Text type={'sh2'} excludeFontPadding style={{ fontSize: 13 }}>
+          <Text type={'button'} excludeFontPadding style={{ fontSize: 13 }}>
             🔑
           </Text>
         </View>
       </View> */}
 
       <View style={styles.basic_info_wrapper}>
-        <Text type={'h2'} numberOfLines={2} style={styles.title_text}>
+        <Text type={'heading'} numberOfLines={2} style={styles.title_text}>
           {title}
-          {subtitle && <Text type={'sh2'}> ({subtitle})</Text>}
+          {subtitle && <Text type={'button'}> ({subtitle})</Text>}
         </Text>
         <Text>specificCategory: {specificCategory}</Text>
         {items.map((item) => {

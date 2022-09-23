@@ -33,25 +33,25 @@ const ListCard = ({ placeInfo, onPress }) => {
     switch (status) {
       case 'A':
         return (
-          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
             Open
           </Text>
         );
       case 'B':
         return (
-          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.ORANGE, fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ color: fontColors.ORANGE, fontWeight: 'bold' }}>
             Closes soon
           </Text>
         );
       case 'C':
         return (
-          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.ORANGE, fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ color: fontColors.ORANGE, fontWeight: 'bold' }}>
             Opens soon
           </Text>
         );
       case 'D':
         return (
-          <Text type={'sh2'} excludeFontPadding style={{ color: fontColors.RED, fontWeight: 'bold' }}>
+          <Text type={'button'} excludeFontPadding style={{ color: fontColors.RED, fontWeight: 'bold' }}>
             Closed
           </Text>
         );
@@ -72,22 +72,22 @@ const ListCard = ({ placeInfo, onPress }) => {
           <View style={styles.keywords_content_wrapper}>
             <View style={styles.keyword_wrapper}>{renderOpenStatus('A')}</View>
             <View style={styles.keyword_wrapper}>
-              <Text type={'sh2'} excludeFontPadding style={{ fontWeight: 'bold' }}>
+              <Text type={'button'} excludeFontPadding style={{ fontWeight: 'bold' }}>
                 {getPricePoint()}
               </Text>
             </View>
             <View style={styles.keyword_wrapper}>
-              <Text type={'sh2'} excludeFontPadding>
+              <Text type={'button'} excludeFontPadding>
                 {specificCategory}
               </Text>
             </View>
             {/* <View style={styles.keyword_wrapper}>
-              <Text type={'sh2'} excludeFontPadding>
+              <Text type={'button'} excludeFontPadding>
                 New
               </Text>
             </View> */}
             <View style={styles.keyword_wrapper}>
-              <Text type={'sh2'} excludeFontPadding style={{ fontSize: 13 }}>
+              <Text type={'button'} excludeFontPadding style={{ fontSize: 13 }}>
                 🔑
               </Text>
             </View>
@@ -113,9 +113,9 @@ const ListCard = ({ placeInfo, onPress }) => {
       <TouchableWithoutFeedback onPress={onPress}>
         <View style={styles.card_content_wrapper}>
           <View style={styles.card_content_line_one_wrapper}>
-            <Text type={'h2'} numberOfLines={1} style={styles.title_text}>
+            <Text type={'heading_small'} numberOfLines={1} style={styles.title_text}>
               {title}
-              {subtitle && <Text type={'sh2'}> ({subtitle})</Text>}
+              {subtitle && <Text type={'button'}> ({subtitle})</Text>}
             </Text>
             <View style={styles.ratings_wrapper}>
               <Text style={{ marginRight: 2 }}>😀</Text>
@@ -143,7 +143,7 @@ const ListCard = ({ placeInfo, onPress }) => {
                 );
               })}
             </View>
-            <Text type={'sh1'} style={styles.distance_text}>
+            <Text type={'body'} style={styles.distance_text}>
               87m
             </Text>
           </View>
@@ -246,14 +246,14 @@ export default ListCard;
 {
   /* <View style={styles.middle_content_wrapper}>
   <View style={styles.title_and_basic_info_wrapper}>
-    <Text type={'h2'} numberOfLines={1} style={styles.title_text}>
+    <Text type={'heading_small'} numberOfLines={1} style={styles.title_text}>
       {title}
-      {subtitle && <Text type={'sh2'}> ({subtitle})</Text>}
+      {subtitle && <Text type={'button'}> ({subtitle})</Text>}
     </Text>
     <View style={styles.basic_info_wrapper}>
       <Text>{getPricePoint()}</Text>
       <Text style={styles.middle_dot}>&#183;</Text>
-      <Text type={'sh2'}>{specificCategory}</Text>
+      <Text type={'button'}>{specificCategory}</Text>
       {numberOfRestroomLocations > 1 && (
         <>
           <Text style={{ marginHorizontal: 5 }}>&#183;</Text>

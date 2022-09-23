@@ -10,7 +10,7 @@ interface TextProps {
   style?: any;
 }
 
-const AppText = ({ type = 'b1', children, numberOfLines, excludeFontPadding, style, ...props }: TextProps) => {
+const AppText = ({ type = 'body', children, numberOfLines, excludeFontPadding, style, ...props }: TextProps) => {
   return (
     <Text
       numberOfLines={numberOfLines}
@@ -29,29 +29,37 @@ const styles = StyleSheet.create({
     fontWeight: 'normal',
     textTransform: 'none',
   },
-  h1: {
-    fontSize: fontSizes.heading_1,
+  heading: {
+    fontSize: fontSizes.heading,
+    // todo: add font weight
   },
-  h2: {
-    fontSize: fontSizes.heading_2,
-    fontWeight: '800',
+  heading_small: {
+    fontSize: fontSizes.heading_small,
   },
-  sh1: {
-    fontSize: fontSizes.subheading_1,
+  label: {
+    fontSize: fontSizes.label,
+    // todo: add font color
   },
-  sh2: {
-    fontSize: fontSizes.subheading_2,
-    color: fontColors.MEDIUM_GRAY,
-  },
-  b1: {
-    fontSize: fontSizes.body_1,
-  },
-  b2: {
-    fontSize: fontSizes.body_2,
+  body: {
+    fontSize: fontSizes.body,
   },
   button: {
+    // color: fontColors.RED, // ! delete or change to a different color
     fontSize: fontSizes.button,
+    textAlign: 'center',
   },
+  bottom_button: {
+    fontSize: fontSizes.bottom_button,
+  },
+  // heading_large: {
+  //   fontSize: fontSizes.heading_large,
+  // },
+  // label_large: {
+  //   fontSize: fontSizes.label_large,
+  // },
+  // body_large: {
+  //   fontSize: fontSizes.body_large,
+  // },
 });
 
 export default AppText;
