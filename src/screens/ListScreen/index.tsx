@@ -56,7 +56,7 @@ const ListScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   screen_wrapper: {
-    paddingTop: STATUS_BAR_HEIGHT,
+    paddingTop: STATUS_BAR_HEIGHT, // ! delete? not sure if needed
     backgroundColor: colors.PRIMARY,
   },
   top_buttons_scroll_view: {

@@ -12,7 +12,7 @@ const HomeTabs = () => (
   <Tab.Navigator
     tabBar={(props) => <TabBar {...props} />}
     screenOptions={{ headerShown: false }}
-    initialRouteName={routes.LIST}
+    initialRouteName={routes.MAP}
   >
     <Tab.Screen
       name={routes.MAP}
