@@ -4,7 +4,7 @@ export const fontSizes = {
   // heading_large: 32,
   heading: 24,
   heading_small: 20,
-  // label_large: 24,
+  label_large: 24,
   label: 20,
   // body_large: 20,
   body: 16,

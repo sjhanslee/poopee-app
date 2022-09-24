@@ -36,9 +36,24 @@ const styles = StyleSheet.create({
   heading_small: {
     fontSize: fontSizes.heading_small,
   },
+  label_large: {
+    fontSize: fontSizes.label_large,
+    fontWeight: '800',
+  },
+  label_large_red: {
+    color: fontColors.RED,
+    fontSize: fontSizes.label_large,
+    fontWeight: '800',
+  },
   label: {
-    fontSize: fontSizes.label,
     // todo: add font color
+    fontSize: fontSizes.label,
+    fontWeight: '800',
+  },
+  label_red: {
+    color: fontColors.RED,
+    fontSize: fontSizes.label,
+    fontWeight: '800',
   },
   body: {
     fontSize: fontSizes.body,
@@ -53,9 +68,6 @@ const styles = StyleSheet.create({
   },
   // heading_large: {
   //   fontSize: fontSizes.heading_large,
-  // },
-  // label_large: {
-  //   fontSize: fontSizes.label_large,
   // },
   // body_large: {
   //   fontSize: fontSizes.body_large,
