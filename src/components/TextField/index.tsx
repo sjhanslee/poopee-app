@@ -5,7 +5,20 @@ import { colors, fontColors, fontSizes } from '@constants';
 
 // TODO: change bottom border color when form field is focused
 
-interface FormFieldWithLabelProps {
+/* <TextField
+  labelType={'label_large'}
+  label={'Place name'}
+  isRequiredField
+  placeholder={'New York Public Library - Bryant Park'}
+  value={placeNameInput}
+  showErrorMessage={showErrorMessage}
+  errorMessage={'Please enter a name for this place'}
+  onChangeText={onChangePlaceNameInput}
+  onBlur={onBlurPlaceNameField}
+  keyboardType={'email-address'}
+/>; */
+
+interface TextFieldProps {
   labelType?: string;
   label?: string;
   isRequiredField?: boolean;
@@ -14,11 +27,12 @@ interface FormFieldWithLabelProps {
   showErrorMessage?: boolean;
   errorMessage?: string;
   onChangeText: any;
+  onBlur?: any;
   keyboardType?: KeyboardTypeOptions;
 }
 
-const FormFieldWithLabel = ({
-  labelType = 'label', // 'label' (fontSize: 20) or 'label_large' (fontSize: 24)
+const TextField = ({
+  labelType = 'label', // 'label', 'label_red' (fontSize: 20) / 'label_large', 'label_large_red' (fontSize: 24)
   label,
   isRequiredField = false,
   placeholder,
@@ -26,10 +40,11 @@ const FormFieldWithLabel = ({
   showErrorMessage,
   errorMessage,
   onChangeText,
+  onBlur,
   keyboardType = 'default',
-}: FormFieldWithLabelProps) => {
+}: TextFieldProps) => {
   return (
-    <View style={styles.form_field_with_label_wrapper}>
+    <View style={styles.text_field_and_label_wrapper}>
       {label && (
         <View style={styles.label_wrapper}>
           <Text type={labelType} style={styles.label}>
@@ -46,8 +61,10 @@ const FormFieldWithLabel = ({
         placeholder={placeholder}
         value={value}
         onChangeText={onChangeText}
+        onBlur={onBlur}
         keyboardType={keyboardType}
-        style={styles.text_input}
+        placeholderTextColor={fontColors.GRAY_PLACEHOLDER}
+        style={[styles.text_field, { borderBottomColor: showErrorMessage ? colors.RED : colors.GRAY_LINE_1 }]}
       />
       <Text style={styles.error_message}>{showErrorMessage ? errorMessage : ''}</Text>
       {/* {showErrorMessage && <Text style={styles.error_message}>{errorMessage}</Text>} */}
@@ -56,15 +73,13 @@ const FormFieldWithLabel = ({
 };
 
 const styles = StyleSheet.create({
-  form_field_with_label_wrapper: {
+  text_field_and_label_wrapper: {
     marginHorizontal: 16,
-    // borderColor: 'red',
-    // borderWidth: 5,
+    borderColor: 'red',
+    borderWidth: 5,
   },
   label_wrapper: {
     flexDirection: 'row',
-    // borderColor: 'green',
-    // borderWidth: 5,
   },
   label: {
     marginRight: 4,
@@ -72,22 +87,16 @@ const styles = StyleSheet.create({
   label_asterisk: {
     color: fontColors.RED,
   },
-  text_input: {
-    // ! change variable name to form_field?
+  text_field: {
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: colors.GRAY_LINE_1,
-    // borderColor: 'blue',
-    // borderWidth: 5,
     fontSize: fontSizes.body,
   },
   error_message: {
     height: 36, // in order to keep consistent bottom margin of 40 from bottom border of form field
     marginTop: 4,
     color: fontColors.RED,
-    // borderColor: 'black',
-    // borderWidth: 1,
   },
 });
 
-export default FormFieldWithLabel;
+export default TextField;
