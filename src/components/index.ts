@@ -1,5 +1,10 @@
 export { default as Button } from './Button';
+export { default as CategoryItem } from './CategoryItem';
 export { default as Divider } from './Divider';
+export { default as FeatureItem } from './FeatureItem';
+export { default as FullscreenModal } from './FullscreenModal';
+export { default as Heading } from './Heading';
+export { default as Label } from './Label';
 export { default as ListCard } from './ListCard';
 export { default as Screen } from './Screen';
 export { default as TabBar } from './TabBar';
