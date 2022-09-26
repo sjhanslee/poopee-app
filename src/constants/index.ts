@@ -5,8 +5,8 @@ export {
   DEVICE_BOTTOM_INSET,
   DEVICE_HEIGHT,
   DEVICE_WIDTH,
-  isIOS,
-  isNewIOS,
+  isIos,
+  isNewIos,
   STATUS_BAR_HEIGHT,
 } from './dimensions';
 export { default as defaultStyles } from './styles';

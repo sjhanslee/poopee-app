@@ -1,9 +1,9 @@
 import { Platform } from 'react-native';
 import { colors, fontColors } from './colors';
-import { isIOS } from './dimensions';
+import { isIos } from './dimensions';
 
 export default {
-  icon: isIOS ? 16 : 14,
+  icon: isIos ? 16 : 14,
   shadow_dark: {
     ...Platform.select({
       android: {

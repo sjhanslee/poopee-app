@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import TabBarItem from '../TabBarItem';
-import { colors, DEVICE_BOTTOM_INSET, DEVICE_WIDTH, isNewIOS } from '@constants';
+import { colors, DEVICE_BOTTOM_INSET, DEVICE_WIDTH, isNewIos } from '@constants';
 import routes from '@routes';
 import ImagePoopeeButton from '@images/poopee_button.png';
 
@@ -145,8 +145,8 @@ const styles = StyleSheet.create({
   tab_bar_wrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    height: isNewIOS ? DEVICE_BOTTOM_INSET + 45 : 49,
-    paddingBottom: isNewIOS ? DEVICE_BOTTOM_INSET : 0,
+    height: isNewIos ? DEVICE_BOTTOM_INSET + 45 : 49,
+    paddingBottom: isNewIos ? DEVICE_BOTTOM_INSET : 0,
     borderTopWidth: 0.5,
     borderTopColor: colors.LIGHT_GRAY,
     backgroundColor: colors.PRIMARY,

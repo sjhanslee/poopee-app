@@ -1,7 +1,7 @@
 import React from 'react';
 import { FlatList, Image, ScrollView, StyleSheet, TouchableWithoutFeedback, View } from 'react-native';
 import Text from '../Text';
-import { colors, defaultStyles, fontColors, isIOS } from '@constants';
+import { colors, defaultStyles, fontColors, isIos } from '@constants';
 
 const ListCard = ({ placeInfo, onPress }) => {
   const {
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     borderRadius: 10, //! temp value
     backgroundColor: colors.WHITE,
-    overflow: isIOS ? 'visible' : 'hidden',
+    overflow: isIos ? 'visible' : 'hidden',
     ...defaultStyles.shadow_light,
   },
   image_flat_list: {
