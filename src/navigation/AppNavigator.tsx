@@ -11,7 +11,7 @@ import {
 } from '@constants';
 // import { MapScreen } from '@screens';
 
-// TODO: remove comments, move AddPlaceStack down
+// todo: remove comments, move AddPlaceStack down
 
 const Stack = createStackNavigator();
 

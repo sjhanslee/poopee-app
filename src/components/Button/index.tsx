@@ -28,11 +28,11 @@ const AppButton = ({
 }: Props) => {
   return (
     <Pressable
-      style={[styles.default_button, styles[buttonType], buttonStyle]}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       onPress={onPress}
       onLongPress={onLongPress}
+      style={[styles.default_button, styles[buttonType], buttonStyle]}
     >
       <Text
         type={textType}
@@ -51,9 +51,9 @@ const styles = StyleSheet.create({
   default_button: {
     justifyContent: 'center', // ! not sure if needed
     marginRight: 5, // ! might have to move this out later
-    borderRadius: 30,
     paddingVertical: 6,
     paddingHorizontal: 12,
+    borderRadius: 30,
     backgroundColor: colors.WHITE,
     // borderColor: 'blue',
     // borderWidth: 5,

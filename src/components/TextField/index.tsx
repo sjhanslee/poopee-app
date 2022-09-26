@@ -1,13 +1,14 @@
 import React from 'react';
 import { KeyboardTypeOptions, StyleSheet, TextInput, View } from 'react-native';
+import Label from '../Label';
 import Text from '../Text';
 import { colors, fontColors, fontSizes } from '@constants';
 
-// TODO: change bottom border color when form field is focused
+// todo: change bottom border color when form field is focused
 
 /* <TextField
-  labelType={'label_large'}
   label={'Place name'}
+  labelType={'label_large'}
   isRequiredField
   placeholder={'New York Public Library - Bryant Park'}
   value={placeNameInput}
@@ -19,8 +20,8 @@ import { colors, fontColors, fontSizes } from '@constants';
 />; */
 
 interface TextFieldProps {
-  labelType?: string;
   label?: string;
+  labelType?: string;
   isRequiredField?: boolean;
   placeholder: string;
   value: string;
@@ -32,8 +33,8 @@ interface TextFieldProps {
 }
 
 const TextField = ({
-  labelType = 'label', // 'label', 'label_red' (fontSize: 20) / 'label_large', 'label_large_red' (fontSize: 24)
   label,
+  labelType = 'label', // 'label', 'label_red' (fontSize: 20) / 'label_large', 'label_large_red' (fontSize: 24)
   isRequiredField = false,
   placeholder,
   value,
@@ -46,16 +47,13 @@ const TextField = ({
   return (
     <View style={styles.text_field_and_label_wrapper}>
       {label && (
-        <View style={styles.label_wrapper}>
-          <Text type={labelType} style={styles.label}>
-            {label}
-          </Text>
-          {isRequiredField && (
-            <Text type={labelType} style={styles.label_asterisk}>
-              *
-            </Text>
-          )}
-        </View>
+        <Label
+          title={label}
+          textType={labelType}
+          isRequiredField={isRequiredField}
+          marginBottom={0}
+          marginHorizontal={0}
+        />
       )}
       <TextInput
         placeholder={placeholder}
@@ -75,22 +73,15 @@ const TextField = ({
 const styles = StyleSheet.create({
   text_field_and_label_wrapper: {
     marginHorizontal: 16,
-    borderColor: 'red',
-    borderWidth: 5,
-  },
-  label_wrapper: {
-    flexDirection: 'row',
-  },
-  label: {
-    marginRight: 4,
-  },
-  label_asterisk: {
-    color: fontColors.RED,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
   text_field: {
     paddingVertical: 12,
     borderBottomWidth: 1,
     fontSize: fontSizes.body,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
   error_message: {
     height: 36, // in order to keep consistent bottom margin of 40 from bottom border of form field

@@ -10,7 +10,7 @@ import {
   //  STATUS_BAR_HEIGHT
 } from '@constants';
 
-// TODO: remove comments
+// todo: remove comments
 
 const Stack = createStackNavigator();
 
