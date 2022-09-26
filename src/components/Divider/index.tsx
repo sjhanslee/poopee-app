@@ -1,11 +1,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-interface Props {
+interface DividerProps {
   style?: any;
 }
 
-const Divider = ({ style }: Props) => {
+const Divider = ({ style }: DividerProps) => {
   return <View style={[styles.divider, style]} />;
 };
 

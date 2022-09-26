@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../Text';
-import { DEVICE_WIDTH } from '@constants';
+import { colors, DEVICE_WIDTH } from '@constants';
 
 interface FeatureItemProps {
   title: string;
@@ -13,7 +13,7 @@ interface FeatureItemProps {
 const FeatureItem = ({ title, iconSource, isSelected = false, onPress }: FeatureItemProps) => {
   return (
     <Pressable onPress={onPress} style={styles.wrapper}>
-      <View style={isSelected ? styles.icon_selected : styles.icon} />
+      <View style={styles.icon}>{isSelected && <Text>✔️</Text>}</View>
       {/* <Image source={iconSource} style={styles.image} /> */}
       <View style={styles.text_wrapper}>
         <Text numberOfLines={2} style={styles.text}>
@@ -31,21 +31,16 @@ const styles = StyleSheet.create({
     width: DEVICE_WIDTH / 2,
     paddingVertical: 9, // or 12
     paddingHorizontal: 16,
-    borderColor: 'black',
+    borderColor: colors.GRAY_LINE_1,
     borderWidth: 1,
   },
   icon: {
+    justifyContent: 'center',
+    alignItems: 'center',
     width: 32,
     height: 32,
     marginRight: 16,
-    borderColor: 'red',
-    borderWidth: 1,
-  },
-  icon_selected: {
-    width: 32,
-    height: 32,
-    marginRight: 16,
-    backgroundColor: 'red',
+    backgroundColor: colors.GRAY_LINE_1,
   },
   text_wrapper: {
     flex: 1,
