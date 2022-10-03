@@ -36,7 +36,7 @@ const TabBar = ({ state, descriptors, navigation }) => {
   // };
 
   useEffect(() => {
-    console.log('useEffect isCurrentlyOnMapScreen', isCurrentlyOnMapScreen);
+    // console.log('useEffect isCurrentlyOnMapScreen', isCurrentlyOnMapScreen);
     if (isCurrentlyOnMapScreen) {
       Animated.parallel([
         Animated.timing(poopeeButtonOpacityAnimation, {

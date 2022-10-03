@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import Text from '../Text';
-import { fontColors } from '@constants';
 
 interface HeadingProps {
   title: string;
@@ -19,7 +18,6 @@ const styles = StyleSheet.create({
   wrapper: {
     paddingVertical: 24,
     paddingHorizontal: 16,
-    color: fontColors.MEDIUM_GRAY,
   },
 });
 

@@ -3,7 +3,16 @@ import { StyleSheet, Text } from 'react-native';
 import { fontColors, fontSizes, fontTypes } from '@constants';
 
 interface TextProps {
-  type?: string;
+  type?:
+    | 'heading_small'
+    | 'heading'
+    | 'label'
+    | 'label_red'
+    | 'label_large'
+    | 'label_large_red'
+    | 'body'
+    | 'button'
+    | 'button_large';
   children: any;
   numberOfLines?: number;
   excludeFontPadding?: boolean;
@@ -29,21 +38,14 @@ const styles = StyleSheet.create({
     fontWeight: 'normal',
     textTransform: 'none',
   },
-  heading: {
-    fontSize: fontSizes.heading,
-    // todo: add font weight
-  },
   heading_small: {
     fontSize: fontSizes.heading_small,
   },
-  label_large: {
-    fontSize: fontSizes.label_large,
+  heading: {
+    color: fontColors.MEDIUM_GRAY,
+    fontSize: fontSizes.heading,
     fontWeight: '800',
-  },
-  label_large_red: {
-    color: fontColors.RED,
-    fontSize: fontSizes.label_large,
-    fontWeight: '800',
+    // todo: add font weight
   },
   label: {
     // todo: add font color
@@ -55,6 +57,15 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.label,
     fontWeight: '800',
   },
+  label_large: {
+    fontSize: fontSizes.label_large,
+    fontWeight: '800',
+  },
+  label_large_red: {
+    color: fontColors.RED,
+    fontSize: fontSizes.label_large,
+    fontWeight: '800',
+  },
   body: {
     fontSize: fontSizes.body,
   },
@@ -63,8 +74,10 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.button,
     textAlign: 'center',
   },
-  bottom_button: {
-    fontSize: fontSizes.bottom_button,
+  button_large: {
+    fontSize: fontSizes.button_large,
+    fontWeight: '800',
+    textAlign: 'center',
   },
   // heading_large: {
   //   fontSize: fontSizes.heading_large,

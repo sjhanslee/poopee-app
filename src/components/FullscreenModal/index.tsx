@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../Text';
-import { colors, STATUS_BAR_HEIGHT } from '@constants';
+import { colors, defaultStyles, isIos, STATUS_BAR_HEIGHT } from '@constants';
 
 interface FullscreenModalProps {
   topBarTitle?: string;
@@ -23,9 +23,13 @@ const FullscreenModal = ({ topBarTitle, isVisible, children, hideModal }: Fullsc
       // }}
     >
       <View style={styles.top_bar_wrapper}>
-        <Text>backfnksdfdsnfk</Text>
-        <Text>{topBarTitle}</Text>
-        <Pressable onPress={hideModal}>
+        <Pressable style={styles.cancel_button} onPress={hideModal}>
+          <Text>Cancel</Text>
+        </Pressable>
+        <Text numberOfLines={1} style={styles.top_bar_title}>
+          {topBarTitle}
+        </Text>
+        <Pressable style={styles.done_button} onPress={hideModal}>
           <Text>Done</Text>
         </Pressable>
       </View>
@@ -38,14 +42,35 @@ const styles = StyleSheet.create({
   top_bar_wrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: STATUS_BAR_HEIGHT,
-    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: isIos ? STATUS_BAR_HEIGHT : 0,
+    padding: 16,
     backgroundColor: colors.PRIMARY,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
-    borderColor: 'blue',
-    borderWidth: 1,
+    ...defaultStyles.shadow_dark,
   },
+  cancel_button: {
+    alignItems: 'flex-start',
+    width: 64, // ! temp solution
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  top_bar_title: {
+    flex: 1,
+    marginHorizontal: 16,
+    textAlign: 'center',
+    fontWeight: '800',
+    // borderColor: 'green',
+    // borderWidth: 1,
+  },
+  done_button: {
+    alignItems: 'flex-end',
+    width: 64, // ! temp solution
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+
   children_wrapper: {
     flex: 1,
     backgroundColor: colors.BACKGROUND,

@@ -1,12 +1,23 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../Text';
-import { colors, defaultStyles, fontColors } from '@constants';
+import { colors, defaultStyles } from '@constants';
+import TempImage from '@images/poopee_button.png';
 
-interface Props {
+const iconStuff = {
+  add: TempImage,
+  chevron_down: TempImage,
+};
+
+interface ButtonProps {
   title: string;
-  buttonType?: string;
-  textType?: string;
+  iconLeft?: string;
+  iconRight?: string;
+  buttonType?: 'contained' | 'outlined' | 'text' | 'floating'; // ! delete floating?
+  buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle';
+  // need different levels of paddingVertical (6, 8, 16) and paddingHorizontal (12, 16)
+  // backgroundColor (probs in buttonStyle)
+  // text color (probs in textStyle)
   onPressIn?: any;
   onPressOut?: any;
   onPress?: any;
@@ -17,30 +28,37 @@ interface Props {
 
 const AppButton = ({
   title,
-  buttonType,
-  textType = 'button', // choice between 'button' and 'bottom_button'
+  iconLeft,
+  iconRight,
+  buttonType = 'contained',
+  buttonShapeType = 'rounded',
   onPressIn,
   onPressOut,
   onPress,
   onLongPress,
   buttonStyle,
   textStyle,
-}: Props) => {
+}: ButtonProps) => {
   return (
     <Pressable
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={[styles.default_button, styles[buttonType], buttonStyle]}
+      style={[styles[`button_${buttonShapeType}`], styles[buttonType], buttonStyle]}
     >
+      {/* {iconLeft && <Image source={iconStuff[iconLeft]} style={styles.icon_left} />} */}
+      {iconLeft && <View style={styles.icon_left} />}
       <Text
-        type={textType}
+        type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
+        numberOfLines={1}
         excludeFontPadding // for some reason this solves the problem of android text being below center
-        style={[styles.text, textStyle]}
+        style={[styles.title, textStyle]}
       >
         {title}
       </Text>
+      {/* {iconRight && <Image source={iconStuff[iconRight]} style={styles.icon_right} />} */}
+      {iconRight && <View style={styles.icon_right} />}
     </Pressable>
   );
 };
@@ -48,22 +66,62 @@ const AppButton = ({
 export default AppButton;
 
 const styles = StyleSheet.create({
-  default_button: {
-    justifyContent: 'center', // ! not sure if needed
-    marginRight: 5, // ! might have to move this out later
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 30,
-    backgroundColor: colors.WHITE,
-    // borderColor: 'blue',
-    // borderWidth: 5,
+  // ! name was default_button
+  button_rounded: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // paddingVertical: 6,
+    // paddingHorizontal: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 30, // button height is 38 so 19 is enough but wrote 30 just in case
+    borderColor: 'transparent', // * need this to make height the same for all button types
+    borderWidth: 1,
   },
-  // todo: delete 'text' style
-  text: {
+  button_rounded_corners: {
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderColor: 'transparent', // not sure if needed here
+    borderWidth: 1,
+  },
+  button_rectangle: {
+    padding: 16,
+    borderColor: 'transparent', // not sure if needed here
+    borderWidth: 1,
+  },
+  // todo: delete 'title' style
+  title: {
     // includeFontPadding: false, // for some reason this solves the problem of android text being below center
+    // borderColor: 'green',
+    // borderWidth: 1,
+  },
+  icon_left: {
+    height: 24,
+    width: 24,
+    marginRight: 8,
+    backgroundColor: colors.GRAY_LINE_1,
+  },
+  icon_right: {
+    height: 24,
+    width: 24,
+    marginLeft: 8,
+    backgroundColor: colors.GRAY_LINE_1,
   },
 
   // * button types
+  contained: {
+    backgroundColor: colors.PRIMARY,
+  },
+  outlined: {
+    borderColor: colors.SECONDARY,
+    borderWidth: 1,
+  },
+  text: {
+    //
+  },
+
+  // ! delete floating button type (just add shadow stuff to buttonStyle when using in MapScreen)
   floating: {
     ...defaultStyles.shadow_light,
   },
