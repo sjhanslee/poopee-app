@@ -10,7 +10,7 @@ export default Object.freeze({
   ADD_PLACE_OR_RESTROOM: 'Add Place or Restroom', // ! need better name
   DROP_MARKER: 'Drop Marker', // ! need better name
   ADD_PLACE_INFO: 'Add Place Info',
-  GOODS_AND_SERVICES: 'Goods and Services',
+  PRICE_LIST: 'Price List',
   ADD_RESTROOM_LOCATION_INFO: 'Add Restroom Location Info',
   ADD_MEDIA: 'Add Media', // ! might need better name
   ADD_REVIEW: 'Add Review', // ! might need better name
