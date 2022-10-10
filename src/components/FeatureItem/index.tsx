@@ -1,7 +1,9 @@
 import React from 'react';
 import { Image, ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../Text';
-import { colors, DEVICE_WIDTH } from '@constants';
+import { colors } from '@constants';
+
+// todo: delete styles.text
 
 interface FeatureItemProps {
   title: string;
@@ -28,7 +30,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: DEVICE_WIDTH / 2,
+    width: '50%',
     paddingVertical: 9, // or 12
     paddingHorizontal: 16,
     borderColor: colors.GRAY_LINE_1,
@@ -46,12 +48,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     height: 44.3, // height of two lines of text, will have to change if font changes
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   text: {
-    // borderColor: 'green',
-    // borderWidth: 1,
+    //
   },
 });
 
