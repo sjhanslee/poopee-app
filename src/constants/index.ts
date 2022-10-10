@@ -9,4 +9,5 @@ export {
   isNewIos,
   STATUS_BAR_HEIGHT,
 } from './dimensions';
+export { default as icons } from './icons';
 export { default as defaultStyles } from './styles';
