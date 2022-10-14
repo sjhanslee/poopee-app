@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { Button, CategoryItem, FeatureItem, FullscreenModal, Heading, Label, Text, TextField } from '@components';
+import { Button, FeatureItem, FullscreenModal, Heading, Label, Text, TextField } from '@components';
+import CategoryItem from './CategoryItem';
 import { DEVICE_WIDTH, fontColors } from '@constants';
 
 /*
-  todo:
-  - decide whether to delete margin-related props from components (e.g. Labels) or to keep them
+  todo: decide whether to delete margin-related props from components (e.g. Labels) or to keep them
 */
 
 const TEMP_PLACE_CATEGORIES = [
@@ -37,29 +37,29 @@ const TEMP_PLACE_ACCESSIBILITY_FEATURES = [
 ];
 
 interface PlaceInfoProps {
-  formData: any;
-  setFormData: any;
+  placeInfo: any;
+  setPlaceInfo: any;
+  placeNameRef: any;
+  placeCategoryIdRef: any;
+  floorsDescriptionRef: any;
 }
 
-const PlaceInfo = ({ formData, setFormData }: PlaceInfoProps) => {
+const PlaceInfo = ({
+  placeInfo,
+  setPlaceInfo,
+  placeNameRef,
+  placeCategoryIdRef,
+  floorsDescriptionRef,
+}: PlaceInfoProps) => {
   console.log('⭐️PlaceInfo:');
-  const [isPlaceNameErrorMessageVisible, setIsPlaceNameErrorMessageVisible] = useState(false); // boolean
   const [isPlaceCategoryErrorMessageVisible, setIsPlaceCategoryErrorMessageVisible] = useState(false); // boolean
   const [isAdditionalChecklistModalVisible, setIsAdditionalChecklistModalVisible] = useState(false);
-
-  const onBlurPlaceNameField = () => {
-    if (!formData.placeName) {
-      setIsPlaceNameErrorMessageVisible(true);
-    } else {
-      setIsPlaceNameErrorMessageVisible(false);
-    }
-  };
 
   const onPressPlaceCategory = (id: number) => {
     console.log('id:', id);
     // * selecting a category
-    if (formData.placeCategoryId !== id) {
-      setFormData({ ...formData, placeCategoryId: id });
+    if (placeCategoryIdRef.current?.value !== id) {
+      // setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, categoryId: id }));
       // * removing error message
       if (isPlaceCategoryErrorMessageVisible) {
         setIsPlaceCategoryErrorMessageVisible(false);
@@ -67,73 +67,89 @@ const PlaceInfo = ({ formData, setFormData }: PlaceInfoProps) => {
     }
     // ! deselecting a category -> delete section if going to prevent user from deselecting
     else {
-      setFormData({ ...formData, placeCategoryId: 0 });
+      setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, categoryId: 0 }));
       setIsPlaceCategoryErrorMessageVisible(true);
     }
   };
+  // const onPressPlaceCategory = (id: number) => {
+  //   console.log('id:', id);
+  //   // * selecting a category
+  //   if (placeInfo.categoryId !== id) {
+  //     setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, categoryId: id }));
+  //     // * removing error message
+  //     if (isPlaceCategoryErrorMessageVisible) {
+  //       setIsPlaceCategoryErrorMessageVisible(false);
+  //     }
+  //   }
+  //   // ! deselecting a category -> delete section if going to prevent user from deselecting
+  //   else {
+  //     setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, categoryId: 0 }));
+  //     setIsPlaceCategoryErrorMessageVisible(true);
+  //   }
+  // };
 
   const onPressCostStatus = (status: string) => {
     // * deselecting a status
-    if (formData.costStatus === status) {
+    if (placeInfo.costStatus === status) {
       console.log('DESELECT');
-      setFormData({ ...formData, costStatus: null });
+      setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, costStatus: null }));
     }
     // * selecting a status
     else {
-      setFormData({ ...formData, costStatus: status });
+      setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, costStatus: status }));
     }
   };
 
   const onPressPlaceFacilities = (id: number) => {
     // * deselecting a facility
-    if (formData.placeFacilities.includes(id)) {
-      setFormData({
-        ...formData,
-        placeFacilities: formData.placeFacilities.filter((facilityId: number) => facilityId !== id),
-      });
+    if (placeInfo.facilities.includes(id)) {
+      setPlaceInfo((prevPlaceInfo) => ({
+        ...prevPlaceInfo,
+        facilities: placeInfo.facilities.filter((facilityId: number) => facilityId !== id),
+      }));
     }
     // * selecting a facility
     else {
-      setFormData({
-        ...formData,
-        placeFacilities: [...formData.placeFacilities, id],
-      });
+      setPlaceInfo((prevPlaceInfo) => ({
+        ...prevPlaceInfo,
+        facilities: [...placeInfo.facilities, id],
+      }));
     }
   };
 
   const onPressPlaceAmenities = (id: number) => {
     // * deselecting an amenity
-    if (formData.placeAmenities.includes(id)) {
-      setFormData({
-        ...formData,
-        placeAmenities: formData.placeAmenities.filter((amenityId: number) => amenityId !== id),
-      });
+    if (placeInfo.amenities.includes(id)) {
+      setPlaceInfo((prevPlaceInfo) => ({
+        ...prevPlaceInfo,
+        amenities: placeInfo.amenities.filter((amenityId: number) => amenityId !== id),
+      }));
     }
     // * selecting an amenity
     else {
-      setFormData({
-        ...formData,
-        placeAmenities: [...formData.placeAmenities, id],
-      });
+      setPlaceInfo((prevPlaceInfo) => ({
+        ...prevPlaceInfo,
+        amenities: [...placeInfo.amenities, id],
+      }));
     }
   };
 
   const onPressPlaceAccessibilityFeatures = (id: number) => {
     // * deselecting an accessibility feature
-    if (formData.placeAccessibilityFeatures.includes(id)) {
-      setFormData({
-        ...formData,
-        placeAccessibilityFeatures: formData.placeAccessibilityFeatures.filter(
+    if (placeInfo.accessibilityFeatures.includes(id)) {
+      setPlaceInfo((prevPlaceInfo) => ({
+        ...prevPlaceInfo,
+        accessibilityFeatures: placeInfo.accessibilityFeatures.filter(
           (accessibilityFeature: number) => accessibilityFeature !== id,
         ),
-      });
+      }));
     }
     // * selecting an accessibility feature
     else {
-      setFormData({
-        ...formData,
-        placeAccessibilityFeatures: [...formData.placeAccessibilityFeatures, id],
-      });
+      setPlaceInfo((prevPlaceInfo) => ({
+        ...prevPlaceInfo,
+        accessibilityFeatures: [...placeInfo.accessibilityFeatures, id],
+      }));
     }
   };
 
@@ -146,15 +162,11 @@ const PlaceInfo = ({ formData, setFormData }: PlaceInfoProps) => {
       <Heading title={'Place info'} />
 
       <TextField
+        ref={placeNameRef}
         label={'Place name'}
-        labelType={isPlaceNameErrorMessageVisible ? 'label_red' : 'label'}
-        isRequiredField
         placeholder={'New York Public Library - Bryant Park'}
-        value={formData.placeName}
-        showErrorMessage={isPlaceNameErrorMessageVisible}
+        isRequiredField
         errorMessage={'Please enter a name for this place'}
-        onChangeText={(text: string) => setFormData({ ...formData, placeName: text })}
-        onBlur={onBlurPlaceNameField}
       />
 
       <Label
@@ -175,7 +187,7 @@ const PlaceInfo = ({ formData, setFormData }: PlaceInfoProps) => {
             <CategoryItem
               key={id}
               title={title}
-              isSelected={id === formData.placeCategoryId}
+              isSelected={id === placeInfo.categoryId}
               onPress={() => onPressPlaceCategory(id)}
             />
           );
@@ -188,30 +200,27 @@ const PlaceInfo = ({ formData, setFormData }: PlaceInfoProps) => {
       <View style={styles.multiple_floors_line_wrapper}>
         <Label title={'Are there multiple floors?'} marginBottom={0} />
         <Switch
-          value={formData.hasMultipleFloors}
-          onValueChange={() => setFormData({ ...formData, hasMultipleFloors: !formData.hasMultipleFloors })}
+          value={placeInfo.hasMultipleFloors}
+          onValueChange={() =>
+            setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, hasMultipleFloors: !placeInfo.hasMultipleFloors }))
+          }
           style={styles.multiple_floors_switch}
         />
       </View>
-      {formData.hasMultipleFloors && (
-        <TextField
-          label={'Floors'}
-          placeholder={'B3~1F, 1MF, 2~11F'}
-          value={formData.floorsDescription}
-          onChangeText={(text: string) => setFormData({ ...formData, floorsDescription: text })}
-        />
+      {placeInfo.hasMultipleFloors && (
+        <TextField ref={floorsDescriptionRef} label={'Floors'} placeholder={'B3~1F, 1MF, 2~11F'} />
       )}
 
       <Label title={'Cost to use restroom'} />
       <View style={styles.feature_items_wrapper}>
         <FeatureItem
           title={'Free'}
-          isSelected={formData.costStatus === 'free'}
+          isSelected={placeInfo.costStatus === 'free'}
           onPress={() => onPressCostStatus('free')}
         />
         <FeatureItem
           title={'Paid'}
-          isSelected={formData.costStatus === 'paid'}
+          isSelected={placeInfo.costStatus === 'paid'}
           onPress={() => onPressCostStatus('paid')}
         />
       </View>
@@ -239,7 +248,7 @@ const PlaceInfo = ({ formData, setFormData }: PlaceInfoProps) => {
                 <FeatureItem
                   key={id}
                   title={title}
-                  isSelected={formData.placeFacilities.includes(id)}
+                  isSelected={placeInfo.facilities.includes(id)}
                   onPress={() => onPressPlaceFacilities(id)}
                 />
               );
@@ -254,7 +263,7 @@ const PlaceInfo = ({ formData, setFormData }: PlaceInfoProps) => {
                 <FeatureItem
                   key={id}
                   title={title}
-                  isSelected={formData.placeAmenities.includes(id)}
+                  isSelected={placeInfo.amenities.includes(id)}
                   onPress={() => onPressPlaceAmenities(id)}
                 />
               );
@@ -269,7 +278,7 @@ const PlaceInfo = ({ formData, setFormData }: PlaceInfoProps) => {
                 <FeatureItem
                   key={id}
                   title={title}
-                  isSelected={formData.placeAccessibilityFeatures.includes(id)}
+                  isSelected={placeInfo.accessibilityFeatures.includes(id)}
                   onPress={() => onPressPlaceAccessibilityFeatures(id)}
                 />
               );

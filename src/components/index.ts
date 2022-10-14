@@ -1,5 +1,4 @@
 export { default as Button } from './Button';
-export { default as CategoryItem } from './CategoryItem';
 export { default as Divider } from './Divider';
 export { default as FeatureItem } from './FeatureItem';
 export { default as FullscreenModal } from './FullscreenModal';

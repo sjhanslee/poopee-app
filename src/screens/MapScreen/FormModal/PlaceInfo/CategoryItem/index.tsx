@@ -1,7 +1,7 @@
 import { colors } from '@constants';
-import React from 'react';
+import React, { forwardRef, useImperativeHandle } from 'react';
 import { Image, ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
-import Text from '../Text';
+import Text from '../../../../../components/Text';
 
 // todo: replace temp View (delete) with Image (uncomment), make imageUrl required (remove question mark)
 
@@ -11,6 +11,19 @@ interface CategoryItemProps {
   isSelected: boolean;
   onPress: any;
 }
+
+// export type CategoryItemHandle = {
+//   value: string;
+//   getValue: () => string;
+//   onFocus: () => void;
+// };
+
+// type CategoryItemProps = {
+//   title: string;
+//   imageUrl?: ImageSourcePropType;
+//   isSelected: boolean;
+//   onPress: any;
+// };
 
 const CategoryItem = ({ title, imageUrl, isSelected, onPress }: CategoryItemProps) => {
   return (
