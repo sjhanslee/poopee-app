@@ -28,11 +28,11 @@ const RestroomFacilityItem = ({ gender, category, isSelected, onPressFacilityIte
   };
 
   const toggleDetailsVisibility = () => {
-    setShowDetails(!showDetails);
+    setShowDetails((prevState) => !prevState);
   };
 
   // const toggleDetailsVisibility = useCallback(() => {
-  //   setShowDetails(!showDetails);
+  //   setShowDetails((prevState) => !prevState);
   // }, [showDetails]);
 
   // useEffect(() => {

@@ -8,7 +8,7 @@ const MapScreen = ({ navigation }) => {
   const [isFormModalVisible, setIsFormModalVisible] = useState(false);
 
   const toggleFormModalVisibility = () => {
-    setIsFormModalVisible(!isFormModalVisible);
+    setIsFormModalVisible((prevState) => !prevState);
   };
 
   return (
@@ -26,13 +26,6 @@ const MapScreen = ({ navigation }) => {
       <Button
         title={'Add a new place'}
         iconLeft={'add'}
-        onPress={() => navigation.navigate(routes.ADD_PLACE_STACK)}
-        buttonStyle={{ marginVertical: 32 }}
-        buttonShapeType={'rounded_corners'}
-      />
-      <Button
-        title={'Add a new place'}
-        iconLeft={'add'}
         onPress={toggleFormModalVisibility}
         buttonStyle={{ marginTop: 32 }}
         //textStyle
@@ -44,8 +37,8 @@ const MapScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   screen_wrapper: {
-    borderColor: 'blue',
-    borderWidth: 5,
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
 });
 
