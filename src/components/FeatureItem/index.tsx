@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Image, ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../Text';
 import { colors } from '@constants';
@@ -9,12 +9,19 @@ interface FeatureItemProps {
   title: string;
   iconSource?: ImageSourcePropType;
   isSelected?: boolean;
-  onPress?: any;
+  // onPress?: any;
 }
 
-const FeatureItem = ({ title, iconSource, isSelected = false, onPress }: FeatureItemProps) => {
+const FeatureItem = ({
+  title,
+  iconSource,
+  isSelected = false,
+}: // onPress
+FeatureItemProps) => {
+  console.log('⭐️  FeatureItem:', isSelected, title);
+
   return (
-    <Pressable onPress={onPress} style={styles.wrapper}>
+    <>
       <View style={styles.icon}>{isSelected && <Text>✔️</Text>}</View>
       {/* <Image source={iconSource} style={styles.image} /> */}
       <View style={styles.text_wrapper}>
@@ -22,20 +29,31 @@ const FeatureItem = ({ title, iconSource, isSelected = false, onPress }: Feature
           {title}
         </Text>
       </View>
-    </Pressable>
+    </>
   );
+  // return (
+  //   <Pressable onPress={onPress} style={styles.wrapper}>
+  //     <View style={styles.icon}>{isSelected && <Text>✔️</Text>}</View>
+  //     {/* <Image source={iconSource} style={styles.image} /> */}
+  //     <View style={styles.text_wrapper}>
+  //       <Text numberOfLines={2} style={styles.text}>
+  //         {title}
+  //       </Text>
+  //     </View>
+  //   </Pressable>
+  // );
 };
 
 const styles = StyleSheet.create({
-  wrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '50%',
-    paddingVertical: 9, // or 12
-    paddingHorizontal: 16,
-    borderColor: colors.GRAY_LINE_1,
-    borderWidth: 1,
-  },
+  // wrapper: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   width: '50%',
+  //   paddingVertical: 9, // or 12
+  //   paddingHorizontal: 16,
+  //   borderColor: colors.GRAY_LINE_1,
+  //   borderWidth: 1,
+  // },
   icon: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -54,4 +72,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default FeatureItem;
+export default memo(FeatureItem);
+// export default FeatureItem;

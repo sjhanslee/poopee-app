@@ -1,6 +1,7 @@
 export { default as Button } from './Button';
 export { default as Divider } from './Divider';
 export { default as FeatureItem } from './FeatureItem';
+export { default as FeatureItems } from './FeatureItems';
 export { default as FullscreenModal } from './FullscreenModal';
 export { default as Heading } from './Heading';
 export { default as IconButton } from './IconButton';
