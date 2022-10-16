@@ -3,16 +3,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, IconButton, Label, Text } from '@components';
 import { colors, fontColors } from '@constants';
 
-interface RestroomFacilityItemProps {
+interface FacilityItemProps {
   gender: 'mens' | 'womens' | 'unisex';
   category: 'public' | 'private';
   isSelected: boolean;
-  onPressFacilityItem: any;
+  onPress: any;
 }
 
-const RestroomFacilityItem = ({ gender, category, isSelected, onPressFacilityItem }: RestroomFacilityItemProps) => {
+const FacilityItem = ({ gender, category, isSelected, onPress }: FacilityItemProps) => {
   const [showDetails, setShowDetails] = useState<boolean>(false);
-  console.log('RestroomFacilityItem', gender, category, isSelected);
+  console.log('FacilityItem', gender, category, isSelected);
 
   const getGenderText = () => {
     switch (gender) {
@@ -48,15 +48,18 @@ const RestroomFacilityItem = ({ gender, category, isSelected, onPressFacilityIte
     <View style={styles.restroom_facility_item_wrapper}>
       <View style={styles.restroom_facility_button_wrapper}>
         <Pressable
-          onPress={onPressFacilityItem}
+          onPress={onPress}
           style={[
             styles.restroom_facility_button,
             { backgroundColor: isSelected ? colors.PRIMARY : colors.LIGHT_GRAY },
           ]}
         >
-          <Text style={[styles.restroom_facility_gender_text, styles[`text_${gender}`]]}>{getGenderText()}</Text>
+          <Text type={'heading_small'} style={[styles.restroom_facility_gender_text, styles[`text_${gender}`]]}>
+            {getGenderText()}
+          </Text>
           {/* <Text>{category}</Text> */}
-          <Text>{category} restroom</Text>
+          <Text type={'heading_small'}>{category}</Text>
+          {/* <Text type={'heading_small'}>{category} restroom</Text> */}
         </Pressable>
         <View style={styles.add_details_button_wrapper}>
           <Button
@@ -234,4 +237,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RestroomFacilityItem;
+export default FacilityItem;
