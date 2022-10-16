@@ -46,7 +46,7 @@ const ListScreen = ({ navigation }) => {
       <FlatList
         data={placeList}
         renderItem={({ item }) => <ListCard placeInfo={item} onPress={() => onCardPress(item)} />}
-        ItemSeparatorComponent={() => <Divider />}
+        ItemSeparatorComponent={() => <Divider isTransparent thicknessLevel={'thick'} />}
         style={styles.flat_list_wrapper}
         contentContainerStyle={styles.flat_list_content_wrapper}
       />
