@@ -20,7 +20,7 @@ type FeatureItemsProps = {
 const FeatureItems = forwardRef(
   ({ label, canOnlySelectOne = false, features, currentState, hasMarginTop = false }: FeatureItemsProps, ref) => {
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
-    console.log('⭐️ FeatureItems:', label);
+    // console.log('⭐️ FeatureItems:', label);
 
     useEffect(() => {
       if (canOnlySelectOne) {
@@ -36,7 +36,7 @@ const FeatureItems = forwardRef(
     // todo: look more into this
     useImperativeHandle(ref, () => {
       return {
-        value: canOnlySelectOne ? selectedFeatures[0] : selectedFeatures,
+        value: canOnlySelectOne ? (selectedFeatures.length ? selectedFeatures[0] : null) : selectedFeatures,
         getValue: () => (canOnlySelectOne ? selectedFeatures[0] : selectedFeatures),
       };
     });

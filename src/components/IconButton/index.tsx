@@ -25,6 +25,8 @@ const IconButton = ({
   onLongPress,
   buttonStyle,
 }: IconButtonProps) => {
+  // console.log('⭐️ IconButton:', icon);
+
   return (
     <Pressable
       disabled={isDisabled}
@@ -43,8 +45,6 @@ const IconButton = ({
 const styles = StyleSheet.create({
   default_button: {
     padding: 12,
-    borderColor: 'transparent', // not sure if needed here
-    borderWidth: 1,
   },
 
   // * button shape types
@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.PRIMARY,
   },
   outlined: {
+    padding: 11, // * need this since "borderWidth: 1" takes up length as well
     borderColor: colors.SECONDARY,
     borderWidth: 1,
   },
@@ -73,8 +74,8 @@ const styles = StyleSheet.create({
   icon: {
     height: 24,
     width: 24,
-    borderColor: 'red',
-    borderWidth: 1,
+    tintColor: colors.SECONDARY,
+    // backgroundColor: colors.GRAY_LINE_1,
   },
 });
 

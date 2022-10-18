@@ -18,7 +18,7 @@ const FeatureItem = ({
   isSelected = false,
 }: // onPress
 FeatureItemProps) => {
-  console.log('⭐️  FeatureItem:', isSelected, title);
+  // console.log('⭐️  FeatureItem:', isSelected, title);
 
   return (
     <>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { fontColors, fontSizes, fontTypes } from '@constants';
 
@@ -20,6 +20,7 @@ interface TextProps {
 }
 
 const AppText = ({ type = 'body', children, numberOfLines, excludeFontPadding, style, ...props }: TextProps) => {
+  // console.log('⭐️ Text:', children);
   return (
     <Text
       numberOfLines={numberOfLines}
@@ -87,4 +88,4 @@ const styles = StyleSheet.create({
   // },
 });
 
-export default AppText;
+export default memo(AppText);
