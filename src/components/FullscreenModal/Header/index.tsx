@@ -1,0 +1,163 @@
+import React, { memo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Button from '../../Button';
+import IconButton from '../../IconButton';
+import Text from '../../Text';
+import { colors, defaultStyles, fontColors, isIos, STATUS_BAR_HEIGHT } from '@constants';
+
+// todo (android): fix top bar wrapper paddingTop
+
+interface HeaderProps {
+  title: string;
+  leftText?: string;
+  leftButtonText?: string;
+  leftButtonIcon?: string;
+  rightText?: string;
+  rightButtonText?: string;
+  rightButtonIcon?: string;
+  hasMarginTop?: boolean;
+  onPressLeftButton?: any;
+  onPressRightButton: any;
+}
+
+const Header = ({
+  title,
+  leftText,
+  leftButtonText,
+  leftButtonIcon,
+  rightText,
+  rightButtonText,
+  rightButtonIcon,
+  hasMarginTop = true,
+  onPressLeftButton,
+  onPressRightButton,
+}: HeaderProps) => {
+  return (
+    <View
+      style={[
+        styles.header_wrapper,
+        isIos && hasMarginTop
+          ? styles.header_ios_with_margin_top
+          : hasMarginTop
+          ? styles.header_android_with_margin_top
+          : styles.header_without_margin_top,
+      ]}
+    >
+      {leftButtonText && (
+        <Button
+          title={leftButtonText}
+          buttonType={'text'}
+          onPress={onPressLeftButton}
+          buttonStyle={styles.button_left}
+        />
+      )}
+      {leftButtonIcon && (
+        <IconButton
+          icon={leftButtonIcon}
+          buttonType={'text'}
+          onPress={onPressLeftButton}
+          buttonStyle={styles.icon_button_left}
+        />
+      )}
+      {leftText && <Text style={styles.side_text}>{leftText}</Text>}
+
+      <Text
+        type={'heading_small'}
+        numberOfLines={1}
+        style={[styles.title, !(leftButtonText || leftButtonIcon || leftText) && styles.text_with_left_margin]}
+      >
+        {title}
+      </Text>
+
+      {rightButtonText && (
+        <Button
+          title={rightButtonText}
+          buttonType={'text'}
+          onPress={onPressRightButton}
+          buttonStyle={styles.button_right}
+        />
+      )}
+      {rightButtonIcon && (
+        <IconButton
+          icon={rightButtonIcon}
+          buttonType={'text'}
+          onPress={onPressRightButton}
+          buttonStyle={styles.icon_button_right}
+        />
+      )}
+      {rightText && <Text style={styles.side_text}>{rightText}</Text>}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  header_wrapper: {
+    flexDirection: 'row',
+    // justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+    backgroundColor: colors.PRIMARY,
+    ...defaultStyles.shadow_dark,
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+  header_ios_with_margin_top: {
+    marginTop: STATUS_BAR_HEIGHT,
+    borderTopRightRadius: 10,
+    borderTopLeftRadius: 10,
+  },
+  header_android_with_margin_top: {
+    marginTop: STATUS_BAR_HEIGHT,
+    borderTopRightRadius: 16,
+    borderTopLeftRadius: 16,
+    borderTopWidth: 1,
+    borderRightWidth: 1,
+    borderLeftWidth: 1,
+    borderColor: colors.GRAY_LINE_1,
+  },
+  header_without_margin_top: {
+    paddingTop: STATUS_BAR_HEIGHT + 8,
+  },
+  button_left: {
+    maxWidth: 100,
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+  button_right: {
+    maxWidth: 100,
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+  icon_button_left: {
+    marginHorizontal: 8,
+    padding: 8,
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  icon_button_right: {
+    marginHorizontal: 8,
+    padding: 8,
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  side_text: {
+    marginHorizontal: 16,
+    color: fontColors.SECONDARY,
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  title: {
+    flex: 1,
+    fontWeight: '800',
+    color: fontColors.SECONDARY,
+    // textAlign: 'center',
+    // borderColor: 'green',
+    // borderWidth: 1,
+  },
+  text_with_left_margin: {
+    marginLeft: 16,
+  },
+});
+
+export default memo(Header);
+// export default Header;
