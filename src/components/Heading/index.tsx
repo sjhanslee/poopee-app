@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet } from 'react-native';
 import Text from '../Text';
 
 interface HeadingProps {
   title: string;
+  textType?: 'heading_small' | 'heading';
+  style?: any;
 }
 
-const Heading = ({ title }: HeadingProps) => {
+const Heading = ({ title, textType = 'heading', style }: HeadingProps) => {
   return (
-    <Text type={'heading'} style={styles.wrapper}>
+    <Text type={textType} style={[styles.wrapper, style]}>
       {title}
     </Text>
   );
@@ -16,9 +18,10 @@ const Heading = ({ title }: HeadingProps) => {
 
 const styles = StyleSheet.create({
   wrapper: {
+    flex: 1,
     paddingVertical: 24,
     paddingHorizontal: 16,
   },
 });
 
-export default Heading;
+export default memo(Heading);
