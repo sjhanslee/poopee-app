@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../Text';
-import { colors, defaultStyles, icons } from '@constants';
+import { colors, defaultStyles, fontColors, icons } from '@constants';
+import ButtonContent from './ButtonContent';
+
+// todo: find out why memo doesn't seem to work here (e.g. on MapScreen -> when pressing 'Add a new place')
+// todo: delete ButtonContent file if overkill just to prevent re-rendering (어차피 리렌더링 됨 ㅋ)
+
 interface ButtonProps {
   title: string;
   iconLeft?: string;
@@ -34,6 +39,8 @@ const AppButton = ({
   buttonStyle,
   textStyle,
 }: ButtonProps) => {
+  // console.log('⭐️ Button:', title);
+
   return (
     <Pressable
       disabled={isDisabled}
@@ -41,25 +48,47 @@ const AppButton = ({
       onPressOut={onPressOut}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={[styles.default_button, styles[`button_${buttonShapeType}`], styles[buttonType], buttonStyle]}
+      style={[
+        styles.default_button,
+        styles[`button_${buttonShapeType}`],
+        styles[buttonType],
+        isDisabled && { backgroundColor: colors.GRAY_LINE_1 }, // todo: need more code for various types of buttons
+        buttonStyle,
+      ]}
     >
-      {iconLeft && <Image source={icons[iconLeft]} style={styles.icon_left} />}
-      {/* {iconLeft && <View style={styles.icon_left} />} */}
-      <Text
-        type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
-        numberOfLines={1}
-        excludeFontPadding // for some reason this solves the problem of android text being below center
-        style={[styles.title, textStyle]}
-      >
-        {title}
-      </Text>
-      {iconRight && <Image source={icons[iconRight]} style={styles.icon_right} />}
-      {/* {iconRight && <View style={styles.icon_right} />} */}
+      <ButtonContent
+        title={title}
+        iconLeft={iconLeft}
+        iconRight={iconRight}
+        buttonShapeType={buttonShapeType}
+        textStyle={[isDisabled && { color: fontColors.LIGHT_GRAY }, textStyle]}
+      />
     </Pressable>
   );
+  // return (
+  //   <Pressable
+  //     disabled={isDisabled}
+  //     onPressIn={onPressIn}
+  //     onPressOut={onPressOut}
+  //     onPress={onPress}
+  //     onLongPress={onLongPress}
+  //     style={[styles.default_button, styles[`button_${buttonShapeType}`], styles[buttonType], buttonStyle]}
+  //   >
+  //     {iconLeft && <Image source={icons[iconLeft]} style={styles.icon_left} />}
+  //     {/* {iconLeft && <View style={styles.icon_left} />} */}
+  //     <Text
+  //       type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
+  //       numberOfLines={1}
+  //       excludeFontPadding // for some reason this solves the problem of android text being below center
+  //       style={[styles.title, textStyle]}
+  //     >
+  //       {title}
+  //     </Text>
+  //     {iconRight && <Image source={icons[iconRight]} style={styles.icon_right} />}
+  //     {/* {iconRight && <View style={styles.icon_right} />} */}
+  //   </Pressable>
+  // );
 };
-
-export default AppButton;
 
 const styles = StyleSheet.create({
   default_button: {
@@ -102,22 +131,25 @@ const styles = StyleSheet.create({
     ...defaultStyles.shadow_light,
   },
 
-  // todo: delete 'title' style
-  title: {
-    // includeFontPadding: false, // for some reason this solves the problem of android text being below center
-    // borderColor: 'green',
-    // borderWidth: 1,
-  },
-  icon_left: {
-    height: 24,
-    width: 24,
-    marginRight: 8,
-    backgroundColor: colors.GRAY_LINE_1,
-  },
-  icon_right: {
-    height: 24,
-    width: 24,
-    marginLeft: 8,
-    backgroundColor: colors.GRAY_LINE_1,
-  },
+  // // todo: delete 'title' style
+  // title: {
+  //   // includeFontPadding: false, // for some reason this solves the problem of android text being below center
+  //   // borderColor: 'green',
+  //   // borderWidth: 1,
+  // },
+  // icon_left: {
+  //   height: 24,
+  //   width: 24,
+  //   marginRight: 8,
+  //   backgroundColor: colors.GRAY_LINE_1,
+  // },
+  // icon_right: {
+  //   height: 24,
+  //   width: 24,
+  //   marginLeft: 8,
+  //   backgroundColor: colors.GRAY_LINE_1,
+  // },
 });
+
+// export default memo(AppButton);
+export default AppButton;
