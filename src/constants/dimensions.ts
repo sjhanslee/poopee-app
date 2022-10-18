@@ -4,7 +4,7 @@ import { getStatusBarHeight } from 'react-native-status-bar-height';
 
 export const isIos = Platform.OS === 'ios';
 
-export const STATUS_BAR_HEIGHT = isIos ? getStatusBarHeight(true) : StatusBar.currentHeight;
+export const STATUS_BAR_HEIGHT: number | undefined = isIos ? getStatusBarHeight(true) : StatusBar.currentHeight;
 
 export const DEVICE_BOTTOM_INSET = initialWindowMetrics?.insets.bottom; // includes android black bottom 3-buttons area
 
