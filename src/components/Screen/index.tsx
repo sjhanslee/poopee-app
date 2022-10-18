@@ -1,6 +1,15 @@
 import React from 'react';
-import { SafeAreaView, StyleSheet } from 'react-native';
-import { colors } from '@constants';
+import {
+  SafeAreaView,
+  StyleSheet,
+  // View
+} from 'react-native';
+// import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  // BOTTOM_INSET,
+  colors,
+  // STATUS_BAR_HEIGHT
+} from '@constants';
 
 interface ScreenProps {
   children: any;
@@ -10,6 +19,7 @@ interface ScreenProps {
 
 const Screen = ({ children, isContentCentered, style }: ScreenProps) => {
   return (
+    // <View style={[styles.screen_wrapper, isContentCentered && styles.centered_content, style]}>{children}</View>
     <SafeAreaView style={[styles.screen_wrapper, isContentCentered && styles.centered_content, style]}>
       {children}
     </SafeAreaView>
@@ -19,6 +29,8 @@ const Screen = ({ children, isContentCentered, style }: ScreenProps) => {
 const styles = StyleSheet.create({
   screen_wrapper: {
     flex: 1,
+    // paddingTop: STATUS_BAR_HEIGHT,
+    // paddingBottom: BOTTOM_INSET,
     backgroundColor: colors.BACKGROUND,
   },
   centered_content: {
