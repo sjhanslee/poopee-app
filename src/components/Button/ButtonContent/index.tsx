@@ -54,4 +54,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(ButtonContent);
+// export default memo(ButtonContent); // works but commenting out
+export default ButtonContent;

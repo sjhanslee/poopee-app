@@ -159,5 +159,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(Header);
-// export default Header;
+// export default memo(Header); // works but commenting out
+export default Header;

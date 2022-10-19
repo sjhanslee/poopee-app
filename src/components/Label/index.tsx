@@ -57,4 +57,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(Label);
+// export default memo(Label); // works but commenting out
+export default Label;

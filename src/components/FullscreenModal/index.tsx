@@ -70,4 +70,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(FullscreenModal);
+// export default memo(FullscreenModal); // works but commenting out
+export default FullscreenModal;

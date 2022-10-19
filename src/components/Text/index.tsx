@@ -88,4 +88,5 @@ const styles = StyleSheet.create({
   // },
 });
 
-export default memo(AppText);
+// export default memo(AppText); // works but commenting out
+export default AppText;

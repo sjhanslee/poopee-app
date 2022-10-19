@@ -24,4 +24,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(Heading);
+// export default memo(Heading); // works but commenting out
+export default Heading;

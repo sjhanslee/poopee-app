@@ -23,12 +23,12 @@ const CategoryItem = ({
   isSelected,
 }: //  onPress
 CategoryItemProps) => {
-  console.log('⭐️  CategoryItem:', isSelected, title);
+  // console.log('⭐️  CategoryItem:', isSelected, title);
 
-  useEffect(() => {
-    console.log('CategoryItem: mount');
-    return () => console.log('CategoryItem: unmount');
-  }, []);
+  // useEffect(() => {
+  //   console.log('CategoryItem: mount');
+  //   return () => console.log('CategoryItem: unmount');
+  // }, []);
 
   return (
     <>
@@ -85,4 +85,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(CategoryItem);
+// export default memo(CategoryItem); // works but commenting out
+export default CategoryItem;

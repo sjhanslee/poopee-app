@@ -26,8 +26,6 @@ function TabBarItem({ isFocused, focusedIcon, unfocusedIcon, label, options, onP
   );
 }
 
-export default memo(TabBarItem);
-
 const styles = StyleSheet.create({
   pressable_wrapper: {
     justifyContent: 'center',
@@ -40,3 +38,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 });
+
+// export default memo(TabBarItem); // works but commenting out
+export default TabBarItem;

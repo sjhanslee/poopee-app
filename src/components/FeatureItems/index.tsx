@@ -100,5 +100,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(FeatureItems);
-// export default FeatureItems;
+// export default memo(FeatureItems); // works but commenting out
+export default FeatureItems;
