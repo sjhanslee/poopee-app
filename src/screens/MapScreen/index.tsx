@@ -1,36 +1,23 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { Button, IconButton, Screen } from '@components';
+import { StyleSheet } from 'react-native';
+import { Button, IconButton, Screen, Text } from '@components';
 import FormModal from './FormModal';
 import routes from '@routes';
 
+// todo: change all 'is___Visible' states to 'show___'
+
 const MapScreen = ({ navigation }) => {
-  const [isFormModalVisible, setIsFormModalVisible] = useState(false);
+  const [showFormModal, setShowFormModal] = useState(false);
 
   const toggleFormModalVisibility = () => {
-    setIsFormModalVisible((prevState) => !prevState);
+    setShowFormModal((prevState) => !prevState);
   };
 
   return (
     <Screen isContentCentered style={styles.screen_wrapper}>
       <Text>MapScreen</Text>
-      {/* <IconButton icon={'add'} buttonShapeType={'rounded'} buttonType={'contained'} />
-      <IconButton icon={'add'} buttonShapeType={'rounded'} buttonType={'outlined'} />
-      <IconButton icon={'add'} buttonShapeType={'rounded'} buttonType={'text'} />
-      <IconButton icon={'add'} buttonShapeType={'rounded_corners'} buttonType={'contained'} />
-      <IconButton icon={'add'} buttonShapeType={'rounded_corners'} buttonType={'outlined'} />
-      <IconButton icon={'add'} buttonShapeType={'rounded_corners'} buttonType={'text'} />
-      <IconButton icon={'add'} buttonShapeType={'rectangle'} buttonType={'contained'} />
-      <IconButton icon={'add'} buttonShapeType={'rectangle'} buttonType={'outlined'} />
-      <IconButton icon={'add'} buttonShapeType={'rectangle'} buttonType={'text'} /> */}
-      <Button
-        title={'Add a new place'}
-        iconLeft={'add'}
-        onPress={toggleFormModalVisibility}
-        buttonStyle={{ marginTop: 32 }}
-        //textStyle
-      />
-      {isFormModalVisible && <FormModal isVisible={isFormModalVisible} hideModal={toggleFormModalVisibility} />}
+      <IconButton icon={'add'} onPress={toggleFormModalVisibility} buttonStyle={{ marginTop: 32 }} />
+      {showFormModal && <FormModal isVisible={showFormModal} onClose={toggleFormModalVisibility} />}
     </Screen>
   );
 };

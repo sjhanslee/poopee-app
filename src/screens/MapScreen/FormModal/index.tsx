@@ -1,70 +1,214 @@
 import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { FullscreenModal, Text, TwoButtons } from '@components';
 import PlaceInfo from './PlaceInfo';
 import RestroomLocationInfo from './RestroomLocationInfo';
+import PhotosAndVideos from './PhotosAndVideos.tsx';
+import { OptionalTextFieldHandle } from 'src/components/OptionalTextField'; // todo: fix route
+import { MultipleFloorsQuestionHandle } from './PlaceInfo/MultipleFloorsQuestion';
+import { AdditionalChecklistModalHandle } from './PlaceInfo/AdditionalChecklistModal';
+import { CostStatusItemsHandle } from './PlaceInfo/CostStatusItems';
 import { colors, DEVICE_WIDTH } from '@constants';
-import { TextFieldHandle } from 'src/components/TextField';
 
 /*
-  todo: currently placeFacilities, placeAmenities, and placeAccessibilityFeatures are arrays of numbers (id's) -> probs should change to strings in snakecase like 'drinking_fountain'
   todo: ask Josh how to store 'problems' -> in array or object form? (need updatedDate)
   todo: remove 'hasMultipleFloors', 'floorsDescription', 'costStatus', etc. from state (stuff we don't need to keep track of until submission)
+  todo (stretch): remove ScrollView and find a way to animate transition from one screen (unmount) to another (mount)
+  todo: find out difference type and interface in TypeScript
+  todo (android): TwoButtons shows when keyboard is up -> fix this
+  todo: add logic seeing if any info changed before pressing 'back' or 'next'
+
 */
 
-const TOTAL_NUMBER_OF_STEPS = 3;
-const FORM_HEADER_TITLES = ['Place Info', 'Restroom Location Info'];
+const FORM_HEADER_TITLES = ['Place Info', 'Restroom Location Info', 'Photos & Videos'];
 
 interface FormModalProps {
   isVisible: boolean;
-  hideModal: any;
+  onClose: any; // ! naming?
 }
 
-const FormModal = ({ isVisible, hideModal }: FormModalProps) => {
-  // console.log('⭐️FormModal:');
-  const [currentStep, setCurrentStep] = useState(0);
+const FormModal = ({ isVisible, onClose }: FormModalProps) => {
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [placeInfo, setPlaceInfo] = useState({
-    // name: '', // * replaced with placeNameRef.current?.value
+    coordinatesInfo: {
+      latitude: 0.0,
+      longitude: 0.0,
+    },
+    name: '',
+    generalCategory: '',
+    specificCategory: '',
     categoryId: 0,
-    hasMultipleFloors: false,
-    // floorsDescription: '', // ! change to floorListDescription?  // * replaced with floorsDescriptionRef.current?.value
-    costStatus: null, // * 'free' | 'paid' | null
+    hasMultipleFloors: false, // * replaced with placeHasMultipleFloorsRef
+    floorsDescription: '', // ! change to floorListDescription?  // * replaced with placeFloorsDescriptionRef
+    costStatus: null, // * 'free' | 'paid' | null, replaced with placeCostStatusRef
     items: [],
     facilities: [],
     amenities: [],
     accessibilityFeatures: [],
+    featuresInfo: {
+      facilities: [],
+      amenities: [],
+      accessibilityFeatures: [],
+    },
   });
   const [restroomLocations, setRestroomLocations] = useState([
     {
+      id: 1,
       floorDescription: '', // ! change to floor?
       locationDescription: '', // * userDescription
-      // direction: '',
-      // nearby: '',
+      nearbyPlace: '',
       restroomFacilities: [], // * for details, see RestroomLocationInfo.tsx -> onPressFacilityItem => selecting a facility
     },
+    // {
+    //   id: 2,
+    //   floorDescription: '2F', // ! change to floor?
+    //   locationDescription: 'near Wertheim Study', // * userDescription
+    //   nearbyPlace: 'Wertheim Study',
+    //   restroomFacilities: [], // * for details, see RestroomLocationInfo.tsx -> onPressFacilityItem => selecting a facility
+    // },
   ]);
-  const placeNameRef = useRef<TextFieldHandle>(null);
-  const placeCategoryIdRef = useRef(null);
-  const floorsDescriptionRef = useRef<TextFieldHandle>(null);
-  const restroomLocationFloorRef = useRef<TextFieldHandle>(null); // todo: find better variable name
-  const restroomLocationDescriptionRef = useRef<TextFieldHandle>(null);
+  const [showPlaceNameErrorMessage, setShowPlaceNameErrorMessage] = useState(false);
+  const [showPlaceCategoryErrorMessage, setShowPlaceCategoryErrorMessage] = useState(false);
+  const [showRestroomLocationFloorDescriptionErrorMessage, setShowRestroomLocationFloorDescriptionErrorMessage] =
+    useState(false);
 
-  console.log('1️⃣placeNameRef:', placeNameRef.current?.getValue());
-  console.log('2️⃣floorsDescriptionRef:', floorsDescriptionRef.current?.getValue());
+  const placeHasMultipleFloorsRef = useRef<MultipleFloorsQuestionHandle>(null);
+  const placeFloorsDescriptionRef = useRef<OptionalTextFieldHandle>(null);
+  const placeCostStatusRef = useRef<CostStatusItemsHandle>(null);
+  const placeFeaturesInfoRef = useRef<AdditionalChecklistModalHandle>(null);
+  const restroomLocationDescriptionRef = useRef<OptionalTextFieldHandle>(null);
+  // const firstRestroomLocationFacilitiesRef = useRef(null);
+  // const currentStepIndexRef = useRef(0)
 
-  console.log('3️⃣ placeInfo:', JSON.stringify(placeInfo, null, 2));
-  // console.log('😍😍😍 restroomLocations:', JSON.stringify(restroomLocations, null, 2));
+  console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
+  // console.log(
+  //   '⭐️FormModal currentStepIndex:',
+  //   currentStepIndex,
+  //   'restroomLocations:',
+  //   JSON.stringify(restroomLocations, null, 2),
+  // );
+
+  const updatePlaceInfo = (name: string, value: any) => {
+    setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, [name]: value }));
+  };
+
+  const updateRestroomLocationInfo = (locationIndex: number, name: string, value: any) => {
+    setRestroomLocations((prevRestroomLocations) => {
+      const updatedRestroomLocations = prevRestroomLocations.map((location, index) => {
+        if (locationIndex === index) {
+          return { ...location, [name]: value };
+        }
+        return location;
+      });
+      return updatedRestroomLocations;
+    });
+  };
+
+  const isButtonDisabled = () => {
+    switch (currentStepIndex) {
+      case 0:
+        return !(placeInfo.name && placeInfo.generalCategory);
+      case 1:
+        return restroomLocations.some((location) => location.floorDescription.length === 0);
+      case 2:
+        return;
+      default: // do nothing
+        break;
+    }
+  };
+
+  const updateFormInfo = () => {
+    switch (currentStepIndex) {
+      case 0: // * PlaceInfo
+        const isPlaceMultipleFloorsStateChanged =
+          placeInfo.hasMultipleFloors !== placeHasMultipleFloorsRef.current?.value; // ! naming
+        const isPlaceFloorsDescriptionChanged =
+          placeFloorsDescriptionRef.current?.value !== undefined &&
+          placeInfo.floorsDescription !== placeFloorsDescriptionRef.current?.value; // ! naming
+        const isPlaceCostStatusChanged = placeInfo.costStatus !== placeCostStatusRef.current?.value; // ! naming
+
+        const hasUpdatedInfo =
+          isPlaceMultipleFloorsStateChanged || isPlaceFloorsDescriptionChanged || isPlaceCostStatusChanged;
+        console.log('🔥🔥hasUpdatedInfo:', hasUpdatedInfo);
+
+        if (hasUpdatedInfo) {
+          // ! not sure if better to add switch statement
+          updatePlaceInfo('hasMultipleFloors', placeHasMultipleFloorsRef.current?.value);
+          const updatedFloorsDescription = placeFloorsDescriptionRef.current?.value
+            ? placeFloorsDescriptionRef.current?.value
+            : '';
+          updatePlaceInfo('floorsDescription', updatedFloorsDescription);
+          updatePlaceInfo('costStatus', placeCostStatusRef.current?.value);
+        }
+        break;
+      case 1: // * RestroomLocationInfo
+        console.log('1');
+        break;
+      default: // do nothing
+        break;
+    }
+  };
+
+  const onPressLeftButton = () => {
+    console.log('👈 onBack placeHasMultipleFloorsRef:', placeHasMultipleFloorsRef.current?.value);
+    console.log('👈 onBack placeFloorsDescriptionRef:', placeFloorsDescriptionRef.current?.value);
+    console.log('👈 onBack placeCostStatusRef:', placeCostStatusRef.current?.value);
+    console.log('onPressLeftButton GO BACK');
+    setCurrentStepIndex((prevStep) => prevStep - 1);
+  };
+
+  const onPressRightButton = () => {
+    console.log('👉 onNext placeHasMultipleFloorsRef:', placeHasMultipleFloorsRef.current?.value);
+    console.log('👉 onNext placeFloorsDescriptionRef:', placeFloorsDescriptionRef.current?.value);
+    console.log('👉 onNext placeCostStatusRef:', placeCostStatusRef.current?.value);
+    console.log('👉 onNext restroomLocationDescriptionRef:', restroomLocationDescriptionRef.current?.value);
+
+    if (isButtonDisabled()) {
+      switch (currentStepIndex) {
+        case 0:
+          if (!placeInfo.name) {
+            setShowPlaceNameErrorMessage(true);
+          }
+          if (!placeInfo.generalCategory) {
+            setShowPlaceCategoryErrorMessage(true);
+          }
+          return;
+        case 1:
+          return;
+        default: // do nothing
+          return;
+      }
+    }
+
+    updateFormInfo();
+
+    // * proceed to next step
+    if (currentStepIndex < FORM_HEADER_TITLES.length - 1) {
+      console.log('👉👉👉 onPressRightButton NEXT SCREEN 👉👉👉');
+      setCurrentStepIndex((prevStep) => prevStep + 1);
+    }
+    // * submit form
+    else {
+      // const formData = {};
+      // console.log('🎉🎉🎉SUBMIT🎉🎉🎉', JSON.stringify(formData, null, 2));
+    }
+  };
 
   const renderCurrentStepScreen = () => {
-    switch (currentStep) {
+    switch (currentStepIndex) {
       case 0:
         return (
           <PlaceInfo
             placeInfo={placeInfo}
-            setPlaceInfo={setPlaceInfo}
-            placeNameRef={placeNameRef}
-            placeCategoryIdRef={placeCategoryIdRef}
-            floorsDescriptionRef={floorsDescriptionRef}
+            updatePlaceInfo={updatePlaceInfo}
+            showPlaceNameErrorMessage={showPlaceNameErrorMessage}
+            setShowPlaceNameErrorMessage={setShowPlaceNameErrorMessage}
+            showPlaceCategoryErrorMessage={showPlaceCategoryErrorMessage}
+            setShowPlaceCategoryErrorMessage={setShowPlaceCategoryErrorMessage}
+            placeHasMultipleFloorsRef={placeHasMultipleFloorsRef}
+            placeFloorsDescriptionRef={placeFloorsDescriptionRef}
+            placeCostStatusRef={placeCostStatusRef}
+            placeFeaturesInfoRef={placeFeaturesInfoRef}
           />
         );
       case 1:
@@ -72,56 +216,40 @@ const FormModal = ({ isVisible, hideModal }: FormModalProps) => {
           <RestroomLocationInfo
             restroomLocations={restroomLocations}
             setRestroomLocations={setRestroomLocations}
-            restroomLocationFloorRef={restroomLocationFloorRef}
-            restroomLocationDescriptionRef={restroomLocationDescriptionRef}
+            updateRestroomLocationInfo={updateRestroomLocationInfo}
+            // placeHasMultipleFloors={placeInfo.hasMultipleFloors}
+            placeHasMultipleFloors={true} // ! TEMP -> delete after working on RestroomLocationInfo
+            restroomLocationDescriptionRef={restroomLocationDescriptionRef} // ! get rid of ref?
           />
         );
+      case 2:
+        return <PhotosAndVideos />;
       default: // do nothing
         // break;
         return <Text>THIS SHOULDNT SHOW</Text>;
     }
   };
 
-  const onPressLeftButton = () => {
-    if (currentStep > 0) {
-      console.log('onPressLeftButton GO BACK');
-      setCurrentStep((prevStep) => prevStep - 1);
-    } else {
-      console.log('onPressLeftButton CANT GO BACK');
-    }
-  };
-
-  const onPressRightButton = () => {
-    console.log('✅ onNext placeNameRef:', placeNameRef.current?.value);
-    console.log('✅ onNext floorsDescriptionRef:', floorsDescriptionRef.current?.value);
-    console.log('✅ onNext restroomLocationFloorRef:', restroomLocationFloorRef.current?.value);
-    console.log('✅ onNext restroomLocationDescriptionRef:', restroomLocationDescriptionRef.current?.value);
-    if (currentStep < 2) {
-      console.log('onPressRightButton NEXT SCREEN');
-      setCurrentStep((prevStep) => prevStep + 1);
-    } else {
-      console.log('onPressRightButton SUBMIT');
-    }
-  };
-
   return (
     <FullscreenModal
-      topBarTitle={FORM_HEADER_TITLES[currentStep]}
+      topBarTitle={FORM_HEADER_TITLES[currentStepIndex]}
+      rightHeaderButtonIcon={'clear'}
       isVisible={isVisible}
-      hasMarginTop={false}
-      hideModal={hideModal}
+      onPressRightHeaderButton={onClose}
     >
       <View style={styles.progress_bar_wrapper}>
-        <View style={[styles.progress_bar, { width: ((currentStep + 1) / TOTAL_NUMBER_OF_STEPS) * DEVICE_WIDTH }]} />
+        <View
+          style={[styles.progress_bar, { width: ((currentStepIndex + 1) / FORM_HEADER_TITLES.length) * DEVICE_WIDTH }]}
+        />
       </View>
-      {/* <Text>FullscreenModal</Text> */}
-      <ScrollView horizontal scrollEnabled={false} style={styles.horizontal_scroll_view_wrapper}>
-        {/* <Text>FormModal horizontal scroll view </Text> */}
-        {renderCurrentStepScreen()}
-      </ScrollView>
+
+      {renderCurrentStepScreen()}
+
       <TwoButtons
         titleLeftButton={'Back'}
-        titleRightButton={'Next'}
+        titleRightButton={currentStepIndex === FORM_HEADER_TITLES.length - 1 ? 'Submit' : 'Next'}
+        isLeftButtonHidden={currentStepIndex === 0}
+        isRightButtonDisabled={isButtonDisabled()}
         onPressLeftButton={onPressLeftButton}
         onPressRightButton={onPressRightButton}
       />
@@ -136,7 +264,7 @@ const styles = StyleSheet.create({
   },
   progress_bar: {
     height: 4,
-    backgroundColor: colors.SECONDARY,
+    backgroundColor: colors.BLUE,
   },
   horizontal_scroll_view_wrapper: {
     // borderColor: 'orange',
