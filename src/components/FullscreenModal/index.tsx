@@ -28,7 +28,7 @@ const FullscreenModal = ({
   rightHeaderButtonIcon,
   rightHeaderText,
   isVisible,
-  hasMarginTop = true,
+  hasMarginTop = false,
   children,
   onPressLeftHeaderButton,
   onPressRightHeaderButton,

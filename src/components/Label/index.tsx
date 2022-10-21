@@ -7,26 +7,26 @@ import { fontColors } from '@constants';
 
 interface LabelProps {
   title: string;
-  textType?: 'label' | 'label_red' | 'label_large' | 'label_large_red'; // ! not sure if good practice
+  textType?: 'label' | 'label_large'; // ! not sure if good practice
   isRequiredField?: boolean;
+  isRedText?: boolean;
   marginTop?: number;
-  marginBottom?: number;
   marginHorizontal?: number;
   numberOfLines?: number;
+  wrapperStyle?: any;
 }
 
 const Label = ({
   title,
-  textType = 'label', // 'label', 'label_red' (fontSize: 16) / 'label_large', 'label_large_red' (fontSize: 24)
+  textType = 'label', // 'label' (fontSize: 16) / 'label_large' (fontSize: 24)
   isRequiredField = false,
-  marginTop = 0, // 0, 40 // ! not sure if good practice to have margin props
-  marginBottom = 24, // 0, 12, 24 // ! not sure if good practice to have margin props
-  marginHorizontal = 16, // 0, 16
-  numberOfLines = 1,
+  isRedText = false,
+  numberOfLines = 2,
+  wrapperStyle,
 }: LabelProps) => {
   return (
-    <View style={[styles.label_wrapper, { marginTop, marginBottom, marginHorizontal }]}>
-      <Text type={textType} numberOfLines={numberOfLines} style={styles.label}>
+    <View style={[styles.label_wrapper, wrapperStyle]}>
+      <Text type={textType} numberOfLines={numberOfLines} style={[styles.label, isRedText && styles.label_red]}>
         {title}
       </Text>
       {isRequiredField && (
@@ -42,8 +42,8 @@ const styles = StyleSheet.create({
   label_wrapper: {
     flex: 1,
     flexDirection: 'row',
-    // borderColor: 'purple',
-    // borderWidth: 5,
+    // borderColor: 'red',
+    // borderWidth: 10,
   },
   label: {
     // borderColor: 'green',
@@ -54,6 +54,9 @@ const styles = StyleSheet.create({
     color: fontColors.RED,
     // borderColor: 'blue',
     // borderWidth: 1,
+  },
+  label_red: {
+    color: fontColors.RED,
   },
 });
 

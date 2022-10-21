@@ -28,7 +28,7 @@ const Header = ({
   rightText,
   rightButtonText,
   rightButtonIcon,
-  hasMarginTop = true,
+  hasMarginTop = false,
   onPressLeftButton,
   onPressRightButton,
 }: HeaderProps) => {
