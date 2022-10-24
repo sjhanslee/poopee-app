@@ -3,6 +3,7 @@ import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { getStatusBarHeight } from 'react-native-status-bar-height';
 
 export const isIos = Platform.OS === 'ios';
+export const isAndroid = Platform.OS === 'android';
 
 export const STATUS_BAR_HEIGHT: number | undefined = isIos ? getStatusBarHeight(true) : StatusBar.currentHeight;
 

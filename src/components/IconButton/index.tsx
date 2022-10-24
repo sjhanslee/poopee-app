@@ -34,7 +34,13 @@ const IconButton = ({
       onPressOut={onPressOut}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={[styles.default_button, styles[`button_${buttonShapeType}`], styles[buttonType], buttonStyle]}
+      style={[
+        styles.default_button,
+        styles[`button_${buttonShapeType}`],
+        styles[buttonType],
+        isDisabled && { opacity: 0.3 }, // todo: need more code for various types of buttons
+        buttonStyle,
+      ]}
     >
       <Image source={icons[icon]} style={styles.icon} />
       {/* <View style={styles.icon} /> */}

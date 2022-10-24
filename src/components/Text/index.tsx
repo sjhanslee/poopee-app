@@ -3,16 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 import { fontColors, fontSizes, fontTypes } from '@constants';
 
 interface TextProps {
-  type?:
-    | 'heading_small'
-    | 'heading'
-    | 'label'
-    | 'label_red'
-    | 'label_large'
-    | 'label_large_red'
-    | 'body'
-    | 'button'
-    | 'button_large';
+  type?: 'heading_small' | 'heading' | 'label' | 'label_large' | 'body' | 'button' | 'button_large';
   children: any;
   numberOfLines?: number;
   excludeFontPadding?: boolean;
@@ -53,17 +44,7 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.label,
     fontWeight: '800',
   },
-  label_red: {
-    color: fontColors.RED,
-    fontSize: fontSizes.label,
-    fontWeight: '800',
-  },
   label_large: {
-    fontSize: fontSizes.label_large,
-    fontWeight: '800',
-  },
-  label_large_red: {
-    color: fontColors.RED,
     fontSize: fontSizes.label_large,
     fontWeight: '800',
   },
