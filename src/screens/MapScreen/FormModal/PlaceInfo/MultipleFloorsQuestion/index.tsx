@@ -11,14 +11,14 @@ export type MultipleFloorsQuestionHandle = {
 };
 
 type MultipleFloorsQuestionProps = {
-  placeFloorsDescriptionRef: any;
+  floorsDescriptionRef: any;
   currentMultipleFloorsState: boolean;
   currentFloorsDescription: string;
 };
 
 const MultipleFloorsQuestion = forwardRef(
   (
-    { placeFloorsDescriptionRef, currentMultipleFloorsState, currentFloorsDescription }: MultipleFloorsQuestionProps,
+    { floorsDescriptionRef, currentMultipleFloorsState, currentFloorsDescription }: MultipleFloorsQuestionProps,
     ref,
   ) => {
     // console.log('⭐️ MultipleFloorsQuestion:');
@@ -52,7 +52,7 @@ const MultipleFloorsQuestion = forwardRef(
         </View>
         {hasMultipleFloors && (
           <OptionalTextField
-            ref={placeFloorsDescriptionRef}
+            ref={floorsDescriptionRef}
             label={'Floors'}
             placeholder={'B3~1F, 1MF, 2~11F'}
             initialValue={currentFloorsDescription}

@@ -7,34 +7,30 @@ import CostStatusItems from './CostStatusItems';
 import AdditionalChecklistModal from './AdditionalChecklistModal';
 import { BOTTOM_INSET } from '@constants';
 
-/*
-  todo: decide whether to delete margin-related props from components (e.g. Labels) or to keep them
-*/
-
 interface PlaceInfoProps {
   placeInfo: any;
   updatePlaceInfo: any;
-  showPlaceNameErrorMessage: boolean;
-  setShowPlaceNameErrorMessage: any;
-  showPlaceCategoryErrorMessage: boolean;
-  setShowPlaceCategoryErrorMessage: any;
-  placeHasMultipleFloorsRef: any;
-  placeFloorsDescriptionRef: any;
-  placeCostStatusRef: any;
-  placeFeaturesInfoRef: any;
+  showNameErrorMessage: boolean;
+  setShowNameErrorMessage: any;
+  showCategoryErrorMessage: boolean;
+  setShowCategoryErrorMessage: any;
+  hasMultipleFloorsRef: any;
+  floorsDescriptionRef: any;
+  costStatusRef: any;
+  featuresInfoRef: any;
 }
 
 const PlaceInfo = ({
   placeInfo,
   updatePlaceInfo,
-  showPlaceNameErrorMessage,
-  setShowPlaceNameErrorMessage,
-  showPlaceCategoryErrorMessage,
-  setShowPlaceCategoryErrorMessage,
-  placeHasMultipleFloorsRef,
-  placeFloorsDescriptionRef,
-  placeCostStatusRef,
-  placeFeaturesInfoRef,
+  showNameErrorMessage,
+  setShowNameErrorMessage,
+  showCategoryErrorMessage,
+  setShowCategoryErrorMessage,
+  hasMultipleFloorsRef,
+  floorsDescriptionRef,
+  costStatusRef,
+  featuresInfoRef,
 }: PlaceInfoProps) => {
   console.log('🔥🔥🔥PlaceInfo:', placeInfo.facilities, placeInfo.amenities, placeInfo.accessibilityFeatures);
   const [isAdditionalChecklistModalVisible, setIsAdditionalChecklistModalVisible] = useState(false);
@@ -43,11 +39,11 @@ const PlaceInfo = ({
     setIsAdditionalChecklistModalVisible((prevState) => !prevState);
   };
 
-  const onBlurPlaceName = () => {
+  const onBlurNameField = () => {
     if (!placeInfo.name) {
-      setShowPlaceNameErrorMessage(true);
+      setShowNameErrorMessage(true);
     } else {
-      setShowPlaceNameErrorMessage(false);
+      setShowNameErrorMessage(false);
     }
   };
 
@@ -60,10 +56,10 @@ const PlaceInfo = ({
         label={'Place name'}
         placeholder={'New York Public Library - Bryant Park'}
         value={placeInfo.name}
-        showErrorMessage={showPlaceNameErrorMessage}
+        showErrorMessage={showNameErrorMessage}
         errorMessage={'Please enter a name for this place'}
         onChangeText={(text: string) => updatePlaceInfo('name', text)}
-        onBlur={onBlurPlaceName}
+        onBlur={onBlurNameField}
         // labelType={}
         // name={'name'}
         // onChangeText={updatePlaceInfo}
@@ -72,21 +68,21 @@ const PlaceInfo = ({
       <CategoryItems
         currentGeneralCategory={placeInfo.generalCategory}
         updatePlaceInfo={updatePlaceInfo}
-        showPlaceCategoryErrorMessage={showPlaceCategoryErrorMessage}
-        setShowPlaceCategoryErrorMessage={setShowPlaceCategoryErrorMessage}
+        showErrorMessage={showCategoryErrorMessage}
+        setShowErrorMessage={setShowCategoryErrorMessage}
       />
 
       <MultipleFloorsQuestion
-        ref={placeHasMultipleFloorsRef}
-        placeFloorsDescriptionRef={placeFloorsDescriptionRef}
+        ref={hasMultipleFloorsRef}
+        floorsDescriptionRef={floorsDescriptionRef}
         currentMultipleFloorsState={placeInfo.hasMultipleFloors}
         currentFloorsDescription={placeInfo.floorsDescription}
       />
 
-      <CostStatusItems ref={placeCostStatusRef} currentStatus={placeInfo.costStatus} />
+      <CostStatusItems ref={costStatusRef} currentStatus={placeInfo.costStatus} />
 
       {/* <FeatureItems
-        ref={placeCostStatusRef}
+        ref={costStatusRef}
         label={'Cost to use restroom'}
         canOnlySelectOne
         features={TEMP_PLACE_COST_STATUSES}
@@ -103,7 +99,7 @@ const PlaceInfo = ({
 
       {isAdditionalChecklistModalVisible && (
         <AdditionalChecklistModal
-          ref={placeFeaturesInfoRef}
+          ref={featuresInfoRef}
           currentFeaturesInfo={placeInfo.featuresInfo}
           isVisible={isAdditionalChecklistModalVisible}
           toggleVisibility={toggleAdditionalChecklistModalVisibility}

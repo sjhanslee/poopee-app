@@ -2,6 +2,8 @@ import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'rea
 import { ScrollView, StyleSheet } from 'react-native';
 import { Divider, FeatureItems, FullscreenModal, Heading, NewFeatureItems } from '@components';
 
+// todo: delete ref (seems like it's not being used anywhere)
+
 const TEMP_PLACE_FACILITIES = [
   { id: 1, name: 'elevator', imageUrl: '' },
   { id: 2, name: 'parking', imageUrl: '' },

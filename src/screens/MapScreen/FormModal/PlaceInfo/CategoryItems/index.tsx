@@ -19,15 +19,15 @@ const TEMP_PLACE_GENERAL_CATEGORIES = [
 interface CategoryItemsProps {
   currentGeneralCategory: string;
   updatePlaceInfo: any;
-  showPlaceCategoryErrorMessage: boolean;
-  setShowPlaceCategoryErrorMessage: any;
+  showErrorMessage: boolean;
+  setShowErrorMessage: any;
 }
 
 const CategoryItems = ({
   currentGeneralCategory,
   updatePlaceInfo,
-  showPlaceCategoryErrorMessage,
-  setShowPlaceCategoryErrorMessage,
+  showErrorMessage,
+  setShowErrorMessage,
 }: CategoryItemsProps) => {
   // console.log('⭐️⭐️⭐️ CategoryItems: ⭐️⭐️⭐️', currentGeneralCategory);
 
@@ -36,14 +36,14 @@ const CategoryItems = ({
     if (currentGeneralCategory !== name) {
       updatePlaceInfo('generalCategory', name);
       // * removing error message
-      if (showPlaceCategoryErrorMessage) {
-        setShowPlaceCategoryErrorMessage(false);
+      if (showErrorMessage) {
+        setShowErrorMessage(false);
       }
     }
     // ! deselecting a category -> delete section if going to prevent user from deselecting
     // else {
     //   updatePlaceInfo('generalCategory', 0);
-    //   setShowPlaceCategoryErrorMessage(true);
+    //   setShowErrorMessage(true);
     // }
   };
 
@@ -52,7 +52,7 @@ const CategoryItems = ({
       <Label
         title={'Place category'}
         isRequiredField
-        isRedText={showPlaceCategoryErrorMessage}
+        isRedText={showErrorMessage}
         wrapperStyle={styles.label_wrapper}
       />
       <ScrollView
@@ -75,9 +75,7 @@ const CategoryItems = ({
           );
         })}
       </ScrollView>
-      {showPlaceCategoryErrorMessage && (
-        <Text style={styles.error_message}>{'Please select a category for this place'}</Text>
-      )}
+      {showErrorMessage && <Text style={styles.error_message}>{'Please select a category for this place'}</Text>}
     </View>
   );
 };

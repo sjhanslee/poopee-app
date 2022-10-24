@@ -11,13 +11,11 @@ import { CostStatusItemsHandle } from './PlaceInfo/CostStatusItems';
 import { colors, DEVICE_WIDTH } from '@constants';
 
 /*
-  todo: ask Josh how to store 'problems' -> in array or object form? (need updatedDate)
-  todo: remove 'hasMultipleFloors', 'floorsDescription', 'costStatus', etc. from state (stuff we don't need to keep track of until submission)
+  todo: ask Josh how to store 'problems' -> in array or object form? (need updatedDate) -> ANSWER: array is better
   todo (stretch): remove ScrollView and find a way to animate transition from one screen (unmount) to another (mount)
   todo: find out difference type and interface in TypeScript
   todo (android): TwoButtons shows when keyboard is up -> fix this
   todo: add logic seeing if any info changed before pressing 'back' or 'next'
-
 */
 
 const FORM_HEADER_TITLES = ['Place Info', 'Restroom Location Info', 'Photos & Videos'];
@@ -53,7 +51,7 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   });
   const [restroomLocations, setRestroomLocations] = useState([
     {
-      id: 1,
+      id: Math.random().toString(), // todo: replace with uuid later
       floorDescription: '', // ! change to floor?
       locationDescription: '', // * userDescription
       nearbyPlace: '',
@@ -64,7 +62,7 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     //   floorDescription: '2F', // ! change to floor?
     //   locationDescription: 'near Wertheim Study', // * userDescription
     //   nearbyPlace: 'Wertheim Study',
-    //   restroomFacilities: [], // * for details, see RestroomLocationInfo.tsx -> onPressFacilityItem => selecting a facility
+    //   restroomFacilities: [], // * for details, see FacilityItems -> onPressItem => selecting a facility
     // },
   ]);
   const [showPlaceNameErrorMessage, setShowPlaceNameErrorMessage] = useState(false);
@@ -80,13 +78,26 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   // const firstRestroomLocationFacilitiesRef = useRef(null);
   // const currentStepIndexRef = useRef(0)
 
-  console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
+  // console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
   // console.log(
   //   '⭐️FormModal currentStepIndex:',
   //   currentStepIndex,
   //   'restroomLocations:',
   //   JSON.stringify(restroomLocations, null, 2),
   // );
+
+  const isButtonDisabled = () => {
+    switch (currentStepIndex) {
+      case 0:
+        return !(placeInfo.name && placeInfo.generalCategory);
+      case 1:
+        return restroomLocations.some((location) => location.floorDescription.length === 0);
+      case 2:
+        return;
+      default: // do nothing
+        break;
+    }
+  };
 
   const updatePlaceInfo = (name: string, value: any) => {
     setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, [name]: value }));
@@ -102,19 +113,6 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
       });
       return updatedRestroomLocations;
     });
-  };
-
-  const isButtonDisabled = () => {
-    switch (currentStepIndex) {
-      case 0:
-        return !(placeInfo.name && placeInfo.generalCategory);
-      case 1:
-        return restroomLocations.some((location) => location.floorDescription.length === 0);
-      case 2:
-        return;
-      default: // do nothing
-        break;
-    }
   };
 
   const updateFormInfo = () => {
@@ -201,14 +199,14 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
           <PlaceInfo
             placeInfo={placeInfo}
             updatePlaceInfo={updatePlaceInfo}
-            showPlaceNameErrorMessage={showPlaceNameErrorMessage}
-            setShowPlaceNameErrorMessage={setShowPlaceNameErrorMessage}
-            showPlaceCategoryErrorMessage={showPlaceCategoryErrorMessage}
-            setShowPlaceCategoryErrorMessage={setShowPlaceCategoryErrorMessage}
-            placeHasMultipleFloorsRef={placeHasMultipleFloorsRef}
-            placeFloorsDescriptionRef={placeFloorsDescriptionRef}
-            placeCostStatusRef={placeCostStatusRef}
-            placeFeaturesInfoRef={placeFeaturesInfoRef}
+            showNameErrorMessage={showPlaceNameErrorMessage}
+            setShowNameErrorMessage={setShowPlaceNameErrorMessage}
+            showCategoryErrorMessage={showPlaceCategoryErrorMessage}
+            setShowCategoryErrorMessage={setShowPlaceCategoryErrorMessage}
+            hasMultipleFloorsRef={placeHasMultipleFloorsRef}
+            floorsDescriptionRef={placeFloorsDescriptionRef}
+            costStatusRef={placeCostStatusRef}
+            featuresInfoRef={placeFeaturesInfoRef}
           />
         );
       case 1:
@@ -217,8 +215,10 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
             restroomLocations={restroomLocations}
             setRestroomLocations={setRestroomLocations}
             updateRestroomLocationInfo={updateRestroomLocationInfo}
-            // placeHasMultipleFloors={placeInfo.hasMultipleFloors}
-            placeHasMultipleFloors={true} // ! TEMP -> delete after working on RestroomLocationInfo
+            showFloorDescriptionErrorMessage={showRestroomLocationFloorDescriptionErrorMessage}
+            setShowFloorDescriptionErrorMessage={setShowRestroomLocationFloorDescriptionErrorMessage}
+            placeHasMultipleFloors={placeInfo.hasMultipleFloors}
+            // placeHasMultipleFloors={true} // ! TEMP -> delete after working on RestroomLocationInfo
             restroomLocationDescriptionRef={restroomLocationDescriptionRef} // ! get rid of ref?
           />
         );
