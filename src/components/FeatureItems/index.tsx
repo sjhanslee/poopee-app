@@ -13,23 +13,24 @@ type FeatureItemsProps = {
   label: string;
   canOnlySelectOne?: boolean;
   features: any[];
-  currentState: any;
-  hasMarginTop?: boolean; // ! not sure if good practice to have margin props
+  currentStatus?: string | null;
+  currentList?: string[]; // ! not sure if better to have one prop for current states (also need to know how to get rid of typescript warning)
+  // currentState: string[] | string | null;
 };
 
 const FeatureItems = forwardRef(
-  ({ label, canOnlySelectOne = false, features, currentState, hasMarginTop = false }: FeatureItemsProps, ref) => {
+  ({ label, canOnlySelectOne = false, features, currentStatus, currentList }: FeatureItemsProps, ref) => {
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
     // console.log('⭐️ FeatureItems:', label);
 
     useEffect(() => {
       if (canOnlySelectOne) {
         // * if 'null', return since we don't want an array like [null]
-        if (!currentState) return;
+        if (!currentStatus) return;
         // * else, wrap string in array
-        setSelectedFeatures([currentState]);
+        setSelectedFeatures([currentStatus]);
       } else {
-        setSelectedFeatures(currentState);
+        setSelectedFeatures(currentList); // todo: fix typescript warning
       }
     }, []);
 
@@ -59,7 +60,7 @@ const FeatureItems = forwardRef(
 
     return (
       <>
-        <Label title={label} marginTop={hasMarginTop ? 40 : 0} />
+        <Label title={label} wrapperStyle={styles.label_wrapper} />
         <View style={styles.feature_items_wrapper}>
           {features.map((feature) => {
             const { id, name } = feature;
@@ -81,6 +82,10 @@ const FeatureItems = forwardRef(
 );
 
 const styles = StyleSheet.create({
+  label_wrapper: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+  },
   feature_items_wrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
