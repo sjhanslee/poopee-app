@@ -6,23 +6,41 @@ import { colors } from '@constants';
 
 interface DividerProps {
   isTransparent?: boolean;
+  isVertical?: boolean;
   thicknessLevel?: 'thin' | 'medium' | 'thick';
   style?: any;
 }
 
-const Divider = ({ isTransparent = false, thicknessLevel = 'medium', style }: DividerProps) => {
-  return <View style={[styles[`divider_${thicknessLevel}`], !isTransparent && styles.gray_divider, style]} />;
+const Divider = ({ isTransparent = false, isVertical = false, thicknessLevel = 'medium', style }: DividerProps) => {
+  return (
+    <View
+      style={[
+        styles[`${isVertical ? 'vertical' : 'horizontal'}_divider_${thicknessLevel}`],
+        !isTransparent && styles.gray_divider,
+        style,
+      ]}
+    />
+  );
 };
 
 const styles = StyleSheet.create({
-  divider_thin: {
+  horizontal_divider_thin: {
     height: 4,
   },
-  divider_medium: {
+  horizontal_divider_medium: {
     height: 12,
   },
-  divider_thick: {
-    height: 20,
+  horizontal_divider_thick: {
+    height: 24,
+  },
+  vertical_divider_thin: {
+    width: 4,
+  },
+  vertical_divider_medium: {
+    width: 12,
+  },
+  vertical_divider_thick: {
+    width: 24,
   },
   gray_divider: {
     backgroundColor: colors.GRAY_LINE_1,

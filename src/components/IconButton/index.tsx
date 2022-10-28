@@ -11,6 +11,8 @@ interface IconButtonProps {
   onPressOut?: any;
   onPress?: any;
   onLongPress?: any;
+  iconSize?: number;
+  iconStyle?: any;
   buttonStyle?: any;
 }
 
@@ -23,6 +25,8 @@ const IconButton = ({
   onPressOut,
   onPress,
   onLongPress,
+  iconSize = 24, // ! delete iconSize if not needed
+  iconStyle,
   buttonStyle,
 }: IconButtonProps) => {
   // console.log('⭐️ IconButton:', icon);
@@ -42,7 +46,7 @@ const IconButton = ({
         buttonStyle,
       ]}
     >
-      <Image source={icons[icon]} style={styles.icon} />
+      <Image source={icons[icon]} style={[styles.icon, { height: iconSize, width: iconSize }, iconStyle]} />
       {/* <View style={styles.icon} /> */}
     </Pressable>
   );
@@ -78,8 +82,8 @@ const styles = StyleSheet.create({
   },
 
   icon: {
-    height: 24,
-    width: 24,
+    // height: 24,
+    // width: 24,
     tintColor: colors.SECONDARY,
     // backgroundColor: colors.GRAY_LINE_1,
   },

@@ -5,12 +5,13 @@ import Text from '../Text';
 interface HeadingProps {
   title: string;
   textType?: 'heading_small' | 'heading';
+  numberOfLines?: number;
   style?: any;
 }
 
-const Heading = ({ title, textType = 'heading', style }: HeadingProps) => {
+const Heading = ({ title, textType = 'heading', numberOfLines = 2, style }: HeadingProps) => {
   return (
-    <Text type={textType} style={[styles.wrapper, style]}>
+    <Text type={textType} numberOfLines={numberOfLines} style={[styles.wrapper, style]}>
       {title}
     </Text>
   );
