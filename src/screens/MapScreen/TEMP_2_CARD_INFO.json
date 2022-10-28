@@ -60,7 +60,7 @@
           { "caption": "Women's toilet stall", "url": "https://via.placeholder.com/600/92c952" }
         ]
       },
-      { "gender": "female", "type": "accessibility" },
+      { "gender": "female", "type": "accessible" },
       { "gender": "female", "type": "family" },
       {
         "gender": "male",
@@ -72,7 +72,7 @@
           { "caption": "Men's urinals", "url": "https://via.placeholder.com/600/92c952" }
         ]
       },
-      { "gender": "male", "type": "accessibility" },
+      { "gender": "male", "type": "accessible" },
       { "gender": "male", "type": "family" },
       {
         "gender": "unisex",
@@ -83,7 +83,7 @@
           { "caption": "Unisex toilet", "url": "https://via.placeholder.com/600/92c952" }
         ]
       },
-      { "gender": "unisex", "type": "accessibility" },
+      { "gender": "unisex", "type": "accessible" },
       { "gender": "unisex", "type": "family" }
     ],
     "hasPasscode": false,

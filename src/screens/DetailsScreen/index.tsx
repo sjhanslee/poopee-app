@@ -66,17 +66,17 @@ const TEMP_PLACE_DETAILS = {
       //   male: {
       //     standard: { numberOfStalls: { toilet: 3, urinal: 0 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
       //     family: { numberOfStalls: { toilet: 1, urinal: 0 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
-      //     accessibility: { numberOfStalls: { toilet: 1, urinal: 0 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
+      //     accessible: { numberOfStalls: { toilet: 1, urinal: 0 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
       //   },
       //   female: {
       //     standard: { numberOfStalls: { toilet: 3 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
       //     family: { numberOfStalls: { toilet: 1 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
-      //     accessibility: { numberOfStalls: { toilet: 1 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
+      //     accessible: { numberOfStalls: { toilet: 1 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
       //   },
       //   unisex: {
       //     standard: { numberOfStalls: { toilet: 3, urinal: 0 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
       //     family: { numberOfStalls: { toilet: 1, urinal: 0 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
-      //     accessibility: { numberOfStalls: { toilet: 1, urinal: 0 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
+      //     accessible: { numberOfStalls: { toilet: 1, urinal: 0 }, images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }] },
       //   },
       // },
       details: [
@@ -89,7 +89,7 @@ const TEMP_PLACE_DETAILS = {
         },
         {
           gender: 'female',
-          type: 'accessibility',
+          type: 'accessible',
           numberOfStalls: { urinal: 0, toilet: 1 },
           images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }],
           // reviews: [],
@@ -118,7 +118,7 @@ const TEMP_PLACE_DETAILS = {
         },
         {
           gender: 'female',
-          type: 'accessibility',
+          type: 'accessible',
           numberOfStalls: { urinal: 0, toilet: 1 },
           images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }],
           // reviews: [],
@@ -132,7 +132,7 @@ const TEMP_PLACE_DETAILS = {
         },
         {
           gender: 'male',
-          type: 'accessibility',
+          type: 'accessible',
           numberOfStalls: { urinal: 1, toilet: 1 },
           images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }],
           // reviews: [],
@@ -169,7 +169,7 @@ const TEMP_PLACE_DETAILS = {
         },
         {
           gender: 'male',
-          type: 'accessibility',
+          type: 'accessible',
           numberOfStalls: { urinal: 1, toilet: 1 },
           images: [{ imageUrl: 'https://picsum.photos/200/300', description: '' }],
           // reviews: [],

@@ -50,14 +50,14 @@
       ],
       "restroomFeatures": [
         { "gender": "female", "type": "standard" },
-        { "gender": "female", "type": "accessibility" },
-        { "gender": "female", "type": "family" },
+        { "gender": "female", "type": "accessible" },
+        // { "gender": "female", "type": "family" },
         { "gender": "male", "type": "standard" },
-        { "gender": "male", "type": "accessibility" },
-        { "gender": "male", "type": "family" },
+        { "gender": "male", "type": "accessible" },
+        // { "gender": "male", "type": "family" },
         { "gender": "unisex", "type": "standard" },
-        { "gender": "unisex", "type": "accessibility" },
-        { "gender": "unisex", "type": "family" }
+        { "gender": "unisex", "type": "accessible" }
+        // { "gender": "unisex", "type": "family" }
       ],
       "numberOfRestroomLocations": 4,
       "isFree": true,
@@ -268,9 +268,9 @@
       ],
       "restroomFeatures": [
         { "gender": "female", "type": "standard" },
-        { "gender": "female", "type": "accessibility" },
+        { "gender": "female", "type": "accessible" },
         { "gender": "male", "type": "standard" },
-        { "gender": "male", "type": "accessibility" }
+        { "gender": "male", "type": "accessible" }
       ],
       "numberOfRestroomLocations": 1,
       "isFree": false,

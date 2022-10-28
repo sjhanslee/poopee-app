@@ -80,7 +80,7 @@
           },
           {
             "gender": "female",
-            "type": "accessibility",
+            "type": "accessible",
             "numberOfStalls": { "urinal": 0, "toilet": 1 },
             "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
             // reviews: [],
@@ -109,7 +109,7 @@
           },
           {
             "gender": "female",
-            "type": "accessibility",
+            "type": "accessible",
             "numberOfStalls": { "urinal": 0, "toilet": 1 },
             "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
             // reviews: [],
@@ -123,7 +123,7 @@
           },
           {
             "gender": "male",
-            "type": "accessibility",
+            "type": "accessible",
             "numberOfStalls": { "urinal": 1, "toilet": 1 },
             "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
             // reviews: [],
@@ -160,7 +160,7 @@
           },
           {
             "gender": "male",
-            "type": "accessibility",
+            "type": "accessible",
             "numberOfStalls": { "urinal": 1, "toilet": 1 },
             "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
             // reviews: [],

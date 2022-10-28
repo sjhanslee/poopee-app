@@ -63,13 +63,13 @@
       "numberOfRestroomLocations": 4,
       "restroomFeatures": [
         { "gender": "female", "type": "standard" },
-        { "gender": "female", "type": "accessibility" },
+        { "gender": "female", "type": "accessible" },
         { "gender": "female", "type": "family" },
         { "gender": "male", "type": "standard" },
-        { "gender": "male", "type": "accessibility" },
+        { "gender": "male", "type": "accessible" },
         { "gender": "male", "type": "family" },
         { "gender": "unisex", "type": "standard" },
-        { "gender": "unisex", "type": "accessibility" },
+        { "gender": "unisex", "type": "accessible" },
         { "gender": "unisex", "type": "family" }
       ],
       "hasPasscode": false,
@@ -138,13 +138,13 @@
       "numberOfRestroomLocations": 1,
       "restroomFeatures": [
         { "gender": "female", "type": "standard" },
-        { "gender": "female", "type": "accessibility" },
+        { "gender": "female", "type": "accessible" },
         { "gender": "female", "type": "family" },
         { "gender": "male", "type": "standard" },
-        { "gender": "male", "type": "accessibility" },
+        { "gender": "male", "type": "accessible" },
         { "gender": "male", "type": "family" },
         { "gender": "unisex", "type": "standard" },
-        { "gender": "unisex", "type": "accessibility" },
+        { "gender": "unisex", "type": "accessible" },
         { "gender": "unisex", "type": "family" }
       ],
       "hasPasscode": false,
