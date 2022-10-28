@@ -42,7 +42,7 @@ const TEMP_OTHER_FEATURES = [
 
 interface AdditionalInfoModalProps {
   gender: string;
-  category: string;
+  facilityType: string;
   facilityInfo: any;
   isVisible: boolean;
   toggleVisibility: () => void;
@@ -51,7 +51,7 @@ interface AdditionalInfoModalProps {
 
 const AdditionalInfoModal = ({
   gender,
-  category,
+  facilityType,
   facilityInfo,
   isVisible,
   toggleVisibility,
@@ -59,7 +59,7 @@ const AdditionalInfoModal = ({
 }: AdditionalInfoModalProps) => {
   const [detailedRestroomFacilityInfo, setDetailedRestroomFacilityInfo] = useState({
     gender, // 'male' | 'female' | 'unisex' // ! male vs. mens
-    category, // 'public' | 'private' // ! facilityType vs. category
+    facilityType, // 'public' | 'private'
     generalInfo: {
       isKeyRequired: false,
       isPasscodeRequired: false,
@@ -103,11 +103,11 @@ const AdditionalInfoModal = ({
   });
   console.log('detailedRestroomFacilityInfo:', JSON.stringify(detailedRestroomFacilityInfo, null, 2));
 
-  const onPressFeatureItem = (categoryName: string, featureName: string) => {
-    const isAlreadySelected = detailedRestroomFacilityInfo.fixturesInfo[categoryName].features.includes(featureName);
+  const onPressFeatureItem = (fixtureName: string, featureName: string) => {
+    const isAlreadySelected = detailedRestroomFacilityInfo.fixturesInfo[fixtureName].features.includes(featureName);
     // * deselecting a feature
     if (isAlreadySelected) {
-      const updatedFeatures = detailedRestroomFacilityInfo.fixturesInfo[categoryName].features.filter(
+      const updatedFeatures = detailedRestroomFacilityInfo.fixturesInfo[fixtureName].features.filter(
         (feature) => feature !== featureName,
       );
       setDetailedRestroomFacilityInfo((prevInfo) => {
@@ -115,8 +115,8 @@ const AdditionalInfoModal = ({
           ...prevInfo,
           fixturesInfo: {
             ...prevInfo.fixturesInfo,
-            [categoryName]: {
-              ...prevInfo.fixturesInfo[categoryName],
+            [fixtureName]: {
+              ...prevInfo.fixturesInfo[fixtureName],
               features: updatedFeatures,
             },
           },
@@ -130,9 +130,9 @@ const AdditionalInfoModal = ({
           ...prevInfo,
           fixturesInfo: {
             ...prevInfo.fixturesInfo,
-            [categoryName]: {
-              ...prevInfo.fixturesInfo[categoryName],
-              features: [...prevInfo.fixturesInfo[categoryName].features, featureName],
+            [fixtureName]: {
+              ...prevInfo.fixturesInfo[fixtureName],
+              features: [...prevInfo.fixturesInfo[fixtureName].features, featureName],
             },
           },
         };
@@ -147,7 +147,7 @@ const AdditionalInfoModal = ({
 
   return (
     <FullscreenModal
-      topBarTitle={`${gender} ${category} Features`}
+      topBarTitle={`${gender} ${facilityType} Features`}
       isVisible={isVisible}
       rightHeaderButtonText={'Done'}
       onPressRightHeaderButton={onPressDone}

@@ -3,18 +3,18 @@ import { StyleSheet, View } from 'react-native';
 import { Label } from '@components';
 import FacilityItem from './FacilityItem';
 
-type GendersAndCategories = {
+type GendersAndFacilityTypes = {
   gender: 'mens' | 'womens' | 'unisex';
-  category: 'public' | 'private';
+  facilityType: 'public' | 'private';
 }[];
 
-const TEMP_GENDERS_AND_CATEGORIES: GendersAndCategories = [
-  { gender: 'mens', category: 'public' },
-  { gender: 'mens', category: 'private' },
-  { gender: 'womens', category: 'public' },
-  { gender: 'womens', category: 'private' },
-  { gender: 'unisex', category: 'public' },
-  { gender: 'unisex', category: 'private' },
+const TEMP_GENDERS_AND_FACILITY_TYPES: GendersAndFacilityTypes = [
+  { gender: 'mens', facilityType: 'public' },
+  { gender: 'mens', facilityType: 'private' },
+  { gender: 'womens', facilityType: 'public' },
+  { gender: 'womens', facilityType: 'private' },
+  { gender: 'unisex', facilityType: 'public' },
+  { gender: 'unisex', facilityType: 'private' },
 ];
 
 interface FacilityItemsProps {
@@ -25,16 +25,16 @@ interface FacilityItemsProps {
 
 const FacilityItems = ({ currentFacilities, locationIndex, updateRestroomLocationInfo }: FacilityItemsProps) => {
   // ! messy
-  const onPressItem = (gender: string, category: string) => {
+  const onPressItem = (gender: string, facilityType: string) => {
     // * deselecting a facility
     const isAlreadySelected = currentFacilities.some((facility) => {
       // console.log('❌ facility:', facility);
-      return facility.gender === gender && facility.category === category;
+      return facility.gender === gender && facility.facilityType === facilityType;
     });
     if (isAlreadySelected) {
       // console.log('ALREADY EXISTS');
       const updatedRestroomFacilities = currentFacilities.filter((facility) => {
-        return !(facility.gender === gender && facility.category === category);
+        return !(facility.gender === gender && facility.facilityType === facilityType);
       });
       updateRestroomLocationInfo(locationIndex, 'restroomFacilities', updatedRestroomFacilities);
     }
@@ -43,7 +43,7 @@ const FacilityItems = ({ currentFacilities, locationIndex, updateRestroomLocatio
       // console.log('👍 adding to selectedRestroomFacilities:');
       const newRestroomFacility = {
         gender, // 'male' | 'female' | 'unisex' // ! male vs. mens
-        category, // 'public' | 'private' // ! facilityType vs. category
+        facilityType, // 'public' | 'private'
         generalInfo: {
           isKeyRequired: false,
           isPasscodeRequired: false,
@@ -98,25 +98,25 @@ const FacilityItems = ({ currentFacilities, locationIndex, updateRestroomLocatio
         // isRedText={isPlaceCategoryErrorMessageVisible}
         wrapperStyle={styles.label_wrapper}
       />
-      {TEMP_GENDERS_AND_CATEGORIES.map((genderCategoryPair) => {
-        const { gender, category } = genderCategoryPair;
+      {TEMP_GENDERS_AND_FACILITY_TYPES.map((genderFacilityTypePair) => {
+        const { gender, facilityType } = genderFacilityTypePair;
         const facilityIndex = currentFacilities.findIndex(
-          (facility) => facility.gender === gender && facility.category === category,
+          (facility) => facility.gender === gender && facility.facilityType === facilityType,
         );
         return (
           <FacilityItem
-            key={gender + category}
+            key={gender + facilityType}
             gender={gender}
-            category={category}
+            facilityType={facilityType}
             isSelected={currentFacilities.some(
-              (facility) => facility.gender === gender && facility.category === category,
+              (facility) => facility.gender === gender && facility.facilityType === facilityType,
             )}
             locationIndex={locationIndex}
             currentFacilities={currentFacilities}
             facilityInfo={currentFacilities[facilityIndex]}
             facilityIndex={facilityIndex}
             updateRestroomLocationInfo={updateRestroomLocationInfo}
-            onPress={() => onPressItem(gender, category)}
+            onPress={() => onPressItem(gender, facilityType)}
           />
         );
       })}

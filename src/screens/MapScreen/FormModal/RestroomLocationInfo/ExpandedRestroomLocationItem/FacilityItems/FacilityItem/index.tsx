@@ -7,7 +7,7 @@ import AdditionalInfoModal from './AdditionalInfoModal';
 
 interface FacilityItemProps {
   gender: 'mens' | 'womens' | 'unisex';
-  category: 'public' | 'private';
+  facilityType: 'public' | 'private';
   isSelected: boolean;
   locationIndex: number;
   currentFacilities: any;
@@ -19,7 +19,7 @@ interface FacilityItemProps {
 
 const FacilityItem = ({
   gender,
-  category,
+  facilityType,
   isSelected,
   locationIndex,
   currentFacilities,
@@ -28,7 +28,7 @@ const FacilityItem = ({
   updateRestroomLocationInfo,
   onPress,
 }: FacilityItemProps) => {
-  console.log('FacilityItem', gender, category, isSelected);
+  console.log('FacilityItem', gender, facilityType, isSelected);
   const [showBasicFixturesInfo, setShowBasicFixturesInfo] = useState<boolean>(false);
   const [showAdditionalInfoModal, setShowAdditionalInfoModal] = useState<boolean>(false);
   // const [fixturesInfo, setFixturesInfo] = useState({});
@@ -84,9 +84,9 @@ const FacilityItem = ({
           <Text type={'heading_small'} style={[styles.restroom_facility_gender_text, styles[`text_${gender}`]]}>
             {getGenderText()}
           </Text>
-          {/* <Text>{category}</Text> */}
-          {/* <Text type={'heading_small'}>{category} restroom</Text> */}
-          <Text type={'heading_small'}>{category}</Text>
+          {/* <Text>{facilityType}</Text> */}
+          {/* <Text type={'heading_small'}>{facilityType} restroom</Text> */}
+          <Text type={'heading_small'}>{facilityType}</Text>
         </Pressable>
         <View style={styles.add_details_button_wrapper}>
           <Button
@@ -122,7 +122,7 @@ const FacilityItem = ({
       {showAdditionalInfoModal && (
         <AdditionalInfoModal
           gender={getGenderText()}
-          category={category.charAt(0).toUpperCase() + category.slice(1)}
+          facilityType={facilityType.charAt(0).toUpperCase() + facilityType.slice(1)}
           facilityInfo={facilityInfo}
           isVisible={showAdditionalInfoModal}
           toggleVisibility={toggleAdditionalInfoModalVisibility}
