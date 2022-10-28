@@ -4,7 +4,7 @@ const palettes = {
   brown: '#5d4037',
   black: '#000',
   white: '#fff',
-  light_gray: '#c1bebe', //f8f4f4 f2f2f2
+  light_gray: '#c1bebe', //f8f4f4 f2f2f2 eaeaea
   medium_gray: '#333333b3', // ! TEMP #333333 70% //c1bebe #6e6969
   dark_gray: '#333333', //#0c0c0c #1C1B1B
   red: '#ff0000',
