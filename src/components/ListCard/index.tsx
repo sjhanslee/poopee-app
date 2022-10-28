@@ -102,9 +102,7 @@ const ListCard = ({ placeInfo, onPress }) => {
       <View>
         <FlatList
           data={images}
-          renderItem={({ item }) => (
-            <Image source={{ uri: item.thumbnailUrl }} resizeMode={'cover'} style={styles.image} />
-          )}
+          renderItem={({ item }) => <Image source={{ uri: item.url }} resizeMode={'cover'} style={styles.image} />}
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.image_flat_list}
