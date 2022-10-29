@@ -1,0 +1,107 @@
+{
+  "success": true,
+  "place": {
+    "id": 1, // is it best practice to receive this info again?
+    "title": "New York Public Library",
+    "subtitle": "Bryant Park",
+    "category": "Library",
+    //"generalCategory": "Public",
+    //"specificCategory": "Library",
+    // "mainImageUrl": "https://picsum.photos/200/300",
+    "placeImages": [{ "caption": "Main entrance", "url": "https://picsum.photos/200/300" }],
+    "restroomImages": [
+      {
+        "gender": "female",
+        "type": "standard",
+        "numberOfLocations": 3,
+        "images": [{ "caption": "Women's restroom interior", "url": "https://via.placeholder.com/600/92c952" }]
+      },
+      {
+        "gender": "male",
+        "type": "standard",
+        "numberOfLocations": 2,
+        "images": [{ "caption": "Men's restroom interior", "url": "https://via.placeholder.com/600/92c952" }]
+      },
+      {
+        "gender": "unisex",
+        "type": "standard",
+        "numberOfLocations": 5,
+        "images": [{ "caption": "Unisex restroom interior", "url": "https://via.placeholder.com/600/92c952" }]
+      }
+    ],
+    "isOpen": true,
+    "isTemporarilyClosed": false,
+    "openingHours": [
+      {
+        "dayNumber": 2,
+        "timeRanges": [
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "23:59" }
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "timeRanges": [
+          { "openTime": "00:00", "closeTime": "04:00" },
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "23:59" }
+        ]
+      }
+    ],
+    "paymentMethods": ["cash", "credit", "coin", "token", "tip"],
+    //"numberOfRestroomLocations": 4,
+    "restroomFeatures": [
+      {
+        "gender": "female",
+        "type": "standard",
+        "numberOfLocations": 3,
+        "images": [
+          { "caption": "Women's restroom interior", "url": "https://via.placeholder.com/600/92c952" },
+          { "caption": "Women's toilet stall", "url": "https://via.placeholder.com/600/92c952" }
+        ]
+      },
+      { "gender": "female", "type": "accessible" },
+      { "gender": "female", "type": "family" },
+      {
+        "gender": "male",
+        "type": "standard",
+        "numberOfLocations": 3,
+        "images": [
+          { "caption": "Men's restroom interior", "url": "https://via.placeholder.com/600/92c952" },
+          { "caption": "Men's toilet stall", "url": "https://via.placeholder.com/600/92c952" },
+          { "caption": "Men's urinals", "url": "https://via.placeholder.com/600/92c952" }
+        ]
+      },
+      { "gender": "male", "type": "accessible" },
+      { "gender": "male", "type": "family" },
+      {
+        "gender": "unisex",
+        "type": "standard",
+        "numberOfLocations": 3,
+        "images": [
+          { "caption": "Unisex restroom interior", "url": "https://via.placeholder.com/600/92c952" },
+          { "caption": "Unisex toilet", "url": "https://via.placeholder.com/600/92c952" }
+        ]
+      },
+      { "gender": "unisex", "type": "accessible" },
+      { "gender": "unisex", "type": "family" }
+    ],
+    "hasPasscode": false,
+    "hasMultipleEntrances": true,
+    "entrances": [
+      { "title": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
+      { "title": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
+    ],
+    "hasStandardParking": true,
+    "hasAccessibleParking": true,
+    "parkingLocations": [
+      { "title": "Parking Lot 1", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
+      { "title": "Parking Lot 2", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
+    ],
+    //"cleanlinessLevel": 2.3,
+    "rating": 3.2,
+    //"numberOfReviews": 24,
+    "createdAt": "2022-04-30T13:59:28.163Z",
+    "updatedAt": "2022-04-30T13:59:28.163Z"
+  }
+}

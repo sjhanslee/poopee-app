@@ -1,0 +1,36 @@
+{
+  "success": true,
+  "total": 2,
+  "places": [
+    {
+      "id": 1,
+      "coordinates": {
+        "latitude": 40.75318,
+        "longitude": -73.98225
+      },
+      "isOpen": true,
+      "isFree": true,
+      "cheapestItem": {
+        "price": 4.5,
+        "currency": "USD"
+      },
+      "createdAt": "2022-04-30T13:59:28.163Z",
+      "updatedAt": "2022-04-30T13:59:28.163Z"
+    },
+    {
+      "id": 2,
+      "coordinates": {
+        "latitude": 40.75029,
+        "longitude": -73.99332
+      },
+      "isOpen": true,
+      "isFree": false,
+      "cheapestItem": {
+        "price": 2.25,
+        "currency": "USD"
+      },
+      "createdAt": "2022-04-30T13:59:28.163Z",
+      "updatedAt": "2022-04-30T13:59:28.163Z"
+    }
+  ]
+}
