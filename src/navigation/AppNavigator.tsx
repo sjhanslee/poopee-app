@@ -8,7 +8,6 @@ import {
   fontColors,
   // STATUS_BAR_HEIGHT
 } from '@constants';
-// import { MapScreen } from '@screens';
 
 // todo: remove comments
 
@@ -31,7 +30,6 @@ const AppNavigator = () => {
         // safeAreaInsets: { top: STATUS_BAR_HEIGHT }, //better solution for android top buttons
       }}
     >
-      {/* <Stack.Screen name={routes.MAP} component={MapScreen} options={{ headerShown: false }} /> */}
       <Stack.Screen name={routes.HOME_TABS} component={HomeTabs} options={{ headerShown: false }} />
       <Stack.Screen
         name={routes.PLACE_DETAILS}

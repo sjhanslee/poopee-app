@@ -10,8 +10,6 @@ export default Object.freeze({
   // Screens
   FAVORITES: 'Favorites',
   SEARCH: 'Search',
-  LIST: 'List',
-  MAP: 'Map',
   MENU: 'Menu', // ! bring this up to Menu Stack
   PLACE_DETAILS: 'Place Details',
 });
