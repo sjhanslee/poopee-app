@@ -17,6 +17,7 @@ import RatingSatisfiedIcon from '@icons/temp/rating_satisfied.png';
 import HeartEmptyIcon from '@icons/temp/heart_empty.png';
 import HeartFilledIcon from '@icons/temp/heart_filled.png';
 import MapIcon from '@icons/temp/map.png';
+import ListBulletedIcon from '@icons/temp/list_bulleted.png';
 import FilterIcon from '@icons/temp/filter.png';
 
 export default {
@@ -39,5 +40,6 @@ export default {
   heart_empty: HeartEmptyIcon,
   heart_filled: HeartFilledIcon,
   map: MapIcon,
+  list: ListBulletedIcon,
   filter: FilterIcon,
 };
