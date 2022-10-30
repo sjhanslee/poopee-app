@@ -90,14 +90,13 @@
           "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
         }
       ],
-      //"restroomLocationCount": 4,
       "restroomFeatures": [
-        { "gender": "female", "type": "standard" },
-        { "gender": "female", "type": "accessible" },
-        // { "gender": "female", "type": "baby_changing_station" },
         { "gender": "male", "type": "standard" },
         { "gender": "male", "type": "accessible" },
         // { "gender": "male", "type": "baby_changing_station" },
+        { "gender": "female", "type": "standard" },
+        { "gender": "female", "type": "accessible" },
+        // { "gender": "female", "type": "baby_changing_station" },
         { "gender": "unisex", "type": "standard" },
         { "gender": "unisex", "type": "accessible" }
         // { "gender": "unisex", "type": "baby_changing_station" }
@@ -127,7 +126,7 @@
         // "id": 1,
         // "title": "Water Bottle w/ Cheese Curly Fries",
         // "type": "cheapest",
-        "price": 4.5,
+        "price": 13.5,
         "currencyCode": "USD"
         // "imageUrl": ""
       },
@@ -178,7 +177,6 @@
           "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
         }
       ],
-      //"restroomLocationCount": 4,
       "restroomFeatures": [{ "gender": "unisex", "type": "standard" }],
       "restroomLocationCount": 4,
       "isOpen": true,
@@ -186,7 +184,7 @@
       "openingHours": [
         {
           "dayNumber": 2,
-          "timeRanges": [{ "openTime": "12:00", "closeTime": "22:30" }]
+          "timeRanges": [{ "openTime": "12:00", "closeTime": "15:30" }]
         },
         {
           "dayNumber": 3,
@@ -210,6 +208,139 @@
       "hasAccessibleParking": true,
       "rating": 2.6,
       "numberOfReviews": 33,
+      "createdAt": "2022-04-30T13:59:28.163Z",
+      "updatedAt": "2022-10-25T13:59:28.163Z"
+    },
+    {
+      "id": 3,
+      "title": "Washington Square Park Public Restroom",
+      "subtitle": null,
+      "generalCategory": "public",
+      "specificCategory": "park",
+      "coordinatesInfo": {
+        "latitude": 40.76145,
+        "longitude": -73.98937
+      },
+      "mainImageUrl": "https://picsum.photos/200/300",
+      // *** if user sets filter to only show one gender, OR if there is restroom only for one gender at a certain place, show detailed images of that gender
+      "restroomFacilityImages": [
+        {
+          "gender": "male",
+          "facilityType": "public",
+          "floor": "1F",
+          "imageCategory": "exterior",
+          "url": "https://via.placeholder.com/300x200/0000ff/?text=Male+Public+Exterior.png"
+        },
+        {
+          "gender": "female",
+          "facilityType": "public",
+          "floor": "1F",
+          "imageCategory": "interior",
+          "url": "https://via.placeholder.com/300x200/ff0000/?text=Female+Public+Interior.png"
+        },
+        {
+          "gender": "unisex",
+          "facilityType": "private",
+          "floor": "1F",
+          "imageCategory": "interior",
+          "url": "https://via.placeholder.com/300x200/A852FF/?text=Unisex+Private+Interior.png"
+        }
+      ],
+      "restroomFeatures": [
+        { "gender": "male", "type": "standard" },
+        { "gender": "female", "type": "standard" },
+        { "gender": "unisex", "type": "accessible" }
+      ],
+      "restroomLocationCount": 4,
+      "isOpen": true,
+      "isTemporarilyClosed": false,
+      "openingHours": [
+        {
+          "dayNumber": 2,
+          "timeRanges": [{ "openTime": "08:00", "closeTime": "16:00" }]
+        },
+        {
+          "dayNumber": 3,
+          "timeRanges": [{ "openTime": "12:00", "closeTime": "22:00" }]
+        }
+      ],
+      "isFree": true,
+      "cheapestItemInfo": null,
+      "paymentMethods": [], // ! change to null?
+      "isKeyRequired": false,
+      "isPasscodeRequired": false,
+      // "hasMultipleEntrances": true,
+      "hasStandardParking": true,
+      "hasAccessibleParking": true,
+      "rating": 3.3,
+      "numberOfReviews": 1432,
+      "createdAt": "2022-04-30T13:59:28.163Z",
+      "updatedAt": "2022-10-25T13:59:28.163Z"
+    },
+    {
+      "id": 4,
+      "title": "The Plaza Food Hall",
+      "subtitle": null,
+      "generalCategory": "food_and_drink",
+      "specificCategory": "food_court",
+      "coordinatesInfo": {
+        "latitude": 40.76457,
+        "longitude": -73.97403
+      },
+      "mainImageUrl": "https://picsum.photos/200/300",
+      // *** if user sets filter to only show one gender, OR if there is restroom only for one gender at a certain place, show detailed images of that gender
+      "restroomFacilityImages": [
+        {
+          "gender": "male",
+          "facilityType": "public",
+          "floor": "1F",
+          "imageCategory": "exterior",
+          "url": "https://via.placeholder.com/300x200/A852FF/?text=Male+Public+Exterior.png"
+        },
+        {
+          "gender": "female",
+          "facilityType": "public",
+          "floor": "1F",
+          "imageCategory": "interior",
+          "url": "https://via.placeholder.com/300x200/A852FF/?text=Female+Public+Interior.png"
+        }
+      ],
+      "restroomFeatures": [
+        { "gender": "male", "type": "standard" },
+        { "gender": "male", "type": "accessible" },
+        { "gender": "female", "type": "standard" },
+        { "gender": "female", "type": "accessible" }
+      ],
+      "restroomLocationCount": 4,
+      "isOpen": true,
+      "isTemporarilyClosed": false,
+      "openingHours": [
+        {
+          "dayNumber": 2,
+          "timeRanges": [{ "openTime": "12:00", "closeTime": "15:30" }]
+        },
+        {
+          "dayNumber": 3,
+          "timeRanges": [{ "openTime": "12:00", "closeTime": "22:00" }]
+        }
+      ],
+      "isFree": true,
+      "cheapestItemInfo": {
+        // "id": 1,
+        // "title": "Water Bottle w/ Cheese Curly Fries",
+        // "type": "cheapest",
+        "price": 4.0,
+        "currencyCode": "USD"
+        // "imageUrl": ""
+      },
+      "paymentMethods": ["cash", "credit", "coin", "token", "tip"],
+      "isKeyRequired": false,
+      "isPasscodeRequired": false,
+      // "hasMultipleEntrances": true,
+      "hasStandardParking": true,
+      "hasAccessibleParking": true,
+      "rating": 4.6,
+      "numberOfReviews": 58,
       "createdAt": "2022-04-30T13:59:28.163Z",
       "updatedAt": "2022-10-25T13:59:28.163Z"
     }
