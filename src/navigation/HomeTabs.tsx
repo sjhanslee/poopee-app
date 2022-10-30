@@ -1,8 +1,8 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import MenuStack from './MenuStack';
-import { DetailsScreen, FavoritesScreen, SearchScreen } from '@screens';
 import { TabBar } from '@components';
+import { FavoritesScreen, SearchScreen, TempScreen } from '@screens';
+import MenuStack from './MenuStack';
 import routes from '@routes';
 import { colors, fontColors } from '@constants';
 
@@ -21,8 +21,8 @@ const HomeTabs = () => (
       options={{ tabBarAccessibilityLabel: 'Search', tabBarLabel: 'Search' }}
     />
     <Tab.Screen
-      name={routes.PLACE_DETAILS}
-      component={DetailsScreen}
+      name={routes.TEMP}
+      component={TempScreen}
       initialParams={{ focusedIcon: 'map-search', unfocusedIcon: 'map-search-outline' }} // ! update
       options={{ tabBarAccessibilityLabel: 'TEMP', tabBarLabel: 'TEMP' }}
     />

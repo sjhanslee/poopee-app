@@ -263,16 +263,25 @@ const TEMP_PLACE_DETAILS = {
   ],
 };
 
-const DetailsScreen = ({ navigation, route }) => {
+const PlaceDetailsScreen = ({ navigation, route }) => {
   const [detailedPlaceInfo, setDetailedPlaceInfo] = useState({});
   // console.log('detailedPlaceInfo:', JSON.stringify(detailedPlaceInfo?.restroomLocations, null, 2));
 
   const { basicPlaceInfo } = route.params;
-  // console.log('DetailsScreen basicPlaceInfo:', JSON.stringify(basicPlaceInfo, null, 2));
-  const { id, title, subtitle, specificCategory, coordinates, images, numberOfRestroomLocations, isFree, items } =
-    basicPlaceInfo;
+  // console.log('PlaceDetailsScreen basicPlaceInfo:', JSON.stringify(basicPlaceInfo, null, 2));
+  const {
+    id,
+    title,
+    subtitle,
+    specificCategory,
+    coordinatesInfo,
+    restroomFacilityImages,
+    restroomLocationCount,
+    isFree,
+    cheapestItemInfo,
+  } = basicPlaceInfo;
   // console.log('isFree:', isFree);
-  // console.log('images:', images);
+  // console.log('restroomFacilityImages:', restroomFacilityImages);
 
   console.log('detailedPlaceInfo?.restroomLocations.length', detailedPlaceInfo?.restroomLocations?.length);
 
@@ -288,12 +297,12 @@ const DetailsScreen = ({ navigation, route }) => {
     setDetailedPlaceInfo(TEMP_PLACE_DETAILS);
   }, []);
 
-  const getPricePoint = () => {
-    if (isFree) return 'Free';
-    const cheapestItemIndex = items.findIndex((item) => item.type === 'cheapest');
-    const budget = Math.ceil(items[cheapestItemIndex].price);
-    return `$${budget}`;
-  };
+  // const getPricePoint = () => {
+  //   if (isFree) return 'Free';
+  //   const cheapestItemIndex = items.findIndex((item) => item.type === 'cheapest');
+  //   const budget = Math.ceil(items[cheapestItemIndex].price);
+  //   return `$${budget}`;
+  // };
 
   const renderOpenStatus = (status) => {
     switch (status) {
@@ -330,7 +339,7 @@ const DetailsScreen = ({ navigation, route }) => {
     <ScrollView style={styles.scroll_view} contentContainerStyle={styles.scroll_view_content_wrapper}>
       <View style={styles.top_images_wrapper}>
         <FlatList
-          data={images}
+          data={restroomFacilityImages}
           renderItem={({ item }) => (
             <Image source={{ uri: item.thumbnailUrl }} resizeMode={'cover'} style={styles.image} />
           )}
@@ -370,11 +379,11 @@ const DetailsScreen = ({ navigation, route }) => {
           {subtitle && <Text type={'button'}> ({subtitle})</Text>}
         </Text>
         <Text>specificCategory: {specificCategory}</Text>
-        {items.map((item) => {
+        {/* {items.map((item) => {
           return <Text key={item.id}>{item.name}</Text>;
-        })}
+        })} */}
         {/* <Text>{tip}</Text> */}
-        <Text>number of restroom locations: {numberOfRestroomLocations}</Text>
+        <Text>number of restroom locations: {restroomLocationCount}</Text>
         <Text>isFree: {isFree ? 'true' : 'false'}</Text>
         <Text>{title}</Text>
       </View>
@@ -428,7 +437,7 @@ const DetailsScreen = ({ navigation, route }) => {
 
       <View style={styles.map_wrapper}>
         <Text>
-          {coordinates.latitude}, {coordinates.longitude}
+          {coordinatesInfo.latitude}, {coordinatesInfo.longitude}
         </Text>
       </View>
     </ScrollView>
@@ -533,4 +542,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default DetailsScreen;
+export default PlaceDetailsScreen;

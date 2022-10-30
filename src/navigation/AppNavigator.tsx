@@ -1,7 +1,7 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
-import { DetailsScreen } from '@screens';
+import { PlaceDetailsScreen } from '@screens';
 import routes from '@routes';
 import {
   colors,
@@ -33,7 +33,7 @@ const AppNavigator = () => {
       <Stack.Screen name={routes.HOME_TABS} component={HomeTabs} options={{ headerShown: false }} />
       <Stack.Screen
         name={routes.PLACE_DETAILS}
-        component={DetailsScreen}
+        component={PlaceDetailsScreen}
         // options={{ presentation: 'modal' }}
       />
       {/* <Stack.Screen name={routes.VIEW_IMAGE} component={ViewImageScreen} /> */}
