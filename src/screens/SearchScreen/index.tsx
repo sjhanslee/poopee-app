@@ -7,26 +7,51 @@ import ListContent from './ListContent';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import { defaultStyles } from '@constants';
+import TEMP_PLACES from './TEMP_PLACES.json';
+import { getPricePoint } from '@utils';
 
 // todo: fix error: Failed prop type: Invalid props.style key `elevation` supplied to `Image`
+// todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
+// * for 10/30 Sun:
+// todo: create mock markers on MapContent
+// todo: design MapContent PlaceCard on Figma
+// todo: work on FilterModal
+// todo: fetch mock API
+// todo: passing basicPlaceInfo props to DetailsScreen (also rename DetailsScreen to PlaceDetailsScreen)
 
 interface SearchScreenProps {}
 
 const SearchScreen = () => {
-  const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
+  const [places, setPlaces] = useState([]);
   const [filters, setFilters] = useState([]);
+  const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [showFormModal, setShowFormModal] = useState(false);
 
-  console.log('😍😍😍 currentTab: 😍😍😍', currentTab);
+  // console.log('places:', JSON.stringify(places, null, 2));
+  console.log('😍 currentTab:', currentTab);
 
   useEffect(() => {
     setTimeout(() => {
       // setFilters(TEMP_FILTER_LIST);
-      // setPlaces(PLACE_DATA.data);
+      const placesWithPricePoints = TEMP_PLACES.data.map((place) => {
+        const { isFree, cheapestItemInfo } = place;
+        return { ...place, pricePoint: getPricePoint(isFree, cheapestItemInfo) };
+      });
+      setPlaces(placesWithPricePoints);
+      // setPlaces(TEMP_PLACES.data);
     }, 1000);
+    // fetch(
+    //   '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
+    // )
+    //   .then((res) => res.json())
+    //   .then((res) => {
+    //     setPlaces(res.data);
+    //   });
     return () => console.log('SearchScreen UNMOUNT');
   }, []);
+
+  const updateFilters = () => {};
 
   const toggleCurrentTab = () => {
     setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
@@ -48,8 +73,8 @@ const SearchScreen = () => {
         toggleFilterModalVisibility={toggleFilterModalVisibility}
       />
 
-      <MapContent isVisible={currentTab === 'map'} />
-      <ListContent isVisible={currentTab === 'list'} />
+      <MapContent places={places} isVisible={currentTab === 'map'} />
+      <ListContent places={places} isVisible={currentTab === 'list'} />
 
       <IconButton icon={'add'} onPress={toggleFormModalVisibility} buttonStyle={styles.button_add_place} />
 

@@ -4,19 +4,15 @@ import { Divider } from '@components';
 import NewListCard from './NewListCard';
 import { colors, STATUS_BAR_HEIGHT } from '@constants';
 import routes from '@routes';
-import TEMP_PLACES from './TEMP_PLACES.json';
 
 interface ListContentProps {
+  places: any;
   isVisible: boolean;
 }
 
-const ListContent = ({ isVisible }: ListContentProps) => {
-  const [places, setPlaces] = useState([]);
-
+const ListContent = ({ places, isVisible }: ListContentProps) => {
   useEffect(() => {
-    setTimeout(() => {
-      setPlaces(TEMP_PLACES.data);
-    }, 1000);
+    console.log('🎉 ListContent MOUNT');
   }, []);
 
   const onPressCard = (basicPlaceInfo) => {

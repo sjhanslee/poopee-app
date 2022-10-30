@@ -3,7 +3,7 @@ import { FlatList, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Divider, IconButton, Text } from '@components';
 import Keyword from './Keyword';
 import { colors, defaultStyles, fontColors } from '@constants';
-import { getCurrencySymbol, isOpeningOrClosingSoon } from '@utils';
+import { isOpeningOrClosingSoon } from '@utils';
 
 // todo (stretch): zoom in first & last images when bouncing
 // todo: make currentTime a global variable
@@ -30,6 +30,7 @@ interface TopContentProps {
   openingHours: any;
   isFree: boolean;
   cheapestItemInfo: any;
+  pricePoint: string;
   paymentMethods: string[];
   items: any;
   isKeyRequired: boolean;
@@ -53,6 +54,7 @@ const TopContent = ({
   openingHours,
   isFree,
   cheapestItemInfo,
+  pricePoint,
   paymentMethods,
   items,
   isKeyRequired,
@@ -66,9 +68,11 @@ const TopContent = ({
   const [currentTime, setCurrentTime] = useState(`${currentHours}:${currentMinutes}`);
   // const [currentTime, setCurrentTime] = useState('20:20');
   // const [currentTime, setCurrentTime] = useState(MIDNIGHT);
-  const [openStatus2, setOpenStatus2] = useState('');
   // const [currentTime, setCurrentTime] = useState('HH:mm');
-  console.log('⭐️currentTime:', currentTime, '⭐️placeOpenStatus:', openStatus2);
+  const [openStatus2, setOpenStatus2] = useState('');
+  // console.log('currentTime:', currentTime);
+  // console.log('⭐️currentTime:', currentTime, '⭐️placeOpenStatus:', openStatus2);
+  // console.log('openStatus2:', openStatus2);
 
   useEffect(() => {
     // const now = new Date();
@@ -82,14 +86,6 @@ const TopContent = ({
     }
     getOpenStatus();
   }, []);
-
-  const getPricePoint = () => {
-    if (isFree) return 'Free'; // todo: need to make this code dynamic using resources -> strings
-    const { currencyCode, price } = cheapestItemInfo;
-    const budget = Math.ceil(price);
-    const currencySymbol = getCurrencySymbol(currencyCode);
-    return `${currencySymbol}${budget}`;
-  };
 
   // * temp function until resources -> strings is used
   const getOpenStatusText = () => {
@@ -129,57 +125,57 @@ const TopContent = ({
 
     todaysTimeRanges.some((timeRange, index, array) => {
       const { openTime, closeTime } = timeRange;
-      console.log('openTime:', openTime);
-      console.log('currentTime:', currentTime);
-      console.log('closeTime:', closeTime);
+      // console.log('openTime:', openTime);
+      // console.log('currentTime:', currentTime);
+      // console.log('closeTime:', closeTime);
       const isWithinTimeRange = openTime <= currentTime && currentTime < closeTime; // ! delete isWithinTimeRange-related code?
-      console.log('==================');
-      console.log(index, 'isWithinTimeRange:', isWithinTimeRange);
+      // console.log('==================');
+      // console.log(index, 'isWithinTimeRange:', isWithinTimeRange);
       // * OPEN
       if (isWithinTimeRange) {
         const isClosingSoon = isOpeningOrClosingSoon(currentTime, closeTime);
-        console.log('🔥 isClosingSoon:', isClosingSoon);
+        // console.log('🔥 isClosingSoon:', isClosingSoon);
         // * closes soon
         if (isClosingSoon) {
-          console.log('currentTime >= 23:45', currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT);
+          // console.log('currentTime >= 23:45', currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT);
           // * current time is 11:45pm or later
           if (currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT) {
             const isOpenUntilMidnight = array[array.length - 1].closeTime === ONE_MINUTE_BEFORE_MIDNIGHT;
             const isOpenTomorrowAtMidnight = tomorrowsTimeRanges[0].openTime === MIDNIGHT;
             const isOpenPastMidnight = isOpenUntilMidnight && isOpenTomorrowAtMidnight; // ! need better name since places closing at midnight also count
-            console.log('🔥 isOpenPastMidnight:', isOpenPastMidnight);
+            // console.log('🔥 isOpenPastMidnight:', isOpenPastMidnight);
             // * place is open past midnight (or closes at 00:00)
             if (isOpenPastMidnight) {
               const tomorrowsCloseTime = tomorrowsTimeRanges[0].closeTime;
               const isClosingSoonAfterMidnight = isOpeningOrClosingSoon(currentTime, tomorrowsCloseTime);
-              console.log('🔥 isClosingSoonAfterMidnight:', isClosingSoonAfterMidnight);
+              // console.log('🔥 isClosingSoonAfterMidnight:', isClosingSoonAfterMidnight);
               if (isClosingSoonAfterMidnight) {
-                console.log(index, '✅ PAST 11:45 AND OPEN BUT CLOSES IN 15 MINUTES');
+                // console.log(index, '✅ PAST 11:45 AND OPEN BUT CLOSES IN 15 MINUTES');
                 openStatus = 'closes_soon';
                 setOpenStatus2('closes_soon');
                 return true;
               } else {
-                console.log(index, '✅ PAST 11:45 AND OPEN !!!!!');
+                // console.log(index, '✅ PAST 11:45 AND OPEN !!!!!');
                 openStatus = 'open';
                 setOpenStatus2('open');
                 return true;
               }
             } else {
-              console.log(index, '✅ PAST 11:45 AND CLOSES BEFORE MIDNIGHT'); // ! delete else statement, don't need this
+              // console.log(index, '✅ PAST 11:45 AND CLOSES BEFORE MIDNIGHT'); // ! delete else statement, don't need this
             }
           }
-          console.log(index, '✅ OPEN BUT CLOSES IN 15 MINUTES');
+          // console.log(index, '✅ OPEN BUT CLOSES IN 15 MINUTES');
           openStatus = 'closes_soon';
           setOpenStatus2('closes_soon');
-          console.log('openStatus:', openStatus);
+          // console.log('openStatus:', openStatus);
           return true; // !
         }
         // * open
         else {
-          console.log(index, '✅ 그냥 OPEN !!!!!');
+          // console.log(index, '✅ 그냥 OPEN !!!!!');
           openStatus = 'open';
           setOpenStatus2('open');
-          console.log('openStatus:', openStatus);
+          // console.log('openStatus:', openStatus);
           return true; // !
         }
       }
@@ -188,32 +184,32 @@ const TopContent = ({
         // * rare case when it's 00:00 and the place closes at 00:00
         // ! messy
         if (currentTime === MIDNIGHT && openTime === closeTime) {
-          console.log('ITS MIDNIGHT AND THE PLACE CLOSES AT MIDNIGHT');
+          // console.log('ITS MIDNIGHT AND THE PLACE CLOSES AT MIDNIGHT');
           openStatus = 'closed';
           setOpenStatus2('closed');
           return true;
         }
         // * opens soon
         const isOpeningSoon = isOpeningOrClosingSoon(currentTime, openTime);
-        console.log('🔥 isOpeningSoon:', isOpeningSoon, currentTime, openTime);
+        // console.log('🔥 isOpeningSoon:', isOpeningSoon, currentTime, openTime);
         if (isOpeningSoon) {
-          console.log(index, '✅ CLOSED BUT OPENS IN 15 MINUTES');
+          // console.log(index, '✅ CLOSED BUT OPENS IN 15 MINUTES');
           openStatus = 'opens_soon';
           setOpenStatus2('opens_soon');
-          console.log('openStatus:', openStatus);
+          // console.log('openStatus:', openStatus);
           return true; // !
         }
         // * closed
         else {
-          console.log(index, '✅ 그냥 CLOSED !!!!!');
+          // console.log(index, '✅ 그냥 CLOSED !!!!!');
           openStatus = 'closed';
           setOpenStatus2('closed');
-          console.log('openStatus:', openStatus);
+          // console.log('openStatus:', openStatus);
           // return true; // !
         }
       }
     });
-    console.log('✅✅✅ openStatus:', openStatus);
+    // console.log('✅✅✅ openStatus:', openStatus);
     return openStatus;
   };
   // // todo: refactor
@@ -371,7 +367,7 @@ const TopContent = ({
           }}
           wrapperStyle={styles.floating_keyword}
         />
-        <Keyword text={getPricePoint()} isBoldText isFloating wrapperStyle={styles.floating_keyword} />
+        <Keyword text={pricePoint} isBoldText isFloating wrapperStyle={styles.floating_keyword} />
         {/* <Keyword text={'New'} isFloating wrapperStyle={styles.floating_keyword} /> */}
         <Keyword text={getCategoryText()} isFloating wrapperStyle={styles.floating_keyword} />
         {isKeyRequired && <Keyword text={'🔑'} isFloating textStyle={{ fontSize: 13 }} />}

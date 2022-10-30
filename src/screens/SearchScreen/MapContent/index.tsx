@@ -7,13 +7,25 @@ import routes from '@routes';
 // todo: wip
 
 interface MapContentProps {
+  places: any; // ! should pass the least amount of info to MapContent? (MapContent doesn't need every detail from places)
   isVisible: boolean;
 }
 
-const MapContent = ({ isVisible }: MapContentProps) => {
+const MapContent = ({ places, isVisible }: MapContentProps) => {
   return (
     <View style={[styles.content_wrapper, { display: isVisible ? 'flex' : 'none' }]}>
       <Text type={'heading'}>MapContent</Text>
+      {places.map((place) => {
+        const { id, title, isFree, cheapestItemInfo, pricePoint } = place;
+        return (
+          <View key={id} style={styles.mock_marker}>
+            <Text>
+              {id} {title}
+            </Text>
+            <Text>{pricePoint}</Text>
+          </View>
+        );
+      })}
     </View>
   );
 };
@@ -27,10 +39,9 @@ const styles = StyleSheet.create({
     // borderColor: 'blue',
     // borderWidth: 5,
   },
-  screen_wrapper: {
+  mock_marker: {
     borderColor: 'red',
-    borderWidth: 10,
-    backgroundColor: 'dodgerblue',
+    borderWidth: 5,
   },
 });
 

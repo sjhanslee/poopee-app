@@ -24,6 +24,7 @@ const NewListCard = ({ placeInfo, onPress }) => {
     openingHours,
     isFree,
     cheapestItemInfo,
+    pricePoint, // * newly added
     paymentMethods,
     items,
     isKeyRequired,
@@ -54,6 +55,7 @@ const NewListCard = ({ placeInfo, onPress }) => {
         openingHours={openingHours}
         isFree={isFree}
         cheapestItemInfo={cheapestItemInfo}
+        pricePoint={pricePoint}
         paymentMethods={paymentMethods}
         items={items} // ! change name to priceList?
         isKeyRequired={isKeyRequired}

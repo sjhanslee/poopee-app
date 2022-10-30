@@ -10,3 +10,11 @@ export const getCurrencySymbol = (currencyCode: CurrencyCode) => {
       break;
   }
 };
+
+export const getPricePoint = (isFree: boolean, cheapestItemInfo: any) => {
+  if (isFree) return 'Free'; // todo: need to make this code dynamic using resources -> strings
+  const { currencyCode, price } = cheapestItemInfo;
+  const budget = Math.ceil(price);
+  const currencySymbol = getCurrencySymbol(currencyCode);
+  return `${currencySymbol}${budget}`;
+};
