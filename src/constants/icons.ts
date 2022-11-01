@@ -1,3 +1,5 @@
+// todo: get rid of one set of gender icons (normal or min_width)
+
 import AddIcon from '@icons/temp/add.png';
 import RemoveIcon from '@icons/temp/remove.png';
 import ClearIcon from '@icons/temp/clear.png';
@@ -10,7 +12,13 @@ import GenderMaleAccessibleIcon from '@icons/temp/gender_male_accessible.png';
 import GenderFemaleIcon from '@icons/temp/gender_female.png';
 import GenderFemaleAccessibleIcon from '@icons/temp/gender_female_accessible.png';
 import GenderUnisexIcon from '@icons/temp/gender_unisex.png';
-import GenderUnisexAccessibleIcon from '@icons/temp/gender_unisex_accessible.png';
+// import GenderUnisexAccessibleIcon from '@icons/temp/gender_unisex_accessible.png';
+import GenderMaleMinWidthIcon from '@icons/temp/gender_male_min_width.png';
+import GenderMaleAccessibleMinWidthIcon from '@icons/temp/gender_male_accessible_min_width.png';
+import GenderFemaleMinWidthIcon from '@icons/temp/gender_female_min_width.png';
+import GenderFemaleAccessibleMinWidthIcon from '@icons/temp/gender_female_accessible_min_width.png';
+import GenderUnisexMinWidthIcon from '@icons/temp/gender_unisex_min_width.png';
+import GenderUnisexAccessibleMinWidthIcon from '@icons/temp/gender_unisex_accessible_min_width.png';
 import RatingDissatisfiedIcon from '@icons/temp/rating_dissatisfied.png';
 import RatingNeutralIcon from '@icons/temp/rating_neutral.png';
 import RatingSatisfiedIcon from '@icons/temp/rating_satisfied.png';
@@ -19,6 +27,8 @@ import HeartFilledIcon from '@icons/temp/heart_filled.png';
 import MapIcon from '@icons/temp/map.png';
 import ListBulletedIcon from '@icons/temp/list_bulleted.png';
 import FilterIcon from '@icons/temp/filter.png';
+import ClockIcon from '@icons/temp/clock.png';
+import MegaphoneIcon from '@icons/temp/megaphone.png';
 
 export default {
   add: AddIcon, // +
@@ -33,7 +43,13 @@ export default {
   gender_female: GenderFemaleIcon,
   gender_female_accessible: GenderFemaleAccessibleIcon,
   gender_unisex: GenderUnisexIcon,
-  gender_unisex_accessible: GenderUnisexAccessibleIcon,
+  // gender_unisex_accessible: GenderUnisexAccessibleIcon,
+  gender_male_min_width: GenderMaleMinWidthIcon,
+  gender_male_accessible_min_width: GenderMaleAccessibleMinWidthIcon,
+  gender_female_min_width: GenderFemaleMinWidthIcon,
+  gender_female_accessible_min_width: GenderFemaleAccessibleMinWidthIcon,
+  gender_unisex_min_width: GenderUnisexMinWidthIcon,
+  gender_unisex_accessible_min_width: GenderUnisexAccessibleMinWidthIcon,
   rating_dissatisfied: RatingDissatisfiedIcon,
   rating_neutral: RatingNeutralIcon,
   rating_satisfied: RatingSatisfiedIcon,
@@ -42,4 +58,6 @@ export default {
   map: MapIcon,
   list: ListBulletedIcon,
   filter: FilterIcon,
+  clock: ClockIcon,
+  megaphone: MegaphoneIcon,
 };
