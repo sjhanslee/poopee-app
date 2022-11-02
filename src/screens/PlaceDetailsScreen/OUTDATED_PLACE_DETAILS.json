@@ -1,0 +1,211 @@
+{
+  "success": true,
+  "place": {
+    "id": 1,
+    "address": "30 Morrison Street, Hobart",
+    "phoneNumber": "",
+    "isOpen": true,
+    "openingHours": [
+      {
+        "dayNumber": 0,
+        "timeRanges": [
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "22:00" }
+        ]
+      },
+      {
+        "dayNumber": 1,
+        "timeRanges": [{ "openTime": "10:00", "closeTime": "22:00" }]
+      },
+      {
+        "dayNumber": 2,
+        "timeRanges": [
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "23:59" }
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "timeRanges": [
+          { "openTime": "00:00", "closeTime": "04:00" },
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "23:59" }
+        ]
+      },
+      {
+        "dayNumber": 4,
+        "timeRanges": [{ "openTime": "00:00", "closeTime": "00:05" }]
+      },
+      {
+        "dayNumber": 5,
+        "timeRanges": []
+      },
+      {
+        "dayNumber": 6,
+        "timeRanges": [{ "openTime": "11:00", "closeTime": "18:00" }]
+      }
+    ],
+    "items": [
+      {
+        "id": 1,
+        "title": "Water Bottle w/ Cheese Curly Fries",
+        "type": "cheapest",
+        "price": 4.5,
+        "currency": "USD",
+        "imageUrl": "https://picsum.photos/200/300"
+      },
+      {
+        "id": 2,
+        "title": "Grilled Cheese Swag Platter w/ Extra Cheese ",
+        "type": "popular",
+        "price": 8.05,
+        "currency": "USD",
+        "imageUrl": "https://picsum.photos/200/300"
+      }
+    ],
+    "restroomLocations": [
+      {
+        "id": 1,
+        "generalLocation": "GF",
+        "specificLocation": null, // 'South', 'Far end', etc.
+        "nearbyPlace": "Bartos Forum",
+        "details": [
+          {
+            "gender": "female",
+            "type": "standard",
+            "numberOfStalls": { "urinal": 0, "toilet": 3 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }],
+            "passcode": 134343
+            // reviews: [],
+          },
+          {
+            "gender": "female",
+            "type": "accessible",
+            "numberOfStalls": { "urinal": 0, "toilet": 1 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          },
+          {
+            "gender": "female",
+            "type": "family",
+            "numberOfStalls": { "urinal": 0, "toilet": 1 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "generalLocation": "2F",
+        "specificLocation": null,
+        "nearbyPlace": "Wertheim Study",
+        "details": [
+          {
+            "gender": "female",
+            "type": "standard",
+            "numberOfStalls": { "urinal": 0, "toilet": 4 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          },
+          {
+            "gender": "female",
+            "type": "accessible",
+            "numberOfStalls": { "urinal": 0, "toilet": 1 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          },
+          {
+            "gender": "male",
+            "type": "standard",
+            "numberOfStalls": { "urinal": 3, "toilet": 3 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          },
+          {
+            "gender": "male",
+            "type": "accessible",
+            "numberOfStalls": { "urinal": 1, "toilet": 1 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "generalLocation": "3F",
+        "specificLocation": "south",
+        "nearbyPlace": "Wallach Division",
+        "details": [
+          {
+            "gender": "female",
+            "type": "standard",
+            "numberOfStalls": { "urinal": 0, "toilet": 5 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "generalLocation": "3F",
+        "specificLocation": "north",
+        "nearbyPlace": "Berg Collection",
+        "details": [
+          {
+            "gender": "male",
+            "type": "standard",
+            "numberOfStalls": { "urinal": 4, "toilet": 4 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          },
+          {
+            "gender": "male",
+            "type": "accessible",
+            "numberOfStalls": { "urinal": 1, "toilet": 1 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          },
+          {
+            "gender": "male",
+            "type": "family",
+            "numberOfStalls": { "urinal": 0, "toilet": 1 },
+            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
+            // reviews: [],
+          }
+        ]
+      }
+    ],
+    "proTipInfo": {
+      "username": "hansybaby",
+      "profileImageUrl": "https://picsum.photos/50/50",
+      "proTip": "The 3rd floor restrooms are the cleanest of them all.",
+      // "createdAt": "2022-07-27T13:59:28.163Z",
+      "updatedAt": "2022-07-27T13:59:28.163Z"
+    },
+    "notes": ["GF = Ground Floor"],
+    "hasMultipleEntrances": true,
+    "entrances": [
+      { "title": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
+      { "title": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
+    ],
+    "indoorDirections": [
+      {
+        "id": 1,
+        "imageUrl": "https://nypost.com/wp-content/uploads/sites/2/2020/06/200327_Yang_NYP_Features___Covid___NYPL_3.jpg?quality=90&strip=all&w=1236&h=820&crop=1",
+        "directionText": "Enter building from main entrance."
+      },
+      {
+        "id": 2,
+        "imageUrl": "https://media.timeout.com/images/100451541/630/472/image.jpg",
+        "directionText": "Walk up the stairs on the right."
+      },
+      {
+        "id": 3,
+        "imageUrl": "http://www.mountainsoftravelphotos.com/USA%20-%20New%20York%20City/18%20Public%20Library/slides/13%20Hallway%20To%20The%20Map%20Division%20New%20York%20City%20Public%20Library%20Main%20Branch.jpg",
+        "directionText": "Go straight down the hall and take a left."
+      }
+    ],
+    "createdAt": "2022-04-30T13:59:28.163Z",
+    "updatedAt": "2022-04-30T13:59:28.163Z"
+  }
+}

@@ -101,8 +101,9 @@
         { "gender": "unisex", "type": "accessible" }
         // { "gender": "unisex", "type": "baby_changing_station" }
       ],
-      "restroomLocationCount": 4,
-      "isOpen": true,
+      "restroomLocationCount": 4, // ! delete if unused
+      // "openStatus": "open", // !
+      "isOpen": true, // !
       "isTemporarilyClosed": false,
       "openingHours": [
         {
@@ -123,21 +124,17 @@
       ],
       "isFree": false,
       "cheapestItemInfo": {
-        // "id": 1,
-        // "title": "Water Bottle w/ Cheese Curly Fries",
-        // "type": "cheapest",
         "price": 13.5,
         "currencyCode": "USD"
-        // "imageUrl": ""
       },
       "paymentMethods": ["cash", "credit", "coin", "token", "tip"],
       "isKeyRequired": true,
       "isPasscodeRequired": false,
       // "hasMultipleEntrances": true,
-      "hasStandardParking": true,
-      "hasAccessibleParking": true,
+      // "hasStandardParking": true,
+      // "hasAccessibleParking": true,
       "rating": 4.0,
-      "numberOfReviews": 245,
+      "numberOfReviews": 245, // !
       "createdAt": "2022-04-30T13:59:28.163Z",
       "updatedAt": "2022-10-25T13:59:28.163Z"
     },
@@ -169,14 +166,6 @@
           "url": "https://via.placeholder.com/300x200/A852FF/?text=Unisex+Private+Interior.png"
         }
       ],
-      // ! delete
-      "restroomFacilities": [
-        {
-          "gender": "unisex",
-          "category": "private",
-          "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
-        }
-      ],
       "restroomFeatures": [{ "gender": "unisex", "type": "standard" }],
       "restroomLocationCount": 4,
       "isOpen": true,
@@ -193,19 +182,15 @@
       ],
       "isFree": false,
       "cheapestItemInfo": {
-        // "id": 1,
-        // "title": "Water Bottle w/ Cheese Curly Fries",
-        // "type": "cheapest",
         "price": 3.5,
         "currencyCode": "USD"
-        // "imageUrl": ""
       },
       "paymentMethods": ["cash", "credit", "coin", "token", "tip"],
       "isKeyRequired": false,
       "isPasscodeRequired": false,
       // "hasMultipleEntrances": true,
-      "hasStandardParking": true,
-      "hasAccessibleParking": true,
+      // "hasStandardParking": true,
+      // "hasAccessibleParking": true,
       "rating": 2.6,
       "numberOfReviews": 33,
       "createdAt": "2022-04-30T13:59:28.163Z",
@@ -270,8 +255,8 @@
       "isKeyRequired": false,
       "isPasscodeRequired": false,
       // "hasMultipleEntrances": true,
-      "hasStandardParking": true,
-      "hasAccessibleParking": true,
+      // "hasStandardParking": true,
+      // "hasAccessibleParking": true,
       "rating": 3.3,
       "numberOfReviews": 1432,
       "createdAt": "2022-04-30T13:59:28.163Z",
@@ -326,19 +311,15 @@
       ],
       "isFree": true,
       "cheapestItemInfo": {
-        // "id": 1,
-        // "title": "Water Bottle w/ Cheese Curly Fries",
-        // "type": "cheapest",
         "price": 4.0,
         "currencyCode": "USD"
-        // "imageUrl": ""
       },
       "paymentMethods": ["cash", "credit", "coin", "token", "tip"],
       "isKeyRequired": false,
       "isPasscodeRequired": false,
       // "hasMultipleEntrances": true,
-      "hasStandardParking": true,
-      "hasAccessibleParking": true,
+      // "hasStandardParking": true,
+      // "hasAccessibleParking": true,
       "rating": 4.6,
       "numberOfReviews": 58,
       "createdAt": "2022-04-30T13:59:28.163Z",

@@ -4,7 +4,414 @@
     "id": 1,
     "address": "30 Morrison Street, Hobart",
     "phoneNumber": "",
-    "isOpen": true,
+    "images": [], // !!!
+    "mediaUrls": ["picture", "video"],
+    "facilities": ["elevators", "parking"],
+    "amenities": ["drinking fountain", "bench"],
+    "accessibilities": ["wheelchair"],
+    "other": {
+      "age_limit": 21, // "age_limit": null
+      "tip_included": false
+    },
+    "restroomLocations": [
+      {
+        "id": 1,
+        "floor": "GF",
+        "locationDescriptor": null, // 'South', 'Far end', etc.
+        "nearbyPlace": "Bartos Forum",
+        // "amenities": [],
+        // "accessibilities": [],
+        "restroomFacilities": [
+          {
+            "gender": "female", // 'male' | 'female' | 'unisex'
+            "facilityType": "public", // 'public' | 'private'
+            "generalInfo": {
+              "isKeyRequired": false,
+              "isPasscodeRequired": false,
+              "whereToFindPasscode": "", // ? naming
+              "features": [], // 'shower_standard', 'shower_accessible', 'baby_changing_station', 'adult_changing_station', 'sanitary_disposal', 'sharps_disposal', 'attendant'
+              "featuresInfo": {
+                "trash_can": false,
+                "toliet_paper": true // false
+              },
+              "problems": [] // { problemType: 'no_light', updatedDate: '0000-00-00T00:00:00Z' }, { problemType: 'slippery', updatedDate: '0000-00-00T00:00:00Z' }
+            },
+            "fixturesInfo": {
+              "urinal": {
+                "standardCount": 0, // ! standardCount vs. bowlCount
+                "hasTroughUrinal": false, // ? move to features?
+                "hasHandicappedUrinal": false, // ? move to features?
+                "hasChildFriendlyUrinal": false, // ? move to features?
+                "features": [], // 'urinal_partition'
+                "problems": []
+              },
+              "toilet": {
+                "standardCount": 3, // ! standardSeatedToiletCount
+                "accessibleCount": 1, // ! accessibleSeatedToiletCount
+                "squatCount": 0, // ! squatToiletCount
+                "hasAmbulatoryStall": false, // ? move to features?
+                "hasChildFriendlyToilet": false, // ? move to features?
+                "features": [], // 'toilet_paper', 'bidet', 'plunger', 'seat_cover', 'seat_sanitizer', 'baby_keep'
+                "problems": [
+                  // { problemType: 'toilet_without_partition', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
+                  // { problemType: 'toilet_with_faulty_lock', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
+                  // { problemType: 'toilet_with_no_door', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
+                  // { problemType: 'toilet_with_door_curtain', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
+                  // { problemType: 'toilet_with_no_seat', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
+                  // { problemType: 'toilet_with_broken_seat', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
+                ]
+              },
+              "sink": {
+                "faucetCount": 0,
+                "hasHandicappedSink": false,
+                "hasChildFriendlySink": false,
+                "features": [], // 'step_stool', 'mirror', 'soap', 'hand_dryer', 'paper_towel', 'waste_receptacle'
+                "problems": []
+              }
+            }
+          },
+          {
+            "gender": "female",
+            "facilityType": "private",
+            "rooms": [
+              {
+                "id": 1, // !
+                "generalInfo": {
+                  "isKeyRequired": false,
+                  "isPasscodeRequired": true,
+                  "whereToFindPasscode": "blah blah blah",
+                  // "passcode": 134343,
+                  "features": ["baby_changing_station"],
+                  "problems": []
+                },
+                "fixturesInfo": {
+                  "urinal": {
+                    "standardCount": 0,
+                    "hasTroughUrinal": false,
+                    "hasHandicappedUrinal": false,
+                    "hasChildFriendlyUrinal": false,
+                    "features": [],
+                    "problems": []
+                  },
+                  "toilet": {
+                    "standardCount": 0,
+                    "accessibleCount": 1,
+                    "squatCount": 0,
+                    "hasAmbulatoryStall": false,
+                    "hasChildFriendlyToilet": false,
+                    "features": [],
+                    "problems": []
+                  },
+                  "sink": {
+                    "faucetCount": 0,
+                    "hasHandicappedSink": false,
+                    "hasChildFriendlySink": false,
+                    "features": [],
+                    "problems": []
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "floor": "2F",
+        "locationDescriptor": null,
+        "nearbyPlace": "Wertheim Study",
+        "restroomFacilities": [
+          {
+            "gender": "male",
+            "facilityType": "public",
+            "generalInfo": {
+              "isKeyRequired": false,
+              "isPasscodeRequired": false,
+              "whereToFindPasscode": "",
+              "features": [],
+              "problems": []
+            },
+            "fixturesInfo": {
+              "urinal": {
+                "standardCount": 3,
+                "hasTroughUrinal": false,
+                "hasHandicappedUrinal": false,
+                "hasChildFriendlyUrinal": false,
+                "features": [],
+                "problems": []
+              },
+              "toilet": {
+                "standardCount": 3,
+                "accessibleCount": 0,
+                "squatCount": 0,
+                "hasAmbulatoryStall": false,
+                "hasChildFriendlyToilet": false,
+                "features": [],
+                "problems": []
+              },
+              "sink": {
+                "faucetCount": 0,
+                "hasHandicappedSink": false,
+                "hasChildFriendlySink": false,
+                "features": [],
+                "problems": []
+              }
+            }
+          },
+          {
+            "gender": "male",
+            "facilityType": "private",
+            "rooms": [
+              {
+                "generalInfo": {
+                  "isKeyRequired": false,
+                  "isPasscodeRequired": false,
+                  "whereToFindPasscode": "",
+                  "features": [],
+                  "problems": []
+                },
+                "fixturesInfo": {
+                  "urinal": {
+                    "standardCount": 1,
+                    "hasTroughUrinal": false,
+                    "hasHandicappedUrinal": false,
+                    "hasChildFriendlyUrinal": false,
+                    "features": [],
+                    "problems": []
+                  },
+                  "toilet": {
+                    "standardCount": 0,
+                    "accessibleCount": 1,
+                    "squatCount": 0,
+                    "hasAmbulatoryStall": false,
+                    "hasChildFriendlyToilet": false,
+                    "features": [],
+                    "problems": []
+                  },
+                  "sink": {
+                    "faucetCount": 0,
+                    "hasHandicappedSink": false,
+                    "hasChildFriendlySink": false,
+                    "features": [],
+                    "problems": []
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "gender": "female",
+            "facilityType": "public",
+            "generalInfo": {
+              "isKeyRequired": false,
+              "isPasscodeRequired": false,
+              "whereToFindPasscode": "",
+              "features": [],
+              "problems": []
+            },
+            "fixturesInfo": {
+              "urinal": {
+                "standardCount": 0,
+                "hasTroughUrinal": false,
+                "hasHandicappedUrinal": false,
+                "hasChildFriendlyUrinal": false,
+                "features": [],
+                "problems": []
+              },
+              "toilet": {
+                "standardCount": 4,
+                "accessibleCount": 0,
+                "squatCount": 0,
+                "hasAmbulatoryStall": false,
+                "hasChildFriendlyToilet": false,
+                "features": [],
+                "problems": []
+              },
+              "sink": {
+                "faucetCount": 0,
+                "hasHandicappedSink": false,
+                "hasChildFriendlySink": false,
+                "features": [],
+                "problems": []
+              }
+            }
+          },
+          {
+            "gender": "female",
+            "facilityType": "private",
+            "rooms": [
+              {
+                "generalInfo": {
+                  "isKeyRequired": false,
+                  "isPasscodeRequired": false,
+                  "whereToFindPasscode": "",
+                  "features": [],
+                  "problems": []
+                },
+                "fixturesInfo": {
+                  "urinal": {
+                    "standardCount": 0,
+                    "hasTroughUrinal": false,
+                    "hasHandicappedUrinal": false,
+                    "hasChildFriendlyUrinal": false,
+                    "features": [],
+                    "problems": []
+                  },
+                  "toilet": {
+                    "standardCount": 0,
+                    "accessibleCount": 1,
+                    "squatCount": 0,
+                    "hasAmbulatoryStall": false,
+                    "hasChildFriendlyToilet": false,
+                    "features": [],
+                    "problems": []
+                  },
+                  "sink": {
+                    "faucetCount": 0,
+                    "hasHandicappedSink": false,
+                    "hasChildFriendlySink": false,
+                    "features": [],
+                    "problems": []
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "floor": "3F",
+        "locationDescriptor": "south",
+        "nearbyPlace": "Wallach Division",
+        "restroomFacilities": [
+          {
+            "gender": "female",
+            "facilityType": "public",
+            "generalInfo": {
+              "isKeyRequired": false,
+              "isPasscodeRequired": false,
+              "whereToFindPasscode": "",
+              "features": [],
+              "problems": []
+            },
+            "fixturesInfo": {
+              "urinal": {
+                "standardCount": 0,
+                "hasTroughUrinal": false,
+                "hasHandicappedUrinal": false,
+                "hasChildFriendlyUrinal": false,
+                "features": [],
+                "problems": []
+              },
+              "toilet": {
+                "standardCount": 4,
+                "accessibleCount": 1,
+                "squatCount": 0,
+                "hasAmbulatoryStall": false,
+                "hasChildFriendlyToilet": false,
+                "features": [],
+                "problems": []
+              },
+              "sink": {
+                "faucetCount": 0,
+                "hasHandicappedSink": false,
+                "hasChildFriendlySink": false,
+                "features": [],
+                "problems": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "floor": "3F",
+        "locationDescriptor": "north",
+        "nearbyPlace": "Berg Collection",
+        "restroomFacilities": [
+          {
+            "gender": "male",
+            "facilityType": "public",
+            "generalInfo": {
+              "isKeyRequired": false,
+              "isPasscodeRequired": false,
+              "whereToFindPasscode": "",
+              "features": [],
+              "problems": []
+            },
+            "fixturesInfo": {
+              "urinal": {
+                "standardCount": 4,
+                "hasTroughUrinal": false,
+                "hasHandicappedUrinal": false,
+                "hasChildFriendlyUrinal": false,
+                "features": [],
+                "problems": []
+              },
+              "toilet": {
+                "standardCount": 4,
+                "accessibleCount": 1,
+                "squatCount": 0,
+                "hasAmbulatoryStall": false,
+                "hasChildFriendlyToilet": false,
+                "features": [],
+                "problems": []
+              },
+              "sink": {
+                "faucetCount": 0,
+                "hasHandicappedSink": false,
+                "hasChildFriendlySink": false,
+                "features": [],
+                "problems": []
+              }
+            }
+          },
+          {
+            "gender": "male",
+            "facilityType": "private",
+            "rooms": [
+              {
+                "generalInfo": {
+                  "isKeyRequired": false,
+                  "isPasscodeRequired": false,
+                  "whereToFindPasscode": "",
+                  "features": [],
+                  "problems": []
+                },
+                "fixturesInfo": {
+                  "urinal": {
+                    "standardCount": 0,
+                    "hasTroughUrinal": false,
+                    "hasHandicappedUrinal": false,
+                    "hasChildFriendlyUrinal": false,
+                    "features": [],
+                    "problems": []
+                  },
+                  "toilet": {
+                    "standardCount": 0,
+                    "accessibleCount": 1,
+                    "squatCount": 0,
+                    "hasAmbulatoryStall": false,
+                    "hasChildFriendlyToilet": false,
+                    "features": [],
+                    "problems": []
+                  },
+                  "sink": {
+                    "faucetCount": 0,
+                    "hasHandicappedSink": false,
+                    "hasChildFriendlySink": false,
+                    "features": [],
+                    "problems": []
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    // "openStatus": "open", // !
     "openingHours": [
       {
         "dayNumber": 0,
@@ -47,134 +454,21 @@
     ],
     "items": [
       {
-        "id": 1,
-        "title": "Water Bottle w/ Cheese Curly Fries",
-        "type": "cheapest",
-        "price": 4.5,
-        "currency": "USD",
-        "imageUrl": "https://picsum.photos/200/300"
+        "name": "Water Bottle w/ Cheese Curly Fries",
+        "price": 1.0,
+        "currencyCode": "USD",
+        "imageUrl": "https://picsum.photos/100/100",
+        "tags": ["cheapest"]
       },
       {
-        "id": 2,
-        "title": "Grilled Cheese Swag Platter w/ Extra Cheese ",
-        "type": "popular",
-        "price": 8.05,
-        "currency": "USD",
-        "imageUrl": "https://picsum.photos/200/300"
+        "name": "Grilled Cheese Swag Platter w/ Extra Cheese",
+        "price": 1.0,
+        "currencyCode": "USD",
+        "imageUrl": "https://picsum.photos/100/100",
+        "tags": ["popular"]
       }
     ],
-    "restroomLocations": [
-      {
-        "id": 1,
-        "generalLocation": "GF",
-        "specificLocation": null, // 'South', 'Far end', etc.
-        "nearbyPlace": "Bartos Forum",
-        "details": [
-          {
-            "gender": "female",
-            "type": "standard",
-            "numberOfStalls": { "urinal": 0, "toilet": 3 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }],
-            "passcode": 134343
-            // reviews: [],
-          },
-          {
-            "gender": "female",
-            "type": "accessible",
-            "numberOfStalls": { "urinal": 0, "toilet": 1 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          },
-          {
-            "gender": "female",
-            "type": "family",
-            "numberOfStalls": { "urinal": 0, "toilet": 1 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          }
-        ]
-      },
-      {
-        "id": 2,
-        "generalLocation": "2F",
-        "specificLocation": null,
-        "nearbyPlace": "Wertheim Study",
-        "details": [
-          {
-            "gender": "female",
-            "type": "standard",
-            "numberOfStalls": { "urinal": 0, "toilet": 4 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          },
-          {
-            "gender": "female",
-            "type": "accessible",
-            "numberOfStalls": { "urinal": 0, "toilet": 1 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          },
-          {
-            "gender": "male",
-            "type": "standard",
-            "numberOfStalls": { "urinal": 3, "toilet": 3 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          },
-          {
-            "gender": "male",
-            "type": "accessible",
-            "numberOfStalls": { "urinal": 1, "toilet": 1 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          }
-        ]
-      },
-      {
-        "id": 3,
-        "generalLocation": "3F",
-        "specificLocation": "south",
-        "nearbyPlace": "Wallach Division",
-        "details": [
-          {
-            "gender": "female",
-            "type": "standard",
-            "numberOfStalls": { "urinal": 0, "toilet": 5 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          }
-        ]
-      },
-      {
-        "id": 4,
-        "generalLocation": "3F",
-        "specificLocation": "north",
-        "nearbyPlace": "Berg Collection",
-        "details": [
-          {
-            "gender": "male",
-            "type": "standard",
-            "numberOfStalls": { "urinal": 4, "toilet": 4 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          },
-          {
-            "gender": "male",
-            "type": "accessible",
-            "numberOfStalls": { "urinal": 1, "toilet": 1 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          },
-          {
-            "gender": "male",
-            "type": "family",
-            "numberOfStalls": { "urinal": 0, "toilet": 1 },
-            "images": [{ "imageUrl": "https://picsum.photos/200/300", "caption": "" }]
-            // reviews: [],
-          }
-        ]
-      }
-    ],
+    // "paymentMethods": ["cash", "credit", "coin", "token", "tip"],
     "proTipInfo": {
       "username": "hansybaby",
       "profileImageUrl": "https://picsum.photos/50/50",
@@ -183,11 +477,17 @@
       "updatedAt": "2022-07-27T13:59:28.163Z"
     },
     "notes": ["GF = Ground Floor"],
+    "hasStandardParking": true,
+    "hasAccessibleParking": true,
     "hasMultipleEntrances": true,
     "entrances": [
       { "title": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
       { "title": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
     ],
+    // "entrances": [
+    //   { "locationName": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
+    //   { "locationName": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
+    // ],
     "indoorDirections": [
       {
         "id": 1,
@@ -205,7 +505,50 @@
         "directionText": "Go straight down the hall and take a left."
       }
     ],
-    "createdAt": "2022-04-30T13:59:28.163Z",
-    "updatedAt": "2022-04-30T13:59:28.163Z"
+    "ratings": [],
+    "reviews": [],
+    "review_tags": ["clean", "dirty"],
+    "rating": 3.2,
+    "numberOfReviews": 245, // !
+    "createdAt": "2022-04-30T13:59:28.163Z", // !
+    "updatedAt": "2022-04-30T13:59:28.163Z" // !
   }
 }
+
+// {
+//   "gender": "male",
+//   "facilityType": "private",
+//   "generalInfo": {
+//     "isKeyRequired": false,
+//     "isPasscodeRequired": false,
+//     "whereToFindPasscode": "",
+//     "features": [],
+//     "problems": []
+//   },
+//   "fixturesInfo": {
+//     "urinal": {
+//       "standardCount": 0,
+//       "hasTroughUrinal": false,
+//       "hasHandicappedUrinal": false,
+//       "hasChildFriendlyUrinal": false,
+//       "features": [],
+//       "problems": []
+//     },
+//     "toilet": {
+//       "standardCount": 0,
+//       "accessibleCount": 0,
+//       "squatCount": 0,
+//       "hasAmbulatoryStall": false,
+//       "hasChildFriendlyToilet": false,
+//       "features": [],
+//       "problems": []
+//     },
+//     "sink": {
+//       "faucetCount": 0,
+//       "hasHandicappedSink": false,
+//       "hasChildFriendlySink": false,
+//       "features": [],
+//       "problems": []
+//     }
+//   }
+// },
