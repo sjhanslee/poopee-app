@@ -119,7 +119,7 @@ const RestroomLocationInfo = ({
         );
       })}
       <Button
-        title={'Add another location'}
+        text={'Add another location'}
         iconLeft={'add'}
         buttonShapeType={'rectangle'}
         buttonType={'text'}

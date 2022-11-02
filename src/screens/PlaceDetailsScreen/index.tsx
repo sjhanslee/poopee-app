@@ -14,8 +14,8 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
 
   const {
     id,
-    title,
-    subtitle,
+    name,
+    locationDescriptor,
     generalCategory,
     specificCategory,
     coordinatesInfo,
@@ -120,7 +120,7 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
       </View> */}
 
       <View style={styles.main_info_wrapper}>
-        <Heading title={subtitle ? `${title} - ${subtitle}` : title} style={styles.title} />
+        <Heading text={locationDescriptor ? `${name} - ${locationDescriptor}` : name} style={styles.title_text} />
         <View style={styles.badges_wrapper}>
           <Badge text={pricePoint} wrapperStyle={styles.badge} />
           <Badge text={specificCategory} wrapperStyle={styles.badge} />
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     // borderColor: 'green',
     // borderWidth: 5,
   },
-  title: {
+  title_text: {
     marginBottom: 16,
     paddingHorizontal: 0,
     paddingVertical: 0,

@@ -147,15 +147,15 @@ const AdditionalInfoModal = ({
 
   return (
     <FullscreenModal
-      topBarTitle={`${gender} ${facilityType} Features`}
+      headerTitleText={`${gender} ${facilityType} Features`}
       isVisible={isVisible}
-      rightHeaderButtonText={'Done'}
+      headerRightButtonText={'Done'}
       onPressRightHeaderButton={onPressDone}
       hasMarginTop
     >
       <ScrollView contentContainerStyle={styles.scroll_view_content_wrapper} style={styles.scroll_view_wrapper}>
         {/* <NewFeatureItems
-          label={'General'}
+          labelText={'General'}
           labelType={'label_large'}
           allFeatures={TEMP_GENERAL_FEATURES}
           currentFeatures={['key_required']}
@@ -164,7 +164,7 @@ const AdditionalInfoModal = ({
           style={styles.feature_items_wrapper}
         />
         <NewFeatureItems
-          label={'Urinals'}
+          labelText={'Urinals'}
           labelType={'label_large'}
           allFeatures={TEMP_URINAL_FEATURES}
           currentFeatures={['key_required']}
@@ -173,7 +173,7 @@ const AdditionalInfoModal = ({
           style={styles.feature_items_wrapper}
         />
         <NewFeatureItems
-          label={'General features'}
+          labelText={'General features'}
           allFeatures={TEMP_URINAL_FEATURES}
           currentFeatures={['key_required']}
           // category={}
@@ -181,7 +181,7 @@ const AdditionalInfoModal = ({
           style={styles.feature_items_wrapper}
         />
         <NewFeatureItems
-          label={'Toilets'}
+          labelText={'Toilets'}
           labelType={'label_large'}
           allFeatures={TEMP_TOILET_FEATURES}
           currentFeatures={['key_required']}
@@ -190,7 +190,7 @@ const AdditionalInfoModal = ({
           style={styles.feature_items_wrapper}
         />
         <NewFeatureItems
-          label={'Handwashing'} // ! naming
+          labelText={'Handwashing'} // ! naming
           labelType={'label_large'}
           allFeatures={TEMP_SINK_FEATURES}
           currentFeatures={['key_required']}
@@ -199,7 +199,7 @@ const AdditionalInfoModal = ({
           style={styles.feature_items_wrapper}
         /> */}
         <NewFeatureItems
-          label={'Features'} // ! naming
+          labelText={'Features'} // ! naming
           allFeatures={TEMP_SINK_FEATURES}
           currentFeatures={detailedRestroomFacilityInfo.fixturesInfo.sink.features}
           // currentFeatures={facilityInfo.fixturesInfo.sink.features}
@@ -208,7 +208,7 @@ const AdditionalInfoModal = ({
           style={styles.feature_items_wrapper}
         />
         <NewFeatureItems
-          label={'Others'}
+          labelText={'Others'}
           labelType={'label_large'}
           allFeatures={TEMP_OTHER_FEATURES}
           currentFeatures={['key_required']}

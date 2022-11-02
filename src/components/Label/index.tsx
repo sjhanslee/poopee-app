@@ -6,18 +6,16 @@ import { fontColors } from '@constants';
 // todo: find out if memo works here
 
 interface LabelProps {
-  title: string;
-  textType?: 'label' | 'label_large'; // ! not sure if good practice
+  text: string;
+  textType?: 'label' | 'label_large'; // ! not sure if good practice -> change to textSizeType
   isRequiredField?: boolean;
   isRedText?: boolean;
-  marginTop?: number;
-  marginHorizontal?: number;
   numberOfLines?: number;
   wrapperStyle?: any;
 }
 
 const Label = ({
-  title,
+  text,
   textType = 'label', // 'label' (fontSize: 16) / 'label_large' (fontSize: 24)
   isRequiredField = false,
   isRedText = false,
@@ -26,11 +24,11 @@ const Label = ({
 }: LabelProps) => {
   return (
     <View style={[styles.label_wrapper, wrapperStyle]}>
-      <Text type={textType} numberOfLines={numberOfLines} style={[styles.label, isRedText && styles.label_red]}>
-        {title}
+      <Text type={textType} numberOfLines={numberOfLines} style={[styles.text, isRedText && styles.text_red]}>
+        {text}
       </Text>
       {isRequiredField && (
-        <Text type={textType} style={styles.label_asterisk}>
+        <Text type={textType} style={styles.asterisk}>
           *
         </Text>
       )}
@@ -45,18 +43,18 @@ const styles = StyleSheet.create({
     // borderColor: 'red',
     // borderWidth: 10,
   },
-  label: {
+  text: {
     // borderColor: 'green',
     // borderWidth: 1,
   },
-  label_asterisk: {
+  text_red: {
+    color: fontColors.RED,
+  },
+  asterisk: {
     marginLeft: 4,
     color: fontColors.RED,
     // borderColor: 'blue',
     // borderWidth: 1,
-  },
-  label_red: {
-    color: fontColors.RED,
   },
 });
 

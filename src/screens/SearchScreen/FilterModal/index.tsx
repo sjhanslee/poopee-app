@@ -22,42 +22,42 @@ const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
 
   return (
     <FullscreenModal
-      // topBarTitle={'Filters'}
+      // headerTitleText={'Filters'}
       isVisible={isVisible}
-      leftHeaderButtonText={'Reset'}
-      // rightHeaderButtonIcon={'clear'}
-      rightHeaderButtonText={'Cancel'}
+      headerLeftButtonText={'Reset'}
+      // headerRightButtonIcon={'clear'}
+      headerRightButtonText={'Cancel'}
       // onPressLeftHeaderButton={onPressReset}
       onPressRightHeaderButton={onClose}
       hasMarginTop
     >
       <ScrollView style={{ borderColor: 'black', borderWidth: 5 }}>
-        <Heading title={'Show'} />
+        <Heading text={'Show'} />
         <View style={styles.show_buttons_wrapper}>
-          <Button title={'All'} buttonSizeType={'small'} />
-          <Button title={'Open'} buttonSizeType={'small'} buttonStyle={styles.open_button} />
-          <Button title={'Opens soon'} buttonSizeType={'small'} />
+          <Button text={'All'} buttonSizeType={'small'} />
+          <Button text={'Open'} buttonSizeType={'small'} buttonStyle={styles.open_button} />
+          <Button text={'Opens soon'} buttonSizeType={'small'} />
         </View>
-        <Heading title={'Categories'} />
+        <Heading text={'Categories'} />
         <View style={styles.category_buttons_wrapper}>
-          <Button title={'all'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'public'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'coffee_shop'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'bar'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'restaurant'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'food_court'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'shopping_mall'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'department_store'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'grocery_store'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'bookstore'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'hotel'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'subway_station'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button title={'other'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'all'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'public'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'coffee_shop'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'bar'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'restaurant'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'food_court'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'shopping_mall'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'department_store'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'grocery_store'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'bookstore'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'hotel'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'subway_station'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'other'} buttonSizeType={'small'} buttonStyle={styles.button} />
         </View>
-        <Button title={'See more'} iconRight={'chevron_right'} buttonStyle={styles.button_see_more} />
-        {/* <Heading title={'Features'} /> */}
-        <NewFeatureItems label={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
-        <Heading title={'Rating'} />
+        <Button text={'See more'} iconRight={'chevron_right'} buttonStyle={styles.button_see_more} />
+        {/* <Heading text={'Features'} /> */}
+        <NewFeatureItems labelText={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
+        <Heading text={'Rating'} />
         <View style={{ flexDirection: 'row', justifyContent: 'center', borderColor: 'blue', borderWidth: 5 }}>
           <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
           <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
@@ -65,14 +65,14 @@ const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
           <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
           <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
         </View>
-        <Heading title={'Budget'} />
-        <Heading title={'Distance'} />
+        <Heading text={'Budget'} />
+        <Heading text={'Distance'} />
       </ScrollView>
-      <Button title={'Apply'} buttonShapeType={'rounded_corners'} buttonStyle={styles.apply_button} />
-      {/* <Button title={'Apply'} buttonShapeType={'rectangle'} buttonStyle={styles.apply_button} /> */}
+      <Button text={'Apply'} buttonShapeType={'rounded_corners'} buttonStyle={styles.apply_button} />
+      {/* <Button text={'Apply'} buttonShapeType={'rectangle'} buttonStyle={styles.apply_button} /> */}
       {/* <TwoButtons
-        titleLeftButton={'Reset'}
-        titleRightButton={'Apply'}
+        leftButtonText={'Reset'}
+        rightButtonText={'Apply'}
         // isLeftButtonHidden={currentStepIndex === 0}
         // isRightButtonDisabled={isButtonDisabled()}
         // onPressLeftButton={onPressLeftButton}
@@ -83,6 +83,7 @@ const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
 };
 
 const styles = StyleSheet.create({
+  // ! naming
   show_buttons_wrapper: {
     flexDirection: 'row',
     justifyContent: 'center',

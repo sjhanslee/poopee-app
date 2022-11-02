@@ -3,8 +3,8 @@
   "data": [
     {
       "id": 1,
-      "title": "New York Public Library",
-      "subtitle": "Bryant Park",
+      "name": "New York Public Library",
+      "locationDescriptor": "Bryant Park",
       "generalCategory": "public",
       "specificCategory": "library",
       "coordinatesInfo": {
@@ -140,8 +140,8 @@
     },
     {
       "id": 2,
-      "title": "Scarr's Pizza",
-      "subtitle": null,
+      "name": "Scarr's Pizza",
+      "locationDescriptor": null,
       "generalCategory": "food_and_drink",
       "specificCategory": "pizza_place",
       "coordinatesInfo": {
@@ -198,8 +198,8 @@
     },
     {
       "id": 3,
-      "title": "Washington Square Park Public Restroom",
-      "subtitle": null,
+      "name": "Washington Square Park Public Restroom",
+      "locationDescriptor": null,
       "generalCategory": "public",
       "specificCategory": "park",
       "coordinatesInfo": {
@@ -264,8 +264,8 @@
     },
     {
       "id": 4,
-      "title": "The Plaza Food Hall",
-      "subtitle": null,
+      "name": "The Plaza Food Hall",
+      "locationDescriptor": null,
       "generalCategory": "food_and_drink",
       "specificCategory": "food_court",
       "coordinatesInfo": {

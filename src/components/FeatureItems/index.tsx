@@ -10,7 +10,7 @@ export type FeatureItemsHandle = {
 };
 
 type FeatureItemsProps = {
-  label: string;
+  labelText: string;
   canOnlySelectOne?: boolean;
   features: any[];
   currentStatus?: string | null;
@@ -19,9 +19,9 @@ type FeatureItemsProps = {
 };
 
 const FeatureItems = forwardRef(
-  ({ label, canOnlySelectOne = false, features, currentStatus, currentList }: FeatureItemsProps, ref) => {
+  ({ labelText, canOnlySelectOne = false, features, currentStatus, currentList }: FeatureItemsProps, ref) => {
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
-    // console.log('⭐️ FeatureItems:', label);
+    // console.log('⭐️ FeatureItems:', labelText);
 
     useEffect(() => {
       if (canOnlySelectOne) {
@@ -60,7 +60,7 @@ const FeatureItems = forwardRef(
 
     return (
       <>
-        <Label title={label} wrapperStyle={styles.label_wrapper} />
+        <Label text={labelText} wrapperStyle={styles.label_wrapper} />
         <View style={styles.feature_items_wrapper}>
           {features.map((feature) => {
             const { id, name } = feature;
@@ -68,7 +68,7 @@ const FeatureItems = forwardRef(
               <Pressable key={id} onPress={() => onPressItem(name)} style={styles.feature_item_wrapper}>
                 <FeatureItem
                   // key={id} // ! delete
-                  title={name}
+                  text={name}
                   isSelected={selectedFeatures?.includes(name)}
                   // onPress={() => onPressItem(name)} // ! delete
                 />

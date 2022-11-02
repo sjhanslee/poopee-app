@@ -9,8 +9,8 @@ import { colors, defaultStyles, isIos } from '@constants';
 const NewListCard = ({ placeInfo, onPress }) => {
   const {
     id,
-    title,
-    subtitle,
+    name,
+    locationDescriptor,
     generalCategory,
     specificCategory,
     coordinatesInfo,
@@ -69,8 +69,8 @@ const NewListCard = ({ placeInfo, onPress }) => {
         pricePoint={pricePoint}
       />
       <BottomContent
-        title={title}
-        subtitle={subtitle}
+        placeName={name}
+        locationDescriptor={locationDescriptor}
         coordinatesInfo={coordinatesInfo}
         rating={rating}
         restroomFeatures={restroomFeatures}

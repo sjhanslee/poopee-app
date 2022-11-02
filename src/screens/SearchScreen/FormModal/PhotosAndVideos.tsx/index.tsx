@@ -8,7 +8,7 @@ interface PhotosAndVideosProps {}
 const PhotosAndVideos = () => {
   return (
     <ScrollView style={styles.vertical_scroll_view_wrapper}>
-      <Label title={'Photos & Videos'} />
+      <Label text={'Photos & Videos'} />
     </ScrollView>
   );
 };

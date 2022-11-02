@@ -23,11 +23,11 @@ const MapContent = ({ places, isVisible }: MapContentProps) => {
     <View style={[styles.content_wrapper, { display: isVisible ? 'flex' : 'none' }]}>
       <Text type={'heading'}>MapContent</Text>
       {places.map((place) => {
-        const { id, title, openStatus, isFree, cheapestItemInfo, pricePoint } = place;
+        const { id, name, locationDescriptor, openStatus, isFree, cheapestItemInfo, pricePoint } = place;
         return (
           <Pressable key={id} onPress={() => onPressMarker(place)} style={styles.mock_marker}>
             <Text>
-              {id} {title}
+              {id} {locationDescriptor ? name + ' - ' + locationDescriptor : name}
             </Text>
             <Text>{openStatus}</Text>
             <Text>{pricePoint}</Text>

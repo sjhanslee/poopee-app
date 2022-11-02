@@ -93,7 +93,7 @@ const FacilityItems = ({ currentFacilities, locationIndex, updateRestroomLocatio
   return (
     <>
       <Label
-        title={'Restroom facilities (select all that apply)'}
+        text={'Restroom facilities (select all that apply)'}
         isRequiredField
         // isRedText={isPlaceCategoryErrorMessageVisible}
         wrapperStyle={styles.label_wrapper}

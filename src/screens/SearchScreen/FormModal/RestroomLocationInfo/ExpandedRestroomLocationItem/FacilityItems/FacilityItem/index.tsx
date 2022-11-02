@@ -90,7 +90,7 @@ const FacilityItem = ({
         </Pressable>
         <View style={styles.add_details_button_wrapper}>
           <Button
-            title={'Add details'}
+            text={'Add details'}
             iconRight={showBasicFixturesInfo ? 'chevron_up' : 'chevron_down'}
             buttonType={'text'}
             isDisabled={!isSelected}
@@ -110,7 +110,7 @@ const FacilityItem = ({
             updateRestroomLocationInfo={updateRestroomLocationInfo}
           />
           <Button
-            title={'Add more details'}
+            text={'Add more details'}
             iconLeft={'add'}
             buttonType={'text'}
             onPress={toggleAdditionalInfoModalVisibility}

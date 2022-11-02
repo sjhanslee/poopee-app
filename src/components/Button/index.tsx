@@ -8,7 +8,7 @@ import ButtonContent from './ButtonContent';
 // todo: delete ButtonContent file if overkill just to prevent re-rendering (어차피 리렌더링 됨 ㅋ)
 
 interface ButtonProps {
-  title: string;
+  text: string;
   iconLeft?: string;
   iconRight?: string;
   buttonType?: 'contained' | 'outlined' | 'text' | 'floating'; // ! delete floating?
@@ -27,7 +27,7 @@ interface ButtonProps {
 }
 
 const AppButton = ({
-  title,
+  text,
   iconLeft,
   iconRight,
   buttonType = 'contained',
@@ -41,7 +41,7 @@ const AppButton = ({
   buttonStyle,
   textStyle,
 }: ButtonProps) => {
-  // console.log('⭐️ Button:', title);
+  // console.log('⭐️ Button:', text);
 
   return (
     <Pressable
@@ -60,7 +60,7 @@ const AppButton = ({
       ]}
     >
       <ButtonContent
-        title={title}
+        text={text}
         iconLeft={iconLeft}
         iconRight={iconRight}
         buttonShapeType={buttonShapeType}
@@ -83,9 +83,9 @@ const AppButton = ({
   //       type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
   //       numberOfLines={1}
   //       excludeFontPadding // for some reason this solves the problem of android text being below center
-  //       style={[styles.title, textStyle]}
+  //       style={[styles.text, textStyle]}
   //     >
-  //       {title}
+  //       {text}
   //     </Text>
   //     {iconRight && <Image source={icons[iconRight]} style={styles.icon_right} />}
   //     {/* {iconRight && <View style={styles.icon_right} />} */}
@@ -140,8 +140,8 @@ const styles = StyleSheet.create({
     ...defaultStyles.shadow_light,
   },
 
-  // // todo: delete 'title' style
-  // title: {
+  // // todo: delete 'text' style
+  // text: {
   //   // includeFontPadding: false, // for some reason this solves the problem of android text being below center
   //   // borderColor: 'green',
   //   // borderWidth: 1,

@@ -8,13 +8,13 @@
 // };
 
 // interface SelectableFeatureItemsProps {
-//   label: string;
+//   labelText: string;
 //   allFeatures: any[];
 //   currentlySelectedFeatures: any[];
 // }
 
 // const SelectableFeatureItems = forwardRef(
-//   ({ label, allFeatures, currentlySelectedFeatures }: SelectableFeatureItemsProps, ref) => {
+//   ({ labelText, allFeatures, currentlySelectedFeatures }: SelectableFeatureItemsProps, ref) => {
 //     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
 
 //     // useEffect(() => {
@@ -31,7 +31,7 @@
 //     return (
 //       <View style={styles.wrapper}>
 //         <NewFeatureItems
-//           label={label}
+//           labelText={labelText}
 //           allFeatures={allFeatures}
 //           currentFeatures={currentlySelectedFeatures}
 //           // onPressItem={() => console.log('DO SOMETHING')}

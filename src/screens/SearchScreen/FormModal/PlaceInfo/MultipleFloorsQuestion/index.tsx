@@ -43,7 +43,7 @@ const MultipleFloorsQuestion = forwardRef(
     return (
       <>
         <View style={styles.multiple_floors_line_wrapper}>
-          <Label title={'Are there multiple floors?'} />
+          <Label text={'Are there multiple floors?'} />
           <Switch
             value={hasMultipleFloors}
             onValueChange={toggleMultipleFloorsStatus}
@@ -53,7 +53,7 @@ const MultipleFloorsQuestion = forwardRef(
         {hasMultipleFloors && (
           <OptionalTextField
             ref={floorsDescriptionRef}
-            label={'Floors'}
+            labelText={'Floors'}
             placeholder={'B3~1F, 1MF, 2~11F'}
             initialValue={currentFloorsDescription}
           />

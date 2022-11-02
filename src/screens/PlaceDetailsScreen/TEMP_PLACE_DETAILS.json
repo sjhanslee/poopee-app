@@ -481,12 +481,12 @@
     "hasAccessibleParking": true,
     "hasMultipleEntrances": true,
     "entrances": [
-      { "title": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
-      { "title": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
+      { "locationName": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
+      { "locationName": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
     ],
     // "entrances": [
-    //   { "locationName": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
-    //   { "locationName": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
+    //   { "name": "Fifth Avenue Entrance", "coordinates": { "latitude": 40.75373, "longitude": -73.98188 } },
+    //   { "name": "42nd Street Entrance", "coordinates": { "latitude": 40.75301, "longitude": -73.98184 } }
     // ],
     "indoorDirections": [
       {

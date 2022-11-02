@@ -8,7 +8,7 @@ import { colors, defaultStyles, fontColors, isIos, STATUS_BAR_HEIGHT } from '@co
 // todo (android): fix top bar wrapper paddingTop
 
 interface HeaderProps {
-  title: string;
+  titleText: string;
   leftText?: string;
   leftButtonText?: string;
   leftButtonIcon?: string;
@@ -21,7 +21,7 @@ interface HeaderProps {
 }
 
 const Header = ({
-  title,
+  titleText,
   leftText,
   leftButtonText,
   leftButtonIcon,
@@ -45,7 +45,7 @@ const Header = ({
     >
       {leftButtonText && (
         <Button
-          title={leftButtonText}
+          text={leftButtonText}
           buttonType={'text'}
           onPress={onPressLeftButton}
           buttonStyle={styles.button_left}
@@ -64,14 +64,14 @@ const Header = ({
       <Text
         type={'heading_small'}
         numberOfLines={1}
-        style={[styles.title, !(leftButtonText || leftButtonIcon || leftText) && styles.text_with_left_margin]}
+        style={[styles.title_text, !(leftButtonText || leftButtonIcon || leftText) && styles.text_with_left_margin]}
       >
-        {title}
+        {titleText}
       </Text>
 
       {rightButtonText && (
         <Button
-          title={rightButtonText}
+          text={rightButtonText}
           buttonType={'text'}
           onPress={onPressRightButton}
           buttonStyle={styles.button_right}
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     // borderColor: 'red',
     // borderWidth: 1,
   },
-  title: {
+  title_text: {
     flex: 1,
     fontWeight: '800',
     color: fontColors.SECONDARY,

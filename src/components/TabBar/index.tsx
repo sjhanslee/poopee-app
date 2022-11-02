@@ -80,7 +80,7 @@ const TabBar = ({ state, descriptors, navigation }) => {
         // console.log('route.name', route.name);
         const { options } = descriptors[route.key];
         // console.log("options:", options);
-        const label =
+        const labelText =
           options.tabBarLabel !== undefined
             ? options.tabBarLabel
             : options.title !== undefined
@@ -115,7 +115,7 @@ const TabBar = ({ state, descriptors, navigation }) => {
               isFocused={isFocused}
               focusedIcon={state.routes[index].params.focusedIcon}
               unfocusedIcon={state.routes[index].params.unfocusedIcon}
-              label={label}
+              labelText={labelText}
               options={options}
               onPress={onPress}
               onLongPress={onLongPress}

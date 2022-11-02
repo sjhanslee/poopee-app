@@ -3,6 +3,8 @@ import { FlatList, Image, ScrollView, StyleSheet, TouchableWithoutFeedback, View
 import Text from '../Text';
 import { colors, defaultStyles, fontColors, isIos } from '@constants';
 
+// todo: delete component
+
 const ListCard = ({ placeInfo, onPress }) => {
   const {
     title,

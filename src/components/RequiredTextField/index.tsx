@@ -6,7 +6,7 @@ import { colors, fontColors, fontSizes } from '@constants';
 
 type RequiredTextFieldProps = {
   // name: string;
-  label?: string;
+  labelText?: string;
   labelType?: 'label' | 'label_large'; // ! delete if unnecessary
   placeholder: string;
   value: string;
@@ -19,7 +19,7 @@ type RequiredTextFieldProps = {
 
 const RequiredTextField = ({
   // name,
-  label,
+  labelText,
   labelType = 'label', // 'label' (fontSize: 20) / 'label_large' (fontSize: 24) // ! delete if unnecessary
   placeholder,
   value,
@@ -31,7 +31,7 @@ const RequiredTextField = ({
 }: RequiredTextFieldProps) => {
   return (
     <View style={styles.label_and_text_field_wrapper}>
-      {label && <Label title={label} textType={labelType} isRequiredField isRedText={showErrorMessage} />}
+      {labelText && <Label text={labelText} textType={labelType} isRequiredField isRedText={showErrorMessage} />}
       <TextInput
         placeholder={placeholder}
         value={value}

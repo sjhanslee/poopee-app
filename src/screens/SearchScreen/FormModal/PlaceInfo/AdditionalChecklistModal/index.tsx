@@ -100,18 +100,18 @@ const AdditionalChecklistModal = forwardRef(
 
     return (
       <FullscreenModal
-        topBarTitle={'Additional Checklist'}
+        headerTitleText={'Additional Checklist'}
         isVisible={isVisible}
-        leftHeaderButtonText={'Cancel'}
-        rightHeaderButtonText={'Done'}
+        headerLeftButtonText={'Cancel'}
+        headerRightButtonText={'Done'}
         onPressLeftHeaderButton={onPressCancel}
         onPressRightHeaderButton={onPressDone}
         hasMarginTop
       >
         <ScrollView>
-          <Heading title={'Select all that apply'} />
+          <Heading text={'Select all that apply'} />
           <NewFeatureItems
-            label={'Facilities'}
+            labelText={'Facilities'}
             allFeatures={TEMP_PLACE_FACILITIES}
             currentFeatures={selectedFeaturesInfo.facilities}
             category={'facilities'}
@@ -119,7 +119,7 @@ const AdditionalChecklistModal = forwardRef(
             style={styles.feature_items_wrapper}
           />
           <NewFeatureItems
-            label={'Amenities'}
+            labelText={'Amenities'}
             allFeatures={TEMP_PLACE_AMENITIES}
             currentFeatures={selectedFeaturesInfo.amenities}
             category={'amenities'}
@@ -127,7 +127,7 @@ const AdditionalChecklistModal = forwardRef(
             style={styles.feature_items_wrapper}
           />
           <NewFeatureItems
-            label={'Accessibility'}
+            labelText={'Accessibility'}
             allFeatures={TEMP_PLACE_ACCESSIBILITY_FEATURES}
             currentFeatures={selectedFeaturesInfo.accessibilityFeatures}
             category={'accessibilityFeatures'}

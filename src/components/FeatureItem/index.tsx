@@ -6,19 +6,19 @@ import { colors } from '@constants';
 // todo: delete styles.text
 
 interface FeatureItemProps {
-  title: string;
+  text: string;
   iconSource?: ImageSourcePropType;
   isSelected?: boolean;
   // onPress?: any;
 }
 
 const FeatureItem = ({
-  title,
+  text,
   iconSource,
   isSelected = false,
 }: // onPress
 FeatureItemProps) => {
-  // console.log('⭐️  FeatureItem:', isSelected, title);
+  // console.log('⭐️  FeatureItem:', isSelected, text);
 
   return (
     <>
@@ -26,7 +26,7 @@ FeatureItemProps) => {
       {/* <Image source={iconSource} style={styles.image} /> */}
       <View style={styles.text_wrapper}>
         <Text numberOfLines={2} style={styles.text}>
-          {title}
+          {text}
         </Text>
       </View>
     </>
@@ -37,7 +37,7 @@ FeatureItemProps) => {
   //     {/* <Image source={iconSource} style={styles.image} /> */}
   //     <View style={styles.text_wrapper}>
   //       <Text numberOfLines={2} style={styles.text}>
-  //         {title}
+  //         {text}
   //       </Text>
   //     </View>
   //   </Pressable>

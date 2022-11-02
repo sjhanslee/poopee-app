@@ -4,7 +4,7 @@ import Text from '../../Text';
 import { colors, defaultStyles, icons } from '@constants';
 
 interface ButtonContentProps {
-  title: string;
+  text: string;
   iconLeft?: string;
   iconRight?: string;
   buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle';
@@ -14,8 +14,8 @@ interface ButtonContentProps {
   textStyle?: any;
 }
 
-const ButtonContent = ({ title, iconLeft, iconRight, buttonShapeType = 'rounded', textStyle }: ButtonContentProps) => {
-  // console.log('⭐️ ButtonContent:', title);
+const ButtonContent = ({ text, iconLeft, iconRight, buttonShapeType = 'rounded', textStyle }: ButtonContentProps) => {
+  // console.log('⭐️ ButtonContent:', text);
 
   return (
     <>
@@ -24,9 +24,9 @@ const ButtonContent = ({ title, iconLeft, iconRight, buttonShapeType = 'rounded'
         type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
         numberOfLines={1}
         excludeFontPadding // for some reason this solves the problem of android text being below center
-        style={[styles.title, textStyle]}
+        style={[styles.text, textStyle]}
       >
-        {title}
+        {text}
       </Text>
       {iconRight && <Image source={icons[iconRight]} style={styles.icon_right} />}
     </>
@@ -34,8 +34,8 @@ const ButtonContent = ({ title, iconLeft, iconRight, buttonShapeType = 'rounded'
 };
 
 const styles = StyleSheet.create({
-  // todo: delete 'title' style
-  title: {
+  // todo: delete 'text' style
+  text: {
     // includeFontPadding: false, // for some reason this solves the problem of android text being below center
     // borderColor: 'green',
     // borderWidth: 1,

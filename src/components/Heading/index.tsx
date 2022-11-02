@@ -3,22 +3,22 @@ import { StyleSheet } from 'react-native';
 import Text from '../Text';
 
 interface HeadingProps {
-  title: string;
-  textType?: 'heading_small' | 'heading';
+  text: string;
+  textType?: 'heading_small' | 'heading'; // ! change to textSizeType
   numberOfLines?: number;
   style?: any;
 }
 
-const Heading = ({ title, textType = 'heading', numberOfLines = 2, style }: HeadingProps) => {
+const Heading = ({ text, textType = 'heading', numberOfLines = 2, style }: HeadingProps) => {
   return (
-    <Text type={textType} numberOfLines={numberOfLines} style={[styles.wrapper, style]}>
-      {title}
+    <Text type={textType} numberOfLines={numberOfLines} style={[styles.heading, style]}>
+      {text}
     </Text>
   );
 };
 
 const styles = StyleSheet.create({
-  wrapper: {
+  heading: {
     flex: 1,
     paddingVertical: 24,
     paddingHorizontal: 16,

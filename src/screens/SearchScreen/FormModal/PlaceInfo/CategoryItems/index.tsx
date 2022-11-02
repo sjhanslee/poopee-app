@@ -49,12 +49,7 @@ const CategoryItems = ({
 
   return (
     <View style={styles.category_items_wrapper}>
-      <Label
-        title={'Place category'}
-        isRequiredField
-        isRedText={showErrorMessage}
-        wrapperStyle={styles.label_wrapper}
-      />
+      <Label text={'Place category'} isRequiredField isRedText={showErrorMessage} wrapperStyle={styles.label_wrapper} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -67,7 +62,7 @@ const CategoryItems = ({
             <Pressable key={id} onPress={() => onPressItem(name)} style={styles.category_item_wrapper}>
               <CategoryItem
                 // key={id} // ! delete
-                title={name}
+                text={name}
                 isSelected={currentGeneralCategory === name}
                 // onPress={() => onPressItem(id)} // ! delete
               />

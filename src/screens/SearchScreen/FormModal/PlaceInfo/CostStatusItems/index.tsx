@@ -45,7 +45,7 @@ const CostStatusItems = forwardRef(({ currentStatus }: CostStatusItemsProps, ref
 
   return (
     <NewFeatureItems
-      label={'Cost to use restroom'}
+      labelText={'Cost to use restroom'}
       allFeatures={TEMP_PLACE_COST_STATUSES}
       currentStatus={selectedStatus} // !
       canOnlySelectOne

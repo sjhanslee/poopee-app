@@ -9,7 +9,7 @@ import { colors, fontColors, fontSizes } from '@constants';
 // * https://www.youtube.com/watch?v=NT6FlJv8VoI
 
 /* <OptionalTextField
-  label={'Place name'}
+  labelText={'Place name'}
   placeholder={'New York Public Library - Bryant Park'}
   initialValue={'Magnolia Bakery'}
   keyboardType={'email-address'}
@@ -22,15 +22,15 @@ export type OptionalTextFieldHandle = {
 };
 
 type OptionalTextFieldProps = {
-  label?: string;
+  labelText?: string;
   placeholder: string;
   initialValue?: string;
   keyboardType?: KeyboardTypeOptions;
 };
 
 const OptionalTextField = forwardRef<OptionalTextFieldHandle, OptionalTextFieldProps>(
-  ({ label, placeholder, initialValue = '', keyboardType = 'default' }, ref) => {
-    // console.log('⭐️ OptionalTextField: ', label, value);
+  ({ labelText, placeholder, initialValue = '', keyboardType = 'default' }, ref) => {
+    // console.log('⭐️ OptionalTextField: ', labelText, value);
     const [value, setValue] = useState(''); // ! not sure if better to assign initialValue here right away
     const textInputRef = useRef<TextInput>(null);
 
@@ -51,7 +51,7 @@ const OptionalTextField = forwardRef<OptionalTextFieldHandle, OptionalTextFieldP
 
     return (
       <View style={styles.text_field_and_label_wrapper}>
-        {label && <Label title={label} />}
+        {labelText && <Label text={labelText} />}
         <TextInput
           ref={textInputRef}
           placeholder={placeholder}

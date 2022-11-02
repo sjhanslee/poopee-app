@@ -11,19 +11,19 @@ import { colors } from '@constants';
 */
 
 interface CategoryItemProps {
-  title: string;
+  text: string;
   imageUrl?: ImageSourcePropType;
   isSelected: boolean;
   // onPress: any;
 }
 
 const CategoryItem = ({
-  title,
+  text,
   imageUrl,
   isSelected,
 }: //  onPress
 CategoryItemProps) => {
-  // console.log('⭐️  CategoryItem:', isSelected, title);
+  // console.log('⭐️  CategoryItem:', isSelected, text);
 
   // useEffect(() => {
   //   console.log('CategoryItem: mount');
@@ -36,7 +36,7 @@ CategoryItemProps) => {
       {/* <Image source={imageUrl} style={styles.image} /> */}
       <View style={styles.text_wrapper}>
         <Text numberOfLines={2} style={styles.text}>
-          {title}
+          {text}
         </Text>
       </View>
     </>
@@ -47,7 +47,7 @@ CategoryItemProps) => {
   //     {/* <Image source={imageUrl} style={styles.image} /> */}
   //     <View style={styles.text_wrapper}>
   //       <Text numberOfLines={2} style={styles.text}>
-  //         {title}
+  //         {text}
   //       </Text>
   //     </View>
   //   </Pressable>

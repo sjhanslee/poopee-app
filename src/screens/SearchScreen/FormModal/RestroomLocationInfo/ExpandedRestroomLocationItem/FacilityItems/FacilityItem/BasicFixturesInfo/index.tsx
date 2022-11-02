@@ -85,7 +85,7 @@ const BasicFixturesInfo = ({
 
   return (
     <View style={styles.restroom_facility_details_wrapper}>
-      <Label title={'Number of fixtures'} wrapperStyle={styles.label_wrapper} />
+      <Label text={'Number of fixtures'} wrapperStyle={styles.label_wrapper} />
       <View style={styles.number_of_fixtures_content_wrapper}>
         <View style={[styles.fixture_line_wrapper, styles.urinals_wrapper]}>
           <Text type={'label'} style={styles.fixture_name_text}>
@@ -214,7 +214,7 @@ export default BasicFixturesInfo;
 //       whereToFindPasscode: '', // ? naming
 //       features: [], // 'shower_standard', 'shower_accessible', 'baby_changing_station', 'adult_changing_station', 'sanitary_disposal', 'sharps_disposal', 'attendant'
 //       problemsInfo: {}, // 'no_light', 'slippery'
-//       problems: [], // { title: 'no_light', updatedDate: '0000-00-00T00:00:00Z' }, { title: 'slippery', updatedDate: '0000-00-00T00:00:00Z' }
+//       problems: [], // { title: 'no_light', updatedDate: '0000-00-00T00:00:00Z' }, { title: 'slippery', updatedDate: '0000-00-00T00:00:00Z' } // ! 'title'
 //     },
 //     fixturesInfo: {
 //       urinal: {

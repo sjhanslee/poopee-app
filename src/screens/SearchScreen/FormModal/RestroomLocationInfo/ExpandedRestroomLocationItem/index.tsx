@@ -37,14 +37,14 @@ const ExpandedRestroomLocationItem = ({
   return (
     <View style={styles.expanded_restroom_location_wrapper}>
       <View style={styles.expanded_restroom_location_header_wrapper}>
-        <Heading title={`Location ${locationIndex + 1}`} />
+        <Heading text={`Location ${locationIndex + 1}`} />
         {!isOnlyLocation && (
           <IconButton icon={'clear'} onPress={() => onPressDelete(locationInfo.id)} buttonStyle={{ marginRight: 16 }} />
         )}
       </View>
       {placeHasMultipleFloors && (
         <RequiredTextField
-          label={'Which floor is it on?'}
+          labelText={'Which floor is it on?'}
           placeholder={'e.g. 2F'}
           value={locationInfo.floorDescription}
           showErrorMessage={showFloorDescriptionErrorMessage}
@@ -54,14 +54,14 @@ const ExpandedRestroomLocationItem = ({
         />
       )}
       <RequiredTextField
-        label={'Where is it located?'}
+        labelText={'Where is it located?'}
         placeholder={'e.g. near the booths, in the back, etc.'}
         value={locationInfo.locationDescription}
         onChangeText={(text: string) => updateRestroomLocationInfo(locationIndex, 'locationDescription', text)}
       />
       {/* <OptionalTextField
         ref={restroomLocationDescriptionRef}
-        label={'Where is it located?'}
+        labelText={'Where is it located?'}
         placeholder={'e.g. near the booths, in the back, etc.'}
         initialValue={locationInfo.locationDescription}
       /> */}
@@ -71,7 +71,7 @@ const ExpandedRestroomLocationItem = ({
         updateRestroomLocationInfo={updateRestroomLocationInfo}
       />
       <Button
-        title={'Add restroom location features'}
+        text={'Add restroom location features'}
         iconLeft={'add'}
         buttonType={'text'}
         buttonStyle={styles.restroom_location_features_button}

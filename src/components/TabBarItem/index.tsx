@@ -4,7 +4,7 @@ import { DEVICE_WIDTH, fontColors } from '@constants';
 // import { MaterialCommunityIcons } from "@expo/vector-icons";
 // import { colors, defaultStyles } from '../config';
 
-function TabBarItem({ isFocused, focusedIcon, unfocusedIcon, label, options, onPress, onLongPress }) {
+function TabBarItem({ isFocused, focusedIcon, unfocusedIcon, labelText, options, onPress, onLongPress }) {
   // console.log("TabBarItem rendered");
   return (
     <Pressable
@@ -21,7 +21,7 @@ function TabBarItem({ isFocused, focusedIcon, unfocusedIcon, label, options, onP
         size={20} // ideally need to find a way to use "size" prop from tabBarIcon
         color={colors.SECONDARY}
       /> */}
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label_text}>{labelText}</Text>
     </Pressable>
   );
 }
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: DEVICE_WIDTH / 5,
   },
-  label: {
+  label_text: {
     color: fontColors.SECONDARY,
     fontSize: 12,
     fontWeight: 'bold',

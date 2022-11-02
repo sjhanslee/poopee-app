@@ -4,14 +4,20 @@ import { Heading, Icon, Text } from '@components';
 import { fontColors, icons } from '@constants';
 
 interface BottomContentProps {
-  title: string;
-  subtitle?: string;
+  placeName: string;
+  locationDescriptor?: string;
   coordinatesInfo: any;
   rating?: number;
   restroomFeatures: any;
 }
 
-const BottomContent = ({ title, subtitle, coordinatesInfo, rating, restroomFeatures }: BottomContentProps) => {
+const BottomContent = ({
+  placeName,
+  locationDescriptor,
+  coordinatesInfo,
+  rating,
+  restroomFeatures,
+}: BottomContentProps) => {
   const getRatingIconAndColor = () => {
     if (rating >= 4) {
       return ['satisfied', 'GREEN'];
@@ -25,7 +31,11 @@ const BottomContent = ({ title, subtitle, coordinatesInfo, rating, restroomFeatu
   return (
     <View style={styles.bottom_content_wrapper}>
       <View style={styles.title_and_ratings_wrapper}>
-        <Heading title={subtitle ? `${title} - ${subtitle}` : title} textType={'heading_small'} style={styles.title} />
+        <Heading
+          text={locationDescriptor ? `${placeName} - ${locationDescriptor}` : placeName}
+          textType={'heading_small'}
+          style={styles.title_text}
+        />
         <View style={styles.ratings_outer_wrapper}>
           <View style={styles.ratings_inner_wrapper}>
             <Image source={icons[`rating_${getRatingIconAndColor()[0]}`]} style={styles.rating_icon} />
@@ -75,7 +85,7 @@ const styles = StyleSheet.create({
   title_and_ratings_wrapper: {
     flexDirection: 'row',
   },
-  title: {
+  title_text: {
     paddingVertical: 0,
     paddingHorizontal: 0,
   },

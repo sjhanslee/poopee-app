@@ -23,7 +23,7 @@ const CollapsedRestroomLocationItem = ({
     >
       <View style={styles.collapsed_restroom_location_wrapper}>
         <Label
-          title={
+          text={
             locationInfo.floorDescription
               ? locationInfo.nearbyPlace
                 ? `${locationInfo.floorDescription}, near ${locationInfo.nearbyPlace}`
@@ -31,7 +31,7 @@ const CollapsedRestroomLocationItem = ({
               : `Location ${locationInfo.id}`
           }
         />
-        {/* <Label title={`Location ${locationInfo.id}`} /> */}
+        {/* <Label text={`Location ${locationInfo.id}`} /> */}
         <View style={styles.collapsed_restroom_location_summary_wrapper}>
           <View style={styles.collapsed_restroom_location_gender_wrapper}>
             <Text>🚹</Text>

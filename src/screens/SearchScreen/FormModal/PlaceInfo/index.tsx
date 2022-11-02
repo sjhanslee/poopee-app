@@ -58,7 +58,7 @@ const PlaceInfo = ({
       style={styles.vertical_scroll_view_wrapper}
     >
       <RequiredTextField
-        label={'Place name'}
+        labelText={'Place name'}
         placeholder={'New York Public Library - Bryant Park'}
         value={placeInfo.name}
         showErrorMessage={showNameErrorMessage}
@@ -95,7 +95,7 @@ const PlaceInfo = ({
       /> */}
 
       <Button
-        title={'Additional checklist'}
+        text={'Additional checklist'}
         iconLeft={'add'}
         buttonType={'text'}
         onPress={toggleAdditionalChecklistModalVisibility}

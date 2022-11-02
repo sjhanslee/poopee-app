@@ -232,8 +232,8 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
 
   return (
     <FullscreenModal
-      topBarTitle={FORM_HEADER_TITLES[currentStepIndex]}
-      rightHeaderButtonIcon={'clear'}
+      headerTitleText={FORM_HEADER_TITLES[currentStepIndex]}
+      headerRightButtonIcon={'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onClose}
     >
@@ -246,8 +246,8 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
       {renderCurrentStepScreen()}
 
       <TwoButtons
-        titleLeftButton={'Back'}
-        titleRightButton={currentStepIndex === FORM_HEADER_TITLES.length - 1 ? 'Submit' : 'Next'}
+        leftButtonText={'Back'}
+        rightButtonText={currentStepIndex === FORM_HEADER_TITLES.length - 1 ? 'Submit' : 'Next'}
         isLeftButtonHidden={currentStepIndex === 0}
         isRightButtonDisabled={isButtonDisabled()}
         onPressLeftButton={onPressLeftButton}

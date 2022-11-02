@@ -5,7 +5,7 @@ import FeatureItem from '../FeatureItem';
 import { colors } from '@constants';
 
 type NewFeatureItemsProps = {
-  label: string;
+  labelText: string;
   labelType?: 'label' | 'label_large';
   allFeatures: any[];
   // currentFeatures: string[] | string | null;
@@ -19,7 +19,7 @@ type NewFeatureItemsProps = {
 };
 
 const NewFeatureItems = ({
-  label,
+  labelText,
   labelType = 'label',
   allFeatures,
   currentFeatures,
@@ -31,7 +31,7 @@ const NewFeatureItems = ({
   style,
 }: NewFeatureItemsProps) => {
   console.log('NewFeatureItems currentStatus:', currentStatus, 'currentFeatures', currentFeatures);
-  console.log('⭐️ NewFeatureItems:', label);
+  console.log('⭐️ NewFeatureItems:', labelText);
 
   const isSelected = (name: string) => {
     if (canOnlySelectOne) {
@@ -53,7 +53,7 @@ const NewFeatureItems = ({
 
   return (
     <View style={[styles.label_and_feature_items_wrapper, style]}>
-      <Label title={label} textType={labelType} wrapperStyle={styles.label_wrapper} />
+      <Label text={labelText} textType={labelType} wrapperStyle={styles.label_wrapper} />
       <View style={styles.feature_items_wrapper}>
         {allFeatures.map((feature) => {
           const { id, name } = feature;
@@ -61,7 +61,7 @@ const NewFeatureItems = ({
             <Pressable key={id} disabled={isViewOnly} onPress={() => onPress(name)} style={styles.feature_item_wrapper}>
               <FeatureItem
                 // key={id} // ! delete
-                title={name}
+                text={name}
                 isSelected={isSelected(name)}
                 // onPress={() => onPressItem(name)} // ! delete
               />

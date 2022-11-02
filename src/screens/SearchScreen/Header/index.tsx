@@ -40,12 +40,12 @@ const Header = ({ isMapTab, toggleCurrentTab, toggleFilterModalVisibility }: Hea
           return (
             <Button
               key={filter.id}
+              text={filter.name}
               buttonType={'outlined'}
               // buttonType={'floating'}
-              title={filter.name}
               onPress={filter.onPress}
-              buttonStyle={styles.button_popular_filter}
               textStyle={styles.button_popular_filter_text}
+              buttonStyle={styles.button_popular_filter}
             />
           );
         })}

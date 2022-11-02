@@ -6,8 +6,8 @@ import { BOTTOM_INSET, colors, defaultStyles, fontColors } from '@constants';
 // todo: find out if memo works here
 
 interface TwoButtonsProps {
-  titleLeftButton: string;
-  titleRightButton: string;
+  leftButtonText: string;
+  rightButtonText: string;
   isLeftButtonHidden?: boolean;
   isRightButtonDisabled?: boolean;
   onPressLeftButton?: any;
@@ -15,8 +15,8 @@ interface TwoButtonsProps {
 }
 
 const TwoButtons = ({
-  titleLeftButton,
-  titleRightButton,
+  leftButtonText,
+  rightButtonText,
   isLeftButtonHidden = false,
   isRightButtonDisabled = false,
   onPressLeftButton,
@@ -26,7 +26,7 @@ const TwoButtons = ({
   return (
     <View style={styles.buttons_wrapper}>
       <Button
-        title={titleLeftButton}
+        text={leftButtonText}
         buttonShapeType={'rounded_corners'}
         isDisabled={isLeftButtonHidden}
         onPress={onPressLeftButton}
@@ -34,7 +34,7 @@ const TwoButtons = ({
         textStyle={isLeftButtonHidden && styles.disabled_button_text_left}
       />
       <Button
-        title={titleRightButton}
+        text={rightButtonText}
         buttonShapeType={'rounded_corners'}
         // isDisabled={isRightButtonDisabled}
         onPress={onPressRightButton}
