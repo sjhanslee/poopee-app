@@ -34,7 +34,17 @@ const AppNavigator = () => {
       <Stack.Screen
         name={routes.PLACE_DETAILS}
         component={PlaceDetailsScreen}
-        // options={{ presentation: 'modal' }}
+        options={({ route }) => {
+          const { title, subtitle } = route?.params?.basicPlaceInfo;
+          const headerTitle = subtitle ? `${title} - ${subtitle}` : title;
+          return {
+            headerLeftLabelVisible: false,
+            headerTitle,
+            //   headerTitle: (props) => <LogoTitle {...props} />,
+            title: headerTitle, // * this acts as backup to headerTitle
+            // presentation: 'modal',
+          };
+        }}
       />
       {/* <Stack.Screen name={routes.VIEW_IMAGE} component={ViewImageScreen} /> */}
       {/* <Stack.Screen name={routes.FILTER} component={FilterScreen} /> */}
