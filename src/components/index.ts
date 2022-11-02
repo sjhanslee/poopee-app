@@ -1,3 +1,4 @@
+export { default as Badge } from './Badge';
 export { default as Button } from './Button';
 export { default as Divider } from './Divider';
 export { default as FeatureItem } from './FeatureItem';
@@ -6,6 +7,7 @@ export { default as NewFeatureItems } from './NewFeatureItems';
 // export { default as SelectableFeatureItems } from './SelectableFeatureItems';
 export { default as FullscreenModal } from './FullscreenModal';
 export { default as Heading } from './Heading';
+export { default as Icon } from './Icon';
 export { default as IconButton } from './IconButton';
 export { default as Label } from './Label';
 export { default as ListCard } from './ListCard';

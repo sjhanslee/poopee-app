@@ -4,7 +4,7 @@ import Text from '../Text';
 import { colors, defaultStyles, fontColors, icons } from '@constants';
 import ButtonContent from './ButtonContent';
 
-// todo: find out why memo doesn't seem to work here (e.g. on MapScreen -> when pressing 'Add a new place')
+// todo: find out why memo doesn't seem to work here (e.g. on MapContent -> when pressing 'Add a new place')
 // todo: delete ButtonContent file if overkill just to prevent re-rendering (어차피 리렌더링 됨 ㅋ)
 
 interface ButtonProps {
@@ -13,6 +13,7 @@ interface ButtonProps {
   iconRight?: string;
   buttonType?: 'contained' | 'outlined' | 'text' | 'floating'; // ! delete floating?
   buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle';
+  buttonSizeType?: 'small' | 'medium';
   // need different levels of paddingVertical (6, 8, 16) and paddingHorizontal (12, 16)
   // backgroundColor (probs in buttonStyle)
   // text color (probs in textStyle)
@@ -31,6 +32,7 @@ const AppButton = ({
   iconRight,
   buttonType = 'contained',
   buttonShapeType = 'rounded',
+  buttonSizeType = 'medium',
   isDisabled = false,
   onPressIn,
   onPressOut,
@@ -50,8 +52,9 @@ const AppButton = ({
       onLongPress={onLongPress}
       style={[
         styles.default_button,
-        styles[`button_${buttonShapeType}`],
+        styles[`button_${buttonSizeType}`],
         styles[buttonType],
+        styles[`button_${buttonShapeType}`],
         isDisabled && { backgroundColor: colors.GRAY_LINE_1 }, // todo: need more code for various types of buttons
         buttonStyle,
       ]}
@@ -95,23 +98,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    // paddingVertical: 6,
-    // paddingHorizontal: 12,
     borderColor: 'transparent', // * need this to make height the same for all button types
     borderWidth: 1,
-  },
-
-  // * button shape types
-  button_rounded: {
-    borderRadius: 30, // button height is 38 so 19 is enough but wrote 30 just in case
-  },
-  button_rounded_corners: {
-    borderRadius: 8,
-  },
-  button_rectangle: {
-    paddingVertical: 16,
   },
 
   // * button types
@@ -126,7 +114,28 @@ const styles = StyleSheet.create({
     //
   },
 
-  // ! delete floating button type (just add shadow stuff to buttonStyle when using in MapScreen)
+  // * button shape types
+  button_rounded: {
+    borderRadius: 30, // button height is 38 so 19 is enough but wrote 30 just in case
+  },
+  button_rounded_corners: {
+    borderRadius: 8,
+  },
+  button_rectangle: {
+    paddingVertical: 16,
+  },
+
+  // * button size types
+  button_small: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  button_medium: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+  },
+
+  // ! delete floating button type (just add shadow stuff to buttonStyle when using in MapContent)
   floating: {
     ...defaultStyles.shadow_light,
   },
