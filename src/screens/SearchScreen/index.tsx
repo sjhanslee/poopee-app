@@ -8,7 +8,7 @@ import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import { defaultStyles } from '@constants';
 import TEMP_PLACES from './TEMP_PLACES.json';
-import { getPricePoint } from '@utils';
+import { getOpenStatus, getPricePoint } from '@utils';
 
 // todo: fix error: Failed prop type: Invalid props.style key `elevation` supplied to `Image`
 // todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
@@ -17,11 +17,19 @@ import { getPricePoint } from '@utils';
 // todo: design MapContent PlaceCard on Figma
 // todo: work on FilterModal
 // todo: fetch mock API
-// todo: passing basicPlaceInfo props to DetailsScreen (also rename DetailsScreen to PlaceDetailsScreen)
+// todo: passing basicPlaceInfo props to PlaceDetailsScreen
+
+const now = new Date();
+const currentHours = String(now.getHours()).padStart(2, '0');
+const currentMinutes = String(now.getMinutes()).padStart(2, '0');
 
 interface SearchScreenProps {}
 
 const SearchScreen = () => {
+  const [currentTime, setCurrentTime] = useState(`${currentHours}:${currentMinutes}`);
+  // const [currentTime, setCurrentTime] = useState('20:20');
+  // const [currentTime, setCurrentTime] = useState(MIDNIGHT);
+  // const [currentTime, setCurrentTime] = useState('HH:mm');
   const [places, setPlaces] = useState([]);
   const [filters, setFilters] = useState([]);
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
@@ -34,11 +42,14 @@ const SearchScreen = () => {
   useEffect(() => {
     setTimeout(() => {
       // setFilters(TEMP_FILTER_LIST);
-      const placesWithPricePoints = TEMP_PLACES.data.map((place) => {
-        const { isFree, cheapestItemInfo } = place;
-        return { ...place, pricePoint: getPricePoint(isFree, cheapestItemInfo) };
+      // * adding openStatus and pricePoint to each place
+      const placesWithOpenStatusesAndPricePoints = TEMP_PLACES.data.map((place) => {
+        const { isTemporarilyClosed, openingHours, isFree, cheapestItemInfo } = place;
+        const openStatus = isTemporarilyClosed ? 'temporarily_closed' : getOpenStatus(currentTime, openingHours);
+        const pricePoint = getPricePoint(isFree, cheapestItemInfo);
+        return { ...place, openStatus, pricePoint };
       });
-      setPlaces(placesWithPricePoints);
+      setPlaces(placesWithOpenStatusesAndPricePoints);
       // setPlaces(TEMP_PLACES.data);
     }, 1000);
     // fetch(

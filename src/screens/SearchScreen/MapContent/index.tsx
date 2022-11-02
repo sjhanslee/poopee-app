@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Text } from '@components';
 import routes from '@routes';
 
@@ -12,18 +13,25 @@ interface MapContentProps {
 }
 
 const MapContent = ({ places, isVisible }: MapContentProps) => {
+  const navigation = useNavigation();
+
+  const onPressMarker = (placeInfo) => {
+    navigation.navigate(routes.PLACE_DETAILS, { basicPlaceInfo: placeInfo });
+  };
+
   return (
     <View style={[styles.content_wrapper, { display: isVisible ? 'flex' : 'none' }]}>
       <Text type={'heading'}>MapContent</Text>
       {places.map((place) => {
-        const { id, title, isFree, cheapestItemInfo, pricePoint } = place;
+        const { id, title, openStatus, isFree, cheapestItemInfo, pricePoint } = place;
         return (
-          <View key={id} style={styles.mock_marker}>
+          <Pressable key={id} onPress={() => onPressMarker(place)} style={styles.mock_marker}>
             <Text>
               {id} {title}
             </Text>
+            <Text>{openStatus}</Text>
             <Text>{pricePoint}</Text>
-          </View>
+          </Pressable>
         );
       })}
     </View>

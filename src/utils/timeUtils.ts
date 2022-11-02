@@ -1,6 +1,6 @@
 export const isOpeningOrClosingSoon = (currentTime: string, openOrCloseTime: string) => {
-  console.log('currentTime:', currentTime);
-  console.log('openOrCloseTime:', openOrCloseTime);
+  // console.log('currentTime:', currentTime);
+  // console.log('openOrCloseTime:', openOrCloseTime);
   const currentHours = currentTime.split(':')[0];
   const currentMinutes = currentTime.split(':')[1];
   const openingOrClosingHours = openOrCloseTime.split(':')[0];
@@ -11,43 +11,104 @@ export const isOpeningOrClosingSoon = (currentTime: string, openOrCloseTime: str
   const diffHours = String(difference.getUTCHours()).padStart(2, '0');
   const diffMinutes = String(difference.getUTCMinutes()).padStart(2, '0');
   const diffHoursAndMinutes = diffHours + ':' + diffMinutes;
-  console.log('⏰ diffHours:', diffHours);
-  console.log('⏰ diffMinutes:', diffMinutes);
-  console.log('⏰ isOpeningOrClosingSoon diffHoursAndMinutes:', diffHoursAndMinutes);
+  // console.log('⏰ diffHours:', diffHours);
+  // console.log('⏰ diffMinutes:', diffMinutes);
+  // console.log('⏰ isOpeningOrClosingSoon diffHoursAndMinutes:', diffHoursAndMinutes);
 
   const MINUTES_LEFT = '00:15';
   const opensOrClosesSoon = diffHoursAndMinutes <= MINUTES_LEFT;
   return opensOrClosesSoon;
 };
 
-// export const isOpeningSoon = (currentTime: string, openTime: string) => {
-//   const currentHours = currentTime.split(':')[0];
-//   const currentMinutes = currentTime.split(':')[1];
-//   const openingHours = openTime.split(':')[0];
-//   const openingMinutes = openTime.split(':')[1];
-//   const currentTimeInUtcFormat = new Date(0, 0, 0, currentHours, currentMinutes);
-//   const openTimeInUtcFormat = new Date(0, 0, 0, openingHours, openingMinutes);
-//   const difference = new Date(openTimeInUtcFormat - currentTimeInUtcFormat); // ! naming
-//   const diffHoursAndMinutes = difference.getUTCHours() + ':' + difference.getUTCMinutes();
-//   console.log('⏰ is opening in:', diffHoursAndMinutes);
+// todo: move constants to constants folder
+const FIFTEEN_MINUTES_BEFORE_MIDNIGHT = '23:45';
+const ONE_MINUTE_BEFORE_MIDNIGHT = '23:59';
+const MIDNIGHT = '00:00';
 
-//   const MINUTES_LEFT = '0:15';
-//   const opensSoon = diffHoursAndMinutes <= MINUTES_LEFT;
-//   return opensSoon;
-// };
+// todo: refactor
+export const getOpenStatus = (currentTime: string, openingHoursForTodayAndTomorrow: any) => {
+  let openStatus = '';
+  const todaysIndex = 0;
+  const tomorrowsIndex = 1;
+  const todaysTimeRanges = openingHoursForTodayAndTomorrow[todaysIndex].timeRanges;
+  const tomorrowsTimeRanges = openingHoursForTodayAndTomorrow[tomorrowsIndex].timeRanges;
 
-// export const isClosingSoon = (currentTime: string, closeTime: string) => {
-//   const currentHours = currentTime.split(':')[0];
-//   const currentMinutes = currentTime.split(':')[1];
-//   const closingHours = closeTime.split(':')[0];
-//   const closingMinutes = closeTime.split(':')[1];
-//   const currentTimeInUtcFormat = new Date(0, 0, 0, currentHours, currentMinutes);
-//   const closeTimeInUtcFormat = new Date(0, 0, 0, closingHours, closingMinutes);
-//   const difference = new Date(closeTimeInUtcFormat - currentTimeInUtcFormat); // ! naming
-//   const diffHoursAndMinutes = difference.getUTCHours() + ':' + difference.getUTCMinutes();
-//   console.log('⏰ is closing in:', diffHoursAndMinutes);
-
-//   const MINUTES_LEFT = '0:15';
-//   const closesSoon = diffHoursAndMinutes <= MINUTES_LEFT;
-//   return closesSoon;
-// };
+  todaysTimeRanges.some((timeRange, index, array) => {
+    const { openTime, closeTime } = timeRange;
+    const isWithinTimeRange = openTime <= currentTime && currentTime < closeTime; // ! delete isWithinTimeRange-related code?
+    console.log('==================');
+    console.log(index, 'isWithinTimeRange:', isWithinTimeRange);
+    // * OPEN
+    if (isWithinTimeRange) {
+      const isClosingSoon = isOpeningOrClosingSoon(currentTime, closeTime);
+      console.log('🔥 isClosingSoon:', isClosingSoon);
+      // * closes soon
+      if (isClosingSoon) {
+        console.log('currentTime >= 23:45', currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT);
+        // * current time is 11:45pm or later
+        if (currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT) {
+          const isOpenUntilMidnight = array[array.length - 1].closeTime === ONE_MINUTE_BEFORE_MIDNIGHT;
+          const isOpenTomorrowAtMidnight = tomorrowsTimeRanges[0].openTime === MIDNIGHT;
+          const isOpenPastMidnight = isOpenUntilMidnight && isOpenTomorrowAtMidnight; // ! need better name since places closing at midnight also count
+          console.log('🔥 isOpenPastMidnight:', isOpenPastMidnight);
+          // * place is open past midnight (or closes at 00:00)
+          if (isOpenPastMidnight) {
+            const tomorrowsCloseTime = tomorrowsTimeRanges[0].closeTime;
+            const isClosingSoonAfterMidnight = isOpeningOrClosingSoon(currentTime, tomorrowsCloseTime);
+            console.log('🔥 isClosingSoonAfterMidnight:', isClosingSoonAfterMidnight);
+            if (isClosingSoonAfterMidnight) {
+              console.log(index, '✅ PAST 11:45 AND OPEN BUT CLOSES IN 15 MINUTES');
+              openStatus = 'closes_soon';
+              return true;
+            } else {
+              console.log(index, '✅ PAST 11:45 AND OPEN !!!!!');
+              openStatus = 'open';
+              return true;
+            }
+          } else {
+            console.log(index, '✅ PAST 11:45 AND CLOSES BEFORE MIDNIGHT'); // ! delete else statement, don't need this
+          }
+        }
+        console.log(index, '✅ OPEN BUT CLOSES IN 15 MINUTES');
+        openStatus = 'closes_soon';
+        console.log('openStatus:', openStatus);
+        return true; // !
+      }
+      // * open
+      else {
+        console.log(index, '✅ 그냥 OPEN !!!!!');
+        openStatus = 'open';
+        console.log('openStatus:', openStatus);
+        return true; // !
+      }
+    }
+    // * CLOSED
+    else {
+      // * rare case when it's 00:00 and the place closes at 00:00
+      // ! messy
+      if (currentTime === MIDNIGHT && openTime === closeTime) {
+        console.log('ITS MIDNIGHT AND THE PLACE CLOSES AT MIDNIGHT');
+        openStatus = 'closed';
+        return true;
+      }
+      // * opens soon
+      const isOpeningSoon = isOpeningOrClosingSoon(currentTime, openTime);
+      console.log('🔥 isOpeningSoon:', isOpeningSoon, currentTime, openTime);
+      if (isOpeningSoon) {
+        console.log(index, '✅ CLOSED BUT OPENS IN 15 MINUTES');
+        openStatus = 'opens_soon';
+        console.log('openStatus:', openStatus);
+        // return true; // !
+      }
+      // * closed
+      else {
+        console.log(index, '✅ 그냥 CLOSED !!!!!');
+        openStatus = 'closed';
+        console.log('openStatus:', openStatus);
+        // return true; // !
+      }
+    }
+  });
+  console.log('✅✅✅ openStatus:', openStatus);
+  return openStatus;
+};

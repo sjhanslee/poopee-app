@@ -24,17 +24,18 @@ const NewListCard = ({ placeInfo, onPress }) => {
     openingHours,
     isFree,
     cheapestItemInfo,
-    pricePoint, // * newly added
     paymentMethods,
     items,
     isKeyRequired,
     isPasscodeRequired,
-    hasStandardParking,
-    hasAccessibleParking,
+    // hasStandardParking,
+    // hasAccessibleParking,
     rating,
     numberOfReviews,
     createdAt,
     updatedAt,
+    openStatus, // * newly added
+    pricePoint, // * newly added
   } = placeInfo;
 
   // const getRestroomIcons = () => {
@@ -55,16 +56,17 @@ const NewListCard = ({ placeInfo, onPress }) => {
         openingHours={openingHours}
         isFree={isFree}
         cheapestItemInfo={cheapestItemInfo}
-        pricePoint={pricePoint}
         paymentMethods={paymentMethods}
         items={items} // ! change name to priceList?
         isKeyRequired={isKeyRequired}
         isPasscodeRequired={isPasscodeRequired}
-        hasStandardParking={hasStandardParking}
-        hasAccessibleParking={hasAccessibleParking}
+        // hasStandardParking={hasStandardParking}
+        // hasAccessibleParking={hasAccessibleParking}
         numberOfReviews={numberOfReviews}
         createdAt={createdAt}
         updatedAt={updatedAt}
+        openStatus={openStatus}
+        pricePoint={pricePoint}
       />
       <BottomContent
         title={title}

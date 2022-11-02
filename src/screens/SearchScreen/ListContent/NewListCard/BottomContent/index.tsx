@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { Heading, Text } from '@components';
+import { Heading, Icon, Text } from '@components';
 import { fontColors, icons } from '@constants';
 
 interface BottomContentProps {
@@ -40,16 +40,22 @@ const BottomContent = ({ title, subtitle, coordinatesInfo, rating, restroomFeatu
         <View style={styles.restroom_features_wrapper}>
           {restroomFeatures.map((feature, index, array) => {
             const { gender, type } = feature;
-            const iconName = type === 'accessible' ? `gender_${gender}_${type}` : `gender_${gender}`;
+            const iconName = type === 'accessible' ? `${gender}_${type}` : gender;
             const prevFeature = array[index - 1];
             const isFirstFeature = index === 0;
             const isNewGender = gender !== prevFeature?.gender;
             return (
-              <Image
+              <Icon
                 key={`${gender}${type}`}
-                source={icons[iconName]}
-                style={[styles.gender_icon, !isFirstFeature && isNewGender && styles.new_gender_icon]}
+                icon={`gender_${iconName}_min_width`}
+                isSquare={false}
+                iconStyle={[styles.gender_icon, !isFirstFeature && isNewGender && styles.new_gender_icon]}
               />
+              // <Image
+              //   key={`${gender}${type}`}
+              //   source={icons[iconName]}
+              //   style={[styles.gender_icon, !isFirstFeature && isNewGender && styles.new_gender_icon]}
+              // />
             );
           })}
         </View>
