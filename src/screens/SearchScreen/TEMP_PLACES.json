@@ -11,7 +11,8 @@
         "latitude": 40.75318,
         "longitude": -73.98225
       },
-      "mainImageUrl": "https://picsum.photos/200/300",
+      "mainImageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ85HnVkvF7QujHbOYDR7GNVWgq_NMS3acvhcnYrDhxGIH6CwVMHKBYfTn7Lc6MuqPxgAI&usqp=CAU",
+      // "mainImageUrl": "https://picsum.photos/200/300",
       // *** if user sets filter to only show one gender, OR if there is restroom only for one gender at a certain place, show detailed images of that gender
       "restroomFacilityImages": [
         {
@@ -55,39 +56,6 @@
           "floor": "1F",
           "imageCategory": "interior",
           "url": "https://via.placeholder.com/300x200/A852FF/?text=Unisex+Private+Interior.png"
-        }
-      ],
-      // ! delete
-      "restroomFacilities": [
-        {
-          "gender": "male",
-          "category": "public",
-          "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
-        },
-        {
-          "gender": "male",
-          "category": "private",
-          "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
-        },
-        {
-          "gender": "female",
-          "category": "public",
-          "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
-        },
-        {
-          "gender": "female",
-          "category": "private",
-          "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
-        },
-        {
-          "gender": "unisex",
-          "category": "public",
-          "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
-        },
-        {
-          "gender": "unisex",
-          "category": "private",
-          "images": [{ "floor": "1F", "category": "interior", "url": "https://via.placeholder.com/600/92c952" }]
         }
       ],
       "restroomFeatures": [
@@ -148,7 +116,8 @@
         "latitude": 40.75029,
         "longitude": -73.99332
       },
-      "mainImageUrl": "https://picsum.photos/200/300",
+      "mainImageUrl": "https://storage.googleapis.com/thehundreds/media/2018/08/Scarrs-pizza_the-hundreds-sammy-ian-sdj_01-1024x682.jpg",
+      // "mainImageUrl": "https://picsum.photos/200/300",
       // *** if user sets filter to only show one gender, OR if there is restroom only for one gender at a certain place, show detailed images of that gender
       "restroomFacilityImages": [
         {
@@ -173,7 +142,7 @@
       "openingHours": [
         {
           "dayNumber": 2,
-          "timeRanges": [{ "openTime": "12:00", "closeTime": "15:30" }]
+          "timeRanges": [{ "openTime": "12:00", "closeTime": "15:50" }]
         },
         {
           "dayNumber": 3,
@@ -206,7 +175,8 @@
         "latitude": 40.76145,
         "longitude": -73.98937
       },
-      "mainImageUrl": "https://picsum.photos/200/300",
+      "mainImageUrl": "https://s.wsj.net/public/resources/images/BN-LX017_NYSPAC_M_20151229190250.jpg",
+      // "mainImageUrl": "https://picsum.photos/200/300",
       // *** if user sets filter to only show one gender, OR if there is restroom only for one gender at a certain place, show detailed images of that gender
       "restroomFacilityImages": [
         {
@@ -272,7 +242,8 @@
         "latitude": 40.76457,
         "longitude": -73.97403
       },
-      "mainImageUrl": "https://picsum.photos/200/300",
+      "mainImageUrl": "https://media.timeout.com/images/103688272/image.jpg",
+      // "mainImageUrl": "https://picsum.photos/200/300",
       // *** if user sets filter to only show one gender, OR if there is restroom only for one gender at a certain place, show detailed images of that gender
       "restroomFacilityImages": [
         {
@@ -280,14 +251,14 @@
           "facilityType": "public",
           "floor": "1F",
           "imageCategory": "exterior",
-          "url": "https://via.placeholder.com/300x200/A852FF/?text=Male+Public+Exterior.png"
+          "url": "https://via.placeholder.com/300x200/0000ff/?text=Male+Public+Exterior.png"
         },
         {
           "gender": "female",
           "facilityType": "public",
           "floor": "1F",
           "imageCategory": "interior",
-          "url": "https://via.placeholder.com/300x200/A852FF/?text=Female+Public+Interior.png"
+          "url": "https://via.placeholder.com/300x200/ff0000/?text=Female+Public+Interior.png"
         }
       ],
       "restroomFeatures": [
@@ -302,11 +273,11 @@
       "openingHours": [
         {
           "dayNumber": 2,
-          "timeRanges": [{ "openTime": "12:00", "closeTime": "15:30" }]
+          "timeRanges": [{ "openTime": "09:00", "closeTime": "20:30" }]
         },
         {
           "dayNumber": 3,
-          "timeRanges": [{ "openTime": "12:00", "closeTime": "22:00" }]
+          "timeRanges": [{ "openTime": "09:00", "closeTime": "20:30" }]
         }
       ],
       "isFree": true,

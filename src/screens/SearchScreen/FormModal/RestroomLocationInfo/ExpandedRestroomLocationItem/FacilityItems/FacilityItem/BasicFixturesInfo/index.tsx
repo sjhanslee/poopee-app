@@ -213,8 +213,8 @@ export default BasicFixturesInfo;
 //       isPasscodeRequired: false,
 //       whereToFindPasscode: '', // ? naming
 //       features: [], // 'shower_standard', 'shower_accessible', 'baby_changing_station', 'adult_changing_station', 'sanitary_disposal', 'sharps_disposal', 'attendant'
-//       problemsInfo: {}, // 'no_light', 'slippery'
-//       problems: [], // { title: 'no_light', updatedDate: '0000-00-00T00:00:00Z' }, { title: 'slippery', updatedDate: '0000-00-00T00:00:00Z' } // ! 'title'
+//       reportsInfo: {}, // 'no_light', 'slippery'
+//       reports: [], // { title: 'no_light', updatedDate: '0000-00-00T00:00:00Z' }, { title: 'slippery', updatedDate: '0000-00-00T00:00:00Z' } // ! 'title'
 //     },
 //     fixturesInfo: {
 //       urinal: {
@@ -223,7 +223,7 @@ export default BasicFixturesInfo;
 //         hasHandicappedUrinal: false, // ? move to features?
 //         hasChildFriendlyUrinal: false, // ? move to features?
 //         features: [], // 'urinal_partition'
-//         problemsInfo: {
+//         reportsInfo: {
 //           // partition: {
 //           //   toiletWithoutPartitionCount: 0,
 //           //   other: '',
@@ -240,7 +240,7 @@ export default BasicFixturesInfo;
 //           //   other: '',
 //           // },
 //         },
-//         problems: [],
+//         reports: [],
 //       },
 //       toilet: {
 //         standardCount: 0, // ! standardSeatedToiletCount
@@ -249,16 +249,16 @@ export default BasicFixturesInfo;
 //         hasAmbulatoryStall: false, // ? move to features?
 //         hasChildFriendlyToilet: false, // ? move to features?
 //         features: [], // 'toilet_paper', 'bidet', 'plunger', 'seat_cover', 'seat_sanitizer', 'baby_keep'
-//         problemsInfo: {},
-//         problems: [],
+//         reportsInfo: {},
+//         reports: [],
 //       },
 //       sink: {
 //         faucetCount: 0,
 //         hasHandicappedSink: false,
 //         hasChildFriendlySink: false,
 //         features: [], // 'step_stool', 'mirror', 'soap', 'hand_dryer', 'paper_towel', 'waste_receptacle'
-//         problemsInfo: {},
-//         problems: [],
+//         reportsInfo: {},
+//         reports: [],
 //       },
 //     },
 //   }

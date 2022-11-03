@@ -65,7 +65,7 @@ const AdditionalInfoModal = ({
       isPasscodeRequired: false,
       whereToFindPasscode: '', // ? naming
       features: [], // 'shower_standard', 'shower_accessible', 'baby_changing_station', 'adult_changing_station', 'sanitary_disposal', 'sharps_disposal', 'attendant'
-      problems: [], // { problemType: 'no_light', updatedDate: '0000-00-00T00:00:00Z' }, { problemType: 'slippery', updatedDate: '0000-00-00T00:00:00Z' }
+      reports: [], // { problemType: 'no_light', updatedDate: '0000-00-00T00:00:00Z' }, { problemType: 'slippery', updatedDate: '0000-00-00T00:00:00Z' }
     },
     fixturesInfo: {
       urinal: {
@@ -74,7 +74,7 @@ const AdditionalInfoModal = ({
         hasHandicappedUrinal: false, // ? move to features?
         hasChildFriendlyUrinal: false, // ? move to features?
         features: [], // 'urinal_partition'
-        problems: [],
+        reports: [],
       },
       toilet: {
         standardCount: 0, // ! standardSeatedToiletCount
@@ -83,7 +83,7 @@ const AdditionalInfoModal = ({
         hasAmbulatoryStall: false, // ? move to features?
         hasChildFriendlyToilet: false, // ? move to features?
         features: [], // 'toilet_paper', 'bidet', 'plunger', 'seat_cover', 'seat_sanitizer', 'baby_keep'
-        problems: [
+        reports: [
           // { problemType: 'toilet_without_partition', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
           // { problemType: 'toilet_with_faulty_lock', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
           // { problemType: 'toilet_with_no_door', count: 0, updatedDate: '0000-00-00T00:00:00Z' },
@@ -97,7 +97,7 @@ const AdditionalInfoModal = ({
         hasHandicappedSink: false,
         hasChildFriendlySink: false,
         features: [], // 'step_stool', 'mirror', 'soap', 'hand_dryer', 'paper_towel', 'waste_receptacle'
-        problems: [],
+        reports: [],
       },
     },
   });

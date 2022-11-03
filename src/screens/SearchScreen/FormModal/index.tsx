@@ -11,7 +11,7 @@ import { CostStatusItemsHandle } from './PlaceInfo/CostStatusItems';
 import { colors, DEVICE_WIDTH } from '@constants';
 
 /*
-  todo: ask Josh how to store 'problems' -> in array or object form? (need updatedDate) -> ANSWER: array is better
+  todo: ask Josh how to store 'reports' -> in array or object form? (need updatedDate) -> ANSWER: array is better
   todo (stretch): remove ScrollView and find a way to animate transition from one screen (unmount) to another (mount)
   todo: find out difference type and interface in TypeScript
   todo (android): TwoButtons shows when keyboard is up -> fix this
