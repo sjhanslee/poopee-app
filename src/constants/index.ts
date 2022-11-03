@@ -11,3 +11,4 @@ export {
 } from './dimensions';
 export { default as icons } from './icons';
 export { default as defaultStyles } from './styles';
+export { FIFTEEN_MINUTES, FIFTEEN_MINUTES_BEFORE_MIDNIGHT, MIDNIGHT, ONE_MINUTE_BEFORE_MIDNIGHT } from './times';
