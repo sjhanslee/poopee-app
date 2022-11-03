@@ -1,27 +1,27 @@
 import React from 'react';
-import { FlatList, Image, ScrollView, StyleSheet, View } from 'react-native';
-import { Badge, Divider, IconButton, Text } from '@components';
+import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Badge, Divider, IconButton } from '@components';
 import { colors, defaultStyles, fontColors } from '@constants';
-import { getOpenStatus, isOpeningOrClosingSoon } from '@utils';
 
 // todo (stretch): zoom in first & last images when bouncing
 // todo: make currentTime a global variable
 // todo: liking/favoriting feature
+// todo: find out a way to enable scrolling and pressing for TopContent FlatList without passing 'onPress' prop
 
 interface TopContentProps {
   generalCategory: any;
   specificCategory: any;
   mainImageUrl: string;
-  restroomFacilities: any[];
+  // restroomFacilities: any[];
   restroomFacilityImages: any[];
   restroomLocationCount: any;
-  isOpen: boolean;
-  isTemporarilyClosed: boolean;
-  openingHours: any;
-  isFree: boolean;
-  cheapestItemInfo: any;
+  // isOpen: boolean;
+  // isTemporarilyClosed: boolean;
+  // openingHours: any;
+  // isFree: boolean;
+  // cheapestItemInfo: any;
   paymentMethods: string[];
-  items: any;
+  // items: any;
   isKeyRequired: boolean;
   isPasscodeRequired: boolean;
   // hasStandardParking: boolean;
@@ -31,33 +31,35 @@ interface TopContentProps {
   updatedAt: any;
   openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed';
   pricePoint: string;
+  onPress: (basicPlaceInfo: any) => void;
 }
 
 const TopContent = ({
-  generalCategory,
+  generalCategory, // * might use
   specificCategory,
   mainImageUrl,
-  restroomFacilities,
+  // restroomFacilities,
   restroomFacilityImages,
-  restroomLocationCount,
-  isOpen,
-  isTemporarilyClosed,
-  openingHours,
-  isFree,
-  cheapestItemInfo,
-  paymentMethods,
-  items,
+  restroomLocationCount, // * might use
+  // isOpen,
+  // isTemporarilyClosed,
+  // openingHours,
+  // isFree,
+  // cheapestItemInfo,
+  paymentMethods, // * might use
+  // items,
   isKeyRequired,
-  isPasscodeRequired,
+  isPasscodeRequired, // * might use
   // hasStandardParking,
   // hasAccessibleParking,
-  numberOfReviews,
-  createdAt,
-  updatedAt,
+  numberOfReviews, // * might use
+  createdAt, // * might use
+  updatedAt, // * might use
   openStatus,
   pricePoint,
+  onPress,
 }: TopContentProps) => {
-  console.log('⭐️ TopContent ⭐️ openStatus: ⭐️', openStatus);
+  // console.log('⭐️ TopContent ⭐️ openStatus: ⭐️', openStatus);
 
   // * temp function until resources -> strings is used
   const renderOpenStatusText = () => {
@@ -101,15 +103,30 @@ const TopContent = ({
       <FlatList
         data={getImages()}
         renderItem={({ item }) => (
-          <View onStartShouldSetResponder={() => true}>
+          <Pressable
+            onStartShouldSetResponder={() => {
+              return true;
+            }}
+            onPress={onPress}
+          >
             <Image source={{ uri: item.url }} resizeMode={'cover'} style={styles.image} />
-          </View>
+          </Pressable>
         )}
-        ItemSeparatorComponent={() => <Divider isTransparent isVertical thicknessLevel={'thin'} />}
+        ItemSeparatorComponent={() => (
+          <Pressable
+            onStartShouldSetResponder={() => {
+              return true;
+            }}
+            onPress={onPress}
+          >
+            <Divider isTransparent isVertical thicknessLevel={'thin'} />
+          </Pressable>
+        )}
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.images_wrapper}
       />
+
       <IconButton
         icon={'heart_empty'}
         iconStyle={{ tintColor: colors.GRAY_LINE_1, ...defaultStyles.shadow_dark }}
@@ -124,7 +141,6 @@ const TopContent = ({
         <Badge
           text={renderOpenStatusText()}
           // text={openStatus}
-          // text={getOpenStatus()}
           isBoldText
           isFloating
           // textStyle={{
@@ -184,96 +200,3 @@ const styles = StyleSheet.create({
 });
 
 export default TopContent;
-//  const getOpenStatus = () => {
-//    const todaysIndex = 0;
-//    const tomorrowsIndex = 1;
-//    const todaysTimeRanges = openingHours[todaysIndex].timeRanges;
-//    const tomorrowsTimeRanges = openingHours[tomorrowsIndex].timeRanges;
-
-//    // * when it's 11:45pm or later
-//    if (currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT) {
-//      const isOpenUntilMidnight = todaysTimeRanges[todaysTimeRanges.length - 1].closeTime === ONE_MINUTE_BEFORE_MIDNIGHT;
-//      const isOpenTomorrowAtMidnight = tomorrowsTimeRanges[0].openTime === MIDNIGHT;
-//      const isOpenPastMidnight = isOpenUntilMidnight && isOpenTomorrowAtMidnight;
-//      console.log('isOpenPastMidnight:', isOpenPastMidnight);
-
-//      if (isOpenPastMidnight) {
-//        const currentHoursAndMinutes = currentTime.split(':');
-//        const closeTime = tomorrowsTimeRanges[0].closeTime;
-//        const closingHoursAndMinutes = closeTime.split(':');
-//        const d1 = new Date(0, 0, 0, currentHoursAndMinutes[0], currentHoursAndMinutes[1]); // ! naming
-//        const d2 = new Date(0, 0, 0, closingHoursAndMinutes[0], closingHoursAndMinutes[1]); // ! naming
-//        const difference = new Date(d2 - d1); // ! naming
-//        const diffHoursAndMinutes = difference.getUTCHours() + ':' + difference.getUTCMinutes();
-
-//        console.log('🔥 currentTime', currentTime);
-//        console.log('🔥 closeTime', closeTime, currentTime < closeTime);
-//        console.log('currentHoursAndMinutes:', currentHoursAndMinutes);
-//        console.log('closingHoursAndMinutes:', closingHoursAndMinutes);
-//        console.log('difference:', diffHoursAndMinutes, diffHoursAndMinutes > '3:55');
-
-//        const closesInFifteenMinutes = diffHoursAndMinutes <= FIFTEEN_MINUTES;
-//        if (closesInFifteenMinutes) {
-//          console.log('LESS THAN 15 MINUTES LEFT');
-//          return 'closes_soon_1';
-//        } else {
-//          return 'open_1';
-//        }
-//      }
-//    }
-
-//    // * when it's not 11:45pm yet
-//    const isCurrentlyOpen = todaysTimeRanges.some((timeRange, index) => {
-//      const { openTime, closeTime } = timeRange;
-//      const isWithinTimeRange = openTime < currentTime && currentTime < closeTime; // ! delete isWithinTimeRange-related code?
-//      // if (!isWithinTimeRange) return;
-
-//      // console.log('💰 isOpeningOrClosingSoon(currentTime, closeTime)', isOpeningOrClosingSoon(currentTime, closeTime));
-//      // const currentHoursAndMinutes = currentTime.split(':');
-//      // const closingHoursAndMinutes = closeTime.split(':');
-//      // const d1 = new Date(0, 0, 0, currentHoursAndMinutes[0], currentHoursAndMinutes[1]); // ! naming
-//      // console.log('d1:', d1);
-//      // const d2 = new Date(0, 0, 0, closingHoursAndMinutes[0], closingHoursAndMinutes[1]); // ! naming
-//      // console.log('d2:', d2);
-//      // const difference = new Date(d2 - d1); // ! naming
-//      // const diffHoursAndMinutes = difference.getUTCHours() + ':' + difference.getUTCMinutes();
-
-//      // console.log(index, '🔥 openTime', openTime, openTime < currentTime);
-//      // console.log(index, '🔥 currentTime', currentTime);
-//      // console.log(index, '🔥 closeTime', closeTime, currentTime < closeTime);
-//      // console.log('currentHoursAndMinutes:', currentHoursAndMinutes);
-//      // console.log('closingHoursAndMinutes:', closingHoursAndMinutes);
-//      // console.log('difference:', diffHoursAndMinutes, diffHoursAndMinutes > '3:55');
-
-//      if (isWithinTimeRange) {
-//        // const closesInFifteenMinutes = diffHoursAndMinutes <= FIFTEEN_MINUTES;
-//        if (isOpeningOrClosingSoon(currentTime, closeTime)) {
-//          console.log('LESS THAN 15 MINUTES LEFT');
-//          return 'closes_soon_2';
-//        } else {
-//          return 'open_2';
-//        }
-//      }
-//    });
-
-//    return 'THIS SHOULDN RETURN';
-
-//    // 'closed', 'opens_soon', 'open', 'closes_soon'
-
-//    // const isWithinTimeRange = openingHours[todaysIndex].timeRanges.some((timeRange) => {
-//    //   const { openTime, closeTime } = timeRange;
-//    //   console.log('🔥 openTime', openTime < currentTime, currentTime - openTime);
-//    //   console.log('🔥 closeTime', currentTime < closeTime, closeTime - currentTime);
-//    //   return openTime < currentTime && currentTime < closeTime;
-//    // });
-//    // if (isWithinTimeRange) {
-//    //   const currentHoursAndMinutes = currentTime.split(':');
-//    //   const closingHoursAndMinutes = closeTime.split(':');
-//    //   const d1 = new Date(0, 0, 0, currentHoursAndMinutes[0], currentHoursAndMinutes[1]);
-//    //   console.log('d1:', d1);
-//    //   const d2 = new Date(0, 0, 0, closingHoursAndMinutes[0], closingHoursAndMinutes[1]);
-//    //   console.log('d2:', d2);
-//    //   const diff = new Date(d1 - d2);
-//    // }
-//    // return 'open';
-//  };

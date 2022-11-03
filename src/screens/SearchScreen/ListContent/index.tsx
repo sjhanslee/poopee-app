@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Divider } from '@components';
 import NewListCard from './NewListCard';
 import { colors, STATUS_BAR_HEIGHT } from '@constants';
@@ -11,13 +12,11 @@ interface ListContentProps {
 }
 
 const ListContent = ({ places, isVisible }: ListContentProps) => {
-  useEffect(() => {
-    console.log('🎉 ListContent MOUNT');
-  }, []);
+  const navigation = useNavigation();
 
   const onPressCard = (basicPlaceInfo) => {
     console.log('PRESS');
-    // navigation.navigate(routes.PLACE_DETAILS, { basicPlaceInfo });
+    navigation.navigate(routes.PLACE_DETAILS, { basicPlaceInfo });
   };
 
   return (

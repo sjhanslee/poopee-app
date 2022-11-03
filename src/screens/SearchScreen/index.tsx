@@ -12,12 +12,12 @@ import { getOpenStatus, getPricePoint } from '@utils';
 
 // todo: fix error: Failed prop type: Invalid props.style key `elevation` supplied to `Image`
 // todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
-// * for 10/30 Sun:
 // todo: create mock markers on MapContent
 // todo: design MapContent PlaceCard on Figma
 // todo: work on FilterModal
 // todo: fetch mock API
 // todo: passing basicPlaceInfo props to PlaceDetailsScreen
+// todo: open_status needs to update when toggling currentTab
 
 const now = new Date();
 const currentHours = String(now.getHours()).padStart(2, '0');
@@ -28,8 +28,6 @@ interface SearchScreenProps {}
 const SearchScreen = () => {
   const [currentTime, setCurrentTime] = useState(`${currentHours}:${currentMinutes}`);
   // const [currentTime, setCurrentTime] = useState('20:20');
-  // const [currentTime, setCurrentTime] = useState(MIDNIGHT);
-  // const [currentTime, setCurrentTime] = useState('HH:mm');
   const [places, setPlaces] = useState([]);
   const [filters, setFilters] = useState([]);
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
@@ -37,17 +35,19 @@ const SearchScreen = () => {
   const [showFormModal, setShowFormModal] = useState(false);
 
   // console.log('places:', JSON.stringify(places, null, 2));
-  console.log('😍 currentTab:', currentTab);
+  // console.log('😍 currentTab:', currentTab);
 
   useEffect(() => {
     setTimeout(() => {
       // setFilters(TEMP_FILTER_LIST);
       // * adding openStatus and pricePoint to each place
+      // ! not sure if good code
       const placesWithOpenStatusesAndPricePoints = TEMP_PLACES.data.map((place) => {
-        const { isTemporarilyClosed, openingHours, isFree, cheapestItemInfo } = place;
+        const { name, locationDescriptor, isTemporarilyClosed, openingHours, isFree, cheapestItemInfo } = place;
         const openStatus = isTemporarilyClosed ? 'temporarily_closed' : getOpenStatus(currentTime, openingHours);
         const pricePoint = getPricePoint(isFree, cheapestItemInfo);
-        return { ...place, openStatus, pricePoint };
+        const placeName = locationDescriptor ? `${name} - ${locationDescriptor}` : name; // ! should just ask Josh to do this in backend?
+        return { ...place, openStatus, pricePoint, placeName };
       });
       setPlaces(placesWithOpenStatusesAndPricePoints);
       // setPlaces(TEMP_PLACES.data);

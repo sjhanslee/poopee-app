@@ -5,7 +5,7 @@ import { fontColors, icons } from '@constants';
 
 interface BottomContentProps {
   placeName: string;
-  locationDescriptor?: string;
+  // locationDescriptor?: string;
   coordinatesInfo: any;
   rating?: number;
   restroomFeatures: any;
@@ -13,7 +13,7 @@ interface BottomContentProps {
 
 const BottomContent = ({
   placeName,
-  locationDescriptor,
+  // locationDescriptor,
   coordinatesInfo,
   rating,
   restroomFeatures,
@@ -32,7 +32,8 @@ const BottomContent = ({
     <View style={styles.bottom_content_wrapper}>
       <View style={styles.title_and_ratings_wrapper}>
         <Heading
-          text={locationDescriptor ? `${placeName} - ${locationDescriptor}` : placeName}
+          text={placeName}
+          // text={locationDescriptor ? `${placeName} - ${locationDescriptor}` : placeName}
           textType={'heading_small'}
           style={styles.title_text}
         />

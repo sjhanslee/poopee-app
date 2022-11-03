@@ -35,13 +35,13 @@ const AppNavigator = () => {
         name={routes.PLACE_DETAILS}
         component={PlaceDetailsScreen}
         options={({ route }) => {
-          const { name, locationDescriptor } = route?.params?.basicPlaceInfo;
-          const headerTitleText = locationDescriptor ? `${name} - ${locationDescriptor}` : name;
+          const { placeName } = route?.params?.basicPlaceInfo;
+          // const headerTitleText = locationDescriptor ? `${name} - ${locationDescriptor}` : name;
           return {
             headerLeftLabelVisible: false,
-            headerTitle: headerTitleText,
+            headerTitle: placeName,
             //   headerTitle: (props) => <LogoTitle {...props} />,
-            title: headerTitleText, // * this acts as backup to headerTitle
+            title: placeName, // * this acts as backup to headerTitle
             // presentation: 'modal',
           };
         }}

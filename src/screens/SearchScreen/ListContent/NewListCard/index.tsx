@@ -8,24 +8,24 @@ import { colors, defaultStyles, isIos } from '@constants';
 
 const NewListCard = ({ placeInfo, onPress }) => {
   const {
-    id,
-    name,
-    locationDescriptor,
+    // id,
+    // name,
+    // locationDescriptor,
     generalCategory,
     specificCategory,
     coordinatesInfo,
     mainImageUrl,
-    restroomFacilities,
+    // restroomFacilities,
     restroomFacilityImages,
     restroomFeatures,
     restroomLocationCount,
-    isOpen,
-    isTemporarilyClosed,
-    openingHours,
-    isFree,
-    cheapestItemInfo,
+    // isOpen,
+    // isTemporarilyClosed,
+    // openingHours,
+    // isFree,
+    // cheapestItemInfo,
     paymentMethods,
-    items,
+    // items,
     isKeyRequired,
     isPasscodeRequired,
     // hasStandardParking,
@@ -36,6 +36,7 @@ const NewListCard = ({ placeInfo, onPress }) => {
     updatedAt,
     openStatus, // * newly added
     pricePoint, // * newly added
+    placeName,
   } = placeInfo;
 
   // const getRestroomIcons = () => {
@@ -48,16 +49,16 @@ const NewListCard = ({ placeInfo, onPress }) => {
         generalCategory={generalCategory}
         specificCategory={specificCategory}
         mainImageUrl={mainImageUrl}
-        restroomFacilities={restroomFacilities}
+        // restroomFacilities={restroomFacilities}
         restroomFacilityImages={restroomFacilityImages}
         restroomLocationCount={restroomLocationCount}
-        isOpen={isOpen}
-        isTemporarilyClosed={isTemporarilyClosed}
-        openingHours={openingHours}
-        isFree={isFree}
-        cheapestItemInfo={cheapestItemInfo}
+        // isOpen={isOpen}
+        // isTemporarilyClosed={isTemporarilyClosed}
+        // openingHours={openingHours}
+        // isFree={isFree}
+        // cheapestItemInfo={cheapestItemInfo}
         paymentMethods={paymentMethods}
-        items={items} // ! change name to priceList?
+        // items={items} // ! change name to priceList?
         isKeyRequired={isKeyRequired}
         isPasscodeRequired={isPasscodeRequired}
         // hasStandardParking={hasStandardParking}
@@ -67,10 +68,12 @@ const NewListCard = ({ placeInfo, onPress }) => {
         updatedAt={updatedAt}
         openStatus={openStatus}
         pricePoint={pricePoint}
+        onPress={onPress}
       />
       <BottomContent
-        placeName={name}
-        locationDescriptor={locationDescriptor}
+        placeName={placeName}
+        // placeName={name}
+        // locationDescriptor={locationDescriptor}
         coordinatesInfo={coordinatesInfo}
         rating={rating}
         restroomFeatures={restroomFeatures}
