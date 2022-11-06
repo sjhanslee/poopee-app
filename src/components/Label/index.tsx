@@ -38,7 +38,7 @@ const Label = ({
 
 const styles = StyleSheet.create({
   label_wrapper: {
-    flex: 1,
+    // flex: 1,
     flexDirection: 'row',
     // borderColor: 'red',
     // borderWidth: 10,

@@ -1,6 +1,6 @@
-import { colors, icons } from '@constants';
 import React from 'react';
 import { Image, StyleSheet } from 'react-native';
+import { colors, icons } from '@constants';
 
 // ! delete component if unneccesary
 

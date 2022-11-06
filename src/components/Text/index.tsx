@@ -6,15 +6,25 @@ interface TextProps {
   type?: 'heading_small' | 'heading' | 'label' | 'label_large' | 'body' | 'button' | 'button_large';
   children: any;
   numberOfLines?: number;
+  // onTextLayout?: (event) => void;
   excludeFontPadding?: boolean;
   style?: any;
 }
 
-const AppText = ({ type = 'body', children, numberOfLines, excludeFontPadding, style, ...props }: TextProps) => {
+const AppText = ({
+  type = 'body',
+  children,
+  numberOfLines,
+  // onTextLayout,
+  excludeFontPadding,
+  style,
+  ...props
+}: TextProps) => {
   // console.log('⭐️ Text:', children);
   return (
     <Text
       numberOfLines={numberOfLines}
+      // onTextLayout={onTextLayout}
       style={[styles.default_text, styles[type], { includeFontPadding: !excludeFontPadding }, style]}
       {...props}
     >

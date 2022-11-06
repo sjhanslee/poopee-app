@@ -28,7 +28,8 @@ const styles = StyleSheet.create({
   badge_wrapper: {
     // paddingVertical: 2,
     paddingHorizontal: 6,
-    backgroundColor: '#EAEAEA', // #F6F3F2 , #EAEAEA
+    backgroundColor: colors.WHITE, // #F6F3F2 , #EAEAEA
+    // backgroundColor: '#EAEAEA', // #F6F3F2 , #EAEAEA
     // backgroundColor: colors.GRAY_LINE_1,
     borderRadius: 100, //! should I find actually 1/2 value of width or height?
   },
