@@ -12,5 +12,6 @@ export default Object.freeze({
   SEARCH: 'Search',
   MENU: 'Menu', // ! bring this up to Menu Stack
   PLACE_DETAILS: 'Place Details',
+  FLOOR_MAPS: 'Floor Maps',
   TEMP: 'Temp', // ! delete later
 });
