@@ -1,7 +1,7 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
-import { PlaceDetailsScreen } from '@screens';
+import { FloorMapsScreen, PlaceDetailsScreen } from '@screens';
 import routes from '@routes';
 import {
   colors,
@@ -45,6 +45,21 @@ const AppNavigator = () => {
             // presentation: 'modal',
           };
         }}
+      />
+      <Stack.Screen
+        name={routes.FLOOR_MAPS}
+        component={FloorMapsScreen}
+        // options={({ route }) => {
+        //   const { placeName } = route?.params?.basicPlaceInfo;
+        //   // const headerTitleText = locationDescriptor ? `${name} - ${locationDescriptor}` : name;
+        //   return {
+        //     headerLeftLabelVisible: false,
+        //     headerTitle: placeName,
+        //     //   headerTitle: (props) => <LogoTitle {...props} />,
+        //     title: placeName, // * this acts as backup to headerTitle
+        //     // presentation: 'modal',
+        //   };
+        // }}
       />
       {/* <Stack.Screen name={routes.VIEW_IMAGE} component={ViewImageScreen} /> */}
       {/* <Stack.Screen name={routes.FILTER} component={FilterScreen} /> */}
