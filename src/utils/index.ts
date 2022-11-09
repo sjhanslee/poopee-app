@@ -1,2 +1,2 @@
 export { getCurrencySymbol, getPricePoint } from './countryUtils';
-export { getOpenStatus, isOpeningOrClosingSoon } from './timeUtils';
+export { getCurrentTime, getOpenStatus, isOpeningOrClosingSoon } from './timeUtils';
