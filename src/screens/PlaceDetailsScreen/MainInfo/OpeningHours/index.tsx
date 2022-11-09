@@ -11,7 +11,7 @@ type OpeningHoursProps = {
 };
 
 const OpeningHours = ({ openStatus, openingHours }: OpeningHoursProps) => {
-  const [showWeeklyOpeningHours, setShowWeeklyOpeningHours] = useState(true);
+  const [showWeeklyOpeningHours, setShowWeeklyOpeningHours] = useState(false);
 
   const toggleWeeklyOpeningHoursVisibilityState = () => {
     setShowWeeklyOpeningHours((prevState) => !prevState);
@@ -41,7 +41,7 @@ const OpeningHours = ({ openStatus, openingHours }: OpeningHoursProps) => {
   // todo: need to make this function more advanced (consider 24-hour time, am/pm, language, etc.)
   const getFormattedOpeningHours = (openTime: string, closeTime: string) => {
     // const amOrPm =
-    return `${openTime} ~ ${closeTime}`;
+    return `${openTime} - ${closeTime}`;
   };
 
   const getFormattedDayAndOpeningHours = () => {
@@ -109,7 +109,7 @@ const OpeningHours = ({ openStatus, openingHours }: OpeningHoursProps) => {
         <Button
           text={'Sun 10AM - 11PM'} // todo: work on this
           iconRight={showWeeklyOpeningHours ? 'chevron_up' : 'chevron_down'}
-          buttonType={'text'}
+          // buttonType={'text'}
           onPress={toggleWeeklyOpeningHoursVisibilityState}
           // buttonStyle={{ borderColor: 'blue', borderWidth: 1 }}
         />
@@ -141,6 +141,7 @@ const styles = StyleSheet.create({
   },
   badge_open_status: {
     marginRight: 24,
+    // marginRight: 16,
   },
   icon_left: {
     marginRight: 16,

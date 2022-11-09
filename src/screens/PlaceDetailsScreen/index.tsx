@@ -1,21 +1,57 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, Image, ScrollView, StyleSheet, View } from 'react-native';
-import { Badge, Divider, Heading, Icon, IconButton, Screen, Text } from '@components';
-import { colors, defaultStyles, fontColors } from '@constants';
-import GendersAndTypes from './GendersAndTypes';
+import { FlatList, Image, ImageBackground, ScrollView, StyleSheet, View } from 'react-native';
+import { Badge, Divider, Icon, Label, Text } from '@components';
+import MainInfo from './MainInfo';
+import PriceList from './PriceList';
+import TEMP_PLACE_DETAILS from './TEMP_PLACE_DETAILS.json';
+import { colors, fontColors } from '@constants';
+import { getCurrencySymbol } from '@utils';
+import RestroomInfo from './RestroomInfo';
+
+// * for 11/4 Friday ~
+// todo: Overview
+
+type DetailedPlaceInfo = {
+  id: number;
+  address: string;
+  phoneNumber: string;
+  images: any[]; // !
+  mediaUrls: any[]; // !
+  facilities: string[];
+  amenities: string[];
+  accessibilityFeatures: string[];
+  other: any;
+  reports: any[];
+  floors: any[];
+  restroomLocations: any[];
+  openingHours: any[];
+  items: any[];
+  tipInfo: any;
+  notes: any;
+  hasStandardParking: boolean;
+  hasAccessibleParking: boolean;
+  hasMultipleEntrances: boolean;
+  entrances: any[];
+  ratings: any[];
+  reviews: any[];
+  reviewTags: string[];
+  rating: number;
+  reviewCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type PlaceDetailsScreenProps = {
+  //
+};
 
 const PlaceDetailsScreen = ({ navigation, route }) => {
   const { basicPlaceInfo } = route.params;
   // console.log('PlaceDetailsScreen basicPlaceInfo:', JSON.stringify(basicPlaceInfo, null, 2));
-
-  const [detailedPlaceInfo, setDetailedPlaceInfo] = useState({});
-  // console.log('detailedPlaceInfo:', JSON.stringify(detailedPlaceInfo?.restroomLocations, null, 2));
-  // console.log('detailedPlaceInfo?.restroomLocations.length', detailedPlaceInfo?.restroomLocations?.length);
-
   const {
-    id,
-    name,
-    locationDescriptor,
+    // id,
+    // name,
+    // locationDescriptor,
     generalCategory,
     specificCategory,
     coordinatesInfo,
@@ -39,7 +75,17 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
     updatedAt,
     openStatus,
     pricePoint, // ! rename to costStatus?
+    placeName,
   } = basicPlaceInfo;
+
+  const [detailedPlaceInfo, setDetailedPlaceInfo] = useState<DetailedPlaceInfo>({});
+  // console.log('detailedPlaceInfo:', JSON.stringify(detailedPlaceInfo, null, 2));
+  // console.log('detailedPlaceInfo?.restroomLocations.length', detailedPlaceInfo?.restroomLocations?.length);
+  // console.log('detailedPlaceInfo?.restroomLocations', JSON.stringify(detailedPlaceInfo?.restroomLocations, null, 2));
+  const { floors, restroomLocations, openingHours, items, notes } = detailedPlaceInfo;
+  // console.log('PlaceDetailsScreen floors:', floors);
+
+  // console.log('PlaceDetailsScreen placeName:', placeName, detailedPlaceInfo.id);
 
   // useEffect(() => {
   //  fetch(`....${id}`)
@@ -49,26 +95,9 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
   //   })
   // }, []);
 
-  // useEffect(() => {
-  //   setDetailedPlaceInfo();
-  // }, []);
-
-  // const renderOpenStatus = (status) => {
-  //   switch (status) {
-  //     case 'open':
-  //       return 'Open';
-  //     case 'closes_soon':
-  //       return 'Open (closes soon)';
-  //     case 'opens_soon':
-  //       return 'Closed (opens soon)';
-  //     case 'closed':
-  //       return 'Closed';
-  //     case 'temporarily_closed':
-  //       return 'Temporarily closed';
-  //     default: // do nothing
-  //       break;
-  //   }
-  // };
+  useEffect(() => {
+    setDetailedPlaceInfo(TEMP_PLACE_DETAILS.data);
+  }, []);
 
   // ! temp -> add more photos probs
   const getImages = () => {
@@ -79,178 +108,67 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
   };
 
   return (
+    // <Screen>
     <ScrollView style={styles.scroll_view} contentContainerStyle={styles.scroll_view_content_wrapper}>
       <View style={styles.top_images_wrapper}>
         <FlatList
           data={getImages()}
-          renderItem={({ item }) => <Image source={{ uri: item.url }} resizeMode={'cover'} style={styles.image} />}
+          renderItem={({ item }) => <Image source={{ uri: item.url }} resizeMode={'cover'} style={styles.top_image} />}
           ItemSeparatorComponent={() => <Divider isTransparent isVertical thicknessLevel={'thin'} />}
           horizontal
           showsHorizontalScrollIndicator={false}
-          style={styles.image_flat_list}
+          style={styles.vertical_scrollable_top_images_wrapper}
         />
       </View>
 
-      {/* <View style={styles.keywords_content_wrapper}>
-        <View style={styles.keyword_wrapper}>
-          <Text type={'button'} excludeFontPadding style={{ color: fontColors.GREEN, fontWeight: 'bold' }}>
-            {renderOpenStatus(openStatus)}
-          </Text>
-        </View>
-        <View style={styles.keyword_wrapper}>
-          <Text type={'button'} excludeFontPadding style={{ fontWeight: 'bold' }}>
-            {pricePoint}
-          </Text>
-        </View>
-        <View style={styles.keyword_wrapper}>
-          <Text type={'button'} excludeFontPadding>
-            {specificCategory}
-          </Text>
-        </View>
-        <View style={styles.keyword_wrapper}>
-          <Text type={'button'} excludeFontPadding>
-            New
-          </Text>
-        </View>
-        <View style={styles.keyword_wrapper}>
-          <Text type={'button'} excludeFontPadding style={{ fontSize: 13 }}>
-            🔑
-          </Text>
-        </View>
-      </View> */}
+      <MainInfo
+        placeName={placeName}
+        pricePoint={pricePoint}
+        specificCategory={specificCategory}
+        restroomLocationCount={restroomLocationCount}
+        openStatus={openStatus}
+        openingHours={openingHours}
+        restroomFeatures={restroomFeatures}
+      />
 
-      <View style={styles.main_info_wrapper}>
-        <Heading text={locationDescriptor ? `${name} - ${locationDescriptor}` : name} style={styles.title_text} />
-        <View style={styles.badges_wrapper}>
-          <Badge text={pricePoint} wrapperStyle={styles.badge} />
-          <Badge text={specificCategory} wrapperStyle={styles.badge} />
-          <Badge text={`${restroomLocationCount} restroom locations`} />
-        </View>
-
-        <View style={styles.opening_hours_wrapper}>
-          <Icon icon={'clock'} iconStyle={styles.icon_left} />
-          <Badge text={openStatus} wrapperStyle={styles.badge_open_status} />
-          <Text>Sun 10AM - 11PM</Text>
-          <IconButton icon={'chevron_down'} buttonType={'text'} />
-        </View>
-
-        <View style={styles.notice_wrapper}>
-          <Icon icon={'megaphone'} iconStyle={styles.icon_left} />
-          <Text numberOfLines={2} style={styles.notice_text}>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Natus aperiam distinctio possimus dignissimos
-            repudiandae! Aspernatur itaque, ea, alias voluptas expedita recusandae beatae laborum iste voluptatum, autem
-            commodi ullam doloremque quasi.
-          </Text>
-        </View>
-
-        <GendersAndTypes restroomFeatures={restroomFeatures} />
-      </View>
       <Divider style={styles.line_divider} />
 
-      {/* <View style={styles.map_wrapper}>
-        <Text>
-          {coordinatesInfo.latitude}, {coordinatesInfo.longitude}
-        </Text>
-      </View> */}
+      <RestroomInfo floors={floors} notes={notes} />
+
+      <Divider style={styles.line_divider} />
+
+      <PriceList labelText={'Price List'} items={items} />
     </ScrollView>
+    // </Screen>
   );
 };
 
 const styles = StyleSheet.create({
   scroll_view: {
     backgroundColor: colors.BACKGROUND,
+    // backgroundColor: colors.WHITE,
     // borderColor: 'red',
     // borderWidth: 5,
   },
   scroll_view_content_wrapper: {
+    paddingBottom: 160,
     // borderColor: 'blue',
     // borderWidth: 5,
   },
   top_images_wrapper: {
     //
   },
-  image_flat_list: {
+  vertical_scrollable_top_images_wrapper: {
     //
   },
-  image: {
+  top_image: {
     width: 300,
     height: 200,
-  },
-  main_info_wrapper: {
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-    // borderColor: 'green',
-    // borderWidth: 5,
-  },
-  title_text: {
-    marginBottom: 16,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    color: fontColors.DARK_GRAY,
-  },
-  badges_wrapper: {
-    flexDirection: 'row',
-    marginBottom: 16,
-    borderColor: 'blue',
-    borderWidth: 1,
-  },
-  badge: {
-    marginRight: 8,
-  },
-  opening_hours_wrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    borderColor: 'orange',
-    borderWidth: 1,
-  },
-  icon_left: {
-    marginRight: 16,
-  },
-  notice_wrapper: {
-    flexDirection: 'row',
-    marginBottom: 24, // 16
-    // borderColor: 'blue',
-    // borderWidth: 1,
-  },
-  notice_text: {
-    flex: 1,
-    // borderColor: 'green',
-    // borderWidth: 1,
-  },
-  badge_open_status: {
-    marginRight: 24,
   },
   line_divider: {
     height: 1,
     marginHorizontal: 16,
-  },
-  keywords_content_wrapper: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingTop: 20,
-    paddingLeft: 20,
-    paddingRight: 10,
-    borderColor: 'dodgerblue',
-    borderWidth: 5,
-  },
-  keyword_wrapper: {
-    alignSelf: 'flex-start', //! temp, need this for ratings_wrapper and temp key emoji
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    marginRight: 10,
-    marginBottom: 10,
-    borderRadius: 100, //! should I find actually 1/2 value of width or height?
-    backgroundColor: colors.WHITE, // #F6F3F2 , #EAEAEA
-    ...defaultStyles.shadow_light,
-  },
-  map_wrapper: {
-    height: 200,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderColor: 'orange',
-    borderWidth: 5,
-    backgroundColor: 'lightgreen',
+    marginVertical: 24,
   },
 });
 
