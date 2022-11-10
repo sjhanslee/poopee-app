@@ -29,7 +29,7 @@ interface TopContentProps {
   numberOfReviews: any;
   createdAt: any;
   updatedAt: any;
-  openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed';
+  openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed' | 'permanently_closed';
   pricePoint: string;
   onPress: (basicPlaceInfo: any) => void;
 }

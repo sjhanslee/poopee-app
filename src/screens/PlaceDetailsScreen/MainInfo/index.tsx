@@ -10,7 +10,7 @@ type MainInfoProps = {
   pricePoint: string;
   specificCategory: string;
   restroomLocationCount: number;
-  openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed';
+  openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed' | 'permanently_closed';
   openingHours: any[];
   restroomFeatures: any;
 };

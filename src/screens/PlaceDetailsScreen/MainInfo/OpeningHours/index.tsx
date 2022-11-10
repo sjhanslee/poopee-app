@@ -5,7 +5,7 @@ import DailyOpeningHours from './DailyOpeningHours';
 import { colors, MIDNIGHT, ONE_MINUTE_BEFORE_MIDNIGHT } from '@constants';
 
 type OpeningHoursProps = {
-  openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed';
+  openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed' | 'permanently_closed';
   openingHours: any[];
   // openingHours: {openTime: string, closeTime: string}[];
 };
