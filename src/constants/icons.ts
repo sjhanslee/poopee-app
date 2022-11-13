@@ -29,6 +29,11 @@ import ListBulletedIcon from '@icons/temp/list_bulleted.png';
 import FilterIcon from '@icons/temp/filter.png';
 import ClockIcon from '@icons/temp/clock.png';
 import MegaphoneIcon from '@icons/temp/megaphone.png';
+import ToiletStandardIcon from '@icons/temp/toilet_standard.png';
+import ToiletAccessibleIcon from '@icons/temp/toilet_accessible.png';
+import ToiletSquatIcon from '@icons/temp/toilet_squat.png';
+import UrinalStandardIcon from '@icons/temp/urinal_standard.png';
+import UrinalTroughIcon from '@icons/temp/urinal_trough.png';
 
 export default {
   add: AddIcon, // +
@@ -60,4 +65,9 @@ export default {
   filter: FilterIcon,
   clock: ClockIcon,
   megaphone: MegaphoneIcon,
+  toilet_standard: ToiletStandardIcon,
+  toilet_accessible: ToiletAccessibleIcon,
+  toilet_squat: ToiletSquatIcon,
+  urinal_standard: UrinalStandardIcon,
+  urinal_trough: UrinalTroughIcon,
 };
