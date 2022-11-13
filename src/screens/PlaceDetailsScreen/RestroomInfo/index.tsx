@@ -6,16 +6,17 @@ import routes from '@routes';
 import { fontColors } from '@constants';
 
 type RestroomInfoProps = {
+  placeId: number;
   floors: any[];
   notes: any[];
 };
 
-const RestroomInfo = ({ floors, notes }: RestroomInfoProps) => {
+const RestroomInfo = ({ placeId, floors, notes }: RestroomInfoProps) => {
   const navigation = useNavigation();
 
   const goToFloorMapsScreen = () => {
     // console.log('goToFloorMapsScreen', JSON.stringify(floors, null, 2));
-    navigation.navigate(routes.FLOOR_MAPS, { floors });
+    navigation.navigate(routes.FLOOR_MAPS, { placeId, basicFloors: floors });
   };
 
   const getFloorsInDescendingOrder = () => {
@@ -31,14 +32,15 @@ const RestroomInfo = ({ floors, notes }: RestroomInfoProps) => {
         onPress={goToFloorMapsScreen}
         buttonStyle={{ alignSelf: 'flex-end' }}
       />
+
       {getFloorsInDescendingOrder()?.map((floor) => {
-        const { name, restroomLocationCount } = floor;
+        const { name, restroomLocationCount, restroomFeatures } = floor;
         return (
           <View key={name} style={styles.floor_wrapper}>
             <Label text={name} textType={'label_large'} wrapperStyle={styles.floor_label_wrapper} />
             <Divider isVertical />
             <View style={styles.genders_and_types_wrapper}>
-              {floor?.restroomFeatures?.map((feature, index, array) => {
+              {restroomFeatures?.map((feature, index, array) => {
                 const { gender, type } = feature;
                 const iconName = type === 'accessible' ? `${gender}_${type}` : gender;
                 const prevFeature = array[index - 1];
@@ -53,7 +55,7 @@ const RestroomInfo = ({ floors, notes }: RestroomInfoProps) => {
                   />
                 );
               })}
-              {!floor?.restroomFeatures && <Text>-</Text>}
+              {!restroomFeatures && <Text>-</Text>}
             </View>
 
             {restroomLocationCount > 0 && (
