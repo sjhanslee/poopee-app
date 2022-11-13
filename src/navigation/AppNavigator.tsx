@@ -46,21 +46,7 @@ const AppNavigator = () => {
           };
         }}
       />
-      <Stack.Screen
-        name={routes.FLOOR_MAPS}
-        component={FloorMapsScreen}
-        // options={({ route }) => {
-        //   const { placeName } = route?.params?.basicPlaceInfo;
-        //   // const headerTitleText = locationDescriptor ? `${name} - ${locationDescriptor}` : name;
-        //   return {
-        //     headerLeftLabelVisible: false,
-        //     headerTitle: placeName,
-        //     //   headerTitle: (props) => <LogoTitle {...props} />,
-        //     title: placeName, // * this acts as backup to headerTitle
-        //     // presentation: 'modal',
-        //   };
-        // }}
-      />
+      <Stack.Screen name={routes.FLOOR_MAPS} component={FloorMapsScreen} options={{ headerLeftLabelVisible: false }} />
       {/* <Stack.Screen name={routes.VIEW_IMAGE} component={ViewImageScreen} /> */}
       {/* <Stack.Screen name={routes.FILTER} component={FilterScreen} /> */}
     </Stack.Navigator>
