@@ -16,6 +16,9 @@ import { colors, DEVICE_WIDTH } from '@constants';
   todo: find out difference type and interface in TypeScript
   todo (android): TwoButtons shows when keyboard is up -> fix this
   todo: add logic seeing if any info changed before pressing 'back' or 'next'
+
+  todo: when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
+  todo: modify place categories, floors, price list
 */
 
 const FORM_HEADER_TITLES = ['Place Info', 'Restroom Location Info', 'Photos & Videos'];
@@ -40,13 +43,24 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     floorsDescription: '', // ! change to floorListDescription?  // * replaced with placeFloorsDescriptionRef
     costStatus: null, // * 'free' | 'paid' | null, replaced with placeCostStatusRef
     items: [],
-    facilities: [],
-    amenities: [],
-    accessibilityFeatures: [],
+    facilities: [], // ! delete
+    amenities: [], // ! delete
+    accessibilityFeatures: [], // ! delete
     featuresInfo: {
       facilities: [],
       amenities: [],
       accessibilityFeatures: [],
+
+      hasElevator: false,
+      hasStandardParking: false,
+      hasAccessibleParking: false,
+      hasAccessibleEntrance: false,
+      hasDrinkingFountain: false,
+      hasEmergencyCallBox: false,
+      hasCommunalSink: false,
+      hasBench: false,
+      hasBrailleSignage: false,
+      hasAccessibleShowers: false, // ! delete?
     },
   });
   const [restroomLocations, setRestroomLocations] = useState([
@@ -78,7 +92,7 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   // const firstRestroomLocationFacilitiesRef = useRef(null);
   // const currentStepIndexRef = useRef(0)
 
-  // console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
+  console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
   // console.log(
   //   '⭐️FormModal currentStepIndex:',
   //   currentStepIndex,

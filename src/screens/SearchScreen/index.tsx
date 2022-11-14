@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { IconButton, Screen } from '@components';
 import Header from './Header';
@@ -8,7 +8,7 @@ import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import { defaultStyles } from '@constants';
 import TEMP_PLACES from './TEMP_PLACES.json';
-import { getOpenStatus, getPricePoint } from '@utils';
+import { getCurrentTime, getOpenStatus, getPricePoint } from '@utils';
 
 // todo: fix error: Failed prop type: Invalid props.style key `elevation` supplied to `Image`
 // todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
@@ -16,23 +16,27 @@ import { getOpenStatus, getPricePoint } from '@utils';
 // todo: design MapContent PlaceCard on Figma
 // todo: work on FilterModal
 // todo: fetch mock API
-// todo: passing basicPlaceInfo props to PlaceDetailsScreen
 // todo: open_status needs to update when toggling currentTab
 
-const now = new Date();
-const currentHours = String(now.getHours()).padStart(2, '0');
-const currentMinutes = String(now.getMinutes()).padStart(2, '0');
+// const now = new Date();
+// const currentHours = String(now.getHours()).padStart(2, '0');
+// const currentMinutes = String(now.getMinutes()).padStart(2, '0');
 
 interface SearchScreenProps {}
 
 const SearchScreen = () => {
-  const [currentTime, setCurrentTime] = useState(`${currentHours}:${currentMinutes}`);
+  // const [currentTime, setCurrentTime] = useState(`${currentHours}:${currentMinutes}`);
   // const [currentTime, setCurrentTime] = useState('20:20');
   const [places, setPlaces] = useState([]);
   const [filters, setFilters] = useState([]);
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [showFormModal, setShowFormModal] = useState(false);
+
+  // console.log(places.length);
+  const CURRENT_TIME = useMemo(() => getCurrentTime(), [currentTab]);
+  // const CURRENT_TIME = getCurrentTime();
+  // console.log('CURRENT_TIME:', CURRENT_TIME);
 
   // console.log('places:', JSON.stringify(places, null, 2));
   // console.log('😍 currentTab:', currentTab);
@@ -44,7 +48,8 @@ const SearchScreen = () => {
       // ! not sure if good code
       const placesWithOpenStatusesAndPricePoints = TEMP_PLACES.data.map((place) => {
         const { name, locationDescriptor, isTemporarilyClosed, openingHours, isFree, cheapestItemInfo } = place;
-        const openStatus = isTemporarilyClosed ? 'temporarily_closed' : getOpenStatus(currentTime, openingHours);
+        // const openStatus = isTemporarilyClosed ? 'temporarily_closed' : getOpenStatus(currentTime, openingHours);
+        const openStatus = isTemporarilyClosed ? 'temporarily_closed' : getOpenStatus(CURRENT_TIME, openingHours);
         const pricePoint = getPricePoint(isFree, cheapestItemInfo);
         const placeName = locationDescriptor ? `${name} - ${locationDescriptor}` : name; // ! should just ask Josh to do this in backend?
         return { ...place, openStatus, pricePoint, placeName };

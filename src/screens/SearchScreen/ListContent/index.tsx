@@ -6,6 +6,8 @@ import NewListCard from './NewListCard';
 import { colors, STATUS_BAR_HEIGHT } from '@constants';
 import routes from '@routes';
 
+// todo: fix problem where you can't press on ListCard while ScrollView containing images is scrolling
+
 interface ListContentProps {
   places: any;
   isVisible: boolean;
