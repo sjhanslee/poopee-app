@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   },
   text_wrapper: {
     width: 112,
-    height: 44.3, // height of two lines of text, will have to change if font changes
+    height: 44.3, // ? height of two lines of text, will have to change if font changes
     marginTop: 12,
   },
   text: {

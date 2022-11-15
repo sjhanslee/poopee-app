@@ -18,7 +18,7 @@ const TEMP_PLACE_GENERAL_CATEGORIES = [
 
 interface CategoryItemsProps {
   currentGeneralCategory: string;
-  updatePlaceInfo: any;
+  updatePlaceInfo: (name: string, value: any) => void;
   showErrorMessage: boolean;
   setShowErrorMessage: any;
 }

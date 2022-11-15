@@ -43,18 +43,18 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     floorsDescription: '', // ! change to floorListDescription?  // * replaced with placeFloorsDescriptionRef
     costStatus: null, // * 'free' | 'paid' | null, replaced with placeCostStatusRef
     items: [],
-    facilities: [], // ! delete
-    amenities: [], // ! delete
-    accessibilityFeatures: [], // ! delete
+    // facilities: [], // ! delete
+    // amenities: [], // ! delete
+    // accessibilityFeatures: [], // ! delete
     featuresInfo: {
       facilities: [],
       amenities: [],
       accessibilityFeatures: [],
 
-      hasElevator: false,
       hasStandardParking: false,
       hasAccessibleParking: false,
       hasAccessibleEntrance: false,
+      hasElevator: false,
       hasDrinkingFountain: false,
       hasEmergencyCallBox: false,
       hasCommunalSink: false,
@@ -212,7 +212,8 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
         return (
           <PlaceInfo
             placeInfo={placeInfo}
-            updatePlaceInfo={updatePlaceInfo}
+            updatePlaceInfo={updatePlaceInfo} // ! delete
+            // setPlaceInfo={setPlaceInfo}
             showNameErrorMessage={showPlaceNameErrorMessage}
             setShowNameErrorMessage={setShowPlaceNameErrorMessage}
             showCategoryErrorMessage={showPlaceCategoryErrorMessage}

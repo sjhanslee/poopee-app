@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { NewFeatureItems } from '@components';
 
 const TEMP_PLACE_COST_STATUSES = [
-  { id: 1, name: 'free', imageUrl: '' },
+  { id: 1, name: 'free_free_free_free_free_free_free_free_free_free_freefreefreefree', imageUrl: '' },
   { id: 2, name: 'paid', imageUrl: '' },
 ];
 
@@ -18,7 +18,7 @@ interface CostStatusItemsProps {
 
 const CostStatusItems = forwardRef(({ currentStatus }: CostStatusItemsProps, ref) => {
   const [selectedStatus, setSelectedStatus] = useState<'free' | 'paid' | null>(currentStatus); // ! not sure if good practice to assign currentStatus here
-  console.log('😎CostStatusItems:', selectedStatus);
+  // console.log('😎CostStatusItems:', selectedStatus);
 
   // useEffect(() => {
   //   setSelectedStatus(currentStatus);
