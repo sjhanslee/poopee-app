@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   text_wrapper: {
     flex: 1,
     justifyContent: 'center',
-    height: 44.3, // height of two lines of text, will have to change if font changes
+    height: 44.3, // ? height of two lines of text, will have to change if font changes
   },
   text: {
     //

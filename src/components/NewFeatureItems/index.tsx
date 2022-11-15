@@ -30,8 +30,8 @@ const NewFeatureItems = ({
   onPressItem,
   style,
 }: NewFeatureItemsProps) => {
-  console.log('NewFeatureItems currentStatus:', currentStatus, 'currentFeatures', currentFeatures);
-  console.log('⭐️ NewFeatureItems:', labelText);
+  // console.log('NewFeatureItems currentStatus:', currentStatus, 'currentFeatures', currentFeatures);
+  // console.log('⭐️ NewFeatureItems:', labelText);
 
   const isSelected = (name: string) => {
     if (canOnlySelectOne) {

@@ -34,6 +34,7 @@ import ToiletAccessibleIcon from '@icons/temp/toilet_accessible.png';
 import ToiletSquatIcon from '@icons/temp/toilet_squat.png';
 import UrinalStandardIcon from '@icons/temp/urinal_standard.png';
 import UrinalTroughIcon from '@icons/temp/urinal_trough.png';
+import GraySquareIcon from '@icons/temp/gray_square.png';
 
 export default {
   add: AddIcon, // +
@@ -70,4 +71,5 @@ export default {
   toilet_squat: ToiletSquatIcon,
   urinal_standard: UrinalStandardIcon,
   urinal_trough: UrinalTroughIcon,
+  gray_square: GraySquareIcon,
 };

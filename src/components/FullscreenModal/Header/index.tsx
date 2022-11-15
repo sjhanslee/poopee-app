@@ -100,6 +100,8 @@ const styles = StyleSheet.create({
     ...defaultStyles.shadow_dark,
     // borderColor: 'blue',
     // borderWidth: 1,
+    borderBottomColor: colors.GRAY_LINE_1,
+    borderBottomWidth: 1,
   },
   header_ios_with_margin_top: {
     marginTop: STATUS_BAR_HEIGHT,
