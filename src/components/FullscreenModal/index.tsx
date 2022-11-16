@@ -67,6 +67,7 @@ const styles = StyleSheet.create({
   children_wrapper: {
     flex: 1,
     backgroundColor: colors.BACKGROUND,
+    // backgroundColor: colors.WHITE,
   },
 });
 

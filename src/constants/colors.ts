@@ -31,7 +31,7 @@ export const colors = {
   LIGHT_GRAY: palettes.light_gray, //f8f4f4 f2f2f2
   MEDIUM_GRAY: palettes.medium_gray, //c1bebe
   DARK_GRAY: palettes.dark_gray, //#0c0c0c #1C1B1B
-  GRAY_LINE_1: '#D9D9D9', // ! TEMP #dedede
+  GRAY_LINE_1: '#D9D9D9', // ! TEMP #dedede #f2f2f2
   RED: palettes.red,
   DANGER: palettes.danger,
   ORANGE: palettes.orange,
