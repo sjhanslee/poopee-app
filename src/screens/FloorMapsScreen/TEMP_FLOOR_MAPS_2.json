@@ -33,8 +33,8 @@
     {
       "name": "2F",
       "floorMapImageUrl": "https://via.placeholder.com/106x280/0000ff.png",
-      "floorMapRestroomLocations": [{ "locationId": 2, "coordinatesInfo": { "x": 100, "y": 100 } }],
-      "floorMapEntrances": [{ "entranceId": 1, "coordinatesInfo": { "x": 200, "y": 200 } }]
+      "floorMapRestroomLocations": [{ "locationId": 2, "coordinatesInfo": { "x": 80, "y": 50 } }],
+      "floorMapEntrances": [{ "entranceId": 1, "coordinatesInfo": { "x": 55, "y": 250 } }]
     },
     {
       "name": "3F",
