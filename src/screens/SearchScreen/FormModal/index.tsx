@@ -12,13 +12,29 @@ import { colors, DEVICE_WIDTH } from '@constants';
 
 /*
   todo: ask Josh how to store 'reports' -> in array or object form? (need updatedDate) -> ANSWER: array is better
-  todo (stretch): remove ScrollView and find a way to animate transition from one screen (unmount) to another (mount)
+  todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
   todo: find out difference type and interface in TypeScript
   todo (android): TwoButtons shows when keyboard is up -> fix this
   todo: add logic seeing if any info changed before pressing 'back' or 'next'
 
   todo: when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
-  todo: modify place categories, floors, price list
+  todo: modify place categories, floors, price list, restroom features
+  todo: add 'add place photo', 'add floor maps' at top and use camera library
+
+  * FOR THURSDAY 11/17 *
+    * PlaceInfo
+  todo: get rid of AdditionalChecklistModal -> move those FeatureItems to bottom of PlaceInfo
+  todo: if user selects 'paid' as costStatus
+  todo:   OPTION A: should popup modal asking if they would like to add items (hard method -> need to create modal component)
+  todo:             - if they select 'yes', show price list fullscreen modal, else do nothing (users should be able to change their minds later and decide to add items tho...)
+  todo:   OPTION B: should show 'add item' square box button (CodeWithMosh style -> then won't need to make PriceListScreen) right below CostStatusItems (easy method)
+  todo:             - would solve problem where users can only see 'add items' modal once in OPTION A
+  todo:             - after users add items, show them via a horizontal ScrollView right below
+  todo: 🤔 should we add floors via horizontal ScrollView like items? Or should we create a FloorInfo component?
+
+    * RestroomLocationInfo
+  todo: get rid placeHasMultipleFloors-related code in RestroomLocationInfo
+  todo: RestroomLocationInfo should be like PriceListScreen on Figma?
 */
 
 const FORM_HEADER_TITLES = ['Place Info', 'Restroom Location Info', 'Photos & Videos'];
@@ -53,7 +69,13 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
 
       hasStandardParking: false,
       hasAccessibleParking: false,
+      parkingLocations: [
+        { name: '', imageUrl: '', coordinatesInfo: { latitude: 0.0, longitude: 0.0 }, hasAccessibleParking: false },
+      ],
+
       hasAccessibleEntrance: false,
+      entrances: [{ name: '', imageUrl: '', coordinatesInfo: { latitude: 0.0, longitude: 0.0 }, isAccessible: false }],
+
       hasElevator: false,
       hasDrinkingFountain: false,
       hasEmergencyCallBox: false,
