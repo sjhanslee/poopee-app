@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 24,
     // borderColor: 'green',
-    // borderWidth: 5,
+    // borderWidth: 1,
   },
   text_field: {
     paddingVertical: 12,
