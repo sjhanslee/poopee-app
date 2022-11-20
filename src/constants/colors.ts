@@ -26,6 +26,7 @@ export const colors = {
   SECONDARY: palettes.brown,
   BACKGROUND: palettes.light_yellow,
   LIGHT_YELLOW: palettes.light_yellow, // banana
+  LIGHT_YELLOWISH: '#fef6d3', // ! TEMP
   BLACK: palettes.black,
   WHITE: palettes.white,
   LIGHT_GRAY: palettes.light_gray, //f8f4f4 f2f2f2
