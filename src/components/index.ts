@@ -15,5 +15,6 @@ export { default as Screen } from './Screen';
 export { default as TabBar } from './TabBar';
 export { default as Text } from './Text';
 export { default as OptionalTextField } from './OptionalTextField';
+export { default as OverlayModal } from './OverlayModal';
 export { default as RequiredTextField } from './RequiredTextField';
 export { default as TwoButtons } from './TwoButtons';
