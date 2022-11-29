@@ -12,7 +12,7 @@ type OverlayModalProps = {
 };
 
 const OverlayModal = ({ title, isVisible, children, onClose }: OverlayModalProps) => {
-  console.log('title:', title);
+  // console.log('OverlayModal title:', title);
   return (
     <Modal
       animationType={'slide'}

@@ -20,8 +20,8 @@ const Heading = ({ text, textType = 'heading', numberOfLines = 2, style }: Headi
 const styles = StyleSheet.create({
   heading: {
     flex: 1,
-    paddingVertical: 24,
-    paddingHorizontal: 16,
+    // paddingVertical: 24,
+    // paddingHorizontal: 16,
   },
 });
 
