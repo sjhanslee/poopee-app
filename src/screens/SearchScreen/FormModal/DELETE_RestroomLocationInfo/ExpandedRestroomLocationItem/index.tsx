@@ -42,7 +42,7 @@ const ExpandedRestroomLocationItem = ({
           <IconButton icon={'clear'} onPress={() => onPressDelete(locationInfo.id)} buttonStyle={{ marginRight: 16 }} />
         )}
       </View>
-      {placeHasMultipleFloors && (
+      {/* {placeHasMultipleFloors && (
         <RequiredTextField
           labelText={'Which floor is it on?'}
           placeholder={'e.g. 2F'}
@@ -52,10 +52,10 @@ const ExpandedRestroomLocationItem = ({
           onChangeText={(text: string) => updateRestroomLocationInfo(locationIndex, 'floorDescription', text)}
           onBlur={onBlurFloorDescriptionField}
         />
-      )}
+      )} */}
       <RequiredTextField
         labelText={'Where is it located?'}
-        placeholder={'e.g. near the booths, in the back, etc.'}
+        placeholder={'e.g. 2F near the booths, in the back, etc.'}
         value={locationInfo.locationDescription}
         onChangeText={(text: string) => updateRestroomLocationInfo(locationIndex, 'locationDescription', text)}
       />

@@ -86,8 +86,8 @@ const RestroomLocationInfo = ({
 
   return (
     <ScrollView
-      contentContainerStyle={styles.vertical_scroll_view_content_wrapper}
-      style={styles.vertical_scroll_view_wrapper}
+      contentContainerStyle={styles.vertical_scrollable_content_wrapper}
+      style={styles.vertical_scrollable_wrapper}
     >
       {restroomLocations.map((location, index, array) => {
         return (
@@ -131,13 +131,13 @@ const RestroomLocationInfo = ({
 };
 
 const styles = StyleSheet.create({
-  vertical_scroll_view_wrapper: {
+  vertical_scrollable_wrapper: {
     // width: DEVICE_WIDTH,
     // borderColor: 'green',
     // borderWidth: 5,
     // backgroundColor: 'orange',
   },
-  vertical_scroll_view_content_wrapper: {
+  vertical_scrollable_content_wrapper: {
     // marginTop: 24,
     // paddingTop: 24,
     paddingBottom: BOTTOM_INSET + 50 + 24, // 50 is rough estimate of button height
