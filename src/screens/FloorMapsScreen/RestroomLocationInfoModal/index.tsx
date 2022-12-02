@@ -37,8 +37,6 @@ RestroomLocationInfoModalProps) => {
             // textType={'heading_small'}
             numberOfLines={1}
             style={{
-              paddingHorizontal: 0,
-              paddingVertical: 0,
               color: fontColors.WHITE,
               ...defaultStyles.shadow_dark,
             }}

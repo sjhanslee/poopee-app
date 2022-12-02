@@ -59,8 +59,6 @@ const styles = StyleSheet.create({
   },
   title_text: {
     marginBottom: 16,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
     color: fontColors.DARK_GRAY,
   },
   badges_wrapper: {
