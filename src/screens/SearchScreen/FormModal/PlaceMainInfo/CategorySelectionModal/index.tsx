@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, FullscreenModal, Icon, Label } from '@components';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
@@ -110,6 +110,10 @@ const CategorySelectionModal = ({
   const [selectedGeneralCategory, setSelectedGeneralCategory] = useState<string>(currentGeneralCategory); // ! not sure if good practice
   const [selectedSpecificCategory, setSelectedSpecificCategory] = useState<string>(currentSpecificCategory); // ! not sure if good practice
 
+  // useEffect(() => {
+  //   return () => console.log('UNMOUNT');
+  // }, []);
+
   const onPressGeneralCategoryItem = (categoryName: string) => {
     // * deselect general category
     if (selectedGeneralCategory === categoryName) {
@@ -138,8 +142,8 @@ const CategorySelectionModal = ({
   };
 
   const onPressClose = () => {
-    if (!selectedGeneralCategory && !selectedSpecificCategory) {
-      console.log('🚹🚹🚹🚹🚹🚹🚹🚹🚹🚹🚹🚹');
+    // todo: fix error message check logic
+    if (!currentGeneralCategory && !currentSpecificCategory && !selectedGeneralCategory && !selectedSpecificCategory) {
       setShowCategoryErrorMessage(true);
     }
     toggleVisibility();
@@ -151,6 +155,12 @@ const CategorySelectionModal = ({
     }
     if (currentSpecificCategory !== selectedSpecificCategory) {
       updatePlaceInfo('specificCategory', selectedSpecificCategory);
+    }
+    // todo: fix error message check logic
+    if (!selectedGeneralCategory && !selectedSpecificCategory) {
+      setShowCategoryErrorMessage(true);
+    } else {
+      setShowCategoryErrorMessage(false);
     }
     toggleVisibility();
   };
@@ -173,7 +183,12 @@ const CategorySelectionModal = ({
                 onPress={() => onPressGeneralCategoryItem(name)}
                 style={[
                   styles.general_category_button_wrapper,
-                  { backgroundColor: isSelectedGeneralCategory ? colors.PRIMARY : null }, // ! null causes warning
+                  {
+                    backgroundColor: isSelectedGeneralCategory ? colors.PRIMARY : null,
+                    borderTopWidth: index === 0 ? 5 : 0,
+                    borderBottomWidth: 5,
+                    // borderBottomWidth: index === 5 ? 0 : 5,
+                  }, // ! null causes warning
                 ]}
               >
                 <Icon
@@ -230,15 +245,15 @@ const CategorySelectionModal = ({
 const styles = StyleSheet.create({
   vertical_scrollable_category_items_content_wrapper: {
     paddingTop: 24,
-    paddingBottom: BOTTOM_INSET + 51, // 51 is height of bottom button
+    paddingBottom: BOTTOM_INSET + 51 + 24, // 51 is height of bottom button
   },
   general_category_button_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
     borderColor: colors.GRAY_LINE_1,
-    borderTopWidth: 5,
-    borderBottomWidth: 5,
+    // borderTopWidth: 5,
+    // borderBottomWidth: 5,
     // borderBottomWidth: index === 5 ? 0 : 5,
   },
   general_category_icon: {
@@ -256,6 +271,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     // borderColor: 'orange',
     // borderWidth: 1,
+    borderBottomColor: colors.GRAY_LINE_1,
+    borderBottomWidth: 5,
   },
   specific_category_button_wrapper: {
     flexDirection: 'row',
@@ -263,8 +280,9 @@ const styles = StyleSheet.create({
     width: '50%',
     paddingVertical: 9,
     paddingHorizontal: 16,
-    borderColor: colors.GRAY_LINE_1,
-    borderWidth: 1,
+    // borderColor: colors.RED,
+    // // borderColor: colors.GRAY_LINE_1,
+    // borderWidth: 1,
   },
   specific_category_icon: {},
   specific_category_label_text_wrapper: {

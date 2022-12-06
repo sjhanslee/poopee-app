@@ -1,57 +1,43 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, FullscreenModal, Heading, Icon, Label, RequiredTextField, Text } from '@components';
+import React, { memo, useState } from 'react';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Button, Label, RequiredTextField, Text } from '@components';
 import CategorySelectionModal from './CategorySelectionModal';
-import CategoryItems from './CategoryItems';
-import MultipleFloorsQuestion from './MultipleFloorsQuestion';
-import CostStatusItems from './CostStatusItems';
-import AdditionalChecklistModal from './AdditionalChecklistModal';
-import { BOTTOM_INSET, fontColors } from '@constants';
+import { BOTTOM_INSET, colors, fontColors } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
+// todo: install camera library and work on adding photos
 
-interface PlaceInfoProps {
+interface PlaceMainInfoProps {
   placeInfo: any;
   updatePlaceInfo: (name: string, value: any) => void;
-  // setPlaceInfo: () => void;
+  // setPlaceInfo: (prevInfo: any) => void;
+  hasMultipleFloors: boolean;
+  setHasMultipleFloors: any;
   showNameErrorMessage: boolean;
   setShowNameErrorMessage: any;
   showCategoryErrorMessage: boolean;
   setShowCategoryErrorMessage: any;
-  hasMultipleFloorsRef: any;
-  floorsDescriptionRef: any;
-  costStatusRef: any;
-  featuresInfoRef: any;
 }
 
-const PlaceInfo = ({
+const PlaceMainInfo = ({
   placeInfo,
   updatePlaceInfo,
   // setPlaceInfo,
+  hasMultipleFloors,
+  setHasMultipleFloors,
   showNameErrorMessage,
   setShowNameErrorMessage,
   showCategoryErrorMessage,
   setShowCategoryErrorMessage,
-  hasMultipleFloorsRef,
-  floorsDescriptionRef,
-  costStatusRef,
-  featuresInfoRef,
-}: PlaceInfoProps) => {
-  // console.log('🔥🔥🔥PlaceInfo:', placeInfo.facilities, placeInfo.amenities, placeInfo.accessibilityFeatures);
-  const [showAdditionalChecklistModal, setShowAdditionalChecklistModal] = useState<boolean>(false);
+}: PlaceMainInfoProps) => {
   const [showCategorySelectionModal, setShowCategorySelectionModal] = useState<boolean>(false);
-
-  // useEffect(() => {
-  //   console.log('🔥 PlaceInfo MOUNT');
-  //   return () => console.log('🔥 PlaceInfo UNMOUNT');
-  // }, []);
 
   const toggleCategorySelectionModalVisibility = () => {
     setShowCategorySelectionModal((prevState) => !prevState);
   };
 
-  const toggleAdditionalChecklistModalVisibility = () => {
-    setShowAdditionalChecklistModal((prevState) => !prevState);
+  const toggleMultipleFloorsState = () => {
+    setHasMultipleFloors((prevState) => !prevState);
   };
 
   const onBlurNameField = () => {
@@ -64,8 +50,8 @@ const PlaceInfo = ({
 
   return (
     <ScrollView
-      contentContainerStyle={styles.vertical_scroll_view_content_wrapper}
-      style={styles.vertical_scroll_view_wrapper}
+      contentContainerStyle={styles.vertical_scrollable_content_wrapper}
+      style={styles.vertical_scrollable_wrapper}
     >
       <RequiredTextField
         labelText={'Place name'}
@@ -74,11 +60,9 @@ const PlaceInfo = ({
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please enter a name for this place'}
         onChangeText={(text: string) => updatePlaceInfo('name', text)}
-        // onChangeText={(text: string) => updatePlaceInfo('name', text)}
         onBlur={onBlurNameField}
         // labelType={}
         // name={'name'}
-        // onChangeText={updatePlaceInfo}
       />
 
       <View style={styles.category_selection_and_error_message_wrapper}>
@@ -91,9 +75,8 @@ const PlaceInfo = ({
           />
           <Button
             text={
-              placeInfo.specificCategory ||
-              placeInfo.generalCategory ||
-              'Select a category  Select a category Select a category select'
+              placeInfo.specificCategory || placeInfo.generalCategory || 'Select a category'
+              // 'Select a category  Select a category Select a category select'
             }
             buttonType={'text'}
             iconRight={'chevron_down'}
@@ -118,6 +101,30 @@ const PlaceInfo = ({
         />
       )}
 
+      <View style={styles.photos_section_wrapper}>
+        <Label text={'Photos'} />
+        <Text style={styles.photos_section_description_text}>
+          Upload representative photos of the place (building exterior, popular indoor areas, etc.)
+        </Text>
+        <View style={styles.photos_wrapper}>
+          <View style={styles.photo_wrapper}>
+            <Text>Exterior photo</Text>
+          </View>
+          <View style={styles.photo_wrapper}>
+            <Text>Interior photo</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.multiple_floors_line_wrapper}>
+        <Label text={'Are there multiple floors?'} />
+        <Switch
+          value={hasMultipleFloors}
+          onValueChange={toggleMultipleFloorsState}
+          style={styles.multiple_floors_switch}
+        />
+      </View>
+
       {/* <CategoryItems
         currentGeneralCategory={placeInfo.generalCategory}
         updatePlaceInfo={updatePlaceInfo}
@@ -125,49 +132,25 @@ const PlaceInfo = ({
         setShowErrorMessage={setShowCategoryErrorMessage}
       /> */}
 
-      <MultipleFloorsQuestion
+      {/* <MultipleFloorsQuestion
         ref={hasMultipleFloorsRef}
         floorsDescriptionRef={floorsDescriptionRef}
         currentMultipleFloorsState={placeInfo.hasMultipleFloors}
         currentFloorsDescription={placeInfo.floorsDescription}
-      />
-
-      <CostStatusItems ref={costStatusRef} currentStatus={placeInfo.costStatus} />
-
-      {/* <FeatureItems
-        ref={costStatusRef}
-        label={'Cost to use restroom'}
-        canOnlySelectOne
-        features={TEMP_PLACE_COST_STATUSES}
-        currentStatus={placeInfo.costStatus}
       /> */}
 
-      <Button
-        text={'Additional checklist'}
-        iconLeft={'add'}
-        buttonType={'text'}
-        onPress={toggleAdditionalChecklistModalVisibility}
-        buttonStyle={styles.additional_button}
-      />
-
-      {showAdditionalChecklistModal && (
-        <AdditionalChecklistModal
-          ref={featuresInfoRef}
-          currentFeaturesInfo={placeInfo.featuresInfo}
-          isVisible={showAdditionalChecklistModal}
-          toggleVisibility={toggleAdditionalChecklistModalVisibility}
-          updatePlaceInfo={updatePlaceInfo}
-        />
-      )}
+      {/* <CostStatusItems ref={costStatusRef} currentStatus={placeInfo.costStatus} /> */}
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  vertical_scroll_view_wrapper: {
+  vertical_scrollable_wrapper: {
     //
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
-  vertical_scroll_view_content_wrapper: {
+  vertical_scrollable_content_wrapper: {
     paddingTop: 24,
     paddingBottom: BOTTOM_INSET + 50 + 24, // 50 is rough estimate of button height
   },
@@ -203,11 +186,41 @@ const styles = StyleSheet.create({
     color: fontColors.RED,
   },
 
-  additional_button: {
-    alignSelf: 'flex-start',
-    marginTop: 24,
+  photos_section_wrapper: {
+    marginHorizontal: 16,
+    marginBottom: 24,
+  },
+  photos_section_description_text: {
+    marginTop: 8,
+    marginBottom: 12,
+  },
+  photos_wrapper: {
+    flexDirection: 'row',
+  },
+  photo_wrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 100,
+    height: 100,
+    marginRight: 16, // ! second photo doesn't need this
+    padding: 16,
+    backgroundColor: colors.LIGHT_GRAY, // ! color too dark
+    borderRadius: 10,
+  },
+
+  multiple_floors_line_wrapper: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginHorizontal: 16,
+    marginBottom: 24,
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  multiple_floors_switch: {
+    marginLeft: 16,
   },
 });
 
-// export default memo(PlaceInfo); // works but commenting out
-export default PlaceInfo;
+// export default memo(PlaceMainInfo); // works but commenting out
+export default PlaceMainInfo;
