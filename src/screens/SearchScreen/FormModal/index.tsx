@@ -1,133 +1,188 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { FullscreenModal, Text, TwoButtons } from '@components';
-import PlaceInfo from './PlaceInfo';
-import RestroomLocationInfo from './RestroomLocationInfo';
-import PhotosAndVideos from './PhotosAndVideos.tsx';
-import { OptionalTextFieldHandle } from 'src/components/OptionalTextField'; // todo: fix route
-import { MultipleFloorsQuestionHandle } from './PlaceInfo/MultipleFloorsQuestion';
-import { AdditionalChecklistModalHandle } from './PlaceInfo/AdditionalChecklistModal';
-import { CostStatusItemsHandle } from './PlaceInfo/CostStatusItems';
+import PlaceMainInfo from './PlaceMainInfo';
+import LocationsInfo from './LocationsInfo';
+import PublicRestroomInfo from './PublicRestroomInfo';
+import PlaceAdditionalInfo from './PlaceAdditionalInfo';
 import { colors, DEVICE_WIDTH } from '@constants';
 
 /*
-  todo: ask Josh how to store 'reports' -> in array or object form? (need updatedDate) -> ANSWER: array is better
   todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
-  todo: find out difference type and interface in TypeScript
   todo (android): TwoButtons shows when keyboard is up -> fix this
   todo: add logic seeing if any info changed before pressing 'back' or 'next'
-
   todo: when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
-  todo: modify place categories, floors, price list, restroom features
-  todo: add 'add place photo', 'add floor maps' at top and use camera library
+  todo: modify place categories -> OverlayModal
 
-  * FOR THURSDAY 11/17 *
-    * PlaceInfo
-  todo: get rid of AdditionalChecklistModal -> move those FeatureItems to bottom of PlaceInfo
-  todo: if user selects 'paid' as costStatus
-  todo:   OPTION A: should popup modal asking if they would like to add items (hard method -> need to create modal component)
-  todo:             - if they select 'yes', show price list fullscreen modal, else do nothing (users should be able to change their minds later and decide to add items tho...)
-  todo:   OPTION B: should show 'add item' square box button (CodeWithMosh style -> then won't need to make PriceListScreen) right below CostStatusItems (easy method)
-  todo:             - would solve problem where users can only see 'add items' modal once in OPTION A
-  todo:             - after users add items, show them via a horizontal ScrollView right below
-  todo: 🤔 should we add floors via horizontal ScrollView like items? Or should we create a FloorInfo component?
-
-    * RestroomLocationInfo
-  todo: get rid placeHasMultipleFloors-related code in RestroomLocationInfo
-  todo: RestroomLocationInfo should be like PriceListScreen on Figma?
+  * FOR DECEMBER 7 ~ 8
+  todo: handle situations where users change place type (public_restroom, single_floor_place, multi_floor_place) and then press NEXT at PlaceMainInfo (with previously added info) -> preserve added info actually
+  todo: show different second screen for public restrooms
+  todo: change floor name adding part to buttons
+  todo: add 'place photos', 'location photo', 'restroom photos' using camera library
 */
 
-const FORM_HEADER_TITLES = ['Place Info', 'Restroom Location Info', 'Photos & Videos'];
+const FORM_HEADER_TITLES = ['Place Info', 'Locations Info', 'Additional Info'];
 
 interface FormModalProps {
   isVisible: boolean;
-  onClose: any; // ! naming?
+  onClose: () => void; // ! naming?
 }
 
 const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [hasMultipleFloors, setHasMultipleFloors] = useState(true);
   const [placeInfo, setPlaceInfo] = useState({
-    coordinatesInfo: {
-      latitude: 0.0,
-      longitude: 0.0,
-    },
-    name: '',
-    generalCategory: '',
-    specificCategory: '',
-    categoryId: 0,
-    hasMultipleFloors: false, // * replaced with placeHasMultipleFloorsRef
-    floorsDescription: '', // ! change to floorListDescription?  // * replaced with placeFloorsDescriptionRef
-    costStatus: null, // * 'free' | 'paid' | null, replaced with placeCostStatusRef
+    name: 'Macys Herald Square',
+    generalCategory: 'shopping',
+    specificCategory: 'department_store',
+    mainImages: [], // or mainImageUrl
+    costStatus: null, // 'free' | 'paid' | null;
     items: [],
-    // facilities: [], // ! delete
-    // amenities: [], // ! delete
-    // accessibilityFeatures: [], // ! delete
-    featuresInfo: {
-      facilities: [],
-      amenities: [],
-      accessibilityFeatures: [],
-
-      hasStandardParking: false,
-      hasAccessibleParking: false,
-      parkingLocations: [
-        { name: '', imageUrl: '', coordinatesInfo: { latitude: 0.0, longitude: 0.0 }, hasAccessibleParking: false },
-      ],
-
-      hasAccessibleEntrance: false,
-      entrances: [{ name: '', imageUrl: '', coordinatesInfo: { latitude: 0.0, longitude: 0.0 }, isAccessible: false }],
-
-      hasElevator: false,
-      hasDrinkingFountain: false,
-      hasEmergencyCallBox: false,
-      hasCommunalSink: false,
-      hasBench: false,
-      hasBrailleSignage: false,
-      hasAccessibleShowers: false, // ! delete?
-    },
   });
-  const [restroomLocations, setRestroomLocations] = useState([
-    {
-      id: Math.random().toString(), // todo: replace with uuid later
-      floorDescription: '', // ! change to floor?
-      locationDescription: '', // * userDescription
-      nearbyPlace: '',
-      restroomFacilities: [], // * for details, see RestroomLocationInfo.tsx -> onPressFacilityItem => selecting a facility
-    },
+  const [floors, setFloors] = useState<any>([
     // {
-    //   id: 2,
-    //   floorDescription: '2F', // ! change to floor?
-    //   locationDescription: 'near Wertheim Study', // * userDescription
-    //   nearbyPlace: 'Wertheim Study',
-    //   restroomFacilities: [], // * for details, see FacilityItems -> onPressItem => selecting a facility
+    //   floorCode: 'floor_1',
+    //   floorMapImageUrl: '',
+    //   locations: [
+    //     {
+    //       id: Math.random().toString(),
+    //       locationDescription: 'AAA',
+    //       imageUrl: '',
+    //       // imageUrl: 'https://via.placeholder.com/130/ff0000/?text=1',
+    //       floorMapCoordinates: {},
+    //       restrooms: [
+    //         {
+    //           gender: 'male',
+    //           type: 'shared',
+    //           // images: [],
+    //           general: {},
+    //           urinal: { standardCount: 1, hasTroughUrinal: true },
+    //           toilet: { standardCount: 1, accessibleCount: 1 },
+    //           sink: { faucetCount: 1 },
+    //         },
+    //         {
+    //           gender: 'male',
+    //           type: 'private',
+    //           roomCount: 3,
+    //           general: {},
+    //           urinal: { hasStandardUrinal: true, hasTroughUrinal: true },
+    //           toilet: { hasStandardToilet: true, hasAccessibleToilet: true },
+    //           sink: { hasFaucet: true },
+    //         },
+    //         {
+    //           gender: 'female',
+    //           type: 'shared',
+    //           general: {},
+    //           urinal: { standardCount: 2, hasTroughUrinal: true },
+    //           toilet: { standardCount: 2, accessibleCount: 2 },
+    //           sink: { faucetCount: 2 },
+    //         },
+    //       ],
+    //     },
+    //     {
+    //       id: Math.random().toString(),
+    //       locationDescription: 'BBB',
+    //       imageUrl: 'https://via.placeholder.com/130/ff0000/?text=2',
+    //       floorMapCoordinates: {},
+    //       restrooms: [
+    //         {
+    //           gender: 'male',
+    //           type: 'shared',
+    //           general: {},
+    //           urinal: { standardCount: 3, hasTroughUrinal: false },
+    //           toilet: { standardCount: 3, accessibleCount: 3 },
+    //           sink: { faucetCount: 3 },
+    //         },
+    //       ],
+    //     },
+    //   ],
+    // },
+    // {
+    //   floorCode: 'floor_2',
+    //   floorMapImageUrl: '',
+    //   locations: [
+    //     {
+    //       id: Math.random().toString(),
+    //       locationDescription: 'AAA',
+    //       imageUrl: 'https://via.placeholder.com/130/ff0000/?text=3',
+    //       floorMapCoordinates: {},
+    //       restrooms: [
+    //         {
+    //           gender: 'male',
+    //           type: 'shared',
+    //           general: {},
+    //           urinal: { standardCount: 4, hasTroughUrinal: false },
+    //           toilet: { standardCount: 4, accessibleCount: 4 },
+    //           sink: { faucetCount: 4 },
+    //         },
+    //         {
+    //           gender: 'unisex',
+    //           type: 'shared',
+    //           general: {},
+    //           urinal: { standardCount: 5, hasTroughUrinal: false },
+    //           toilet: { standardCount: 5, accessibleCount: 5 },
+    //           sink: { faucetCount: 5 },
+    //         },
+    //       ],
+    //     },
+    //     {
+    //       id: Math.random().toString(),
+    //       locationDescription: 'BBB',
+    //       imageUrl: 'https://via.placeholder.com/130/ff0000/?text=4',
+    //       floorMapCoordinates: {},
+    //       restrooms: [
+    //         {
+    //           gender: 'male',
+    //           type: 'shared',
+    //           general: {},
+    //           urinal: { standardCount: 6, hasTroughUrinal: false },
+    //           toilet: { standardCount: 6, accessibleCount: 6 },
+    //           sink: { faucetCount: 6 },
+    //         },
+    //         {
+    //           gender: 'female',
+    //           type: 'shared',
+    //           general: {},
+    //           urinal: { standardCount: 7, hasTroughUrinal: false },
+    //           toilet: { standardCount: 7, accessibleCount: 7 },
+    //           sink: { faucetCount: 7 },
+    //         },
+    //       ],
+    //     },
+    //   ],
     // },
   ]);
   const [showPlaceNameErrorMessage, setShowPlaceNameErrorMessage] = useState(false);
   const [showPlaceCategoryErrorMessage, setShowPlaceCategoryErrorMessage] = useState(false);
-  const [showRestroomLocationFloorDescriptionErrorMessage, setShowRestroomLocationFloorDescriptionErrorMessage] =
-    useState(false);
 
-  const placeHasMultipleFloorsRef = useRef<MultipleFloorsQuestionHandle>(null);
-  const placeFloorsDescriptionRef = useRef<OptionalTextFieldHandle>(null);
-  const placeCostStatusRef = useRef<CostStatusItemsHandle>(null);
-  const placeFeaturesInfoRef = useRef<AdditionalChecklistModalHandle>(null);
-  const restroomLocationDescriptionRef = useRef<OptionalTextFieldHandle>(null);
-  // const firstRestroomLocationFacilitiesRef = useRef(null);
-  // const currentStepIndexRef = useRef(0)
+  const isPublicRestroom = placeInfo.specificCategory === 'public_restroom';
+  const placeType = isPublicRestroom
+    ? 'public_restroom'
+    : hasMultipleFloors
+    ? 'multi_floor_place'
+    : 'single_floor_place';
 
-  console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
-  // console.log(
-  //   '⭐️FormModal currentStepIndex:',
-  //   currentStepIndex,
-  //   'restroomLocations:',
-  //   JSON.stringify(restroomLocations, null, 2),
-  // );
+  // console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
+  // console.log('⭐️FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
 
   const isButtonDisabled = () => {
     switch (currentStepIndex) {
       case 0:
         return !(placeInfo.name && placeInfo.generalCategory);
       case 1:
-        return restroomLocations.some((location) => location.floorDescription.length === 0);
+        switch (placeType) {
+          case 'single_floor_place':
+          case 'multi_floor_place':
+            return !floors.length;
+          case 'public_restroom':
+            const isFloorsStateInPublicRestroomFormat =
+              floors.length === 1 && floors[0].floorCode === 'single_floor_PUB_RES';
+            const hasAddedRestroomInfo = floors[0].locations[0].restrooms.length > 0;
+            return !(isFloorsStateInPublicRestroomFormat && hasAddedRestroomInfo);
+          default: // do nothing
+            break;
+        }
+        break;
       case 2:
         return;
       default: // do nothing
@@ -139,43 +194,41 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, [name]: value }));
   };
 
-  const updateRestroomLocationInfo = (locationIndex: number, name: string, value: any) => {
-    setRestroomLocations((prevRestroomLocations) => {
-      const updatedRestroomLocations = prevRestroomLocations.map((location, index) => {
-        if (locationIndex === index) {
-          return { ...location, [name]: value };
-        }
-        return location;
-      });
-      return updatedRestroomLocations;
-    });
-  };
-
+  // todo: handle situations where users change place type (public_restroom, single_floor_place, multi_floor_place) and then press NEXT at PlaceMainInfo (with previously added info)
   const updateFormInfo = () => {
     switch (currentStepIndex) {
-      case 0: // * PlaceInfo
-        const isPlaceMultipleFloorsStateChanged =
-          placeInfo.hasMultipleFloors !== placeHasMultipleFloorsRef.current?.value; // ! naming
-        const isPlaceFloorsDescriptionChanged =
-          placeFloorsDescriptionRef.current?.value !== undefined &&
-          placeInfo.floorsDescription !== placeFloorsDescriptionRef.current?.value; // ! naming
-        const isPlaceCostStatusChanged = placeInfo.costStatus !== placeCostStatusRef.current?.value; // ! naming
-
-        const hasUpdatedInfo =
-          isPlaceMultipleFloorsStateChanged || isPlaceFloorsDescriptionChanged || isPlaceCostStatusChanged;
-        console.log('🔥🔥hasUpdatedInfo:', hasUpdatedInfo);
-
-        if (hasUpdatedInfo) {
-          // ! not sure if better to add switch statement
-          updatePlaceInfo('hasMultipleFloors', placeHasMultipleFloorsRef.current?.value);
-          const updatedFloorsDescription = placeFloorsDescriptionRef.current?.value
-            ? placeFloorsDescriptionRef.current?.value
-            : '';
-          updatePlaceInfo('floorsDescription', updatedFloorsDescription);
-          updatePlaceInfo('costStatus', placeCostStatusRef.current?.value);
+      case 0: // * PlaceMainInfo
+        if (isPublicRestroom && !floors.length) {
+          setFloors([
+            {
+              floorCode: 'single_floor_PUB_RES', // ! temp name
+              floorMapImageUrl: '',
+              locations: [
+                {
+                  id: Math.random().toString(),
+                  locationDescription: 'single_location_PUB_RES', // ! temp name
+                  imageUrl: '',
+                  floorMapCoordinates: {},
+                  restrooms: [],
+                },
+              ],
+            },
+          ]);
+        } else {
+          if (hasMultipleFloors) {
+            //
+          } else {
+            setFloors([
+              {
+                floorCode: 'single_floor_PLACE', // ! temp name
+                floorMapImageUrl: '',
+                locations: [],
+              },
+            ]);
+          }
         }
         break;
-      case 1: // * RestroomLocationInfo
+      case 1: // * LocationsInfo
         console.log('1');
         break;
       default: // do nothing
@@ -184,19 +237,11 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   };
 
   const onPressLeftButton = () => {
-    console.log('👈 onBack placeHasMultipleFloorsRef:', placeHasMultipleFloorsRef.current?.value);
-    console.log('👈 onBack placeFloorsDescriptionRef:', placeFloorsDescriptionRef.current?.value);
-    console.log('👈 onBack placeCostStatusRef:', placeCostStatusRef.current?.value);
     console.log('onPressLeftButton GO BACK');
     setCurrentStepIndex((prevStep) => prevStep - 1);
   };
 
   const onPressRightButton = () => {
-    console.log('👉 onNext placeHasMultipleFloorsRef:', placeHasMultipleFloorsRef.current?.value);
-    console.log('👉 onNext placeFloorsDescriptionRef:', placeFloorsDescriptionRef.current?.value);
-    console.log('👉 onNext placeCostStatusRef:', placeCostStatusRef.current?.value);
-    console.log('👉 onNext restroomLocationDescriptionRef:', restroomLocationDescriptionRef.current?.value);
-
     if (isButtonDisabled()) {
       switch (currentStepIndex) {
         case 0:
@@ -223,8 +268,21 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     }
     // * submit form
     else {
-      // const formData = {};
-      // console.log('🎉🎉🎉SUBMIT🎉🎉🎉', JSON.stringify(formData, null, 2));
+      const formData = { ...placeInfo, floors };
+      console.log('🎉🎉🎉SUBMIT🎉🎉🎉', JSON.stringify(formData, null, 2));
+    }
+  };
+
+  const getHeaderTitles = () => {
+    switch (currentStepIndex) {
+      case 0:
+        return 'Place Info';
+      case 1:
+        return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
+      case 2:
+        return 'Additional Info';
+      default: // do nothing
+        return 'THIS SHOULDNT SHOW EITHER';
     }
   };
 
@@ -232,35 +290,27 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     switch (currentStepIndex) {
       case 0:
         return (
-          <PlaceInfo
+          <PlaceMainInfo // change component name to PlaceMainInfo?
             placeInfo={placeInfo}
             updatePlaceInfo={updatePlaceInfo} // ! delete
             // setPlaceInfo={setPlaceInfo}
+            hasMultipleFloors={hasMultipleFloors}
+            setHasMultipleFloors={setHasMultipleFloors}
             showNameErrorMessage={showPlaceNameErrorMessage}
             setShowNameErrorMessage={setShowPlaceNameErrorMessage}
             showCategoryErrorMessage={showPlaceCategoryErrorMessage}
             setShowCategoryErrorMessage={setShowPlaceCategoryErrorMessage}
-            hasMultipleFloorsRef={placeHasMultipleFloorsRef}
-            floorsDescriptionRef={placeFloorsDescriptionRef}
-            costStatusRef={placeCostStatusRef}
-            featuresInfoRef={placeFeaturesInfoRef}
           />
         );
       case 1:
-        return (
-          <RestroomLocationInfo
-            restroomLocations={restroomLocations}
-            setRestroomLocations={setRestroomLocations}
-            updateRestroomLocationInfo={updateRestroomLocationInfo}
-            showFloorDescriptionErrorMessage={showRestroomLocationFloorDescriptionErrorMessage}
-            setShowFloorDescriptionErrorMessage={setShowRestroomLocationFloorDescriptionErrorMessage}
-            placeHasMultipleFloors={placeInfo.hasMultipleFloors}
-            // placeHasMultipleFloors={true} // ! TEMP -> delete after working on RestroomLocationInfo
-            restroomLocationDescriptionRef={restroomLocationDescriptionRef} // ! get rid of ref?
-          />
-        );
+        if (isPublicRestroom) {
+          return <PublicRestroomInfo floors={floors} setFloors={setFloors} showRestroomsErrorMessage={true} />;
+          // return <LocationsInfo floors={floors} setFloors={setFloors} />; // ! create new component
+        } else {
+          return <LocationsInfo floors={floors} setFloors={setFloors} />;
+        }
       case 2:
-        return <PhotosAndVideos />;
+        return <PlaceAdditionalInfo currentCostStatus={placeInfo.costStatus} setPlaceInfo={setPlaceInfo} />;
       default: // do nothing
         // break;
         return <Text>THIS SHOULDNT SHOW</Text>;
@@ -269,7 +319,8 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
 
   return (
     <FullscreenModal
-      headerTitleText={FORM_HEADER_TITLES[currentStepIndex]}
+      headerTitleText={getHeaderTitles()}
+      // headerTitleText={FORM_HEADER_TITLES[currentStepIndex]}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onClose}
@@ -295,18 +346,12 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
 };
 
 const styles = StyleSheet.create({
-  progress_bar_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 1,
-  },
+  progress_bar_wrapper: {},
   progress_bar: {
     height: 4,
     backgroundColor: colors.BLUE,
   },
-  horizontal_scroll_view_wrapper: {
-    // borderColor: 'orange',
-    // borderWidth: 5,
-  },
+  horizontal_scroll_view_wrapper: {},
 });
 
 export default FormModal;

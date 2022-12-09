@@ -4,18 +4,18 @@ import { Button, IconButton, Label, Text } from '@components';
 import { colors } from '@constants';
 
 type PrivateRestroomInfoProps = {
-  restroomGenderAndType: string;
+  genderAndType: string;
   restroomsInfo: any;
   setRestroomsInfo: any;
 };
 
-const PrivateRestroomInfo = ({ restroomGenderAndType, restroomsInfo, setRestroomsInfo }: PrivateRestroomInfoProps) => {
-  const gender = restroomGenderAndType.split('_')[0];
+const PrivateRestroomInfo = ({ genderAndType, restroomsInfo, setRestroomsInfo }: PrivateRestroomInfoProps) => {
+  const gender = genderAndType.split('_')[0];
 
   const updateRoomCount = (amount: number) => {
     setRestroomsInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo[restroomGenderAndType].roomCount = updatedInfo[restroomGenderAndType].roomCount + amount;
+      updatedInfo[genderAndType].roomCount = updatedInfo[genderAndType].roomCount + amount;
       return updatedInfo;
     });
   };
@@ -25,8 +25,8 @@ const PrivateRestroomInfo = ({ restroomGenderAndType, restroomsInfo, setRestroom
       const updatedInfo = { ...prevInfo };
       const capitalizedFixtureName = fixtureName.charAt(0).toUpperCase() + fixtureName.slice(1);
       const capitalizedFixtureType = fixtureType.charAt(0).toUpperCase() + fixtureType.slice(1);
-      updatedInfo[restroomGenderAndType][fixtureName][`has${capitalizedFixtureType}${capitalizedFixtureName}`] =
-        !updatedInfo[restroomGenderAndType][fixtureName][`has${capitalizedFixtureType}${capitalizedFixtureName}`];
+      updatedInfo[genderAndType][fixtureName][`has${capitalizedFixtureType}${capitalizedFixtureName}`] =
+        !updatedInfo[genderAndType][fixtureName][`has${capitalizedFixtureType}${capitalizedFixtureName}`];
       return updatedInfo;
     });
   };
@@ -51,13 +51,13 @@ const PrivateRestroomInfo = ({ restroomGenderAndType, restroomsInfo, setRestroom
           <View style={styles.counter_wrapper}>
             <IconButton
               icon={'remove'}
-              isDisabled={restroomsInfo[restroomGenderAndType].roomCount === 0}
+              isDisabled={restroomsInfo[genderAndType].roomCount === 0}
               onPress={() => updateRoomCount(-1)}
             />
-            <Text style={styles.count_text}>{restroomsInfo[restroomGenderAndType].roomCount}</Text>
+            <Text style={styles.count_text}>{restroomsInfo[genderAndType].roomCount}</Text>
             <IconButton
               icon={'add'}
-              isDisabled={restroomsInfo[restroomGenderAndType].roomCount === 10}
+              isDisabled={restroomsInfo[genderAndType].roomCount === 10}
               onPress={() => updateRoomCount(1)}
             />
           </View>
@@ -71,7 +71,7 @@ const PrivateRestroomInfo = ({ restroomGenderAndType, restroomsInfo, setRestroom
           <View style={[styles.row_wrapper, styles.urinal_row_wrapper]}>
             <Label text={'Urinals'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
-              value={restroomsInfo[restroomGenderAndType].urinal.hasStandardUrinal}
+              value={restroomsInfo[genderAndType].urinal.hasStandardUrinal}
               onValueChange={() => toggleFixtureState('urinal', 'standard')}
             />
           </View>
@@ -81,14 +81,14 @@ const PrivateRestroomInfo = ({ restroomGenderAndType, restroomsInfo, setRestroom
           <View style={[styles.row_wrapper, styles.standard_toilet_row_wrapper]}>
             <Label text={'Standard'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
-              value={restroomsInfo[restroomGenderAndType].toilet.hasStandardToilet}
+              value={restroomsInfo[genderAndType].toilet.hasStandardToilet}
               onValueChange={() => toggleFixtureState('toilet', 'standard')}
             />
           </View>
           <View style={styles.row_wrapper}>
             <Label text={'Accessible'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
-              value={restroomsInfo[restroomGenderAndType].toilet.hasAccessibleToilet}
+              value={restroomsInfo[genderAndType].toilet.hasAccessibleToilet}
               onValueChange={() => toggleFixtureState('toilet', 'accessible')}
             />
           </View>

@@ -4,18 +4,14 @@ import { Button, IconButton, Label, Text } from '@components';
 import { colors } from '@constants';
 
 type SharedRestroomInfoProps = {
-  restroomGenderAndType: string;
+  genderAndType: string;
   selectedRestroomInfo: any;
   setRestroomsInfo: any;
 };
 
-const SharedRestroomInfo = ({
-  restroomGenderAndType,
-  selectedRestroomInfo,
-  setRestroomsInfo,
-}: SharedRestroomInfoProps) => {
-  const gender = restroomGenderAndType.split('_')[0];
-  // const restroomType = restroomGenderAndType.split('_')[1];
+const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsInfo }: SharedRestroomInfoProps) => {
+  const gender = genderAndType.split('_')[0];
+  // const restroomType = genderAndType.split('_')[1];
 
   const updateFixtureCount = (
     fixtureName: 'urinal' | 'toilet',
@@ -24,8 +20,8 @@ const SharedRestroomInfo = ({
   ) => {
     setRestroomsInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo[restroomGenderAndType][fixtureName][`${fixtureType}Count`] =
-        updatedInfo[restroomGenderAndType][fixtureName][`${fixtureType}Count`] + amount;
+      updatedInfo[genderAndType][fixtureName][`${fixtureType}Count`] =
+        updatedInfo[genderAndType][fixtureName][`${fixtureType}Count`] + amount;
       return updatedInfo;
     });
   };
