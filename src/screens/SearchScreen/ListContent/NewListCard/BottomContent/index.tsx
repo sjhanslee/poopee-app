@@ -35,7 +35,6 @@ const BottomContent = ({
           text={placeName}
           // text={locationDescriptor ? `${placeName} - ${locationDescriptor}` : placeName}
           textType={'heading_small'}
-          style={styles.title_text}
         />
         <View style={styles.ratings_outer_wrapper}>
           <View style={styles.ratings_inner_wrapper}>
@@ -85,10 +84,6 @@ const styles = StyleSheet.create({
   },
   title_and_ratings_wrapper: {
     flexDirection: 'row',
-  },
-  title_text: {
-    paddingVertical: 0,
-    paddingHorizontal: 0,
   },
   ratings_outer_wrapper: {
     marginLeft: 8,

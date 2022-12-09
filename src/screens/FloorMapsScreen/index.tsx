@@ -234,23 +234,25 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
               <View
                 key={index}
                 style={{
-                  borderColor: 'orange',
-                  borderWidth: 5,
+                  // borderColor: 'orange',
+                  // borderWidth: 1,
                   alignSelf: 'flex-start',
-                  transform: [{ translateX: x }, { translateY: y }],
+                  transform: [{ translateX: x - 24 }, { translateY: y - 24 }],
+                  // transform: [{ translateX: x }, { translateY: y }],
                 }}
               >
                 <IconButton
                   icon={'add'}
                   buttonType={currentRestroomLocationId === locationId ? 'contained' : 'outlined'}
                   onPress={() => onPressRestroomLocation(locationId)}
-                  buttonStyle={
-                    {
-                      // alignSelf: 'flex-start',
-                      // transform: [{ translateX: x }, { translateY: y }],
-                      // backgroundColor: 'red',
-                    }
-                  }
+                  buttonStyle={{
+                    // alignSelf: 'flex-start',
+                    // transform: [{ translateX: x }, { translateY: y }],
+                    // backgroundColor: 'red',
+                    padding: 9,
+                    borderColor: colors.RED,
+                    borderWidth: 3,
+                  }}
                 />
               </View>
               // <IconButton
@@ -324,8 +326,8 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor: 'green',
-    borderWidth: 5,
+    // borderColor: 'green',
+    // borderWidth: 5,
   },
 });
 
