@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { FullscreenModal, Text, TwoButtons } from '@components';
+import { CameraOrLibraryModal, FullscreenModal, Text, TwoButtons } from '@components';
+import CoordinatesInfo from './CoordinatesInfo';
 import PlaceMainInfo from './PlaceMainInfo';
 import LocationsInfo from './LocationsInfo';
 import PublicRestroomInfo from './PublicRestroomInfo';
@@ -8,6 +9,7 @@ import PlaceAdditionalInfo from './PlaceAdditionalInfo';
 import { colors, DEVICE_WIDTH } from '@constants';
 
 /*
+  todo: use Formik and Yup to handle form 
   todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
   todo (android): TwoButtons shows when keyboard is up -> fix this
   todo: add logic seeing if any info changed before pressing 'back' or 'next'
@@ -21,7 +23,7 @@ import { colors, DEVICE_WIDTH } from '@constants';
   todo: add 'place photos', 'location photo', 'restroom photos' using camera library
 */
 
-const FORM_HEADER_TITLES = ['Place Info', 'Locations Info', 'Additional Info'];
+const FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
 
 interface FormModalProps {
   isVisible: boolean;
@@ -29,14 +31,18 @@ interface FormModalProps {
 }
 
 const FormModal = ({ isVisible, onClose }: FormModalProps) => {
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [currentStepIndex, setCurrentStepIndex] = useState(1);
   const [hasMultipleFloors, setHasMultipleFloors] = useState(true);
   const [placeInfo, setPlaceInfo] = useState({
     name: 'Macys Herald Square',
     generalCategory: 'shopping',
     specificCategory: 'department_store',
-    mainImages: [], // or mainImageUrl
-    costStatus: null, // 'free' | 'paid' | null;
+    coordinates: {
+      latitude: 0.0,
+      longitude: 0.0,
+    },
+    images: [],
+    costStatus: null, // 'free' | 'paid' | null; // todo: delete
     items: [],
   });
   const [floors, setFloors] = useState<any>([
@@ -154,6 +160,11 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   ]);
   const [showPlaceNameErrorMessage, setShowPlaceNameErrorMessage] = useState(false);
   const [showPlaceCategoryErrorMessage, setShowPlaceCategoryErrorMessage] = useState(false);
+  // const [showCameraOrLibraryModal, setShowCameraOrLibraryModal] = useState(false);
+
+  // const toggleCameraOrLibraryModalVisibility = () => {
+  //   setShowCameraOrLibraryModal((prevState) => !prevState);
+  // };
 
   const isPublicRestroom = placeInfo.specificCategory === 'public_restroom';
   const placeType = isPublicRestroom
@@ -168,8 +179,10 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   const isButtonDisabled = () => {
     switch (currentStepIndex) {
       case 0:
-        return !(placeInfo.name && placeInfo.generalCategory);
+        return false; // ! temp
       case 1:
+        return !(placeInfo.name && placeInfo.generalCategory);
+      case 2:
         switch (placeType) {
           case 'single_floor_place':
           case 'multi_floor_place':
@@ -183,7 +196,7 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
             break;
         }
         break;
-      case 2:
+      case 3:
         return;
       default: // do nothing
         break;
@@ -276,10 +289,12 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   const getHeaderTitles = () => {
     switch (currentStepIndex) {
       case 0:
-        return 'Place Info';
+        return 'Drop Marker';
       case 1:
-        return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
+        return 'Place Info';
       case 2:
+        return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
+      case 3:
         return 'Additional Info';
       default: // do nothing
         return 'THIS SHOULDNT SHOW EITHER';
@@ -289,27 +304,30 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
       case 0:
+        return <CoordinatesInfo />;
+      case 1:
         return (
           <PlaceMainInfo // change component name to PlaceMainInfo?
             placeInfo={placeInfo}
             updatePlaceInfo={updatePlaceInfo} // ! delete
-            // setPlaceInfo={setPlaceInfo}
+            setPlaceInfo={setPlaceInfo}
             hasMultipleFloors={hasMultipleFloors}
             setHasMultipleFloors={setHasMultipleFloors}
             showNameErrorMessage={showPlaceNameErrorMessage}
             setShowNameErrorMessage={setShowPlaceNameErrorMessage}
             showCategoryErrorMessage={showPlaceCategoryErrorMessage}
             setShowCategoryErrorMessage={setShowPlaceCategoryErrorMessage}
+            // toggleCameraOrLibraryModalVisibility={toggleCameraOrLibraryModalVisibility}
           />
         );
-      case 1:
+      case 2:
         if (isPublicRestroom) {
           return <PublicRestroomInfo floors={floors} setFloors={setFloors} showRestroomsErrorMessage={true} />;
           // return <LocationsInfo floors={floors} setFloors={setFloors} />; // ! create new component
         } else {
           return <LocationsInfo floors={floors} setFloors={setFloors} />;
         }
-      case 2:
+      case 3:
         return <PlaceAdditionalInfo currentCostStatus={placeInfo.costStatus} setPlaceInfo={setPlaceInfo} />;
       default: // do nothing
         // break;
@@ -332,6 +350,7 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
       </View>
 
       {renderCurrentStepScreen()}
+      {/* <CameraOrLibraryModal isVisible={showCameraOrLibraryModal} onClose={toggleCameraOrLibraryModalVisibility} /> */}
 
       <TwoButtons
         leftButtonText={'Back'}
