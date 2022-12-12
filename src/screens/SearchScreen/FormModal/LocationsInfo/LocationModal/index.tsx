@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Button, FullscreenModal, Text } from '@components';
 import LocationInfo from './LocationInfo';
@@ -44,7 +44,7 @@ const LocationModal = ({
   const [restroomsInfo, setRestroomsInfo] = useState({
     male_shared: {
       isPresent: false,
-      // images: [],
+      images: [],
       // general: {},
       urinal: { standardCount: 0, hasTroughUrinal: false },
       toilet: { standardCount: 0, accessibleCount: 0 },
@@ -53,28 +53,33 @@ const LocationModal = ({
     male_private: {
       isPresent: false,
       roomCount: 0,
+      images: [],
       urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
       toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
     },
     female_shared: {
       isPresent: false,
+      images: [],
       urinal: { standardCount: 0, hasTroughUrinal: false },
       toilet: { standardCount: 0, accessibleCount: 0 },
     },
     female_private: {
       isPresent: false,
       roomCount: 0,
+      images: [],
       urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
       toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
     },
     unisex_shared: {
       isPresent: false,
+      images: [],
       urinal: { standardCount: 0, hasTroughUrinal: false },
       toilet: { standardCount: 0, accessibleCount: 0 },
     },
     unisex_private: {
       isPresent: false,
       roomCount: 0,
+      images: [],
       urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
       toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
     },
@@ -87,10 +92,20 @@ const LocationModal = ({
   const [showLocationDescriptionErrorMessage, setShowLocationDescriptionErrorMessage] = useState(false);
   const [showRestroomsErrorMessage, setShowRestroomsErrorMessage] = useState(false);
 
+  const scrollRef = useRef(null);
+
   const hasNotAddedRestroomInfo = !TEMP_RESTROOMS.some((restroom) => {
     const { gender, type } = restroom;
     return restroomsInfo[`${gender}_${type}`].isPresent;
   });
+
+  // * scroll to top when switching between LocationInfo and RestroomInfo screens
+  useEffect(() => {
+    scrollRef?.current?.scrollTo({
+      y: 0,
+      animated: false,
+    });
+  }, [currentStepIndex]);
 
   useEffect(() => {
     if (Object.keys(selectedLocationInfo).length === 0) {
@@ -103,14 +118,14 @@ const LocationModal = ({
     setRestroomsInfo((prevInfo) => {
       const currentRestroomsInfo = {};
       selectedLocationInfo.restrooms.forEach((restroom) => {
-        const { gender, type, roomCount, general, urinal, toilet, sink } = restroom;
+        const { gender, type, roomCount, images, general, urinal, toilet, sink } = restroom;
         // * for private restroom
         if (type === 'private') {
-          currentRestroomsInfo[`${gender}_${type}`] = { isPresent: true, roomCount, urinal, toilet };
+          currentRestroomsInfo[`${gender}_${type}`] = { isPresent: true, roomCount, images, urinal, toilet };
         }
         // * for shared restroom
         else {
-          currentRestroomsInfo[`${gender}_${type}`] = { isPresent: true, urinal, toilet };
+          currentRestroomsInfo[`${gender}_${type}`] = { isPresent: true, images, urinal, toilet };
         }
       });
       // console.log('⭐️⭐️⭐️currentRestroomsInfo:', JSON.stringify(currentRestroomsInfo, null, 2));
@@ -186,7 +201,7 @@ const LocationModal = ({
               gender: gender,
               type: type,
               roomCount: currentRestroom.roomCount,
-              // images: currentRestroom.general,
+              images: currentRestroom.images,
               // general: currentRestroom.general, // todo
               urinal: currentRestroom.urinal,
               toilet: currentRestroom.toilet,
@@ -198,7 +213,7 @@ const LocationModal = ({
             updatedRestrooms.push({
               gender: gender,
               type: type,
-              // images: currentRestroom.general,
+              images: currentRestroom.images,
               // general: currentRestroom.general, // todo
               urinal: currentRestroom.urinal,
               toilet: currentRestroom.toilet,
@@ -313,6 +328,8 @@ const LocationModal = ({
             setFloorCode={setFloorCode}
             locationDescription={locationDescription}
             setLocationDescription={setLocationDescription}
+            locationImageUrl={locationImageUrl}
+            setLocationImageUrl={setLocationImageUrl}
             showFloorCodeErrorMessage={showFloorCodeErrorMessage}
             // setShowFloorCodeErrorMessage={setShowFloorCodeErrorMessage}
             showLocationDescriptionErrorMessage={showLocationDescriptionErrorMessage}
@@ -343,7 +360,7 @@ const LocationModal = ({
             return (
               <PrivateRestroomInfo
                 genderAndType={restroomToAdd}
-                restroomsInfo={restroomsInfo}
+                selectedRestroomInfo={restroomsInfo[restroomToAdd]}
                 setRestroomsInfo={setRestroomsInfo}
               />
             );
@@ -366,6 +383,7 @@ const LocationModal = ({
       hasMarginTop
     >
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >

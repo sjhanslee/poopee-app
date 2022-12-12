@@ -1,15 +1,17 @@
 import React from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
-import { Button, IconButton, Label, Text } from '@components';
+import { Button, HorizontalImageList, IconButton, Label, Text } from '@components';
 import { colors } from '@constants';
+
+// todo: add option to add tags to each photo
 
 type PrivateRestroomInfoProps = {
   genderAndType: string;
-  restroomsInfo: any;
+  selectedRestroomInfo: any;
   setRestroomsInfo: any;
 };
 
-const PrivateRestroomInfo = ({ genderAndType, restroomsInfo, setRestroomsInfo }: PrivateRestroomInfoProps) => {
+const PrivateRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsInfo }: PrivateRestroomInfoProps) => {
   const gender = genderAndType.split('_')[0];
 
   const updateRoomCount = (amount: number) => {
@@ -31,18 +33,32 @@ const PrivateRestroomInfo = ({ genderAndType, restroomsInfo, setRestroomsInfo }:
     });
   };
 
+  const addImage = (imageUri: string) => {
+    console.log('HorizontalImageList onAddImage imageUri:', imageUri);
+    setRestroomsInfo((prevInfo) => {
+      const updatedInfo = { ...prevInfo };
+      updatedInfo[genderAndType].images.push(imageUri);
+      return updatedInfo;
+    });
+  };
+
+  const deleteImage = (imageUri: string) => {
+    setRestroomsInfo((prevInfo) => {
+      const updatedInfo = { ...prevInfo };
+      updatedInfo[genderAndType].images = updatedInfo[genderAndType].images.filter((image) => image !== imageUri);
+      return updatedInfo;
+    });
+  };
+
   return (
     <View>
       <View style={styles.photos_section_wrapper}>
-        <Label text={'Photos'} />
+        <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
         <Text style={styles.photos_section_description_text}>
           Upload photos such as the restroom interior, toilets, urinals, sinks, and other notable amenities
         </Text>
-        <View style={styles.photos_wrapper}>
-          <View style={styles.photo_wrapper}>
-            <Text>add photo</Text>
-          </View>
-        </View>
+
+        <HorizontalImageList list={selectedRestroomInfo.images} onAddImage={addImage} onDeleteImage={deleteImage} />
       </View>
 
       <View style={styles.rooms_section_wrapper}>
@@ -51,13 +67,13 @@ const PrivateRestroomInfo = ({ genderAndType, restroomsInfo, setRestroomsInfo }:
           <View style={styles.counter_wrapper}>
             <IconButton
               icon={'remove'}
-              isDisabled={restroomsInfo[genderAndType].roomCount === 0}
+              isDisabled={selectedRestroomInfo.roomCount === 1}
               onPress={() => updateRoomCount(-1)}
             />
-            <Text style={styles.count_text}>{restroomsInfo[genderAndType].roomCount}</Text>
+            <Text style={styles.count_text}>{selectedRestroomInfo.roomCount}</Text>
             <IconButton
               icon={'add'}
-              isDisabled={restroomsInfo[genderAndType].roomCount === 10}
+              isDisabled={selectedRestroomInfo.roomCount === 10}
               onPress={() => updateRoomCount(1)}
             />
           </View>
@@ -71,7 +87,7 @@ const PrivateRestroomInfo = ({ genderAndType, restroomsInfo, setRestroomsInfo }:
           <View style={[styles.row_wrapper, styles.urinal_row_wrapper]}>
             <Label text={'Urinals'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
-              value={restroomsInfo[genderAndType].urinal.hasStandardUrinal}
+              value={selectedRestroomInfo.urinal.hasStandardUrinal}
               onValueChange={() => toggleFixtureState('urinal', 'standard')}
             />
           </View>
@@ -81,14 +97,14 @@ const PrivateRestroomInfo = ({ genderAndType, restroomsInfo, setRestroomsInfo }:
           <View style={[styles.row_wrapper, styles.standard_toilet_row_wrapper]}>
             <Label text={'Standard'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
-              value={restroomsInfo[genderAndType].toilet.hasStandardToilet}
+              value={selectedRestroomInfo.toilet.hasStandardToilet}
               onValueChange={() => toggleFixtureState('toilet', 'standard')}
             />
           </View>
           <View style={styles.row_wrapper}>
             <Label text={'Accessible'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
-              value={restroomsInfo[genderAndType].toilet.hasAccessibleToilet}
+              value={selectedRestroomInfo.toilet.hasAccessibleToilet}
               onValueChange={() => toggleFixtureState('toilet', 'accessible')}
             />
           </View>
@@ -107,26 +123,17 @@ const PrivateRestroomInfo = ({ genderAndType, restroomsInfo, setRestroomsInfo }:
 
 const styles = StyleSheet.create({
   photos_section_wrapper: {
-    marginHorizontal: 16,
     marginBottom: 24,
     // borderColor: 'orange',
     // borderWidth: 5,
   },
+  photos_section_label_wrapper: {
+    marginHorizontal: 16,
+  },
   photos_section_description_text: {
     marginTop: 8,
+    marginHorizontal: 16,
     marginBottom: 12,
-  },
-  photos_wrapper: {
-    flexDirection: 'row',
-  },
-  photo_wrapper: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 100,
-    height: 100,
-    padding: 16,
-    backgroundColor: colors.LIGHT_GRAY, // ! color too dark
-    borderRadius: 10,
   },
 
   rooms_section_wrapper: {

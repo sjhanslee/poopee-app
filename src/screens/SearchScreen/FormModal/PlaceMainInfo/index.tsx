@@ -1,36 +1,42 @@
 import React, { memo, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { Button, Label, RequiredTextField, Text } from '@components';
+import { Button, HorizontalImageList, Label, RequiredTextField, Text } from '@components';
 import CategorySelectionModal from './CategorySelectionModal';
-import { BOTTOM_INSET, colors, fontColors } from '@constants';
+import { BOTTOM_INSET, fontColors } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
-// todo: install camera library and work on adding photos
+// todo: find a way to take multiple photos
+// todo: find a way to add multiple photos from library with react-native-image-picker
+// todo: work on onPressImage (change image or delete image)
 
 interface PlaceMainInfoProps {
   placeInfo: any;
   updatePlaceInfo: (name: string, value: any) => void;
-  // setPlaceInfo: (prevInfo: any) => void;
+  setPlaceInfo: (prevInfo: any) => void;
   hasMultipleFloors: boolean;
   setHasMultipleFloors: any;
   showNameErrorMessage: boolean;
   setShowNameErrorMessage: any;
   showCategoryErrorMessage: boolean;
   setShowCategoryErrorMessage: any;
+  // toggleCameraOrLibraryModalVisibility: () => void;
 }
 
 const PlaceMainInfo = ({
   placeInfo,
   updatePlaceInfo,
-  // setPlaceInfo,
+  setPlaceInfo,
   hasMultipleFloors,
   setHasMultipleFloors,
   showNameErrorMessage,
   setShowNameErrorMessage,
   showCategoryErrorMessage,
   setShowCategoryErrorMessage,
-}: PlaceMainInfoProps) => {
+}: // toggleCameraOrLibraryModalVisibility,
+PlaceMainInfoProps) => {
   const [showCategorySelectionModal, setShowCategorySelectionModal] = useState<boolean>(false);
+
+  // console.log('placeInfo.images:', JSON.stringify(placeInfo.images, null, 2));
 
   const toggleCategorySelectionModalVisibility = () => {
     setShowCategorySelectionModal((prevState) => !prevState);
@@ -38,6 +44,19 @@ const PlaceMainInfo = ({
 
   const toggleMultipleFloorsState = () => {
     setHasMultipleFloors((prevState) => !prevState);
+  };
+
+  const addImage = (imageUri: string) => {
+    console.log('HorizontalImageList onAddImage imageUri:', imageUri);
+    setPlaceInfo((prevInfo) => {
+      return { ...prevInfo, images: [...prevInfo.images, imageUri] };
+    });
+  };
+
+  const deleteImage = (imageUri: string) => {
+    setPlaceInfo((prevInfo) => {
+      return { ...prevInfo, images: prevInfo.images.filter((image) => image !== imageUri) };
+    });
   };
 
   const onBlurNameField = () => {
@@ -56,7 +75,7 @@ const PlaceMainInfo = ({
       <RequiredTextField
         labelText={'Place name'}
         placeholder={'New York Public Library - Bryant Park'}
-        value={placeInfo.name}
+        value={placeInfo.name} // todo: autocapitalize first letter of each word
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please enter a name for this place'}
         onChangeText={(text: string) => updatePlaceInfo('name', text)}
@@ -102,18 +121,12 @@ const PlaceMainInfo = ({
       )}
 
       <View style={styles.photos_section_wrapper}>
-        <Label text={'Photos'} />
+        <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
         <Text style={styles.photos_section_description_text}>
           Upload representative photos of the place (building exterior, popular indoor areas, etc.)
         </Text>
-        <View style={styles.photos_wrapper}>
-          <View style={styles.photo_wrapper}>
-            <Text>Exterior photo</Text>
-          </View>
-          <View style={styles.photo_wrapper}>
-            <Text>Interior photo</Text>
-          </View>
-        </View>
+
+        <HorizontalImageList list={placeInfo.images} onAddImage={addImage} onDeleteImage={deleteImage} />
       </View>
 
       <View style={styles.multiple_floors_line_wrapper}>
@@ -124,22 +137,6 @@ const PlaceMainInfo = ({
           style={styles.multiple_floors_switch}
         />
       </View>
-
-      {/* <CategoryItems
-        currentGeneralCategory={placeInfo.generalCategory}
-        updatePlaceInfo={updatePlaceInfo}
-        showErrorMessage={showCategoryErrorMessage}
-        setShowErrorMessage={setShowCategoryErrorMessage}
-      /> */}
-
-      {/* <MultipleFloorsQuestion
-        ref={hasMultipleFloorsRef}
-        floorsDescriptionRef={floorsDescriptionRef}
-        currentMultipleFloorsState={placeInfo.hasMultipleFloors}
-        currentFloorsDescription={placeInfo.floorsDescription}
-      /> */}
-
-      {/* <CostStatusItems ref={costStatusRef} currentStatus={placeInfo.costStatus} /> */}
     </ScrollView>
   );
 };
@@ -187,26 +184,26 @@ const styles = StyleSheet.create({
   },
 
   photos_section_wrapper: {
-    marginHorizontal: 16,
     marginBottom: 24,
+  },
+  photos_section_label_wrapper: {
+    marginHorizontal: 16,
   },
   photos_section_description_text: {
     marginTop: 8,
+    marginHorizontal: 16,
     marginBottom: 12,
   },
-  photos_wrapper: {
-    flexDirection: 'row',
-  },
-  photo_wrapper: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 100,
-    height: 100,
-    marginRight: 16, // ! second photo doesn't need this
-    padding: 16,
-    backgroundColor: colors.LIGHT_GRAY, // ! color too dark
-    borderRadius: 10,
-  },
+  // photo_wrapper: {
+  //   justifyContent: 'center',
+  //   alignItems: 'center',
+  //   width: 100,
+  //   height: 100,
+  //   marginRight: 16, // ! second photo doesn't need this
+  //   padding: 16,
+  //   backgroundColor: colors.LIGHT_GRAY, // ! color too dark
+  //   borderRadius: 10,
+  // },
 
   multiple_floors_line_wrapper: {
     flexDirection: 'row',

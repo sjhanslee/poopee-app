@@ -1,8 +1,10 @@
 export { default as Badge } from './Badge';
 export { default as Button } from './Button';
+// export { default as CameraOrLibraryModal } from './CameraOrLibraryModal';
 export { default as Divider } from './Divider';
 export { default as FeatureItem } from './FeatureItem';
 export { default as FeatureItems } from './FeatureItems';
+export { default as HorizontalImageList } from './HorizontalImageList';
 export { default as NewFeatureItems } from './NewFeatureItems';
 // export { default as SelectableFeatureItems } from './SelectableFeatureItems';
 export { default as FullscreenModal } from './FullscreenModal';

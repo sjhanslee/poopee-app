@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React from 'react';
+import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { Button, Icon, Label, RequiredTextField, Text } from '@components';
 import RestroomItem from './RestroomItem';
 import { colors, fontColors } from '@constants';
@@ -27,6 +28,8 @@ type LocationInfoProps = {
   setFloorCode: any;
   locationDescription: any;
   setLocationDescription: any;
+  locationImageUrl: string;
+  setLocationImageUrl: any;
   showFloorCodeErrorMessage: any;
   // setShowFloorCodeErrorMessage: any;
   showLocationDescriptionErrorMessage: any;
@@ -44,6 +47,8 @@ const LocationInfo = ({
   setFloorCode,
   locationDescription,
   setLocationDescription,
+  locationImageUrl,
+  setLocationImageUrl,
   showFloorCodeErrorMessage,
   // setShowFloorCodeErrorMessage,
   showLocationDescriptionErrorMessage,
@@ -75,6 +80,73 @@ const LocationInfo = ({
       setShowLocationDescriptionErrorMessage(true);
     } else {
       setShowLocationDescriptionErrorMessage(false);
+    }
+  };
+
+  // * show camera or library modal
+  const onPressImage = () => {
+    console.log('onPressImage:');
+    // toggleCameraOrLibraryModalVisibility();
+    Alert.alert(
+      'Select Image', // ! temp text
+      'Choose from options', // ! temp text
+      [
+        { text: 'Take Photo', onPress: takePhoto, style: 'default' }, // style works only on iOS
+        { text: 'Choose from Library', onPress: chooseFromLibrary, style: 'default' }, // style works only on iOS
+        { text: 'Cancel', style: 'cancel' }, // style works only on iOS
+      ],
+      {
+        cancelable: true, // only Android
+        onDismiss: () => Alert.alert('This alert was dismissed by tapping outside of the alert dialog.'), // only Android
+      },
+    );
+  };
+
+  const takePhoto = async () => {
+    try {
+      console.log('takePhoto:');
+      const result = await launchCamera(
+        {
+          mediaType: 'photo', // 'mixed' only supported for launchImageLibrary
+          quality: 0.5, // photo
+          cameraType: 'back',
+          presentationStyle: 'currentContext',
+        },
+        () => {
+          console.log('takePhoto CALLBACK');
+        },
+      );
+      console.log('result:', JSON.stringify(result, null, 2));
+      if (result.didCancel) {
+        return;
+      }
+      setLocationImageUrl(result.assets[0].uri);
+    } catch (error) {
+      console.log('❌ takePhoto error:', error);
+    }
+  };
+
+  const chooseFromLibrary = async () => {
+    console.log('chooseFromLibrary');
+    try {
+      const result = await launchImageLibrary(
+        {
+          mediaType: 'photo', // 'mixed' only supported for launchImageLibrary
+          quality: 0.5, // photo
+          selectionLimit: 0,
+          presentationStyle: 'currentContext',
+        },
+        () => {
+          console.log('chooseFromLibrary CALLBACK');
+        },
+      );
+      console.log('result:', JSON.stringify(result, null, 2));
+      if (result.didCancel) {
+        return;
+      }
+      setLocationImageUrl(result.assets[0].uri);
+    } catch (error) {
+      console.log('❌ chooseFromLibrary error:', error);
     }
   };
 
@@ -119,7 +191,10 @@ const LocationInfo = ({
       setRestroomsInfo((prevInfo) => {
         const updatedInfo = { ...prevInfo };
         updatedInfo[`${gender}_${restroomType}`].isPresent = !updatedInfo[`${gender}_${restroomType}`].isPresent;
-        // console.log('😎 SELECT updatedInfo:', JSON.stringify(updatedInfo, null, 2));
+        if (restroomType === 'private') {
+          updatedInfo[`${gender}_${restroomType}`].roomCount = 1;
+        }
+        console.log('😎 SELECT updatedInfo:', JSON.stringify(updatedInfo, null, 2));
         return updatedInfo;
       });
     }
@@ -139,12 +214,62 @@ const LocationInfo = ({
     <View style={styles.wrapper}>
       <View style={styles.photos_section_wrapper}>
         <Label text={'Location photo'} isRequiredField />
-        <Text style={styles.photos_section_description_text}>Upload a photo of the location</Text>
-        <View style={styles.photos_wrapper}>
-          <View style={styles.photo_wrapper}>
-            <Text>Exterior photo</Text>
-          </View>
-        </View>
+        <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
+        {/* <HorizontalImageList
+          list={placeInfo.images}
+          onAddImage={(imageUri: string) => {
+            console.log('HorizontalImageList onAddImage imageUri:', imageUri);
+            // setPlaceInfo((prevInfo) => {
+            //   return { ...prevInfo, images: [...prevInfo.images, imageUri] };
+            // });
+          }}
+          onDeleteImage={(imageUri: string) => {
+            // setPlaceInfo((prevInfo) => {
+            //   const updatedInfo = { ...prevInfo };
+            //   const updatedImages = updatedInfo.images.filter((image) => image !== imageUri);
+            //   updatedInfo.images = updatedImages;
+            //   return updatedInfo;
+            //   // return { ...prevInfo, images: [...prevInfo.images, imageUri] };
+            // });
+          }}
+        /> */}
+        <Pressable
+          onPress={onPressImage}
+          style={{
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: 100,
+            width: 100,
+            borderRadius: 10,
+            backgroundColor: colors.GRAY_LINE_1,
+            borderColor: 'blue',
+            borderWidth: 1,
+          }}
+        >
+          {locationImageUrl ? (
+            <ImageBackground
+              source={{ uri: locationImageUrl }}
+              resizeMode={'cover'}
+              imageStyle={{
+                borderRadius: 10,
+              }}
+              style={{
+                height: 100,
+                width: 100,
+                marginHorizontal: 8,
+                borderColor: 'blue',
+                borderWidth: 1,
+              }}
+            >
+              <Icon
+                icon={'clear'}
+                iconStyle={{ position: 'absolute', top: 0, right: 0, borderColor: 'orange', borderWidth: 1 }}
+              />
+            </ImageBackground>
+          ) : (
+            <Icon icon={'add'} />
+          )}
+        </Pressable>
       </View>
 
       <Label
@@ -259,18 +384,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
   },
-  photos_wrapper: {
-    flexDirection: 'row',
-  },
-  photo_wrapper: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 100,
-    height: 100,
-    padding: 16,
-    backgroundColor: colors.LIGHT_GRAY, // ! color too dark
-    borderRadius: 10,
-  },
+  // photo_wrapper: {
+  //   justifyContent: 'center',
+  //   alignItems: 'center',
+  //   width: 100,
+  //   height: 100,
+  //   padding: 16,
+  //   backgroundColor: colors.LIGHT_GRAY, // ! color too dark
+  //   borderRadius: 10,
+  // },
 
   horizontal_scrollable_floor_buttons_content_wrapper: {
     paddingHorizontal: 12,
