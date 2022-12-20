@@ -1,6 +1,6 @@
-import React, { memo, useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { Button, HorizontalImageList, Label, RequiredTextField, Text } from '@components';
+import { Button, ImageInputList, Label, RequiredTextField, Text } from '@components';
 import CategorySelectionModal from './CategorySelectionModal';
 import { BOTTOM_INSET, fontColors } from '@constants';
 
@@ -46,16 +46,31 @@ PlaceMainInfoProps) => {
     setHasMultipleFloors((prevState) => !prevState);
   };
 
-  const addImage = (imageUri: string) => {
-    console.log('HorizontalImageList onAddImage imageUri:', imageUri);
+  const addImage = (imageFile: any) => {
+    // console.log('PlaceMainInfo addImage', JSON.stringify(imageFile, null, 2));
     setPlaceInfo((prevInfo) => {
-      return { ...prevInfo, images: [...prevInfo.images, imageUri] };
+      return { ...prevInfo, images: [...prevInfo.images, imageFile] };
     });
   };
 
   const deleteImage = (imageUri: string) => {
+    // console.log('PlaceMainInfo deleteImage', imageUri);
     setPlaceInfo((prevInfo) => {
-      return { ...prevInfo, images: prevInfo.images.filter((image) => image !== imageUri) };
+      return { ...prevInfo, images: prevInfo.images.filter((image) => image.uri !== imageUri) };
+    });
+  };
+
+  const replaceImage = (prevImageUri: string, newImageFile: any) => {
+    // console.log('💋PlaceMainInfo replaceImage', newImageFile);
+    setPlaceInfo((prevInfo) => {
+      const updatedInfo = { ...prevInfo };
+      const index = updatedInfo.images.findIndex((image) => image.uri === prevImageUri);
+      // console.log('💋💋💋 index:', index);
+      // console.log('💋💋💋 1️⃣', prevInfo.images[0].uri);
+      updatedInfo.images[index] = newImageFile;
+      // console.log('💋💋💋 2️⃣', updatedInfo.images[0].uri);
+      // updatedInfo.images[index].uri = newImageFile.uri; // ! not sure if this is better -> kinda risky since we're assuming that 'name' and 'type' is the same for all image files
+      return updatedInfo;
     });
   };
 
@@ -120,21 +135,26 @@ PlaceMainInfoProps) => {
         />
       )}
 
-      <View style={styles.photos_section_wrapper}>
-        <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
-        <Text style={styles.photos_section_description_text}>
-          Upload representative photos of the place (building exterior, popular indoor areas, etc.)
-        </Text>
-
-        <HorizontalImageList list={placeInfo.images} onAddImage={addImage} onDeleteImage={deleteImage} />
-      </View>
-
       <View style={styles.multiple_floors_line_wrapper}>
         <Label text={'Are there multiple floors?'} />
         <Switch
           value={hasMultipleFloors}
           onValueChange={toggleMultipleFloorsState}
           style={styles.multiple_floors_switch}
+        />
+      </View>
+
+      <View style={styles.photos_section_wrapper}>
+        <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
+        <Text style={styles.photos_section_description_text}>
+          Upload representative photos of the place (building exterior, popular indoor areas, etc.)
+        </Text>
+
+        <ImageInputList
+          imageFiles={placeInfo.images}
+          onAddImage={addImage}
+          onDeleteImage={deleteImage}
+          onReplaceImage={replaceImage}
         />
       </View>
     </ScrollView>
@@ -183,28 +203,6 @@ const styles = StyleSheet.create({
     color: fontColors.RED,
   },
 
-  photos_section_wrapper: {
-    marginBottom: 24,
-  },
-  photos_section_label_wrapper: {
-    marginHorizontal: 16,
-  },
-  photos_section_description_text: {
-    marginTop: 8,
-    marginHorizontal: 16,
-    marginBottom: 12,
-  },
-  // photo_wrapper: {
-  //   justifyContent: 'center',
-  //   alignItems: 'center',
-  //   width: 100,
-  //   height: 100,
-  //   marginRight: 16, // ! second photo doesn't need this
-  //   padding: 16,
-  //   backgroundColor: colors.LIGHT_GRAY, // ! color too dark
-  //   borderRadius: 10,
-  // },
-
   multiple_floors_line_wrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -216,6 +214,18 @@ const styles = StyleSheet.create({
   },
   multiple_floors_switch: {
     marginLeft: 16,
+  },
+
+  photos_section_wrapper: {
+    marginBottom: 24,
+  },
+  photos_section_label_wrapper: {
+    marginHorizontal: 16,
+  },
+  photos_section_description_text: {
+    marginTop: 8,
+    marginHorizontal: 16,
+    marginBottom: 12,
   },
 });
 

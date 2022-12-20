@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CameraOrLibraryModal, FullscreenModal, Text, TwoButtons } from '@components';
+import { FullscreenModal, Text, TwoButtons } from '@components';
 import CoordinatesInfo from './CoordinatesInfo';
 import PlaceMainInfo from './PlaceMainInfo';
 import LocationsInfo from './LocationsInfo';
@@ -8,19 +8,35 @@ import PublicRestroomInfo from './PublicRestroomInfo';
 import PlaceAdditionalInfo from './PlaceAdditionalInfo';
 import { colors, DEVICE_WIDTH } from '@constants';
 
+import { useMutation } from '@apollo/client';
+import { CREATE_PLACE } from '../../../gql/createPlace';
+
 /*
-  todo: use Formik and Yup to handle form 
+  todo (LATER): use Formik and Yup to handle form
   todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
   todo (android): TwoButtons shows when keyboard is up -> fix this
-  todo: add logic seeing if any info changed before pressing 'back' or 'next'
-  todo: when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
-  todo: modify place categories -> OverlayModal
+  todo ???: add logic seeing if any info changed before pressing 'back' or 'next'
+  todo (LATER): when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
+  todo (LATER): modify place categories -> OverlayModal
 
-  * FOR DECEMBER 7 ~ 8
-  todo: handle situations where users change place type (public_restroom, single_floor_place, multi_floor_place) and then press NEXT at PlaceMainInfo (with previously added info) -> preserve added info actually
-  todo: show different second screen for public restrooms
-  todo: change floor name adding part to buttons
-  todo: add 'place photos', 'location photo', 'restroom photos' using camera library
+  todo (LATER): handle situations where users change place type (public_restroom, single_floor_place, multi_floor_place) and then press NEXT at PlaceMainInfo (with previously added info) -> preserve added info actually
+    ㄴ stick to using same flow for all three types for simplicity (for now)
+  todo (LATER): show different second screen for public restrooms
+    ㄴ stick to using same flow for all three types for simplicity (for now)
+  todo: get rid of hasMultipleFloors, and just add buttons like 'N/A' or 'Single Floor' to floor name adding part
+  todo: change floor name adding part to buttons + text input
+
+  * IMAGES
+  // todo (DONE): add 'place photos', 'location photo', 'restroom photos' using camera library
+  // todo (DONE): make location image required -> add error message
+  todo: need to add permissions stuff
+  todo (LATER): test adding multiple photos at once using new iPhone
+  todo (LATER): add option to add tags to images
+
+  todo: add items
+  todo: add coordinates -> install google maps library
+  todo: floor order prop
+  todo (LATER): show loading animation during submission
 */
 
 const FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
@@ -31,73 +47,73 @@ interface FormModalProps {
 }
 
 const FormModal = ({ isVisible, onClose }: FormModalProps) => {
+  const [createPlace, { data, error }] = useMutation(CREATE_PLACE);
+
   const [currentStepIndex, setCurrentStepIndex] = useState(1);
   const [hasMultipleFloors, setHasMultipleFloors] = useState(true);
   const [placeInfo, setPlaceInfo] = useState({
-    name: 'Macys Herald Square',
-    generalCategory: 'shopping',
-    specificCategory: 'department_store',
+    name: '', // Macys Herald Square
+    generalCategory: '', // shopping
+    specificCategory: '', // department_store
     coordinates: {
       latitude: 0.0,
       longitude: 0.0,
     },
-    images: [],
-    costStatus: null, // 'free' | 'paid' | null; // todo: delete
-    items: [],
+    images: [
+      // { uri: '', type: '', name: '' }
+    ],
+    // costStatus: null, // 'free' | 'paid' | null; // todo: delete
+    items: [], // todo: work on this!!!
   });
   const [floors, setFloors] = useState<any>([
     // {
     //   floorCode: 'floor_1',
-    //   floorMapImageUrl: '',
+    //   order: 1,
     //   locations: [
     //     {
-    //       id: Math.random().toString(),
-    //       locationDescription: 'AAA',
-    //       imageUrl: '',
-    //       // imageUrl: 'https://via.placeholder.com/130/ff0000/?text=1',
-    //       floorMapCoordinates: {},
+    //       id: 1,
+    //       // id: Math.random().toString(),
+    //       description: 'AAA',
+    //       images: [
+    //         // { uri: 'https://via.placeholder.com/130/ff0000/?text=1', type: 'temp type', name: 'temp name' }
+    //       ],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           // images: [],
-    //           general: {},
+    //           images: [],
     //           urinal: { standardCount: 1, hasTroughUrinal: true },
     //           toilet: { standardCount: 1, accessibleCount: 1 },
-    //           sink: { faucetCount: 1 },
     //         },
     //         {
     //           gender: 'male',
     //           type: 'private',
     //           roomCount: 3,
-    //           general: {},
+    //           images: [],
     //           urinal: { hasStandardUrinal: true, hasTroughUrinal: true },
     //           toilet: { hasStandardToilet: true, hasAccessibleToilet: true },
-    //           sink: { hasFaucet: true },
     //         },
     //         {
     //           gender: 'female',
     //           type: 'shared',
-    //           general: {},
+    //           images: [],
     //           urinal: { standardCount: 2, hasTroughUrinal: true },
     //           toilet: { standardCount: 2, accessibleCount: 2 },
-    //           sink: { faucetCount: 2 },
     //         },
     //       ],
     //     },
     //     {
-    //       id: Math.random().toString(),
-    //       locationDescription: 'BBB',
-    //       imageUrl: 'https://via.placeholder.com/130/ff0000/?text=2',
-    //       floorMapCoordinates: {},
+    //       id: 2,
+    //       // id: Math.random().toString(),
+    //       description: 'BBB',
+    //       images: [{ uri: 'https://via.placeholder.com/130/ff0000/?text=2', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           general: {},
+    //           images: [],
     //           urinal: { standardCount: 3, hasTroughUrinal: false },
     //           toilet: { standardCount: 3, accessibleCount: 3 },
-    //           sink: { faucetCount: 3 },
     //         },
     //       ],
     //     },
@@ -105,53 +121,49 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     // },
     // {
     //   floorCode: 'floor_2',
-    //   floorMapImageUrl: '',
+    //   order: 2,
     //   locations: [
     //     {
-    //       id: Math.random().toString(),
-    //       locationDescription: 'AAA',
-    //       imageUrl: 'https://via.placeholder.com/130/ff0000/?text=3',
-    //       floorMapCoordinates: {},
+    //       id: 3,
+    //       // id: Math.random().toString(),
+    //       description: 'AAA',
+    //       images: [{ uri: 'https://via.placeholder.com/130/ff0000/?text=3', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           general: {},
+    //           images: [],
     //           urinal: { standardCount: 4, hasTroughUrinal: false },
     //           toilet: { standardCount: 4, accessibleCount: 4 },
-    //           sink: { faucetCount: 4 },
     //         },
     //         {
     //           gender: 'unisex',
     //           type: 'shared',
-    //           general: {},
+    //           images: [],
     //           urinal: { standardCount: 5, hasTroughUrinal: false },
     //           toilet: { standardCount: 5, accessibleCount: 5 },
-    //           sink: { faucetCount: 5 },
     //         },
     //       ],
     //     },
     //     {
-    //       id: Math.random().toString(),
-    //       locationDescription: 'BBB',
-    //       imageUrl: 'https://via.placeholder.com/130/ff0000/?text=4',
-    //       floorMapCoordinates: {},
+    //       id: 4,
+    //       // id: Math.random().toString(),
+    //       description: 'BBB',
+    //       images: [{ uri: 'https://via.placeholder.com/130/ff0000/?text=4', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           general: {},
+    //           images: [],
     //           urinal: { standardCount: 6, hasTroughUrinal: false },
     //           toilet: { standardCount: 6, accessibleCount: 6 },
-    //           sink: { faucetCount: 6 },
     //         },
     //         {
     //           gender: 'female',
     //           type: 'shared',
-    //           general: {},
+    //           images: [],
     //           urinal: { standardCount: 7, hasTroughUrinal: false },
     //           toilet: { standardCount: 7, accessibleCount: 7 },
-    //           sink: { faucetCount: 7 },
     //         },
     //       ],
     //     },
@@ -160,11 +172,6 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   ]);
   const [showPlaceNameErrorMessage, setShowPlaceNameErrorMessage] = useState(false);
   const [showPlaceCategoryErrorMessage, setShowPlaceCategoryErrorMessage] = useState(false);
-  // const [showCameraOrLibraryModal, setShowCameraOrLibraryModal] = useState(false);
-
-  // const toggleCameraOrLibraryModalVisibility = () => {
-  //   setShowCameraOrLibraryModal((prevState) => !prevState);
-  // };
 
   const isPublicRestroom = placeInfo.specificCategory === 'public_restroom';
   const placeType = isPublicRestroom
@@ -242,7 +249,7 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
         }
         break;
       case 1: // * LocationsInfo
-        console.log('1');
+        // console.log('1');
         break;
       default: // do nothing
         break;
@@ -250,7 +257,7 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   };
 
   const onPressLeftButton = () => {
-    console.log('onPressLeftButton GO BACK');
+    // console.log('onPressLeftButton GO BACK');
     setCurrentStepIndex((prevStep) => prevStep - 1);
   };
 
@@ -276,30 +283,83 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
 
     // * proceed to next step
     if (currentStepIndex < FORM_HEADER_TITLES.length - 1) {
-      console.log('👉👉👉 onPressRightButton NEXT SCREEN 👉👉👉');
+      // console.log('👉👉👉 onPressRightButton NEXT SCREEN 👉👉👉');
       setCurrentStepIndex((prevStep) => prevStep + 1);
     }
     // * submit form
     else {
       const formData = { ...placeInfo, floors };
-      console.log('🎉🎉🎉SUBMIT🎉🎉🎉', JSON.stringify(formData, null, 2));
+      // console.log('🎉🎉🎉SUBMIT🎉🎉🎉', JSON.stringify(formData, null, 2));
+      // const placeInput = {
+      //   name: 'New test place',
+      //   generalCategory: 'shopping',
+      //   specificCategory: 'shopping_mall',
+      //   coordinates: {
+      //     latitude: 43.44545,
+      //     longitude: 58.84895,
+      //   },
+      //   images: [],
+      //   items: [],
+      //   floors: [
+      //     {
+      //       floorCode: 'floor_1',
+      //       order: 1,
+      //       locations: [
+      //         {
+      //           description: 'new description',
+      //           images: [],
+      //           restrooms: [
+      //             {
+      //               gender: 'male',
+      //               type: 'shared',
+      //               images: [],
+      //               toilet: {
+      //                 standardCount: 1,
+      //                 accessibleCount: 2,
+      //               },
+      //               urinal: {
+      //                 standardCount: 3,
+      //                 hasTroughUrinal: true,
+      //               },
+      //             },
+      //           ],
+      //         },
+      //       ],
+      //     },
+      //   ],
+      // };
+
+      submitForm(formData);
+      // submitForm(placeInput);
     }
   };
 
-  const getHeaderTitles = () => {
-    switch (currentStepIndex) {
-      case 0:
-        return 'Drop Marker';
-      case 1:
-        return 'Place Info';
-      case 2:
-        return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
-      case 3:
-        return 'Additional Info';
-      default: // do nothing
-        return 'THIS SHOULDNT SHOW EITHER';
+  const submitForm = async (formInfo) => {
+    console.log('🎉 submitForm');
+    try {
+      const result = await createPlace({ variables: { place: formInfo } });
+      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
+      // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
+    } catch (err) {
+      // console.log('❌❌❌ error', JSON.stringify(error, null, 2));
+      console.log('❌❌ error', JSON.stringify(err, null, 2));
     }
   };
+
+  // const getHeaderTitles = () => {
+  //   switch (currentStepIndex) {
+  //     case 0:
+  //       return 'Drop Marker';
+  //     case 1:
+  //       return 'Place Info';
+  //     case 2:
+  //       return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
+  //     case 3:
+  //       return 'Additional Info';
+  //     default: // do nothing
+  //       return 'THIS SHOULDNT SHOW EITHER';
+  //   }
+  // };
 
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
@@ -321,12 +381,13 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
           />
         );
       case 2:
-        if (isPublicRestroom) {
-          return <PublicRestroomInfo floors={floors} setFloors={setFloors} showRestroomsErrorMessage={true} />;
-          // return <LocationsInfo floors={floors} setFloors={setFloors} />; // ! create new component
-        } else {
-          return <LocationsInfo floors={floors} setFloors={setFloors} />;
-        }
+        return <LocationsInfo floors={floors} setFloors={setFloors} />;
+      // if (isPublicRestroom) {
+      //   return <PublicRestroomInfo floors={floors} setFloors={setFloors} showRestroomsErrorMessage={true} />;
+      //   // return <LocationsInfo floors={floors} setFloors={setFloors} />; // ! create new component
+      // } else {
+      //   return <LocationsInfo floors={floors} setFloors={setFloors} />;
+      // }
       case 3:
         return <PlaceAdditionalInfo currentCostStatus={placeInfo.costStatus} setPlaceInfo={setPlaceInfo} />;
       default: // do nothing
@@ -337,8 +398,8 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
 
   return (
     <FullscreenModal
-      headerTitleText={getHeaderTitles()}
-      // headerTitleText={FORM_HEADER_TITLES[currentStepIndex]}
+      // headerTitleText={getHeaderTitles()}
+      headerTitleText={FORM_HEADER_TITLES[currentStepIndex]}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onClose}
@@ -350,7 +411,6 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
       </View>
 
       {renderCurrentStepScreen()}
-      {/* <CameraOrLibraryModal isVisible={showCameraOrLibraryModal} onClose={toggleCameraOrLibraryModalVisibility} /> */}
 
       <TwoButtons
         leftButtonText={'Back'}

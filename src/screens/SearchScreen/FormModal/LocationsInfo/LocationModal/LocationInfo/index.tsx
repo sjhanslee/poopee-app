@@ -1,9 +1,10 @@
 import React from 'react';
-import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
-import { Button, Icon, Label, RequiredTextField, Text } from '@components';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Button, ImageInput, Label, RequiredTextField, Text } from '@components';
 import RestroomItem from './RestroomItem';
 import { colors, fontColors } from '@constants';
+
+// todo: refactor
 
 const TEMP_COMMON_FLOORS = [
   { id: 'floor_b2', tempEngShortName: 'B2' },
@@ -24,14 +25,12 @@ const TEMP_RESTROOMS = [
 ];
 
 type LocationInfoProps = {
-  floorCode: any;
-  setFloorCode: any;
-  locationDescription: any;
-  setLocationDescription: any;
-  locationImageUrl: string;
-  setLocationImageUrl: any;
+  locationInfo: any;
+  setLocationInfo: any;
+  showLocationPhotoErrorMessage: any;
+  setShowLocationPhotoErrorMessage: any;
   showFloorCodeErrorMessage: any;
-  // setShowFloorCodeErrorMessage: any;
+  setShowFloorCodeErrorMessage: any;
   showLocationDescriptionErrorMessage: any;
   setShowLocationDescriptionErrorMessage: any;
   showRestroomsErrorMessage: any;
@@ -43,14 +42,12 @@ type LocationInfoProps = {
 };
 
 const LocationInfo = ({
-  floorCode,
-  setFloorCode,
-  locationDescription,
-  setLocationDescription,
-  locationImageUrl,
-  setLocationImageUrl,
+  locationInfo,
+  setLocationInfo,
+  showLocationPhotoErrorMessage,
+  setShowLocationPhotoErrorMessage,
   showFloorCodeErrorMessage,
-  // setShowFloorCodeErrorMessage,
+  setShowFloorCodeErrorMessage,
   showLocationDescriptionErrorMessage,
   setShowLocationDescriptionErrorMessage,
   showRestroomsErrorMessage,
@@ -61,99 +58,50 @@ const LocationInfo = ({
   goToNextStep,
 }: LocationInfoProps) => {
   // const onBlurFloorName = () => {
-  //   if (!floorCode.length) {
+  //   if (!locationInfo.floorCode.length) {
+  // //   if (!floorCode.length) {
   //     setShowFloorCodeErrorMessage(true);
   //   } else {
   //     setShowFloorCodeErrorMessage(false);
   //   }
   // };
+  // console.log('⭐️ LocationInfo locationInfo.imageFile:', locationInfo.imageFile);
 
   const onPressFloorButton = (floor: string) => {
-    setFloorCode((prevFloorCode) => {
-      const isSelectedFloor = prevFloorCode === floor;
-      return isSelectedFloor ? '' : floor;
+    let isSelectedFloor;
+    setLocationInfo((prevInfo) => {
+      isSelectedFloor = prevInfo.floorCode === floor;
+      return { ...prevInfo, floorCode: isSelectedFloor ? '' : floor };
     });
+
+    setShowFloorCodeErrorMessage(isSelectedFloor);
+    // setFloorCode((prevFloorCode) => {
+    //   const isSelectedFloor = prevFloorCode === floor;
+    //   return isSelectedFloor ? '' : floor;
+    // });
   };
 
   const onBlurLocationDescription = () => {
-    if (!locationDescription.length) {
+    if (!locationInfo.description.length) {
       setShowLocationDescriptionErrorMessage(true);
     } else {
       setShowLocationDescriptionErrorMessage(false);
     }
   };
 
-  // * show camera or library modal
-  const onPressImage = () => {
-    console.log('onPressImage:');
-    // toggleCameraOrLibraryModalVisibility();
-    Alert.alert(
-      'Select Image', // ! temp text
-      'Choose from options', // ! temp text
-      [
-        { text: 'Take Photo', onPress: takePhoto, style: 'default' }, // style works only on iOS
-        { text: 'Choose from Library', onPress: chooseFromLibrary, style: 'default' }, // style works only on iOS
-        { text: 'Cancel', style: 'cancel' }, // style works only on iOS
-      ],
-      {
-        cancelable: true, // only Android
-        onDismiss: () => Alert.alert('This alert was dismissed by tapping outside of the alert dialog.'), // only Android
-      },
-    );
-  };
+  // const addImage = (imageFile: any) => {
+  //   console.log('LocationInfo addImage', JSON.stringify(imageFile, null, 2));
+  // };
 
-  const takePhoto = async () => {
-    try {
-      console.log('takePhoto:');
-      const result = await launchCamera(
-        {
-          mediaType: 'photo', // 'mixed' only supported for launchImageLibrary
-          quality: 0.5, // photo
-          cameraType: 'back',
-          presentationStyle: 'currentContext',
-        },
-        () => {
-          console.log('takePhoto CALLBACK');
-        },
-      );
-      console.log('result:', JSON.stringify(result, null, 2));
-      if (result.didCancel) {
-        return;
-      }
-      setLocationImageUrl(result.assets[0].uri);
-    } catch (error) {
-      console.log('❌ takePhoto error:', error);
-    }
-  };
-
-  const chooseFromLibrary = async () => {
-    console.log('chooseFromLibrary');
-    try {
-      const result = await launchImageLibrary(
-        {
-          mediaType: 'photo', // 'mixed' only supported for launchImageLibrary
-          quality: 0.5, // photo
-          selectionLimit: 0,
-          presentationStyle: 'currentContext',
-        },
-        () => {
-          console.log('chooseFromLibrary CALLBACK');
-        },
-      );
-      console.log('result:', JSON.stringify(result, null, 2));
-      if (result.didCancel) {
-        return;
-      }
-      setLocationImageUrl(result.assets[0].uri);
-    } catch (error) {
-      console.log('❌ chooseFromLibrary error:', error);
-    }
-  };
+  // const replaceBlahImage = (prevImageUri: string, newImageFile: any) => {
+  //   //
+  // };
 
   const onPressRestroomItem = (gender: string, restroomType: string) => {
     const isDeselecting = restroomsInfo[`${gender}_${restroomType}`].isPresent;
     // * deselecting restroom
     if (isDeselecting) {
+      let isRestroomInfoMissing; // todo refactor code related to isRestroomInfoMissing (messy)
       // todo: toggle state showing OverlayModal ('are you sure? you'll lose info you added') -> only if they added extra info!!!
       Alert.alert('Are you sure??'); // ! temp
       setRestroomsInfo((prevInfo) => {
@@ -162,8 +110,8 @@ const LocationInfo = ({
         if (restroomType === 'private') {
           updatedInfo[`${gender}_${restroomType}`] = {
             isPresent: false,
-            // images: [],
             roomCount: 0,
+            images: [],
             // general: {},
             urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
@@ -174,16 +122,34 @@ const LocationInfo = ({
         else {
           updatedInfo[`${gender}_${restroomType}`] = {
             isPresent: false,
-            // images: [],
+            images: [],
             // general: {},
             urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
             // sink: { faucetCount: 0 },
           };
         }
-        console.log('😎 DESELECT updatedInfo:', JSON.stringify(updatedInfo, null, 2));
+        // console.log('😎 DESELECT updatedInfo:', JSON.stringify(updatedInfo, null, 2));
+
+        isRestroomInfoMissing = !TEMP_RESTROOMS.some((restroom) => {
+          return updatedInfo[`${restroom.gender}_${restroom.type}`].isPresent;
+        });
+
         return updatedInfo;
       });
+
+      // console.log('💰 restroomsInfo', JSON.stringify(restroomsInfo, null, 2));
+
+      // * show error
+      // const isRestroomInfoMissing = !TEMP_RESTROOMS.some((restroom) => {
+      //   const { gender, type } = restroom;
+      //   return restroomsInfo[`${gender}_${type}`].isPresent;
+      // });
+      // console.log('💰 isRestroomInfoMissing:', isRestroomInfoMissing);
+      if (isRestroomInfoMissing) {
+        // console.log('OOHHHHH YEAH 1');
+        setShowRestroomsErrorMessage(true);
+      }
     }
     // * selecting restroom
     else {
@@ -194,13 +160,14 @@ const LocationInfo = ({
         if (restroomType === 'private') {
           updatedInfo[`${gender}_${restroomType}`].roomCount = 1;
         }
-        console.log('😎 SELECT updatedInfo:', JSON.stringify(updatedInfo, null, 2));
+        // console.log('😎 SELECT updatedInfo:', JSON.stringify(updatedInfo, null, 2));
         return updatedInfo;
       });
     }
 
     // * hide error
     if (showRestroomsErrorMessage) {
+      // console.log('OOHHHHH YEAH 2');
       setShowRestroomsErrorMessage(false);
     }
   };
@@ -213,63 +180,42 @@ const LocationInfo = ({
   return (
     <View style={styles.wrapper}>
       <View style={styles.photos_section_wrapper}>
-        <Label text={'Location photo'} isRequiredField />
+        <Label text={'Location photo'} isRequiredField isRedText={showLocationPhotoErrorMessage} />
+        {showLocationPhotoErrorMessage && (
+          <Text style={[styles.error_message, { marginHorizontal: 0 }]}>Please add a photo (temp text)</Text>
+        )}
         <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
-        {/* <HorizontalImageList
-          list={placeInfo.images}
-          onAddImage={(imageUri: string) => {
-            console.log('HorizontalImageList onAddImage imageUri:', imageUri);
-            // setPlaceInfo((prevInfo) => {
-            //   return { ...prevInfo, images: [...prevInfo.images, imageUri] };
-            // });
+        <ImageInput
+          imageUri={locationInfo.imageFile?.uri || ''}
+          onAddImage={(imageFile: any) => {
+            // console.log('onAddImage imageFile:', imageFile);
+            setLocationInfo((prevInfo) => {
+              return { ...prevInfo, imageFile };
+            });
+            if (showLocationPhotoErrorMessage) {
+              setShowLocationPhotoErrorMessage(false);
+            }
           }}
-          onDeleteImage={(imageUri: string) => {
-            // setPlaceInfo((prevInfo) => {
-            //   const updatedInfo = { ...prevInfo };
-            //   const updatedImages = updatedInfo.images.filter((image) => image !== imageUri);
-            //   updatedInfo.images = updatedImages;
-            //   return updatedInfo;
-            //   // return { ...prevInfo, images: [...prevInfo.images, imageUri] };
-            // });
+          onDeleteImage={() => {
+            // console.log('onDeleteImage:');
+            setLocationInfo((prevInfo) => {
+              return { ...prevInfo, imageFile: { uri: '', type: '', name: '' } };
+            });
+            setShowLocationPhotoErrorMessage(true);
           }}
-        /> */}
-        <Pressable
-          onPress={onPressImage}
-          style={{
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: 100,
-            width: 100,
-            borderRadius: 10,
-            backgroundColor: colors.GRAY_LINE_1,
-            borderColor: 'blue',
-            borderWidth: 1,
+          onReplaceImage={(prevImageUri: string, newImageFile: any) => {
+            // console.log('onReplaceImage imageUri:', newImageFile);
+            setLocationInfo((prevInfo) => {
+              return { ...prevInfo, imageFile: newImageFile };
+            });
+            if (showLocationPhotoErrorMessage) {
+              setShowLocationPhotoErrorMessage(false);
+            }
           }}
-        >
-          {locationImageUrl ? (
-            <ImageBackground
-              source={{ uri: locationImageUrl }}
-              resizeMode={'cover'}
-              imageStyle={{
-                borderRadius: 10,
-              }}
-              style={{
-                height: 100,
-                width: 100,
-                marginHorizontal: 8,
-                borderColor: 'blue',
-                borderWidth: 1,
-              }}
-            >
-              <Icon
-                icon={'clear'}
-                iconStyle={{ position: 'absolute', top: 0, right: 0, borderColor: 'orange', borderWidth: 1 }}
-              />
-            </ImageBackground>
-          ) : (
-            <Icon icon={'add'} />
-          )}
-        </Pressable>
+          // onChangeImage={(imageUri) => {
+          //   console.log('onChangeImage imageUri:', imageUri);
+          // }}
+        />
       </View>
 
       <Label
@@ -294,7 +240,7 @@ const LocationInfo = ({
         />
         {TEMP_COMMON_FLOORS.map((floor) => {
           const { id, tempEngShortName } = floor;
-          const isSelectedFloor = floorCode === id;
+          const isSelectedFloor = locationInfo.floorCode === id;
           return (
             <Button
               key={id}
@@ -312,20 +258,30 @@ const LocationInfo = ({
       {/* <RequiredTextField
         labelText={'What floor is it on?'}
         placeholder={'e.g. 3F, Third Floor, etc.'}
-        value={floorCode}
+        value={locationInfo.floorCode}
+        // value={floorCode}
         showErrorMessage={showFloorCodeErrorMessage}
         errorMessage={'Please enter what floor the restroom is on'}
-        onChangeText={setFloorCode}
+        onChangeText={(text) => {
+          setLocationInfo((prevInfo) => {
+            return { ...prevInfo, floorCode: text };
+          });
+        }}
+        // onChangeText={setFloorCode}
         onBlur={onBlurFloorName}
       /> */}
 
       <RequiredTextField
         labelText={'Where is it located?'}
         placeholder={'e.g. near the booths, in the back, etc.'}
-        value={locationDescription}
+        value={locationInfo.description}
         showErrorMessage={showLocationDescriptionErrorMessage}
         errorMessage={'Please describe where the restroom is located'}
-        onChangeText={setLocationDescription}
+        onChangeText={(text) => {
+          setLocationInfo((prevInfo) => {
+            return { ...prevInfo, description: text };
+          });
+        }}
         onBlur={onBlurLocationDescription}
       />
 
@@ -384,15 +340,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
   },
-  // photo_wrapper: {
-  //   justifyContent: 'center',
-  //   alignItems: 'center',
-  //   width: 100,
-  //   height: 100,
-  //   padding: 16,
-  //   backgroundColor: colors.LIGHT_GRAY, // ! color too dark
-  //   borderRadius: 10,
-  // },
 
   horizontal_scrollable_floor_buttons_content_wrapper: {
     paddingHorizontal: 12,

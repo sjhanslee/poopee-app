@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Icon, IconButton, Text } from '@components';
 import LocationModal from './LocationModal';
-import { BOTTOM_INSET } from '@constants';
+import { BOTTOM_INSET, defaultStyles } from '@constants';
 import TempDefaultImage from '@icons/temp/gray_square.png';
 // import TempDefaultImage from '@images/poopee_button.png';
 
 // todo: refactor inline styles
+
+const DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON = 32; // 64
+const TWO_BUTTONS_HEIGHT = 51;
 
 type LocationsInfoProps = {
   floors: any;
@@ -15,7 +18,7 @@ type LocationsInfoProps = {
 
 const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
   const [selectedLocationInfo, setSelectedLocationInfo] = useState({});
-  // console.log('😎 selectedLocationInfo:', selectedLocationInfo);
+  // console.log('😎 LocationsInfo selectedLocationInfo:', JSON.stringify(selectedLocationInfo, null, 2));
   const [showLocationModal, setShowLocationModal] = useState(false);
   // console.log('showLocationModal:', showLocationModal);
 
@@ -105,18 +108,23 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
         // todo: add baby changing station-related code
       }
     });
-    console.log('icons:', icons);
+    // console.log('icons:', icons);
     return icons;
   };
 
   return (
     <View style={styles.locations_info_wrapper}>
       {hasAddedLocation ? (
-        <ScrollView contentContainerStyle={styles.vertical_scrollable_locations_content_wrapper}>
+        <ScrollView
+          contentContainerStyle={styles.vertical_scrollable_locations_content_wrapper}
+          style={styles.vertical_scrollable_locations_wrapper}
+        >
           {floors.map((floor) => {
-            const { floorCode, locations } = floor;
+            const { floorCode, order, locations } = floor;
             return locations.map((location) => {
-              const { id, locationDescription, imageUrl, restroomsByGender, restrooms } = location;
+              const { id, description, images, restrooms } = location;
+              const locationImageUri = images.length > 0 ? images[0].uri : '';
+
               return (
                 <Pressable
                   key={id}
@@ -128,7 +136,7 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
                   }}
                 >
                   <Image
-                    source={imageUrl ? { uri: imageUrl } : TempDefaultImage}
+                    source={locationImageUri ? { uri: locationImageUri } : TempDefaultImage}
                     style={{ height: 130, width: 130, borderColor: 'red', borderWidth: 1 }}
                   />
                   <View
@@ -149,7 +157,7 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
                         // borderWidth: 1,
                       }}
                     >
-                      {floorCode}, {locationDescription}
+                      {floorCode}, {description}
                     </Text>
                     <IconButton
                       icon={'clear'}
@@ -199,15 +207,13 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
         </View>
       )}
 
-      <View style={styles.bottom_content_wrapper}>
-        <Button
-          text={'Add a new location'}
-          iconLeft={'add'}
-          buttonType={'outlined'}
-          onPress={toggleLocationModalVisibility}
-          buttonStyle={styles.add_a_floor_button}
-        />
-      </View>
+      <Button
+        text={'Add a new location'}
+        iconLeft={'add'}
+        // buttonType={'outlined'}
+        onPress={toggleLocationModalVisibility}
+        buttonStyle={styles.add_a_floor_button}
+      />
 
       {showLocationModal && (
         <LocationModal
@@ -229,8 +235,12 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
 
+  vertical_scrollable_locations_wrapper: {
+    // flex: 1,
+  },
   vertical_scrollable_locations_content_wrapper: {
     paddingTop: 24,
+    paddingBottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON + 42 + 24, // 42 is height of 'add new location' button
   },
   gender_icon: {
     marginRight: 4,
@@ -245,16 +255,14 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingBottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON,
   },
 
-  bottom_content_wrapper: {
-    // flex: 1,
-    paddingBottom: BOTTOM_INSET + 51 + 64, // 51 is height of TwoButtons
-    // borderColor: 'green',
-    // borderWidth: 1,
-  },
   add_a_floor_button: {
+    position: 'absolute',
     alignSelf: 'center',
+    bottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON,
+    ...defaultStyles.shadow_dark,
   },
 });
 

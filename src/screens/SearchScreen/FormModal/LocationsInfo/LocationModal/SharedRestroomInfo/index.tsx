@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, HorizontalImageList, IconButton, Label, Text } from '@components';
+import { Button, ImageInputList, IconButton, Label, Text } from '@components';
 import { colors } from '@constants';
 
 // todo: add option to add tags to each photo
@@ -28,19 +28,34 @@ const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsI
     });
   };
 
-  const addImage = (imageUri: string) => {
-    console.log('HorizontalImageList onAddImage imageUri:', imageUri);
+  const addImage = (imageFile: any) => {
+    // console.log('SharedRestroomInfo addImage', JSON.stringify(imageFile, null, 2));
     setRestroomsInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType].images.push(imageUri);
+      updatedInfo[genderAndType].images.push(imageFile);
       return updatedInfo;
     });
   };
 
   const deleteImage = (imageUri: string) => {
+    // console.log('SharedRestroomInfo deleteImage', JSON.stringify(imageUri, null, 2));
     setRestroomsInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType].images = updatedInfo[genderAndType].images.filter((image) => image !== imageUri);
+      updatedInfo[genderAndType].images = updatedInfo[genderAndType].images.filter((image) => image.uri !== imageUri);
+      return updatedInfo;
+    });
+  };
+
+  const replaceImage = (prevImageUri: string, newImageFile: any) => {
+    // console.log('SharedRestroomInfo replaceImage', newImageFile);
+    setRestroomsInfo((prevInfo) => {
+      const updatedInfo = { ...prevInfo };
+      const index = updatedInfo[genderAndType].images.findIndex((image) => image.uri === prevImageUri);
+      // console.log('💋💋💋 index:', index);
+      // console.log('💋💋💋 1️⃣', prevInfo[genderAndType].images[0].uri);
+      updatedInfo[genderAndType].images[index] = newImageFile;
+      // console.log('💋💋💋 2️⃣', updatedInfo[genderAndType].images[0].uri);
+      // updatedInfo[genderAndType].images[index].uri = newImageFile.uri; // ! not sure if this is better -> kinda risky since we're assuming that 'name' and 'type' is the same for all image files
       return updatedInfo;
     });
   };
@@ -53,7 +68,12 @@ const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsI
           Upload photos such as the restroom interior, toilets, urinals, sinks, and other notable amenities
         </Text>
 
-        <HorizontalImageList list={selectedRestroomInfo.images} onAddImage={addImage} onDeleteImage={deleteImage} />
+        <ImageInputList
+          imageFiles={selectedRestroomInfo.images}
+          onAddImage={addImage}
+          onDeleteImage={deleteImage}
+          onReplaceImage={replaceImage}
+        />
       </View>
 
       <View style={styles.fixtures_section_wrapper}>

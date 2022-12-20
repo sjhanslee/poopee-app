@@ -35,12 +35,13 @@ const LocationModal = ({
 }: LocationModalProps) => {
   const [currentStepIndex, setCurrentStepIndex] = useState(0); // 0 | 1
 
-  const [locationId, setLocationId] = useState('');
-  const [floorCode, setFloorCode] = useState('');
-  // const [floorCode, setFloorCode] = useState('floor_3');
-  const [locationDescription, setLocationDescription] = useState('');
-  // const [locationDescription, setLocationDescription] = useState('in the back');
-  const [locationImageUrl, setLocationImageUrl] = useState('');
+  const [locationInfo, setLocationInfo] = useState({
+    id: '', // ! unnecessary? can just use selectedLocationInfo.id
+    floorCode: '',
+    description: '',
+    imageFile: { uri: '', type: '', name: '' },
+  });
+  // console.log('🔥 LocationModal locationInfo:', JSON.stringify(locationInfo, null, 2));
   const [restroomsInfo, setRestroomsInfo] = useState({
     male_shared: {
       isPresent: false,
@@ -84,10 +85,11 @@ const LocationModal = ({
       toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
     },
   });
-  // console.log('🇺🇸 restroomsInfo:', JSON.stringify(restroomsInfo, null, 2));
+  // console.log('🇺🇸 LocationModal restroomsInfo:', JSON.stringify(restroomsInfo, null, 2));
 
   const [restroomToAdd, setRestroomToAdd] = useState('');
 
+  const [showLocationPhotoErrorMessage, setShowLocationPhotoErrorMessage] = useState(false);
   const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState(false);
   const [showLocationDescriptionErrorMessage, setShowLocationDescriptionErrorMessage] = useState(false);
   const [showRestroomsErrorMessage, setShowRestroomsErrorMessage] = useState(false);
@@ -99,22 +101,21 @@ const LocationModal = ({
     return restroomsInfo[`${gender}_${type}`].isPresent;
   });
 
-  // * scroll to top when switching between LocationInfo and RestroomInfo screens
-  useEffect(() => {
-    scrollRef?.current?.scrollTo({
-      y: 0,
-      animated: false,
-    });
-  }, [currentStepIndex]);
-
+  // * componentDidMount
   useEffect(() => {
     if (Object.keys(selectedLocationInfo).length === 0) {
       return;
     }
-    setLocationId(selectedLocationInfo.id);
-    setFloorCode(selectedLocationInfo.floorCode);
-    setLocationDescription(selectedLocationInfo.locationDescription);
-    setLocationImageUrl(selectedLocationInfo.imageUrl);
+    const currentLocationImageFile = selectedLocationInfo.images.length > 0 ? selectedLocationInfo.images[0] : '';
+    // console.log('🤔 LocationModal CDM currentLocationImageFile:', currentLocationImageFile);
+    setLocationInfo((prevInfo) => {
+      return {
+        id: selectedLocationInfo.id,
+        floorCode: selectedLocationInfo.floorCode,
+        description: selectedLocationInfo.description,
+        imageFile: currentLocationImageFile || prevInfo.imageFile, // !
+      };
+    });
     setRestroomsInfo((prevInfo) => {
       const currentRestroomsInfo = {};
       selectedLocationInfo.restrooms.forEach((restroom) => {
@@ -133,10 +134,20 @@ const LocationModal = ({
     });
   }, []);
 
+  // * scroll to top when switching between LocationInfo and RestroomInfo screens
+  useEffect(() => {
+    scrollRef?.current?.scrollTo({
+      y: 0,
+      animated: false,
+    });
+  }, [currentStepIndex]);
+
   const isButtonDisabled = () => {
     switch (currentStepIndex) {
       case 0:
-        return !floorCode || !locationDescription || hasNotAddedRestroomInfo;
+        return (
+          !locationInfo.imageFile.uri || !locationInfo.floorCode || !locationInfo.description || hasNotAddedRestroomInfo
+        );
       case 1:
         return false; // todo
       default: // do nothing
@@ -159,125 +170,177 @@ const LocationModal = ({
 
   // todo: refactor (too long)
   const onPressDone = () => {
-    // * if disabled button is pressed
-    if (isButtonDisabled()) {
-      switch (currentStepIndex) {
-        case 0:
-          if (!floorCode) {
-            setShowFloorCodeErrorMessage(true);
-          }
-          if (!locationDescription) {
-            setShowLocationDescriptionErrorMessage(true);
-          }
-          if (hasNotAddedRestroomInfo) {
-            setShowRestroomsErrorMessage(true);
-          }
-          return;
-        case 1: // todo
-          return;
-        default: // do nothing
-          return;
-      }
-    }
-
-    // * if on SharedRestroomInfo/PrivateRestroomInfo, go back to LocationInfo
+    // * if currently on SharedRestroomInfo/PrivateRestroomInfo, go back to LocationInfo
     if (currentStepIndex === 1) {
       goToPreviousStep();
+      return;
     }
-    // * if on LocationInfo, update floors state
-    else {
-      // * changing restroomsInfo object format into restrooms array format
-      const updatedRestrooms = [];
-      TEMP_RESTROOMS.forEach((restroom) => {
-        const { gender, type } = restroom;
-        const currentRestroom = restroomsInfo[`${gender}_${type}`];
-        const isPresent = currentRestroom.isPresent;
-        if (isPresent) {
-          const isPrivateRestroom = type === 'private';
-          console.log('✅isPrivateRestroom:', isPrivateRestroom);
-          // * for private restroom
-          if (isPrivateRestroom) {
-            updatedRestrooms.push({
-              gender: gender,
-              type: type,
-              roomCount: currentRestroom.roomCount,
-              images: currentRestroom.images,
-              // general: currentRestroom.general, // todo
-              urinal: currentRestroom.urinal,
-              toilet: currentRestroom.toilet,
-              // sink: currentRestroom.sink,
-            });
-          }
-          // * for shared restroom
-          else {
-            updatedRestrooms.push({
-              gender: gender,
-              type: type,
-              images: currentRestroom.images,
-              // general: currentRestroom.general, // todo
-              urinal: currentRestroom.urinal,
-              toilet: currentRestroom.toilet,
-              // sink: currentRestroom.sink,
-            });
-          }
-        }
-      });
-      console.log('updatedRestrooms:', JSON.stringify(updatedRestrooms, null, 2));
 
-      // * update floors state
-      setFloors((prevFloors) => {
-        const floorIndex = prevFloors.findIndex((floor) => floor.floorCode === floorCode);
-        console.log('🎉floorIndex:', floorIndex);
-        // * 1. if new floor
-        if (floorIndex === -1) {
+    // * changing restroomsInfo object format into restrooms array format
+    const updatedRestrooms = [];
+    TEMP_RESTROOMS.forEach((restroom) => {
+      const { gender, type } = restroom;
+      const currentRestroom = restroomsInfo[`${gender}_${type}`];
+      const isPresent = currentRestroom.isPresent;
+      if (isPresent) {
+        const isPrivateRestroom = type === 'private';
+        // console.log('✅isPrivateRestroom:', isPrivateRestroom);
+        // * for private restroom
+        if (isPrivateRestroom) {
+          updatedRestrooms.push({
+            gender: gender,
+            type: type,
+            roomCount: currentRestroom.roomCount,
+            images: currentRestroom.images,
+            // general: currentRestroom.general, // todo
+            urinal: currentRestroom.urinal,
+            toilet: currentRestroom.toilet,
+            // sink: currentRestroom.sink,
+          });
+        }
+        // * for shared restroom
+        else {
+          updatedRestrooms.push({
+            gender: gender,
+            type: type,
+            images: currentRestroom.images,
+            // general: currentRestroom.general, // todo
+            urinal: currentRestroom.urinal,
+            toilet: currentRestroom.toilet,
+            // sink: currentRestroom.sink,
+          });
+        }
+      }
+    });
+    // console.log('🚽 onPressDone updatedRestrooms:', JSON.stringify(updatedRestrooms, null, 2));
+
+    // * UPDATE FLOORS STATE
+    setFloors((prevFloors) => {
+      const updatedFloors = [...prevFloors];
+      // * checking if location is previously added location
+      // ! might need better variable name -> sth that tells us that it's the floor index of location if it's a previously added location
+      const floorIndexOfLocation = prevFloors.findIndex((floor) => {
+        return floor.locations.some((location) => {
+          return location.id === locationInfo.id;
+        });
+      });
+
+      // * ADDING NEW LOCATION
+      if (floorIndexOfLocation === -1) {
+        const floorBlahIndex = prevFloors.findIndex((floor) => floor.floorCode === locationInfo.floorCode);
+        // * ADDING NEW FLOOR -> add new floor object with new location object to end of floors array
+        if (floorBlahIndex === -1) {
+          // console.log('1️⃣-1️⃣ onPressDone NEW LOCATION & NEW FLOOR');
           return [
             ...prevFloors,
             {
-              floorCode: floorCode,
-              floorMapImageUrl: '',
+              floorCode: locationInfo.floorCode,
+              order: 11111, // todo
               locations: [
                 {
-                  id: Math.random().toString(),
-                  locationDescription: locationDescription,
-                  imageUrl: locationImageUrl,
-                  floorMapCoordinates: {},
+                  id: Math.random().toString(), // todo -> get rid of Math.random()
+                  description: locationInfo.description,
+                  images: [locationInfo.imageFile],
                   restrooms: updatedRestrooms,
                 },
               ],
             },
           ];
         }
-        // * 2. if previously added floor
+        // * ADDING LOCATION TO PREVIOUSLY ADDED FLOOR -> add new location object to end of locations array
         else {
-          const updatedFloors = [...prevFloors];
-          const locationIndex = prevFloors[floorIndex].locations.findIndex((location) => location.id === locationId);
-          console.log('❌ locationIndex:', locationIndex);
-          // * 2-1. if new location
-          if (locationIndex === -1) {
+          // console.log('1️⃣-2️⃣ onPressDone NEW LOCATION & PREVIOUSLY ADDED FLOOR');
+          // const updatedFloors = [...prevFloors];
+          updatedFloors[floorBlahIndex].locations.push({
+            id: Math.random().toString(), // todo -> get rid of Math.random()
+            description: locationInfo.description,
+            images: [locationInfo.imageFile],
+            restrooms: updatedRestrooms,
+          });
+          return updatedFloors;
+        }
+      }
+
+      // * EDITING PREVIOUSLY ADDED LOCATION
+      else {
+        // * checking if user changed the floor of the location
+        const isSameFloor = prevFloors[floorIndexOfLocation].floorCode === locationInfo.floorCode;
+        // * SAME FLOOR -> change only the selected location object within the floors array
+        if (isSameFloor) {
+          // console.log('2️⃣-1️⃣ onPressDone PREVIOUSLY ADDED LOCATION & SAME FLOOR');
+          const locationIndex = prevFloors[floorIndexOfLocation].locations.findIndex(
+            (location) => location.id === locationInfo.id,
+          );
+          updatedFloors[floorIndexOfLocation].locations[locationIndex] = {
+            id: locationInfo.id, // ! unchanged
+            description: locationInfo.description,
+            images: [locationInfo.imageFile],
+            restrooms: updatedRestrooms,
+          };
+          return updatedFloors;
+        }
+        // * DIFFERENT FLOOR
+        else {
+          const floorIndex = prevFloors.findIndex((floor) => floor.floorCode === locationInfo.floorCode);
+          // console.log('🎉floorIndex:', floorIndex);
+          // * NEW FLOOR -> remove location object from former floor & add new floor & add location object to the new floor
+          if (floorIndex === -1) {
+            // console.log('2️⃣-2️⃣ onPressDone PREVIOUSLY ADDED LOCATION & DIFFERENT FLOOR -> NEW FLOOR');
+            // * remove location object from former floor
+            updatedFloors[floorIndexOfLocation].locations = prevFloors[floorIndexOfLocation].locations.filter(
+              (location) => location.id !== locationInfo.id,
+            );
+            // * add new floor & add location object to the floor
+            updatedFloors.push({
+              floorCode: locationInfo.floorCode,
+              order: 22222, // todo
+              locations: [
+                {
+                  id: locationInfo.id,
+                  description: locationInfo.description,
+                  images: [locationInfo.imageFile],
+                  restrooms: updatedRestrooms,
+                },
+              ],
+            });
+            return updatedFloors;
+          }
+          // * PREVIOUSLY ADDED FLOOR -> remove location object from former floor & add location object to a different floor
+          else {
+            // console.log('2️⃣-3️⃣ onPressDone PREVIOUSLY ADDED LOCATION & DIFFERENT FLOOR -> PREVIOUSLY ADDED FLOOR');
+            // * remove location object from former floor
+            updatedFloors[floorIndexOfLocation].locations = prevFloors[floorIndexOfLocation].locations.filter(
+              (location) => location.id !== locationInfo.id,
+            );
+            // * add location object to the different floor
             updatedFloors[floorIndex].locations.push({
-              id: Math.random().toString(),
-              locationDescription: locationDescription,
-              imageUrl: locationImageUrl,
-              floorMapCoordinates: {},
+              id: locationInfo.id,
+              description: locationInfo.description,
+              images: [locationInfo.imageFile],
               restrooms: updatedRestrooms,
             });
             return updatedFloors;
           }
-          // * 2-2. if previously added location
-          else {
-            updatedFloors[floorIndex].locations[locationIndex] = {
-              id: locationId, // unchanged
-              locationDescription: locationDescription,
-              imageUrl: locationImageUrl,
-              floorMapCoordinates: {},
-              restrooms: updatedRestrooms,
-            };
-            return updatedFloors;
-          }
         }
-      });
+      }
+    });
 
-      onClose();
+    onClose();
+  };
+
+  // * if disabled button is pressed
+  const onPressDoneDisabled = () => {
+    switch (currentStepIndex) {
+      case 0:
+        !locationInfo.imageFile.uri && setShowLocationPhotoErrorMessage(true);
+        !locationInfo.floorCode && setShowFloorCodeErrorMessage(true);
+        !locationInfo.description && setShowLocationDescriptionErrorMessage(true);
+        hasNotAddedRestroomInfo && setShowRestroomsErrorMessage(true);
+        return;
+      case 1: // todo
+        return;
+      default: // do nothing
+        return;
     }
   };
 
@@ -324,14 +387,12 @@ const LocationModal = ({
       case 0:
         return (
           <LocationInfo
-            floorCode={floorCode}
-            setFloorCode={setFloorCode}
-            locationDescription={locationDescription}
-            setLocationDescription={setLocationDescription}
-            locationImageUrl={locationImageUrl}
-            setLocationImageUrl={setLocationImageUrl}
+            locationInfo={locationInfo}
+            setLocationInfo={setLocationInfo}
+            showLocationPhotoErrorMessage={showLocationPhotoErrorMessage}
+            setShowLocationPhotoErrorMessage={setShowLocationPhotoErrorMessage}
             showFloorCodeErrorMessage={showFloorCodeErrorMessage}
-            // setShowFloorCodeErrorMessage={setShowFloorCodeErrorMessage}
+            setShowFloorCodeErrorMessage={setShowFloorCodeErrorMessage}
             showLocationDescriptionErrorMessage={showLocationDescriptionErrorMessage}
             setShowLocationDescriptionErrorMessage={setShowLocationDescriptionErrorMessage}
             showRestroomsErrorMessage={showRestroomsErrorMessage}
@@ -394,7 +455,7 @@ const LocationModal = ({
         text={currentStepIndex === 0 ? 'Done' : 'Add'}
         buttonShapeType={'rounded_corners'}
         // isDisabled={isButtonDisabled()}
-        onPress={onPressDone}
+        onPress={isButtonDisabled() ? onPressDoneDisabled : onPressDone}
         textStyle={isButtonDisabled() && styles.done_button_text_disabled}
         buttonStyle={[styles.done_button, isButtonDisabled() && styles.done_button_disabled]}
       />

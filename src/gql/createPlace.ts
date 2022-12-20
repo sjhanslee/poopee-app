@@ -1,0 +1,115 @@
+import { gql } from '@apollo/client';
+
+export const CREATE_PLACE = gql`
+  mutation CreatePlace($place: PlaceInput) {
+    createPlace(place: $place) {
+      _id
+      __typename
+      name
+      generalCategory
+      specificCategory
+      reviewState
+      imageUrls
+      items {
+        name
+        price
+        currencyCode
+        imageUrls
+      }
+      coordinates {
+        latitude
+        longitude
+      }
+      floors {
+        _id
+        __typename
+        floorCode
+        order
+        locations {
+          _id
+          __typename
+          description
+          imageUrls
+          restrooms {
+            ... on SharedRestroom {
+              __typename
+              gender
+              type
+              imageUrls
+              toilet {
+                standardCount
+                accessibleCount
+              }
+              urinal {
+                standardCount
+                hasTroughUrinal
+              }
+            }
+            ... on PrivateRestroom {
+              __typename
+              gender
+              type
+              imageUrls
+              roomCount
+              toilet {
+                hasStandardToilet
+                hasAccessibleToilet
+              }
+              urinal {
+                hasStandardUrinal
+                hasTroughUrinal
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+// export const CREATE_PLACE = gql`
+//   mutation CreatePlace($place: PlaceInput) {
+//     createPlace(place: $place) {
+//       _id
+//       __typename
+//       name
+//       generalCategory
+//       specificCategory
+//       imageUrls
+//       coordinates {
+//         latitude
+//         longitude
+//       }
+//       floors {
+//         _id
+//         __typename
+//         floorCode
+//         order
+//         locations {
+//           _id
+//           __typename
+//           name
+//           description
+//           restrooms {
+//             _id
+//             __typename
+//             gender
+//             type
+//             imageUrls
+//             sink {
+//               faucetCount
+//             }
+//             toilet {
+//               standardCount
+//               accessibleCount
+//             }
+//             urinal {
+//               standardCount
+//               hasTroughUrinal
+//             }
+//           }
+//         }
+//       }
+//     }
+//   }
+// `;

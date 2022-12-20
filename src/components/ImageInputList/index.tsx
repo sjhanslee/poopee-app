@@ -1,0 +1,72 @@
+import React, { useRef } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import ImageInput from '../ImageInput';
+
+// todo: add option to add tags to images
+
+type ImageInputListProps = {
+  imageFiles: any[];
+  onAddImage: any;
+  onDeleteImage: any;
+  onReplaceImage: any;
+};
+
+const ImageInputList = ({ imageFiles = [], onAddImage, onDeleteImage, onReplaceImage }: ImageInputListProps) => {
+  const imagesScrollViewRef = useRef(null);
+
+  const scrollToEnd = () => {
+    imagesScrollViewRef?.current?.scrollToEnd();
+  };
+
+  return (
+    <ScrollView
+      ref={imagesScrollViewRef}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      onContentSizeChange={scrollToEnd}
+      contentContainerStyle={styles.horizontal_scrollable_photos_content_wrapper}
+      style={styles.horizontal_scrollable_photos_wrapper}
+    >
+      {imageFiles.map((imageFile) => {
+        const { uri, type, name } = imageFile;
+        return (
+          <View key={uri} style={styles.image_input_wrapper}>
+            <ImageInput
+              imageUri={uri}
+              // onChangeImage={(action: 'delete' | 'replace') => {
+              //   if (action === 'delete') {
+              //     console.log('=== DELETE ===');
+              //     onDeleteImage(uri);
+              //   } else {
+              //     console.log('=== REPLACE ===');
+              //     onReplaceImage(uri);
+              //   }
+              // }}
+              onDeleteImage={() => onDeleteImage(uri)}
+              onReplaceImage={onReplaceImage}
+            />
+          </View>
+        );
+      })}
+      <ImageInput
+        //  onChangeImage={onAddImage}
+        onAddImage={onAddImage}
+      />
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  horizontal_scrollable_photos_wrapper: {
+    flexDirection: 'row',
+  },
+  horizontal_scrollable_photos_content_wrapper: {
+    paddingHorizontal: 16,
+  },
+
+  image_input_wrapper: {
+    marginRight: 8,
+  },
+});
+
+export default ImageInputList;
