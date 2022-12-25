@@ -12,11 +12,16 @@ const DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON = 32; // 64
 const TWO_BUTTONS_HEIGHT = 51;
 
 type LocationsInfoProps = {
+  // isPublicRestroom: boolean;
   floors: any;
   setFloors: any;
 };
 
-const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
+const LocationsInfo = ({
+  // isPublicRestroom,
+  floors,
+  setFloors,
+}: LocationsInfoProps) => {
   const [selectedLocationInfo, setSelectedLocationInfo] = useState({});
   // console.log('😎 LocationsInfo selectedLocationInfo:', JSON.stringify(selectedLocationInfo, null, 2));
   const [showLocationModal, setShowLocationModal] = useState(false);
@@ -45,6 +50,7 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
   };
 
   const deleteLocation = (locationId: string) => {
+    // console.log('deleteLocation:');
     setFloors((prevFloors) => {
       const floorIndex = prevFloors.findIndex((floor) =>
         floor.locations.some((location) => location.id === locationId),
@@ -137,7 +143,12 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
                 >
                   <Image
                     source={locationImageUri ? { uri: locationImageUri } : TempDefaultImage}
-                    style={{ height: 130, width: 130, borderColor: 'red', borderWidth: 1 }}
+                    style={{
+                      height: 130,
+                      width: 130,
+                      // borderColor: 'red',
+                      // borderWidth: 1,
+                    }}
                   />
                   <View
                     style={{
@@ -153,12 +164,26 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
                         // flex: 1,
                         marginRight: 36, // (IconButton width: 48 + right: 4) - padding: 16
                         marginBottom: 8,
-                        // borderColor: 'black',
+                        // borderColor: 'green',
                         // borderWidth: 1,
                       }}
                     >
                       {floorCode}, {description}
                     </Text>
+                    {/* {!isPublicRestroom && (
+                      <Text
+                        numberOfLines={2}
+                        style={{
+                          // flex: 1,
+                          marginRight: 36, // (IconButton width: 48 + right: 4) - padding: 16
+                          marginBottom: 8,
+                          borderColor: 'green',
+                          borderWidth: 1,
+                        }}
+                      >
+                        {floorCode}, {description}
+                      </Text>
+                    )} */}
                     <IconButton
                       icon={'clear'}
                       buttonType={'text'}
@@ -167,6 +192,9 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
                         position: 'absolute',
                         top: 4,
                         right: 4,
+                        // borderColor: 'blue',
+                        // borderWidth: 1,
+                        zIndex: 1,
                       }}
                     />
                     <View
@@ -214,9 +242,19 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
         onPress={toggleLocationModalVisibility}
         buttonStyle={styles.add_a_floor_button}
       />
+      {/* {!(isPublicRestroom && floors.length > 0) && (
+        <Button
+          text={isPublicRestroom ? 'Add restroom info' : 'Add a new location'}
+          iconLeft={'add'}
+          // buttonType={'outlined'}
+          onPress={toggleLocationModalVisibility}
+          buttonStyle={styles.add_a_floor_button}
+        />
+      )} */}
 
       {showLocationModal && (
         <LocationModal
+          // isPublicRestroom={isPublicRestroom}
           selectedLocationInfo={selectedLocationInfo}
           setSelectedLocationInfo={setSelectedLocationInfo}
           setFloors={setFloors}

@@ -13,8 +13,8 @@ interface PlaceMainInfoProps {
   placeInfo: any;
   updatePlaceInfo: (name: string, value: any) => void;
   setPlaceInfo: (prevInfo: any) => void;
-  hasMultipleFloors: boolean;
-  setHasMultipleFloors: any;
+  // hasMultipleFloors: boolean;
+  // setHasMultipleFloors: any;
   showNameErrorMessage: boolean;
   setShowNameErrorMessage: any;
   showCategoryErrorMessage: boolean;
@@ -26,8 +26,8 @@ const PlaceMainInfo = ({
   placeInfo,
   updatePlaceInfo,
   setPlaceInfo,
-  hasMultipleFloors,
-  setHasMultipleFloors,
+  // hasMultipleFloors,
+  // setHasMultipleFloors,
   showNameErrorMessage,
   setShowNameErrorMessage,
   showCategoryErrorMessage,
@@ -42,14 +42,14 @@ PlaceMainInfoProps) => {
     setShowCategorySelectionModal((prevState) => !prevState);
   };
 
-  const toggleMultipleFloorsState = () => {
-    setHasMultipleFloors((prevState) => !prevState);
-  };
+  // const toggleMultipleFloorsState = () => {
+  //   setHasMultipleFloors((prevState) => !prevState);
+  // };
 
-  const addImage = (imageFile: any) => {
-    // console.log('PlaceMainInfo addImage', JSON.stringify(imageFile, null, 2));
+  const addImage = (imageFiles: any) => {
+    // console.log('PlaceMainInfo addImage', JSON.stringify(imageFiles, null, 2));
     setPlaceInfo((prevInfo) => {
-      return { ...prevInfo, images: [...prevInfo.images, imageFile] };
+      return { ...prevInfo, images: [...prevInfo.images, ...imageFiles] };
     });
   };
 
@@ -135,14 +135,14 @@ PlaceMainInfoProps) => {
         />
       )}
 
-      <View style={styles.multiple_floors_line_wrapper}>
+      {/* <View style={styles.multiple_floors_line_wrapper}>
         <Label text={'Are there multiple floors?'} />
         <Switch
           value={hasMultipleFloors}
           onValueChange={toggleMultipleFloorsState}
           style={styles.multiple_floors_switch}
         />
-      </View>
+      </View> */}
 
       <View style={styles.photos_section_wrapper}>
         <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
@@ -203,18 +203,18 @@ const styles = StyleSheet.create({
     color: fontColors.RED,
   },
 
-  multiple_floors_line_wrapper: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginHorizontal: 16,
-    marginBottom: 24,
-    // borderColor: 'red',
-    // borderWidth: 1,
-  },
-  multiple_floors_switch: {
-    marginLeft: 16,
-  },
+  // multiple_floors_line_wrapper: {
+  //   flexDirection: 'row',
+  //   justifyContent: 'space-between',
+  //   alignItems: 'center',
+  //   marginHorizontal: 16,
+  //   marginBottom: 24,
+  //   // borderColor: 'red',
+  //   // borderWidth: 1,
+  // },
+  // multiple_floors_switch: {
+  //   marginLeft: 16,
+  // },
 
   photos_section_wrapper: {
     marginBottom: 24,

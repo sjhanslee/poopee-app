@@ -4,7 +4,7 @@ import { FullscreenModal, Text, TwoButtons } from '@components';
 import CoordinatesInfo from './CoordinatesInfo';
 import PlaceMainInfo from './PlaceMainInfo';
 import LocationsInfo from './LocationsInfo';
-import PublicRestroomInfo from './PublicRestroomInfo';
+// import PublicRestroomInfo from './PublicRestroomInfo';
 import PlaceAdditionalInfo from './PlaceAdditionalInfo';
 import { colors, DEVICE_WIDTH } from '@constants';
 
@@ -15,28 +15,35 @@ import { CREATE_PLACE } from '../../../gql/createPlace';
   todo (LATER): use Formik and Yup to handle form
   todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
   todo (android): TwoButtons shows when keyboard is up -> fix this
-  todo ???: add logic seeing if any info changed before pressing 'back' or 'next'
   todo (LATER): when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
   todo (LATER): modify place categories -> OverlayModal
 
+  * IMAGES
+  // todo (DONE): add 'place photos', 'location photo', 'restroom photos' using camera library
+  // todo (DONE): make location image required -> add error message
+  // todo (DONE): test adding multiple photos at once using new iPhone
+  todo (LATER): add option to add tags to images
+
+  * PREPARE FOR THIS MEETING (12/20)
+  // todo (DONE): add items
   todo (LATER): handle situations where users change place type (public_restroom, single_floor_place, multi_floor_place) and then press NEXT at PlaceMainInfo (with previously added info) -> preserve added info actually
     ㄴ stick to using same flow for all three types for simplicity (for now)
   todo (LATER): show different second screen for public restrooms
     ㄴ stick to using same flow for all three types for simplicity (for now)
   todo: get rid of hasMultipleFloors, and just add buttons like 'N/A' or 'Single Floor' to floor name adding part
   todo: change floor name adding part to buttons + text input
+  todo: create separate public restroom form modal
 
-  * IMAGES
-  // todo (DONE): add 'place photos', 'location photo', 'restroom photos' using camera library
-  // todo (DONE): make location image required -> add error message
+  * PREPARE FOR NEXT MEETING (12/22)
   todo: need to add permissions stuff
-  todo (LATER): test adding multiple photos at once using new iPhone
-  todo (LATER): add option to add tags to images
-
-  todo: add items
-  todo: add coordinates -> install google maps library
   todo: floor order prop
+
+  * DO THIS THE WEEKEND
+  todo: add coordinates -> install google maps library
+  todo: SubmissionsReviewScreen
+
   todo (LATER): show loading animation during submission
+  todo (LATER): show diff UI for restroom with added fixtures info/image/etc. in LocationInfo
 */
 
 const FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
@@ -50,11 +57,12 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   const [createPlace, { data, error }] = useMutation(CREATE_PLACE);
 
   const [currentStepIndex, setCurrentStepIndex] = useState(1);
-  const [hasMultipleFloors, setHasMultipleFloors] = useState(true);
+  // const [hasMultipleFloors, setHasMultipleFloors] = useState(true);
+  // const [costStatus, setCostStatus] = useState(false); // 'free' | 'paid' | null
   const [placeInfo, setPlaceInfo] = useState({
-    name: '', // Macys Herald Square
-    generalCategory: '', // shopping
-    specificCategory: '', // department_store
+    name: 'Macys Herald Square', // Macys Herald Square
+    generalCategory: 'shopping', // shopping
+    specificCategory: 'department_store', // department_store
     coordinates: {
       latitude: 0.0,
       longitude: 0.0,
@@ -63,7 +71,20 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
       // { uri: '', type: '', name: '' }
     ],
     // costStatus: null, // 'free' | 'paid' | null; // todo: delete
-    items: [], // todo: work on this!!!
+    items: [
+      // {
+      //   name: 'initial item blah haha yeah bro lets go initial item blah haha yeah bro lets go initial item blah haha yeah bro lets go',
+      //   price: 15.01,
+      //   currencyCode: 'USD', // 'USD', 'KRW'
+      //   images: [
+      //     {
+      //       uri: 'https://via.placeholder.com/130/ffd600/?text=1',
+      //       type: 'temp type 1',
+      //       name: 'temp name 1',
+      //     },
+      //   ], // only one image
+      // },
+    ],
   });
   const [floors, setFloors] = useState<any>([
     // {
@@ -174,14 +195,14 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   const [showPlaceCategoryErrorMessage, setShowPlaceCategoryErrorMessage] = useState(false);
 
   const isPublicRestroom = placeInfo.specificCategory === 'public_restroom';
-  const placeType = isPublicRestroom
-    ? 'public_restroom'
-    : hasMultipleFloors
-    ? 'multi_floor_place'
-    : 'single_floor_place';
+  // const placeType = isPublicRestroom
+  //   ? 'public_restroom'
+  //   : hasMultipleFloors
+  //   ? 'multi_floor_place'
+  //   : 'single_floor_place';
 
   // console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
-  // console.log('⭐️FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
+  console.log('⭐️FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
 
   const isButtonDisabled = () => {
     switch (currentStepIndex) {
@@ -190,19 +211,20 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
       case 1:
         return !(placeInfo.name && placeInfo.generalCategory);
       case 2:
-        switch (placeType) {
-          case 'single_floor_place':
-          case 'multi_floor_place':
-            return !floors.length;
-          case 'public_restroom':
-            const isFloorsStateInPublicRestroomFormat =
-              floors.length === 1 && floors[0].floorCode === 'single_floor_PUB_RES';
-            const hasAddedRestroomInfo = floors[0].locations[0].restrooms.length > 0;
-            return !(isFloorsStateInPublicRestroomFormat && hasAddedRestroomInfo);
-          default: // do nothing
-            break;
-        }
-        break;
+        // switch (placeType) {
+        //   case 'single_floor_place':
+        //   case 'multi_floor_place':
+        //     return !floors.length;
+        //   case 'public_restroom':
+        //     const isFloorsStateInPublicRestroomFormat =
+        //       floors.length === 1 && floors[0].floorCode === 'single_floor_PUB_RES';
+        //     const hasAddedRestroomInfo = floors[0].locations[0].restrooms.length > 0;
+        //     return !(isFloorsStateInPublicRestroomFormat && hasAddedRestroomInfo);
+        //   default: // do nothing
+        //     break;
+        // }
+        // break;
+        return !floors.length;
       case 3:
         return;
       default: // do nothing
@@ -214,82 +236,74 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     setPlaceInfo((prevPlaceInfo) => ({ ...prevPlaceInfo, [name]: value }));
   };
 
-  // todo: handle situations where users change place type (public_restroom, single_floor_place, multi_floor_place) and then press NEXT at PlaceMainInfo (with previously added info)
-  const updateFormInfo = () => {
-    switch (currentStepIndex) {
-      case 0: // * PlaceMainInfo
-        if (isPublicRestroom && !floors.length) {
-          setFloors([
-            {
-              floorCode: 'single_floor_PUB_RES', // ! temp name
-              floorMapImageUrl: '',
-              locations: [
-                {
-                  id: Math.random().toString(),
-                  locationDescription: 'single_location_PUB_RES', // ! temp name
-                  imageUrl: '',
-                  floorMapCoordinates: {},
-                  restrooms: [],
-                },
-              ],
-            },
-          ]);
-        } else {
-          if (hasMultipleFloors) {
-            //
-          } else {
-            setFloors([
-              {
-                floorCode: 'single_floor_PLACE', // ! temp name
-                floorMapImageUrl: '',
-                locations: [],
-              },
-            ]);
-          }
-        }
-        break;
-      case 1: // * LocationsInfo
-        // console.log('1');
-        break;
-      default: // do nothing
-        break;
+  const submitForm = async (formInfo) => {
+    console.log('🎉 submitForm');
+    try {
+      const result = {};
+      // const result = await createPlace({ variables: { place: formInfo } }); // ! temporarily commented out
+      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
+      // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
+    } catch (err) {
+      // console.log('❌❌❌ error', JSON.stringify(error, null, 2));
+      console.log('❌❌ error', JSON.stringify(err, null, 2));
     }
   };
 
+  // ! updateFormInfo -> only need this if I decide to replace some states with refs later on
+  // // todo: handle situations where users change place type (public_restroom, single_floor_place, multi_floor_place) and then press NEXT at PlaceMainInfo (with previously added info)
+  // const updateFormInfo = () => {
+  //   switch (currentStepIndex) {
+  //     case 0:
+  //       break;
+  //     case 1: // * PlaceMainInfo
+  //       if (isPublicRestroom && !floors.length) {
+  //         setFloors([
+  //           {
+  //             floorCode: 'single_floor_PUB_RES', // ! temp name
+  //             order: 1,
+  //             locations: [
+  //               {
+  //                 id: 1, // crypto.randomUUID()
+  //                 description: 'single_location_PUB_RES', // ! temp name
+  //                 images: [],
+  //                 restrooms: [],
+  //               },
+  //             ],
+  //           },
+  //         ]);
+  //       } else {
+  //         if (hasMultipleFloors) {
+  //           //
+  //         } else {
+  //           setFloors([
+  //             {
+  //               floorCode: 'single_floor_PLACE', // ! temp name
+  //               order: 1,
+  //               locations: [],
+  //             },
+  //           ]);
+  //         }
+  //       }
+  //       break;
+  //     case 2: // * LocationsInfo
+  //       // console.log('1');
+  //       break;
+  //     default: // do nothing
+  //       break;
+  //   }
+  // };
+
   const onPressLeftButton = () => {
-    // console.log('onPressLeftButton GO BACK');
     setCurrentStepIndex((prevStep) => prevStep - 1);
   };
 
   const onPressRightButton = () => {
-    if (isButtonDisabled()) {
-      switch (currentStepIndex) {
-        case 0:
-          if (!placeInfo.name) {
-            setShowPlaceNameErrorMessage(true);
-          }
-          if (!placeInfo.generalCategory) {
-            setShowPlaceCategoryErrorMessage(true);
-          }
-          return;
-        case 1:
-          return;
-        default: // do nothing
-          return;
-      }
-    }
-
-    updateFormInfo();
-
-    // * proceed to next step
-    if (currentStepIndex < FORM_HEADER_TITLES.length - 1) {
-      // console.log('👉👉👉 onPressRightButton NEXT SCREEN 👉👉👉');
-      setCurrentStepIndex((prevStep) => prevStep + 1);
-    }
-    // * submit form
-    else {
+    // updateFormInfo(); // ! only need this if I decide to replace some states with refs later on
+    const isLastStep = currentStepIndex === FORM_HEADER_TITLES.length - 1;
+    // * if on last step, submit form
+    if (isLastStep) {
       const formData = { ...placeInfo, floors };
-      // console.log('🎉🎉🎉SUBMIT🎉🎉🎉', JSON.stringify(formData, null, 2));
+      console.log('🎉🎉🎉SUBMIT🎉🎉🎉', JSON.stringify(formData, null, 2));
       // const placeInput = {
       //   name: 'New test place',
       //   generalCategory: 'shopping',
@@ -328,38 +342,45 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
       //     },
       //   ],
       // };
-
-      submitForm(formData);
-      // submitForm(placeInput);
+      submitForm(formData); // submitForm(placeInput);
+    }
+    // * else, proceed to next step
+    else {
+      setCurrentStepIndex((prevStep) => prevStep + 1);
     }
   };
 
-  const submitForm = async (formInfo) => {
-    console.log('🎉 submitForm');
-    try {
-      const result = await createPlace({ variables: { place: formInfo } });
-      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
-      // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
-    } catch (err) {
-      // console.log('❌❌❌ error', JSON.stringify(error, null, 2));
-      console.log('❌❌ error', JSON.stringify(err, null, 2));
+  const onPressRightButtonDisabled = () => {
+    switch (currentStepIndex) {
+      case 0: // todo
+        return;
+      case 1:
+        if (!placeInfo.name) setShowPlaceNameErrorMessage(true);
+        if (!placeInfo.generalCategory) setShowPlaceCategoryErrorMessage(true);
+        return;
+      case 2:
+        return;
+      case 3:
+        return;
+      default: // do nothing
+        return;
     }
   };
 
-  // const getHeaderTitles = () => {
-  //   switch (currentStepIndex) {
-  //     case 0:
-  //       return 'Drop Marker';
-  //     case 1:
-  //       return 'Place Info';
-  //     case 2:
-  //       return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
-  //     case 3:
-  //       return 'Additional Info';
-  //     default: // do nothing
-  //       return 'THIS SHOULDNT SHOW EITHER';
-  //   }
-  // };
+  const getHeaderTitles = () => {
+    switch (currentStepIndex) {
+      case 0:
+        return 'Drop Marker';
+      case 1:
+        return 'Place Info';
+      case 2:
+        return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
+      case 3:
+        return 'Additional Info';
+      default: // do nothing
+        return 'THIS SHOULDNT SHOW EITHER';
+    }
+  };
 
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
@@ -371,8 +392,8 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
             placeInfo={placeInfo}
             updatePlaceInfo={updatePlaceInfo} // ! delete
             setPlaceInfo={setPlaceInfo}
-            hasMultipleFloors={hasMultipleFloors}
-            setHasMultipleFloors={setHasMultipleFloors}
+            // hasMultipleFloors={hasMultipleFloors}
+            // setHasMultipleFloors={setHasMultipleFloors}
             showNameErrorMessage={showPlaceNameErrorMessage}
             setShowNameErrorMessage={setShowPlaceNameErrorMessage}
             showCategoryErrorMessage={showPlaceCategoryErrorMessage}
@@ -381,7 +402,13 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
           />
         );
       case 2:
-        return <LocationsInfo floors={floors} setFloors={setFloors} />;
+        return (
+          <LocationsInfo
+            // isPublicRestroom={isPublicRestroom}
+            floors={floors}
+            setFloors={setFloors}
+          />
+        );
       // if (isPublicRestroom) {
       //   return <PublicRestroomInfo floors={floors} setFloors={setFloors} showRestroomsErrorMessage={true} />;
       //   // return <LocationsInfo floors={floors} setFloors={setFloors} />; // ! create new component
@@ -389,7 +416,13 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
       //   return <LocationsInfo floors={floors} setFloors={setFloors} />;
       // }
       case 3:
-        return <PlaceAdditionalInfo currentCostStatus={placeInfo.costStatus} setPlaceInfo={setPlaceInfo} />;
+        return (
+          <PlaceAdditionalInfo
+            // currentCostStatus={placeInfo.costStatus}
+            items={placeInfo.items}
+            setPlaceInfo={setPlaceInfo}
+          />
+        );
       default: // do nothing
         // break;
         return <Text>THIS SHOULDNT SHOW</Text>;
@@ -398,8 +431,8 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
 
   return (
     <FullscreenModal
-      // headerTitleText={getHeaderTitles()}
-      headerTitleText={FORM_HEADER_TITLES[currentStepIndex]}
+      headerTitleText={getHeaderTitles()}
+      // headerTitleText={FORM_HEADER_TITLES[currentStepIndex]}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onClose}
@@ -418,7 +451,7 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
         isLeftButtonHidden={currentStepIndex === 0}
         isRightButtonDisabled={isButtonDisabled()}
         onPressLeftButton={onPressLeftButton}
-        onPressRightButton={onPressRightButton}
+        onPressRightButton={isButtonDisabled() ? onPressRightButtonDisabled : onPressRightButton}
       />
     </FullscreenModal>
   );

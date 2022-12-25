@@ -9,6 +9,7 @@ import { choosePhotoFromLibrary, takePhoto } from '@utils';
 
 type ImageInputProps = {
   imageUri?: string;
+  maxNumberOfSelectableImages?: number;
   // onChangeImage: any;
   onAddImage?: any;
   onDeleteImage?: any;
@@ -17,6 +18,7 @@ type ImageInputProps = {
 
 const ImageInput = ({
   imageUri,
+  maxNumberOfSelectableImages = 1,
   // onChangeImage,
   onAddImage,
   onDeleteImage,
@@ -67,15 +69,17 @@ const ImageInput = ({
 
   const onPressImageOption = async (action: 'add' | 'replace', option: 'camera' | 'library') => {
     // console.log('👆 ImageInput onPressImageOption action', action.toUpperCase(), 'option:', option.toUpperCase());
-    const newImageFile = await (option === 'camera' ? takePhoto() : choosePhotoFromLibrary());
-    // console.log('ImageInput onPressImageOption newImageFile result:', JSON.stringify(newImageFile, null, 2));
-    if (newImageFile) {
+    const newImageFiles = await (option === 'camera'
+      ? takePhoto()
+      : choosePhotoFromLibrary(maxNumberOfSelectableImages));
+    // console.log('ImageInput onPressImageOption newImageFiles result:', JSON.stringify(newImageFiles, null, 2));
+    if (newImageFiles) {
       if (action === 'add') {
         // console.log('🫁🫁🫁 ADDDDDDDDDDD');
-        onAddImage(newImageFile);
+        onAddImage(maxNumberOfSelectableImages === 1 ? newImageFiles[0] : newImageFiles);
       } else {
         // console.log('🫁🫁🫁 REPLACEEEEEEE');
-        onReplaceImage(imageUri, newImageFile);
+        onReplaceImage(imageUri, newImageFiles[0]);
       }
       // onChangeImage(imageFile);
     }

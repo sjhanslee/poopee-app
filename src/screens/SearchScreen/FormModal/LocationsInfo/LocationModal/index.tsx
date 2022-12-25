@@ -19,6 +19,7 @@ const TEMP_RESTROOMS = [
 ];
 
 type LocationModalProps = {
+  // isPublicRestroom: boolean;
   selectedLocationInfo: any;
   setSelectedLocationInfo: any;
   setFloors: any;
@@ -27,6 +28,7 @@ type LocationModalProps = {
 };
 
 const LocationModal = ({
+  // isPublicRestroom,
   selectedLocationInfo,
   setSelectedLocationInfo,
   setFloors,
@@ -148,6 +150,16 @@ const LocationModal = ({
         return (
           !locationInfo.imageFile.uri || !locationInfo.floorCode || !locationInfo.description || hasNotAddedRestroomInfo
         );
+      // if (isPublicRestroom) {
+      //   return hasNotAddedRestroomInfo;
+      // } else {
+      //   return (
+      //     !locationInfo.imageFile.uri ||
+      //     !locationInfo.floorCode ||
+      //     !locationInfo.description ||
+      //     hasNotAddedRestroomInfo
+      //   );
+      // }
       case 1:
         return false; // todo
       default: // do nothing
@@ -387,6 +399,7 @@ const LocationModal = ({
       case 0:
         return (
           <LocationInfo
+            // isPublicRestroom={isPublicRestroom}
             locationInfo={locationInfo}
             setLocationInfo={setLocationInfo}
             showLocationPhotoErrorMessage={showLocationPhotoErrorMessage}

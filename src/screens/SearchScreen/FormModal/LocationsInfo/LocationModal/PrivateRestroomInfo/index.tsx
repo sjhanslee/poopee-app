@@ -33,17 +33,21 @@ const PrivateRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestrooms
     });
   };
 
-  const addImage = (imageFile: any) => {
-    // console.log('SharedRestroomInfo addImage', JSON.stringify(imageFile, null, 2));
+  const addImage = (imageFiles: any) => {
+    // console.log('PrivateRestroomInfo addImage', JSON.stringify(imageFiles, null, 2));
     setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType].images.push(imageFile);
-      return updatedInfo;
+      return {
+        ...prevInfo,
+        [genderAndType]: { ...prevInfo[genderAndType], images: [...prevInfo[genderAndType].images, ...imageFiles] },
+      };
+      // const updatedInfo = { ...prevInfo };
+      // updatedInfo[genderAndType].images.push(...imageFiles);
+      // return updatedInfo;
     });
   };
 
   const deleteImage = (imageUri: string) => {
-    // console.log('SharedRestroomInfo deleteImage', JSON.stringify(imageUri, null, 2));
+    // console.log('PrivateRestroomInfo deleteImage', JSON.stringify(imageUri, null, 2));
     setRestroomsInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       updatedInfo[genderAndType].images = updatedInfo[genderAndType].images.filter((image) => image.uri !== imageUri);
@@ -52,7 +56,7 @@ const PrivateRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestrooms
   };
 
   const replaceImage = (prevImageUri: string, newImageFile: any) => {
-    // console.log('SharedRestroomInfo replaceImage', newImageFile);
+    // console.log('PrivateRestroomInfo replaceImage', newImageFile);
     setRestroomsInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const index = updatedInfo[genderAndType].images.findIndex((image) => image.uri === prevImageUri);

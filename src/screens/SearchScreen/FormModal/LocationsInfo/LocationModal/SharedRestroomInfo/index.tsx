@@ -28,11 +28,11 @@ const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsI
     });
   };
 
-  const addImage = (imageFile: any) => {
-    // console.log('SharedRestroomInfo addImage', JSON.stringify(imageFile, null, 2));
+  const addImage = (imageFiles: any) => {
+    // console.log('SharedRestroomInfo addImage', JSON.stringify(imageFiles, null, 2));
     setRestroomsInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType].images.push(imageFile);
+      updatedInfo[genderAndType].images.push(...imageFiles);
       return updatedInfo;
     });
   };

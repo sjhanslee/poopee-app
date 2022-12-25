@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import ImageInput from '../ImageInput';
 
 // todo: add option to add tags to images
+// todo: prevent scrollToEnd on DELETE or REPLACE (should only scroll to end on ADD)
 
 type ImageInputListProps = {
   imageFiles: any[];
@@ -17,6 +18,10 @@ const ImageInputList = ({ imageFiles = [], onAddImage, onDeleteImage, onReplaceI
   const scrollToEnd = () => {
     imagesScrollViewRef?.current?.scrollToEnd();
   };
+
+  // const onContentSizeChange = () => {
+  //   if (imageFiles)
+  // }
 
   return (
     <ScrollView
@@ -49,6 +54,7 @@ const ImageInputList = ({ imageFiles = [], onAddImage, onDeleteImage, onReplaceI
         );
       })}
       <ImageInput
+        maxNumberOfSelectableImages={20}
         //  onChangeImage={onAddImage}
         onAddImage={onAddImage}
       />
