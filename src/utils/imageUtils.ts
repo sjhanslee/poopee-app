@@ -15,7 +15,7 @@ export const takePhoto = async () => {
         console.log('📸 imageUtils takePhoto CALLBACK');
       },
     );
-    console.log('📸 imageUtils result:', JSON.stringify(result, null, 2));
+    // console.log('📸 imageUtils result:', JSON.stringify(result, null, 2));
     console.log('📸 imageUtils result.didCancel:', result.didCancel);
     if (!result.didCancel) {
       const imageFiles = result.assets?.map((image) => {
@@ -49,7 +49,7 @@ export const choosePhotoFromLibrary = async (maxNumberOfSelectableImages: number
         console.log('📸 imageUtils choosePhotoFromLibrary CALLBACK');
       },
     );
-    console.log('📸 imageUtils result:', JSON.stringify(result, null, 2));
+    // console.log('📸 imageUtils result:', JSON.stringify(result, null, 2));
     console.log('📸 imageUtils result.didCancel:', result.didCancel);
     if (!result.didCancel) {
       const imageFiles = result.assets?.map((image) => {
