@@ -8,57 +8,25 @@ import { colors } from '@constants';
 type SharedRestroomInfoProps = {
   genderAndType: string;
   selectedRestroomInfo: any;
-  setRestroomsInfo: any;
-};
-
-const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsInfo }: SharedRestroomInfoProps) => {
-  const gender = genderAndType.split('_')[0];
-  // const restroomType = genderAndType.split('_')[1];
-
-  const updateFixtureCount = (
+  onUpdateFixtureCount: (
     fixtureName: 'urinal' | 'toilet',
     fixtureType: 'standard' | 'accessible',
     amount: number,
-  ) => {
-    setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType][fixtureName][`${fixtureType}Count`] =
-        updatedInfo[genderAndType][fixtureName][`${fixtureType}Count`] + amount;
-      return updatedInfo;
-    });
-  };
+  ) => void;
+  onAddImages: (imageFiles: any) => void;
+  onDeleteImage: (imageUri: string) => void;
+  onReplaceImage: (prevImageUri: string, newImageFile: any) => void;
+};
 
-  const addImage = (imageFiles: any) => {
-    // console.log('SharedRestroomInfo addImage', JSON.stringify(imageFiles, null, 2));
-    setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType].images.push(...imageFiles);
-      return updatedInfo;
-    });
-  };
-
-  const deleteImage = (imageUri: string) => {
-    // console.log('SharedRestroomInfo deleteImage', JSON.stringify(imageUri, null, 2));
-    setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType].images = updatedInfo[genderAndType].images.filter((image) => image.uri !== imageUri);
-      return updatedInfo;
-    });
-  };
-
-  const replaceImage = (prevImageUri: string, newImageFile: any) => {
-    // console.log('SharedRestroomInfo replaceImage', newImageFile);
-    setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const index = updatedInfo[genderAndType].images.findIndex((image) => image.uri === prevImageUri);
-      // console.log('💋💋💋 index:', index);
-      // console.log('💋💋💋 1️⃣', prevInfo[genderAndType].images[0].uri);
-      updatedInfo[genderAndType].images[index] = newImageFile;
-      // console.log('💋💋💋 2️⃣', updatedInfo[genderAndType].images[0].uri);
-      // updatedInfo[genderAndType].images[index].uri = newImageFile.uri; // ! not sure if this is better -> kinda risky since we're assuming that 'name' and 'type' is the same for all image files
-      return updatedInfo;
-    });
-  };
+const SharedRestroomInfo = ({
+  genderAndType,
+  selectedRestroomInfo,
+  onUpdateFixtureCount,
+  onAddImages,
+  onDeleteImage,
+  onReplaceImage,
+}: SharedRestroomInfoProps) => {
+  const gender = genderAndType.split('_')[0];
 
   return (
     <View>
@@ -70,9 +38,9 @@ const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsI
 
         <ImageInputList
           imageFiles={selectedRestroomInfo.images}
-          onAddImage={addImage}
-          onDeleteImage={deleteImage}
-          onReplaceImage={replaceImage}
+          onAddImages={onAddImages}
+          onDeleteImage={onDeleteImage}
+          onReplaceImage={onReplaceImage}
         />
       </View>
 
@@ -86,13 +54,13 @@ const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsI
               <IconButton
                 icon={'remove'}
                 isDisabled={selectedRestroomInfo.urinal.standardCount === 0}
-                onPress={() => updateFixtureCount('urinal', 'standard', -1)}
+                onPress={() => onUpdateFixtureCount('urinal', 'standard', -1)}
               />
               <Text style={styles.count_text}>{selectedRestroomInfo.urinal.standardCount}</Text>
               <IconButton
                 icon={'add'}
                 isDisabled={selectedRestroomInfo.urinal.standardCount === 10}
-                onPress={() => updateFixtureCount('urinal', 'standard', 1)}
+                onPress={() => onUpdateFixtureCount('urinal', 'standard', 1)}
               />
             </View>
           </View>
@@ -106,13 +74,13 @@ const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsI
               <IconButton
                 icon={'remove'}
                 isDisabled={selectedRestroomInfo.toilet.standardCount === 0}
-                onPress={() => updateFixtureCount('toilet', 'standard', -1)}
+                onPress={() => onUpdateFixtureCount('toilet', 'standard', -1)}
               />
               <Text style={styles.count_text}>{selectedRestroomInfo.toilet.standardCount}</Text>
               <IconButton
                 icon={'add'}
                 isDisabled={selectedRestroomInfo.toilet.standardCount === 10}
-                onPress={() => updateFixtureCount('toilet', 'standard', 1)}
+                onPress={() => onUpdateFixtureCount('toilet', 'standard', 1)}
               />
             </View>
           </View>
@@ -122,13 +90,13 @@ const SharedRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsI
               <IconButton
                 icon={'remove'}
                 isDisabled={selectedRestroomInfo.toilet.accessibleCount === 0}
-                onPress={() => updateFixtureCount('toilet', 'accessible', -1)}
+                onPress={() => onUpdateFixtureCount('toilet', 'accessible', -1)}
               />
               <Text style={styles.count_text}>{selectedRestroomInfo.toilet.accessibleCount}</Text>
               <IconButton
                 icon={'add'}
                 isDisabled={selectedRestroomInfo.toilet.accessibleCount === 10}
-                onPress={() => updateFixtureCount('toilet', 'accessible', 1)}
+                onPress={() => onUpdateFixtureCount('toilet', 'accessible', 1)}
               />
             </View>
           </View>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label, RequiredTextField, Text } from '@components';
 import RestroomItem from './RestroomItem';
@@ -8,12 +8,12 @@ import { colors, fontColors } from '@constants';
 
 const TEMP_COMMON_FLOORS = [
   // { id: 'single_floor', tempEngShortName: 'N/A' },
-  { id: 'floor_b2', tempEngShortName: 'B2' },
-  { id: 'floor_b1', tempEngShortName: 'B1' },
-  { id: 'floor_1', tempEngShortName: '1F' },
-  { id: 'floor_2', tempEngShortName: '2F' },
-  { id: 'floor_3', tempEngShortName: '3F' },
-  { id: 'floor_4', tempEngShortName: '4F' },
+  { id: 'floor_b2', tempEngShortName: 'B2', order: 1 },
+  { id: 'floor_b1', tempEngShortName: 'B1', order: 2 },
+  { id: 'floor_1', tempEngShortName: '1F', order: 3 },
+  { id: 'floor_2', tempEngShortName: '2F', order: 4 },
+  { id: 'floor_3', tempEngShortName: '3F', order: 5 },
+  { id: 'floor_4', tempEngShortName: '4F', order: 6 },
 ];
 
 const TEMP_RESTROOMS = [
@@ -26,7 +26,6 @@ const TEMP_RESTROOMS = [
 ];
 
 type LocationInfoProps = {
-  // isPublicRestroom: boolean;
   locationInfo: any;
   setLocationInfo: any;
   showLocationPhotoErrorMessage: any;
@@ -44,7 +43,6 @@ type LocationInfoProps = {
 };
 
 const LocationInfo = ({
-  // isPublicRestroom,
   locationInfo,
   setLocationInfo,
   showLocationPhotoErrorMessage,
@@ -60,21 +58,39 @@ const LocationInfo = ({
   setRestroomToAdd,
   goToNextStep,
 }: LocationInfoProps) => {
-  // const onBlurFloorName = () => {
-  //   if (!locationInfo.floorCode.length) {
-  // //   if (!floorCode.length) {
-  //     setShowFloorCodeErrorMessage(true);
-  //   } else {
-  //     setShowFloorCodeErrorMessage(false);
-  //   }
-  // };
   // console.log('⭐️ LocationInfo locationInfo.imageFile:', locationInfo.imageFile);
+  const [showFloorTextField, setShowFloorTextField] = useState(false);
 
-  const onPressFloorButton = (floor: string) => {
+  const toggleFloorTextFieldVisibility = () => {
+    setShowFloorTextField((prevState) => !prevState);
+  };
+
+  const onBlurFloorTextField = () => {
+    if (!locationInfo.floorCode.length) {
+      setShowFloorCodeErrorMessage(true);
+    } else {
+      setShowFloorCodeErrorMessage(false);
+    }
+  };
+
+  const onPressTypeFloor = () => {
+    console.log('LocationInfo onPressTypeFloor:');
+    if (locationInfo.floorCode) {
+      setLocationInfo((prevInfo) => {
+        const updatedInfo = { ...prevInfo };
+        updatedInfo.floorCode = '';
+        updatedInfo.floorOrder = 10; // ! temp
+        return updatedInfo;
+      });
+    }
+    toggleFloorTextFieldVisibility();
+  };
+
+  const onPressFloorButton = (floor: string, order: number) => {
     let isSelectedFloor;
     setLocationInfo((prevInfo) => {
       isSelectedFloor = prevInfo.floorCode === floor;
-      return { ...prevInfo, floorCode: isSelectedFloor ? '' : floor };
+      return { ...prevInfo, floorCode: isSelectedFloor ? '' : floor, floorOrder: isSelectedFloor ? 0 : order };
     });
 
     setShowFloorCodeErrorMessage(isSelectedFloor);
@@ -82,6 +98,7 @@ const LocationInfo = ({
     //   const isSelectedFloor = prevFloorCode === floor;
     //   return isSelectedFloor ? '' : floor;
     // });
+    if (showFloorTextField) toggleFloorTextFieldVisibility();
   };
 
   const onBlurLocationDescription = () => {
@@ -160,9 +177,10 @@ const LocationInfo = ({
       setRestroomsInfo((prevInfo) => {
         const updatedInfo = { ...prevInfo };
         updatedInfo[`${gender}_${restroomType}`].isPresent = !updatedInfo[`${gender}_${restroomType}`].isPresent;
-        if (restroomType === 'private') {
-          updatedInfo[`${gender}_${restroomType}`].roomCount = 1;
-        }
+        // ! commenting out for now
+        // if (restroomType === 'private') {
+        //   updatedInfo[`${gender}_${restroomType}`].roomCount = 1;
+        // }
         // console.log('😎 SELECT updatedInfo:', JSON.stringify(updatedInfo, null, 2));
         return updatedInfo;
       });
@@ -190,8 +208,8 @@ const LocationInfo = ({
         <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
         <ImageInput
           imageUri={locationInfo.imageFile?.uri || ''}
-          onAddImage={(imageFile: any) => {
-            // console.log('LocationInfo onAddImage imageFile:', JSON.stringify(imageFile, null, 2));
+          onAddImages={(imageFile: any) => {
+            // console.log('LocationInfo onAddImages imageFile:', JSON.stringify(imageFile, null, 2));
             setLocationInfo((prevInfo) => {
               return { ...prevInfo, imageFile };
             });
@@ -227,7 +245,7 @@ const LocationInfo = ({
         isRedText={showFloorCodeErrorMessage}
         wrapperStyle={{ marginHorizontal: 16 }}
       />
-      {showFloorCodeErrorMessage && (
+      {showFloorCodeErrorMessage && !showFloorTextField && (
         <Text style={styles.error_message}>Please enter what floor the restroom is on</Text>
       )}
       <Text style={styles.floors_section_description_text}>Select 'N/A' if the place only has a single floor</Text>
@@ -235,29 +253,30 @@ const LocationInfo = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
-        style={styles.horizontal_scrollable_floor_buttons_wrapper}
+        style={[styles.horizontal_scrollable_floor_buttons_wrapper, { marginBottom: showFloorTextField ? 0 : 12 }]}
       >
         <Button
           text={'Type floor'}
           buttonType={'outlined'}
-          // buttonStyle={{ backgroundColor: colors.GRAY_LINE_1 }}
+          onPress={onPressTypeFloor}
+          buttonStyle={{ backgroundColor: showFloorTextField ? colors.PRIMARY : null }}
         />
         <Button
           text={'N/A'}
-          onPress={() => onPressFloorButton('single_floor')}
+          onPress={() => onPressFloorButton('single_floor', 1)}
           buttonStyle={[
             styles.floor_button_wrapper,
             { backgroundColor: locationInfo.floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
           ]}
         />
         {TEMP_COMMON_FLOORS.map((floor) => {
-          const { id, tempEngShortName } = floor;
+          const { id, tempEngShortName, order } = floor;
           const isSelectedFloor = locationInfo.floorCode === id;
           return (
             <Button
               key={id}
               text={tempEngShortName}
-              onPress={() => onPressFloorButton(id)}
+              onPress={() => onPressFloorButton(id, order)}
               buttonStyle={[
                 styles.floor_button_wrapper,
                 { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
@@ -267,21 +286,20 @@ const LocationInfo = ({
         })}
       </ScrollView>
 
-      {/* <RequiredTextField
-        labelText={'What floor is it on?'}
-        placeholder={'e.g. 3F, Third Floor, etc.'}
-        value={locationInfo.floorCode}
-        // value={floorCode}
-        showErrorMessage={showFloorCodeErrorMessage}
-        errorMessage={'Please enter what floor the restroom is on'}
-        onChangeText={(text) => {
-          setLocationInfo((prevInfo) => {
-            return { ...prevInfo, floorCode: text };
-          });
-        }}
-        // onChangeText={setFloorCode}
-        onBlur={onBlurFloorName}
-      /> */}
+      {showFloorTextField && (
+        <RequiredTextField
+          placeholder={'e.g. LL, Lower Level, etc.'}
+          value={locationInfo.floorCode}
+          showErrorMessage={showFloorCodeErrorMessage}
+          errorMessage={'Please enter what floor the restroom is on'}
+          onChangeText={(text) => {
+            setLocationInfo((prevInfo) => {
+              return { ...prevInfo, floorCode: text };
+            });
+          }}
+          onBlur={onBlurFloorTextField}
+        />
+      )}
 
       <RequiredTextField
         labelText={'Where is it located?'}
@@ -364,7 +382,6 @@ const styles = StyleSheet.create({
   },
   horizontal_scrollable_floor_buttons_wrapper: {
     // flexGrow: 0,
-    marginBottom: 12,
     paddingVertical: 12,
     // borderColor: 'red',
     // borderWidth: 1,
@@ -393,123 +410,3 @@ const styles = StyleSheet.create({
 });
 
 export default LocationInfo;
-
-// {
-//   !isPublicRestroom && (
-//     <View style={{ borderColor: 'red', borderWidth: 1 }}>
-//       <View style={styles.photos_section_wrapper}>
-//         <Label text={'Location photo'} isRequiredField isRedText={showLocationPhotoErrorMessage} />
-//         {showLocationPhotoErrorMessage && (
-//           <Text style={[styles.error_message, { marginHorizontal: 0 }]}>Please add a photo (temp text)</Text>
-//         )}
-//         <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
-//         <ImageInput
-//           imageUri={locationInfo.imageFile?.uri || ''}
-//           onAddImage={(imageFile: any) => {
-//             console.log('LocationInfo onAddImage imageFile:', JSON.stringify(imageFile, null, 2));
-//             setLocationInfo((prevInfo) => {
-//               return { ...prevInfo, imageFile };
-//             });
-//             if (showLocationPhotoErrorMessage) {
-//               setShowLocationPhotoErrorMessage(false);
-//             }
-//           }}
-//           onDeleteImage={() => {
-//             // console.log('onDeleteImage:');
-//             setLocationInfo((prevInfo) => {
-//               return { ...prevInfo, imageFile: { uri: '', type: '', name: '' } };
-//             });
-//             setShowLocationPhotoErrorMessage(true);
-//           }}
-//           onReplaceImage={(prevImageUri: string, newImageFile: any) => {
-//             // console.log('onReplaceImage imageUri:', newImageFile);
-//             setLocationInfo((prevInfo) => {
-//               return { ...prevInfo, imageFile: newImageFile };
-//             });
-//             if (showLocationPhotoErrorMessage) {
-//               setShowLocationPhotoErrorMessage(false);
-//             }
-//           }}
-//           // onChangeImage={(imageUri) => {
-//           //   console.log('onChangeImage imageUri:', imageUri);
-//           // }}
-//         />
-//       </View>
-
-//       <Label
-//         text={'What floor is it on?'}
-//         isRequiredField
-//         isRedText={showFloorCodeErrorMessage}
-//         wrapperStyle={{ marginHorizontal: 16 }}
-//       />
-//       {showFloorCodeErrorMessage && (
-//         <Text style={styles.error_message}>Please enter what floor the restroom is on</Text>
-//       )}
-//       <ScrollView
-//         horizontal
-//         showsHorizontalScrollIndicator={false}
-//         contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
-//         style={styles.horizontal_scrollable_floor_buttons_wrapper}
-//       >
-//         <Button
-//           text={'Type floor'}
-//           buttonType={'outlined'}
-//           // buttonStyle={{ backgroundColor: colors.GRAY_LINE_1 }}
-//         />
-//         <Button
-//           text={'FUCK'}
-//           onPress={() => onPressFloorButton('single_floor')}
-//           buttonStyle={[
-//             styles.floor_button_wrapper,
-//             { backgroundColor: locationInfo.floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
-//           ]}
-//         />
-//         {TEMP_COMMON_FLOORS.map((floor) => {
-//           const { id, tempEngShortName } = floor;
-//           const isSelectedFloor = locationInfo.floorCode === id;
-//           return (
-//             <Button
-//               key={id}
-//               text={tempEngShortName}
-//               onPress={() => onPressFloorButton(id)}
-//               buttonStyle={[
-//                 styles.floor_button_wrapper,
-//                 { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
-//               ]}
-//             />
-//           );
-//         })}
-//       </ScrollView>
-
-//       {/* <RequiredTextField
-//   labelText={'What floor is it on?'}
-//   placeholder={'e.g. 3F, Third Floor, etc.'}
-//   value={locationInfo.floorCode}
-//   // value={floorCode}
-//   showErrorMessage={showFloorCodeErrorMessage}
-//   errorMessage={'Please enter what floor the restroom is on'}
-//   onChangeText={(text) => {
-//     setLocationInfo((prevInfo) => {
-//       return { ...prevInfo, floorCode: text };
-//     });
-//   }}
-//   // onChangeText={setFloorCode}
-//   onBlur={onBlurFloorName}
-// /> */}
-
-//       <RequiredTextField
-//         labelText={'Where is it located?'}
-//         placeholder={'e.g. near the booths, in the back, etc.'}
-//         value={locationInfo.description}
-//         showErrorMessage={showLocationDescriptionErrorMessage}
-//         errorMessage={'Please describe where the restroom is located'}
-//         onChangeText={(text) => {
-//           setLocationInfo((prevInfo) => {
-//             return { ...prevInfo, description: text };
-//           });
-//         }}
-//         onBlur={onBlurLocationDescription}
-//       />
-//     </View>
-//   );
-// }

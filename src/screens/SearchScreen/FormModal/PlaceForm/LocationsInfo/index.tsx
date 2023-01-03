@@ -12,16 +12,11 @@ const DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON = 32; // 64
 const TWO_BUTTONS_HEIGHT = 51;
 
 type LocationsInfoProps = {
-  // isPublicRestroom: boolean;
   floors: any;
   setFloors: any;
 };
 
-const LocationsInfo = ({
-  // isPublicRestroom,
-  floors,
-  setFloors,
-}: LocationsInfoProps) => {
+const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
   const [selectedLocationInfo, setSelectedLocationInfo] = useState({});
   // console.log('😎 LocationsInfo selectedLocationInfo:', JSON.stringify(selectedLocationInfo, null, 2));
   const [showLocationModal, setShowLocationModal] = useState(false);
@@ -44,8 +39,8 @@ const LocationsInfo = ({
   };
 
   // todo: add floorCode to locationInfo to begin with; then delete floorCode parameter
-  const onPressLocationItem = (floorCode: string, locationInfo: any) => {
-    setSelectedLocationInfo({ floorCode, ...locationInfo });
+  const onPressLocationItem = (floorCode: string, floorOrder: number, locationInfo: any) => {
+    setSelectedLocationInfo({ floorCode, floorOrder, ...locationInfo });
     toggleLocationModalVisibility();
   };
 
@@ -118,6 +113,11 @@ const LocationsInfo = ({
     return icons;
   };
 
+  const onPressModalClose = () => {
+    toggleLocationModalVisibility();
+    setSelectedLocationInfo({});
+  };
+
   return (
     <View style={styles.locations_info_wrapper}>
       {hasAddedLocation ? (
@@ -134,7 +134,7 @@ const LocationsInfo = ({
               return (
                 <Pressable
                   key={id}
-                  onPress={() => onPressLocationItem(floorCode, location)}
+                  onPress={() => onPressLocationItem(floorCode, order, location)}
                   style={{
                     flexDirection: 'row',
                     borderColor: 'black',
@@ -168,22 +168,9 @@ const LocationsInfo = ({
                         // borderWidth: 1,
                       }}
                     >
-                      {floorCode}, {description}
+                      {floorCode !== 'single_floor' && `${floorCode}, `}
+                      {description}
                     </Text>
-                    {/* {!isPublicRestroom && (
-                      <Text
-                        numberOfLines={2}
-                        style={{
-                          // flex: 1,
-                          marginRight: 36, // (IconButton width: 48 + right: 4) - padding: 16
-                          marginBottom: 8,
-                          borderColor: 'green',
-                          borderWidth: 1,
-                        }}
-                      >
-                        {floorCode}, {description}
-                      </Text>
-                    )} */}
                     <IconButton
                       icon={'clear'}
                       buttonType={'text'}
@@ -242,22 +229,13 @@ const LocationsInfo = ({
         onPress={toggleLocationModalVisibility}
         buttonStyle={styles.add_a_floor_button}
       />
-      {/* {!(isPublicRestroom && floors.length > 0) && (
-        <Button
-          text={isPublicRestroom ? 'Add restroom info' : 'Add a new location'}
-          iconLeft={'add'}
-          // buttonType={'outlined'}
-          onPress={toggleLocationModalVisibility}
-          buttonStyle={styles.add_a_floor_button}
-        />
-      )} */}
 
       {showLocationModal && (
         <LocationModal
-          // isPublicRestroom={isPublicRestroom}
           selectedLocationInfo={selectedLocationInfo}
           setSelectedLocationInfo={setSelectedLocationInfo}
           setFloors={setFloors}
+          isSingleFloor={floors.length === 1 && floors[0].floorCode === 'single_floor'}
           isVisible={showLocationModal}
           onClose={toggleLocationModalVisibility}
         />

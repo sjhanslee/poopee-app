@@ -1,63 +1,58 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { FullscreenModal, Text, TwoButtons } from '@components';
-import CoordinatesInfo from './CoordinatesInfo';
-import PlaceMainInfo from './PlaceMainInfo';
-import LocationsInfo from './LocationsInfo';
-// import PublicRestroomInfo from './PublicRestroomInfo';
-import PlaceAdditionalInfo from './PlaceAdditionalInfo';
+import PlaceForm from './PlaceForm';
+import PublicRestroomForm from './PublicRestroomForm';
 import { colors, DEVICE_WIDTH } from '@constants';
 
 import { useMutation } from '@apollo/client';
 import { CREATE_PLACE } from '../../../gql/createPlace';
 
 /*
-  todo (LATER): use Formik and Yup to handle form
-  todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
-  todo (android): TwoButtons shows when keyboard is up -> fix this
-  todo (LATER): when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
-  todo (LATER): modify place categories -> OverlayModal
+  * DONE
+  // todo: change floor name adding part to buttons + text input
+  // todo: floor order prop (common floors only)
 
-  * IMAGES
-  // todo (DONE): add 'place photos', 'location photo', 'restroom photos' using camera library
-  // todo (DONE): make location image required -> add error message
-  // todo (DONE): test adding multiple photos at once using new iPhone
-  todo (LATER): add option to add tags to images
-
-  * PREPARE FOR THIS MEETING (12/20)
-  // todo (DONE): add items
-  todo (LATER): handle situations where users change place type (public_restroom, single_floor_place, multi_floor_place) and then press NEXT at PlaceMainInfo (with previously added info) -> preserve added info actually
-    ㄴ stick to using same flow for all three types for simplicity (for now)
-  todo (LATER): show different second screen for public restrooms
-    ㄴ stick to using same flow for all three types for simplicity (for now)
-  todo: get rid of hasMultipleFloors, and just add buttons like 'N/A' or 'Single Floor' to floor name adding part
-  todo: change floor name adding part to buttons + text input
-  todo: create separate public restroom form modal
-
-  * PREPARE FOR NEXT MEETING (12/22)
-  todo: need to add permissions stuff
-  todo: floor order prop
-
-  * DO THIS THE WEEKEND
+  * MAIN
   todo: add coordinates -> install google maps library
   todo: SubmissionsReviewScreen
 
-  todo (LATER): show loading animation during submission
-  todo (LATER): show diff UI for restroom with added fixtures info/image/etc. in LocationInfo
-*/
+  * LATER
+  todo: install item-dragging library for floors ordering
+  todo: apply Alerts in certain actions
+  ㄴ when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
+  todo: need to add permissions stuff
+  todo (android): TwoButtons shows when keyboard is up -> fix this
 
-const FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
+  todo: show diff UI for restroom with added fixtures info/image/etc. in LocationInfo
+  todo: PlaceAdditionalInfo -> ItemInput -> price format (00.00 for USD, 0,000 for KRW, etc.)
+  todo: fix import route for PublicRestroom Place-related files
 
-interface FormModalProps {
+  * AFTER FINISHING BETA VERSION
+  todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
+  todo: show loading animation during submission
+  todo: use Formik and Yup to handle form
+  todo: add option to add tags to images
+  todo: modify place categories -> OverlayModal
+  todo: LocationInfo -> add OverlayModal showing all floor names in our db when user decides to select an uncommon floor -> user can select a floor
+  */
+
+const PLACE_FORM_HEADER_TITLES = ['1Drop Marker', '1Place Info', '1Locations Info', '1Additional Info'];
+const PUBLIC_RESTROOM_FORM_HEADER_TITLES = ['2Drop Marker', '2Restroom Info', '2Additional Info'];
+
+type FormModalProps = {
+  isPublicRestroom: boolean;
   isVisible: boolean;
-  onClose: () => void; // ! naming?
-}
+  onClose: () => void;
+};
 
-const FormModal = ({ isVisible, onClose }: FormModalProps) => {
+const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => {
   const [createPlace, { data, error }] = useMutation(CREATE_PLACE);
 
-  const [currentStepIndex, setCurrentStepIndex] = useState(1);
-  // const [hasMultipleFloors, setHasMultipleFloors] = useState(true);
+  // const [formHeaderTitles, setFormHeaderTitles] = useState<string[]>(
+  //   isPublicRestroom ? PUBLIC_RESTROOM_FORM_HEADER_TITLES : PLACE_FORM_HEADER_TITLES,
+  // );
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
   // const [costStatus, setCostStatus] = useState(false); // 'free' | 'paid' | null
   const [placeInfo, setPlaceInfo] = useState({
     name: 'Macys Herald Square', // Macys Herald Square
@@ -191,45 +186,61 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     //   ],
     // },
   ]);
-  const [showPlaceNameErrorMessage, setShowPlaceNameErrorMessage] = useState(false);
-  const [showPlaceCategoryErrorMessage, setShowPlaceCategoryErrorMessage] = useState(false);
+  const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
+  const [showCategoryErrorMessage, setShowCategoryErrorMessage] = useState(false);
+  const [showPlacePhotoErrorMessage, setShowPlacePhotoErrorMessage] = useState(false);
+  const [showRestroomsErrorMessage, setShowRestroomsErrorMessage] = useState(false);
 
-  const isPublicRestroom = placeInfo.specificCategory === 'public_restroom';
-  // const placeType = isPublicRestroom
-  //   ? 'public_restroom'
-  //   : hasMultipleFloors
-  //   ? 'multi_floor_place'
-  //   : 'single_floor_place';
+  const formHeaderTitles = isPublicRestroom ? PUBLIC_RESTROOM_FORM_HEADER_TITLES : PLACE_FORM_HEADER_TITLES;
+  // console.log('⏰ FormModal formHeaderTitles:', formHeaderTitles);
+  const isLastStep = currentStepIndex === formHeaderTitles.length - 1;
 
-  // console.log('⭐️FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
-  console.log('⭐️FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
+  // console.log('⭐️ FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
+  console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
+
+  // * if place is public restroom, update place category on mount
+  useEffect(() => {
+    isPublicRestroom &&
+      setPlaceInfo((prevInfo) => {
+        return { ...prevInfo, generalCategory: 'public', specificCategory: 'public_restroom' };
+      });
+  }, []);
+
+  // * if place is public restroom, update floors state on mount
+  useEffect(() => {
+    isPublicRestroom &&
+      setFloors([
+        {
+          floorCode: 'single_floor',
+          order: 1,
+          locations: [{ id: 1, description: 'single_location', images: [], restrooms: [] }],
+        },
+      ]);
+  }, []);
 
   const isButtonDisabled = () => {
     switch (currentStepIndex) {
       case 0:
         return false; // ! temp
       case 1:
-        return !(placeInfo.name && placeInfo.generalCategory);
+        return isPublicRestroom
+          ? !(placeInfo.name && placeInfo.images.length && floors[0].locations[0].restrooms.length)
+          : !(placeInfo.name && placeInfo.generalCategory);
       case 2:
-        // switch (placeType) {
-        //   case 'single_floor_place':
-        //   case 'multi_floor_place':
-        //     return !floors.length;
-        //   case 'public_restroom':
-        //     const isFloorsStateInPublicRestroomFormat =
-        //       floors.length === 1 && floors[0].floorCode === 'single_floor_PUB_RES';
-        //     const hasAddedRestroomInfo = floors[0].locations[0].restrooms.length > 0;
-        //     return !(isFloorsStateInPublicRestroomFormat && hasAddedRestroomInfo);
-        //   default: // do nothing
-        //     break;
-        // }
-        // break;
-        return !floors.length;
+        return isPublicRestroom ? false : !floors.length;
       case 3:
         return;
       default: // do nothing
         break;
     }
+  };
+
+  const goToPreviousStep = () => {
+    setCurrentStepIndex((prevStep) => prevStep - 1);
+  };
+
+  const goToNextStep = () => {
+    setCurrentStepIndex((prevStep) => prevStep + 1);
   };
 
   const updatePlaceInfo = (name: string, value: any) => {
@@ -239,8 +250,8 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   const submitForm = async (formInfo) => {
     console.log('🎉 submitForm');
     try {
-      const result = {};
-      // const result = await createPlace({ variables: { place: formInfo } }); // ! temporarily commented out
+      // const result = {};
+      const result = await createPlace({ variables: { place: formInfo } }); // ! temporarily commented out
       console.log('🎉🎉 result', JSON.stringify(result, null, 2));
       // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
     } catch (err) {
@@ -294,12 +305,11 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
   // };
 
   const onPressLeftButton = () => {
-    setCurrentStepIndex((prevStep) => prevStep - 1);
+    goToPreviousStep();
   };
 
   const onPressRightButton = () => {
     // updateFormInfo(); // ! only need this if I decide to replace some states with refs later on
-    const isLastStep = currentStepIndex === FORM_HEADER_TITLES.length - 1;
     // * if on last step, submit form
     if (isLastStep) {
       const formData = { ...placeInfo, floors };
@@ -346,19 +356,26 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     }
     // * else, proceed to next step
     else {
-      setCurrentStepIndex((prevStep) => prevStep + 1);
+      goToNextStep();
     }
   };
 
+  // * show error messages when disabled right button is pressed
   const onPressRightButtonDisabled = () => {
     switch (currentStepIndex) {
       case 0: // todo
         return;
       case 1:
-        if (!placeInfo.name) setShowPlaceNameErrorMessage(true);
-        if (!placeInfo.generalCategory) setShowPlaceCategoryErrorMessage(true);
+        if (isPublicRestroom) {
+          if (!placeInfo.name) setShowNameErrorMessage(true);
+          if (!placeInfo.images.length) setShowPlacePhotoErrorMessage(true);
+          if (!floors[0].locations[0].restrooms.length) setShowRestroomsErrorMessage(true);
+        } else {
+          !placeInfo.name && setShowNameErrorMessage(true);
+          !placeInfo.generalCategory && setShowCategoryErrorMessage(true);
+        }
         return;
-      case 2:
+      case 2: // todo for PlaceForm, not PublicRestroomForm
         return;
       case 3:
         return;
@@ -367,87 +384,76 @@ const FormModal = ({ isVisible, onClose }: FormModalProps) => {
     }
   };
 
-  const getHeaderTitles = () => {
-    switch (currentStepIndex) {
-      case 0:
-        return 'Drop Marker';
-      case 1:
-        return 'Place Info';
-      case 2:
-        return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
-      case 3:
-        return 'Additional Info';
-      default: // do nothing
-        return 'THIS SHOULDNT SHOW EITHER';
-    }
-  };
+  // const getHeaderTitles = () => {
+  //   switch (currentStepIndex) {
+  //     case 0:
+  //       return 'Drop Marker';
+  //     case 1:
+  //       return 'Place Info';
+  //     case 2:
+  //       return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
+  //     case 3:
+  //       return 'Additional Info';
+  //     default: // do nothing
+  //       return 'THIS SHOULDNT SHOW EITHER';
+  //   }
+  // };
 
-  const renderCurrentStepScreen = () => {
-    switch (currentStepIndex) {
-      case 0:
-        return <CoordinatesInfo />;
-      case 1:
-        return (
-          <PlaceMainInfo // change component name to PlaceMainInfo?
-            placeInfo={placeInfo}
-            updatePlaceInfo={updatePlaceInfo} // ! delete
-            setPlaceInfo={setPlaceInfo}
-            // hasMultipleFloors={hasMultipleFloors}
-            // setHasMultipleFloors={setHasMultipleFloors}
-            showNameErrorMessage={showPlaceNameErrorMessage}
-            setShowNameErrorMessage={setShowPlaceNameErrorMessage}
-            showCategoryErrorMessage={showPlaceCategoryErrorMessage}
-            setShowCategoryErrorMessage={setShowPlaceCategoryErrorMessage}
-            // toggleCameraOrLibraryModalVisibility={toggleCameraOrLibraryModalVisibility}
-          />
-        );
-      case 2:
-        return (
-          <LocationsInfo
-            // isPublicRestroom={isPublicRestroom}
-            floors={floors}
-            setFloors={setFloors}
-          />
-        );
-      // if (isPublicRestroom) {
-      //   return <PublicRestroomInfo floors={floors} setFloors={setFloors} showRestroomsErrorMessage={true} />;
-      //   // return <LocationsInfo floors={floors} setFloors={setFloors} />; // ! create new component
-      // } else {
-      //   return <LocationsInfo floors={floors} setFloors={setFloors} />;
-      // }
-      case 3:
-        return (
-          <PlaceAdditionalInfo
-            // currentCostStatus={placeInfo.costStatus}
-            items={placeInfo.items}
-            setPlaceInfo={setPlaceInfo}
-          />
-        );
-      default: // do nothing
-        // break;
-        return <Text>THIS SHOULDNT SHOW</Text>;
-    }
+  const renderForm = () => {
+    return isPublicRestroom ? (
+      <PublicRestroomForm
+        currentStepIndex={currentStepIndex}
+        //
+        placeInfo={placeInfo}
+        updatePlaceInfo={updatePlaceInfo}
+        setPlaceInfo={setPlaceInfo}
+        showNameErrorMessage={showNameErrorMessage}
+        setShowNameErrorMessage={setShowNameErrorMessage}
+        showPlacePhotoErrorMessage={showPlacePhotoErrorMessage}
+        setShowPlacePhotoErrorMessage={setShowPlacePhotoErrorMessage}
+        showRestroomsErrorMessage={showRestroomsErrorMessage}
+        setShowRestroomsErrorMessage={setShowRestroomsErrorMessage}
+        //
+        floors={floors}
+        setFloors={setFloors}
+      />
+    ) : (
+      <PlaceForm
+        currentStepIndex={currentStepIndex}
+        //
+        placeInfo={placeInfo}
+        updatePlaceInfo={updatePlaceInfo}
+        setPlaceInfo={setPlaceInfo}
+        showNameErrorMessage={showNameErrorMessage}
+        setShowNameErrorMessage={setShowNameErrorMessage}
+        showCategoryErrorMessage={showCategoryErrorMessage}
+        setShowCategoryErrorMessage={setShowCategoryErrorMessage}
+        //
+        floors={floors}
+        setFloors={setFloors}
+      />
+    );
   };
 
   return (
     <FullscreenModal
-      headerTitleText={getHeaderTitles()}
-      // headerTitleText={FORM_HEADER_TITLES[currentStepIndex]}
+      // headerTitleText={getHeaderTitles()}
+      headerTitleText={formHeaderTitles[currentStepIndex]}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onClose}
     >
       <View style={styles.progress_bar_wrapper}>
         <View
-          style={[styles.progress_bar, { width: ((currentStepIndex + 1) / FORM_HEADER_TITLES.length) * DEVICE_WIDTH }]}
+          style={[styles.progress_bar, { width: ((currentStepIndex + 1) / formHeaderTitles.length) * DEVICE_WIDTH }]}
         />
       </View>
 
-      {renderCurrentStepScreen()}
+      {renderForm()}
 
       <TwoButtons
         leftButtonText={'Back'}
-        rightButtonText={currentStepIndex === FORM_HEADER_TITLES.length - 1 ? 'Submit' : 'Next'}
+        rightButtonText={isLastStep ? 'Submit' : 'Next'}
         isLeftButtonHidden={currentStepIndex === 0}
         isRightButtonDisabled={isButtonDisabled()}
         onPressLeftButton={onPressLeftButton}
@@ -463,7 +469,31 @@ const styles = StyleSheet.create({
     height: 4,
     backgroundColor: colors.BLUE,
   },
-  horizontal_scroll_view_wrapper: {},
 });
 
 export default FormModal;
+
+// import React from 'react';
+// import { StyleSheet } from 'react-native';
+// import FormModal from './FormModal';
+// import PublicRestroomFormModal from './PublicRestroomFormModal';
+
+// type FormProps = {
+//   isPublicRestroom: boolean;
+//   isVisible: boolean;
+//   onClose: () => void;
+// };
+
+// const Form = ({ isPublicRestroom, isVisible, onClose }: FormProps) => {
+//   return isPublicRestroom ? (
+//     <PublicRestroomFormModal isVisible={isVisible} onClose={onClose} />
+//   ) : (
+//     <FormModal isVisible={isVisible} onClose={onClose} />
+//   );
+// };
+
+// const styles = StyleSheet.create({
+//   wrapper: {},
+// });
+
+// export default Form;

@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { IconButton, Screen } from '@components';
 import Header from './Header';
 import MapContent from './MapContent';
 import ListContent from './ListContent';
 import FilterModal from './FilterModal';
-import FormModal from './FormModal';
 import { defaultStyles } from '@constants';
 import TEMP_PLACES from './TEMP_PLACES.json';
 import { getCurrentTime, getOpenStatus, getPricePoint } from '@utils';
+import FormModal from './FormModal';
 
 // todo: fix error: Failed prop type: Invalid props.style key `elevation` supplied to `Image`
 // todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
@@ -32,6 +32,7 @@ const SearchScreen = () => {
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [showFormModal, setShowFormModal] = useState(false);
+  const [isAddingPublicRestroom, setIsAddingPublicRestroom] = useState(false);
 
   // console.log(places.length);
   const CURRENT_TIME = useMemo(() => getCurrentTime(), [currentTab]);
@@ -81,6 +82,34 @@ const SearchScreen = () => {
     setShowFormModal((prevState) => !prevState);
   };
 
+  const onPressAddPlaceButton = () => {
+    Alert.alert(
+      'What type of place is it?', // ! temp text
+      'Choose from options', // ! temp text
+      [
+        { text: 'Public Restroom', onPress: onPressPublicRestroom, style: 'default' }, // style works only on iOS
+        { text: 'Place', onPress: onPressPlace, style: 'default' }, // style works only on iOS
+        { text: 'Cancel', style: 'cancel' }, // style works only on iOS
+      ],
+      {
+        cancelable: true, // only Android
+        onDismiss: () => Alert.alert('This alert was dismissed by tapping outside of the alert dialog.'), // only Android
+      },
+    );
+  };
+
+  const onPressPublicRestroom = () => {
+    console.log('SearchScreen onPressPublicRestroom:');
+    setIsAddingPublicRestroom(true);
+    toggleFormModalVisibility();
+  };
+
+  const onPressPlace = () => {
+    console.log('SearchScreen onPressPlace:');
+    setIsAddingPublicRestroom(false);
+    toggleFormModalVisibility();
+  };
+
   return (
     <View style={styles.screen_wrapper}>
       <Header
@@ -92,10 +121,16 @@ const SearchScreen = () => {
       <MapContent places={places} isVisible={currentTab === 'map'} />
       <ListContent places={places} isVisible={currentTab === 'list'} />
 
-      <IconButton icon={'add'} onPress={toggleFormModalVisibility} buttonStyle={styles.button_add_place} />
+      <IconButton icon={'add'} onPress={onPressAddPlaceButton} buttonStyle={styles.button_add_place} />
 
       {showFilterModal && <FilterModal isVisible={showFilterModal} onClose={toggleFilterModalVisibility} />}
-      {showFormModal && <FormModal isVisible={showFormModal} onClose={toggleFormModalVisibility} />}
+      {showFormModal && (
+        <FormModal
+          isPublicRestroom={isAddingPublicRestroom}
+          isVisible={showFormModal}
+          onClose={toggleFormModalVisibility}
+        />
+      )}
     </View>
   );
 };

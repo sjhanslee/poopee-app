@@ -12,7 +12,7 @@ const TEMP_GENERAL_CATEGORIES = [
     specificCategories: [
       { name: 'community_center' },
       { name: 'public_library' },
-      { name: 'public_restroom' },
+      // { name: 'public_restroom' },
       { name: 'other' },
     ],
   },

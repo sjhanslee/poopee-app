@@ -8,66 +8,23 @@ import { colors } from '@constants';
 type PrivateRestroomInfoProps = {
   genderAndType: string;
   selectedRestroomInfo: any;
-  setRestroomsInfo: any;
+  onUpdateRoomCount: (amount: number) => void;
+  onUpdateFixtureState: (fixtureName: 'urinal' | 'toilet', fixtureType: 'standard' | 'accessible') => void;
+  onAddImages: (imageFiles: any) => void;
+  onDeleteImage: (imageUri: string) => void;
+  onReplaceImage: (prevImageUri: string, newImageFile: any) => void;
 };
 
-const PrivateRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestroomsInfo }: PrivateRestroomInfoProps) => {
+const PrivateRestroomInfo = ({
+  genderAndType,
+  selectedRestroomInfo,
+  onUpdateRoomCount,
+  onUpdateFixtureState,
+  onAddImages,
+  onDeleteImage,
+  onReplaceImage,
+}: PrivateRestroomInfoProps) => {
   const gender = genderAndType.split('_')[0];
-
-  const updateRoomCount = (amount: number) => {
-    setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType].roomCount = updatedInfo[genderAndType].roomCount + amount;
-      return updatedInfo;
-    });
-  };
-
-  const toggleFixtureState = (fixtureName: 'urinal' | 'toilet', fixtureType: 'standard' | 'accessible') => {
-    setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const capitalizedFixtureName = fixtureName.charAt(0).toUpperCase() + fixtureName.slice(1);
-      const capitalizedFixtureType = fixtureType.charAt(0).toUpperCase() + fixtureType.slice(1);
-      updatedInfo[genderAndType][fixtureName][`has${capitalizedFixtureType}${capitalizedFixtureName}`] =
-        !updatedInfo[genderAndType][fixtureName][`has${capitalizedFixtureType}${capitalizedFixtureName}`];
-      return updatedInfo;
-    });
-  };
-
-  const addImage = (imageFiles: any) => {
-    // console.log('PrivateRestroomInfo addImage', JSON.stringify(imageFiles, null, 2));
-    setRestroomsInfo((prevInfo) => {
-      return {
-        ...prevInfo,
-        [genderAndType]: { ...prevInfo[genderAndType], images: [...prevInfo[genderAndType].images, ...imageFiles] },
-      };
-      // const updatedInfo = { ...prevInfo };
-      // updatedInfo[genderAndType].images.push(...imageFiles);
-      // return updatedInfo;
-    });
-  };
-
-  const deleteImage = (imageUri: string) => {
-    // console.log('PrivateRestroomInfo deleteImage', JSON.stringify(imageUri, null, 2));
-    setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      updatedInfo[genderAndType].images = updatedInfo[genderAndType].images.filter((image) => image.uri !== imageUri);
-      return updatedInfo;
-    });
-  };
-
-  const replaceImage = (prevImageUri: string, newImageFile: any) => {
-    // console.log('PrivateRestroomInfo replaceImage', newImageFile);
-    setRestroomsInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const index = updatedInfo[genderAndType].images.findIndex((image) => image.uri === prevImageUri);
-      // console.log('💋💋💋 index:', index);
-      // console.log('💋💋💋 1️⃣', prevInfo[genderAndType].images[0].uri);
-      updatedInfo[genderAndType].images[index] = newImageFile;
-      // console.log('💋💋💋 2️⃣', updatedInfo[genderAndType].images[0].uri);
-      // updatedInfo[genderAndType].images[index].uri = newImageFile.uri; // ! not sure if this is better -> kinda risky since we're assuming that 'name' and 'type' is the same for all image files
-      return updatedInfo;
-    });
-  };
 
   return (
     <View>
@@ -79,9 +36,9 @@ const PrivateRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestrooms
 
         <ImageInputList
           imageFiles={selectedRestroomInfo.images}
-          onAddImage={addImage}
-          onDeleteImage={deleteImage}
-          onReplaceImage={replaceImage}
+          onAddImages={onAddImages}
+          onDeleteImage={onDeleteImage}
+          onReplaceImage={onReplaceImage}
         />
       </View>
 
@@ -91,14 +48,14 @@ const PrivateRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestrooms
           <View style={styles.counter_wrapper}>
             <IconButton
               icon={'remove'}
-              isDisabled={selectedRestroomInfo.roomCount === 1}
-              onPress={() => updateRoomCount(-1)}
+              isDisabled={selectedRestroomInfo.roomCount === 0}
+              onPress={() => onUpdateRoomCount(-1)}
             />
             <Text style={styles.count_text}>{selectedRestroomInfo.roomCount}</Text>
             <IconButton
               icon={'add'}
               isDisabled={selectedRestroomInfo.roomCount === 10}
-              onPress={() => updateRoomCount(1)}
+              onPress={() => onUpdateRoomCount(1)}
             />
           </View>
         </View>
@@ -112,7 +69,7 @@ const PrivateRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestrooms
             <Label text={'Urinals'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
               value={selectedRestroomInfo.urinal.hasStandardUrinal}
-              onValueChange={() => toggleFixtureState('urinal', 'standard')}
+              onValueChange={() => onUpdateFixtureState('urinal', 'standard')}
             />
           </View>
         )}
@@ -122,14 +79,14 @@ const PrivateRestroomInfo = ({ genderAndType, selectedRestroomInfo, setRestrooms
             <Label text={'Standard'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
               value={selectedRestroomInfo.toilet.hasStandardToilet}
-              onValueChange={() => toggleFixtureState('toilet', 'standard')}
+              onValueChange={() => onUpdateFixtureState('toilet', 'standard')}
             />
           </View>
           <View style={styles.row_wrapper}>
             <Label text={'Accessible'} wrapperStyle={styles.row_label_wrapper} />
             <Switch
               value={selectedRestroomInfo.toilet.hasAccessibleToilet}
-              onValueChange={() => toggleFixtureState('toilet', 'accessible')}
+              onValueChange={() => onUpdateFixtureState('toilet', 'accessible')}
             />
           </View>
         </View>
