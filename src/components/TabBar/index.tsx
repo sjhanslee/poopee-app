@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import TabBarItem from '../TabBarItem';
-import { colors, DEVICE_BOTTOM_INSET, DEVICE_WIDTH, isNewIos } from '@constants';
+import { colors, defaultStyles, DEVICE_BOTTOM_INSET, DEVICE_WIDTH, isNewIos } from '@constants';
 import routes from '@routes';
 import ImagePoopeeButton from '@images/poopee_button.png';
 
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   poopee_button: {
     width: DEVICE_WIDTH / 5,
     height: DEVICE_WIDTH / 5,
-    // bottom: 30,
+    ...defaultStyles.shadow_dark,
   },
 });
 
