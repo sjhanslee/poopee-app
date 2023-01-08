@@ -7,12 +7,12 @@ import ImageInput from '../ImageInput';
 
 type ImageInputListProps = {
   imageFiles: any[];
-  onAddImage: any;
+  onAddImages: any;
   onDeleteImage: any;
   onReplaceImage: any;
 };
 
-const ImageInputList = ({ imageFiles = [], onAddImage, onDeleteImage, onReplaceImage }: ImageInputListProps) => {
+const ImageInputList = ({ imageFiles = [], onAddImages, onDeleteImage, onReplaceImage }: ImageInputListProps) => {
   const imagesScrollViewRef = useRef(null);
 
   const scrollToEnd = () => {
@@ -55,8 +55,8 @@ const ImageInputList = ({ imageFiles = [], onAddImage, onDeleteImage, onReplaceI
       })}
       <ImageInput
         maxNumberOfSelectableImages={20}
-        //  onChangeImage={onAddImage}
-        onAddImage={onAddImage}
+        //  onChangeImage={onAddImages}
+        onAddImages={onAddImages}
       />
     </ScrollView>
   );

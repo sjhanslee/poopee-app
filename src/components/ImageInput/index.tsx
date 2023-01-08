@@ -4,14 +4,14 @@ import Icon from '../Icon';
 import { colors } from '@constants';
 import { choosePhotoFromLibrary, takePhoto } from '@utils';
 
-// todo: fix onChangeImage (delete, replace, add) problem -> created onAddImage, onDeleteImage, onReplaceImage as temp solution -> find way to apply onChangeImage for all three actions during refactoring period
+// todo: fix onChangeImage (delete, replace, add) problem -> created onAddImages, onDeleteImage, onReplaceImage as temp solution -> find way to apply onChangeImage for all three actions during refactoring period
 // todo: request permission (camera & library) in useEffect
 
 type ImageInputProps = {
   imageUri?: string;
   maxNumberOfSelectableImages?: number;
   // onChangeImage: any;
-  onAddImage?: any;
+  onAddImages?: any;
   onDeleteImage?: any;
   onReplaceImage?: any;
 };
@@ -20,7 +20,7 @@ const ImageInput = ({
   imageUri,
   maxNumberOfSelectableImages = 1,
   // onChangeImage,
-  onAddImage,
+  onAddImages,
   onDeleteImage,
   onReplaceImage,
 }: ImageInputProps) => {
@@ -76,7 +76,7 @@ const ImageInput = ({
     if (newImageFiles) {
       if (action === 'add') {
         // console.log('🫁🫁🫁 ADDDDDDDDDDD');
-        onAddImage(maxNumberOfSelectableImages === 1 ? newImageFiles[0] : newImageFiles);
+        onAddImages(maxNumberOfSelectableImages === 1 ? newImageFiles[0] : newImageFiles);
       } else {
         // console.log('🫁🫁🫁 REPLACEEEEEEE');
         onReplaceImage(imageUri, newImageFiles[0]);
