@@ -1,10 +1,28 @@
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { DEVICE_WIDTH, fontColors } from '@constants';
-// import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { colors, DEVICE_WIDTH, fontColors, isNewIos } from '@constants';
+import Icon from '../Icon';
 // import { colors, defaultStyles } from '../config';
 
-function TabBarItem({ isFocused, focusedIcon, unfocusedIcon, labelText, options, onPress, onLongPress }) {
+type TabBarItem = {
+  isFocused: any;
+  focusedIcon: any;
+  unfocusedIcon: any;
+  labelText: any;
+  options: any;
+  onPress: any;
+  onLongPress: any;
+};
+
+const TabBarItem = ({
+  isFocused,
+  focusedIcon,
+  unfocusedIcon,
+  labelText,
+  options,
+  onPress,
+  onLongPress,
+}: TabBarItem) => {
   // console.log("TabBarItem rendered");
   return (
     <Pressable
@@ -16,26 +34,39 @@ function TabBarItem({ isFocused, focusedIcon, unfocusedIcon, labelText, options,
       onLongPress={onLongPress}
       style={styles.pressable_wrapper}
     >
-      {/* <MaterialCommunityIcons
-        name={isFocused ? focusedIcon : unfocusedIcon}
-        size={20} // ideally need to find a way to use "size" prop from tabBarIcon
-        color={colors.SECONDARY}
-      /> */}
+      <Icon
+        icon={'gray_square'}
+        iconStyle={[styles.label_icon, { tintColor: isFocused ? colors.SECONDARY : colors.WHITE }]}
+        // icon={isFocused ? 'gray_square' : 'add'}
+        // iconStyle={styles.label_icon}
+      />
       <Text style={styles.label_text}>{labelText}</Text>
     </Pressable>
   );
-}
+};
 
 const styles = StyleSheet.create({
   pressable_wrapper: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    width: DEVICE_WIDTH / 5,
+    // width: DEVICE_WIDTH / 5,
+    paddingTop: 8,
+    paddingHorizontal: 8,
+    paddingBottom: isNewIos ? 0 : 8,
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+  label_icon: {
+    marginBottom: 4,
+    tintColor: colors.SECONDARY,
   },
   label_text: {
     color: fontColors.SECONDARY,
-    fontSize: 12,
+    fontSize: 13, // 12
     fontWeight: 'bold',
+    // borderColor: 'black',
+    // borderWidth: 1,
   },
 });
 

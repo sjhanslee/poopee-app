@@ -6,7 +6,7 @@ import routes from '@routes';
 import ImagePoopeeButton from '@images/poopee_button.png';
 
 const TabBar = ({ state, descriptors, navigation }) => {
-  const isCurrentlyOnMapScreen = state.index === 0;
+  const isCurrentlyOnSearchScreen = state.index === 0;
   const poopeeButtonVerticalAnimation = useRef(new Animated.Value(0)).current;
   const poopeeButtonOpacityAnimation = useRef(new Animated.Value(0)).current;
 
@@ -36,8 +36,8 @@ const TabBar = ({ state, descriptors, navigation }) => {
   // };
 
   useEffect(() => {
-    // console.log('useEffect isCurrentlyOnMapScreen', isCurrentlyOnMapScreen);
-    if (isCurrentlyOnMapScreen) {
+    // console.log('useEffect isCurrentlyOnSearchScreen', isCurrentlyOnSearchScreen);
+    if (isCurrentlyOnSearchScreen) {
       Animated.parallel([
         Animated.timing(poopeeButtonOpacityAnimation, {
           toValue: 1,
@@ -72,7 +72,7 @@ const TabBar = ({ state, descriptors, navigation }) => {
         }),
       ]).start();
     }
-  }, [isCurrentlyOnMapScreen]);
+  }, [isCurrentlyOnSearchScreen]);
 
   return (
     <View style={styles.tab_bar_wrapper}>
@@ -120,7 +120,7 @@ const TabBar = ({ state, descriptors, navigation }) => {
               onPress={onPress}
               onLongPress={onLongPress}
             />
-            {index === 1 && (
+            {/* {index === 1 && (
               <Animated.Image
                 source={ImagePoopeeButton}
                 style={[
@@ -131,7 +131,7 @@ const TabBar = ({ state, descriptors, navigation }) => {
                   },
                 ]}
               />
-            )}
+            )} */}
           </View>
         );
       })}
@@ -144,15 +144,21 @@ export default TabBar;
 const styles = StyleSheet.create({
   tab_bar_wrapper: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    height: isNewIos ? DEVICE_BOTTOM_INSET + 45 : 49,
+    // justifyContent: 'space-between',
+    // height: isNewIos ? DEVICE_BOTTOM_INSET + 45 : 49,
     paddingBottom: isNewIos ? DEVICE_BOTTOM_INSET : 0,
     borderTopWidth: 0.5,
     borderTopColor: colors.LIGHT_GRAY,
     backgroundColor: colors.PRIMARY,
+    // borderColor: 'green',
+    // borderWidth: 1,
   },
   tab_bar_item_pair_wrapper: {
+    flex: 1,
     flexDirection: 'row',
+    // justifyContent: 'center',
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   poopee_button: {
     width: DEVICE_WIDTH / 5,

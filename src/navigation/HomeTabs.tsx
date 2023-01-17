@@ -12,6 +12,7 @@ const HomeTabs = () => (
   <Tab.Navigator
     tabBar={(props) => <TabBar {...props} />}
     screenOptions={{ headerShown: false }}
+    // initialRouteName={routes.MENU_STACK}
     initialRouteName={routes.SEARCH}
   >
     <Tab.Screen
@@ -20,13 +21,13 @@ const HomeTabs = () => (
       initialParams={{ focusedIcon: 'map-search', unfocusedIcon: 'map-search-outline' }} // ! update
       options={{ tabBarAccessibilityLabel: 'Search', tabBarLabel: 'Search' }}
     />
-    <Tab.Screen
+    {/* <Tab.Screen
       name={routes.TEMP}
       component={TempScreen}
       initialParams={{ focusedIcon: 'map-search', unfocusedIcon: 'map-search-outline' }} // ! update
       options={{ tabBarAccessibilityLabel: 'TEMP', tabBarLabel: 'TEMP' }}
-    />
-    <Tab.Screen
+    /> */}
+    {/* <Tab.Screen
       name={routes.FAVORITES}
       component={FavoritesScreen}
       initialParams={{ focusedIcon: 'heart', unfocusedIcon: 'heart-outline' }}
@@ -38,7 +39,7 @@ const HomeTabs = () => (
         tabBarAccessibilityLabel: 'Favorites',
         tabBarLabel: 'Favorites',
       }}
-    />
+    /> */}
     <Tab.Screen
       name={routes.MENU_STACK}
       component={MenuStack}
