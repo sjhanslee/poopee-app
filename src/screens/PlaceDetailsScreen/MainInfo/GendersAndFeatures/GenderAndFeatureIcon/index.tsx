@@ -3,12 +3,12 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '@components';
 import { colors, defaultStyles } from '@constants';
 
-type GenderAndTypeIconProps = {
+type GenderAndFeatureIconProps = {
   icon: string;
   isPresent: boolean;
 };
 
-const GenderAndTypeIcon = ({ icon, isPresent = false }: GenderAndTypeIconProps) => {
+const GenderAndFeatureIcon = ({ icon, isPresent = false }: GenderAndFeatureIconProps) => {
   return (
     <View style={styles.icon_wrapper}>
       <Icon icon={icon} isSquare={false} />
@@ -38,4 +38,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default GenderAndTypeIcon;
+export default GenderAndFeatureIcon;
