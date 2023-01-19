@@ -1,10 +1,9 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { TabBar } from '@components';
-import { FavoritesScreen, SearchScreen, TempScreen } from '@screens';
+import { SearchScreen } from '@screens';
 import MenuStack from './MenuStack';
 import routes from '@routes';
-import { colors, fontColors } from '@constants';
 
 const Tab = createBottomTabNavigator();
 
@@ -12,8 +11,8 @@ const HomeTabs = () => (
   <Tab.Navigator
     tabBar={(props) => <TabBar {...props} />}
     screenOptions={{ headerShown: false }}
-    // initialRouteName={routes.MENU_STACK}
-    initialRouteName={routes.SEARCH}
+    // initialRouteName={routes.SEARCH}
+    initialRouteName={routes.MENU_STACK}
   >
     <Tab.Screen
       name={routes.SEARCH}

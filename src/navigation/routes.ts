@@ -1,17 +1,20 @@
 export default Object.freeze({
   // Stacks
   MENU_STACK: 'Menu Stack',
+  SUBMISSIONS_STACK: 'Submissions Stack',
 
   // Tabs
   HOME_TABS: 'Home Tabs',
 
   // Menu Stack
+  MENU: 'Menu',
+
+  // Submissions Stack
+  SUBMISSIONS: 'Submissions',
+  PENDING_PLACE_DETAILS: 'Pending Place Details',
 
   // Screens
-  FAVORITES: 'Favorites',
   SEARCH: 'Search',
-  MENU: 'Menu', // ! bring this up to Menu Stack
   PLACE_DETAILS: 'Place Details',
   FLOOR_MAPS: 'Floor Maps',
-  TEMP: 'Temp', // ! delete later
 });
