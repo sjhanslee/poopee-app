@@ -11,10 +11,17 @@ export const getCurrencySymbol = (currencyCode: CurrencyCode) => {
   }
 };
 
-export const getPricePoint = (isFree: boolean, cheapestItemInfo: any) => {
-  if (isFree) return 'Free'; // todo: need to make this code dynamic using resources -> strings
-  const { currencyCode, price } = cheapestItemInfo;
+export const getPricePoint = (cheapestItem: any) => {
+  if (cheapestItem.price === 0) return 'Free'; // todo: need to make this code dynamic using resources -> strings
+  const { currencyCode, price } = cheapestItem;
   const budget = Math.ceil(price);
   const currencySymbol = getCurrencySymbol(currencyCode);
   return `${currencySymbol}${budget}`;
 };
+// export const getPricePoint = (isFree: boolean, cheapestItemInfo: any) => {
+//   if (isFree) return 'Free'; // todo: need to make this code dynamic using resources -> strings
+//   const { currencyCode, price } = cheapestItemInfo;
+//   const budget = Math.ceil(price);
+//   const currencySymbol = getCurrencySymbol(currencyCode);
+//   return `${currencySymbol}${budget}`;
+// };
