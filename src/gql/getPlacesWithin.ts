@@ -1,0 +1,37 @@
+import { gql } from '@apollo/client';
+
+export const GET_PLACES_WITHIN = gql`
+  query GetPlacesWithin($rectangle: RectangleInput!) {
+    getPlacesWithin(rectangle: $rectangle) {
+      _id
+      name
+      areaName
+      generalCategory
+      specificCategory
+      coordinates {
+        latitude
+        longitude
+      }
+      imageUrls
+      mainImageUrl
+      restroomImages {
+        gender
+        floorCode
+        url
+      }
+      restroomFeatures {
+        gender
+        feature
+      }
+      locationCount
+      cheapestItem {
+        price
+        currencyCode
+      }
+
+      updatedAt
+    }
+  }
+`;
+
+// createdAt

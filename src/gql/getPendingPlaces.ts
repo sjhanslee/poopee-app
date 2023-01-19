@@ -1,0 +1,36 @@
+import { gql } from '@apollo/client';
+
+export const GET_PENDING_PLACES = gql`
+  query GetPendingPlaces {
+    getPendingPlaces {
+      _id
+      name
+      areaName
+      generalCategory
+      specificCategory
+      coordinates {
+        latitude
+        longitude
+      }
+      reviewState
+      imageUrls
+      mainImageUrl
+      restroomImages {
+        gender
+        floorCode
+        url
+      }
+      imageCount
+      restroomFeatures {
+        gender
+        feature
+      }
+      locationCount
+      itemCount
+
+      updatedAt
+    }
+  }
+`;
+
+// createdAt
