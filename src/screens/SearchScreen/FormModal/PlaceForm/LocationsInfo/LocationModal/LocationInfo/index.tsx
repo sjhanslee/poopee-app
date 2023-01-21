@@ -75,14 +75,12 @@ const LocationInfo = ({
 
   const onPressTypeFloor = () => {
     console.log('LocationInfo onPressTypeFloor:');
-    if (locationInfo.floorCode) {
-      setLocationInfo((prevInfo) => {
-        const updatedInfo = { ...prevInfo };
-        updatedInfo.floorCode = '';
-        updatedInfo.floorOrder = 10; // ! temp
-        return updatedInfo;
-      });
-    }
+    setLocationInfo((prevInfo) => {
+      const updatedInfo = { ...prevInfo };
+      updatedInfo.floorCode = '';
+      updatedInfo.floorOrder = showFloorTextField ? 0 : 10; // ! temp
+      return updatedInfo;
+    });
     toggleFloorTextFieldVisibility();
   };
 
@@ -263,7 +261,7 @@ const LocationInfo = ({
         />
         <Button
           text={'N/A'}
-          onPress={() => onPressFloorButton('single_floor', 1)}
+          onPress={() => onPressFloorButton('single_floor', 10)}
           buttonStyle={[
             styles.floor_button_wrapper,
             { backgroundColor: locationInfo.floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
@@ -325,12 +323,26 @@ const LocationInfo = ({
       <View style={styles.restroom_items_wrapper}>
         {TEMP_RESTROOMS.map((restroom) => {
           const { gender, type } = restroom;
+          const restroomInfo = restroomsInfo[`${gender}_${type}`];
           return (
             <RestroomItem
               key={`${gender}${type}`}
               gender={gender}
               type={type}
-              isSelected={restroomsInfo[`${gender}_${type}`].isPresent}
+              isSelected={restroomInfo.isPresent}
+              imageCount={restroomInfo?.images.length}
+              roomCount={restroomInfo?.roomCount}
+              // * urinal
+              standardUrinalCount={restroomInfo?.urinal.standardCount}
+              hasAddedStandardUrinal={restroomInfo?.urinal.standardCount > 0 || restroomInfo?.urinal.hasStandardUrinal}
+              hasAddedTroughUrinal={restroomInfo?.urinal.hasTroughUrinal}
+              // * toilet
+              standardToiletCount={restroomInfo?.toilet.standardCount}
+              hasAddedStandardToilet={restroomInfo?.toilet.standardCount > 0 || restroomInfo?.toilet.hasStandardToilet}
+              accessibleToiletCount={restroomInfo?.toilet.accessibleCount}
+              hasAddedAccessibleToilet={
+                restroomInfo?.toilet.accessibleCount > 0 || restroomInfo?.toilet.hasAccessibleToilet
+              }
               onPressRestroomItem={() => onPressRestroomItem(gender, type)}
               onPressAddRestroomInfo={() => onPressAddRestroomInfo(gender, type)}
             />

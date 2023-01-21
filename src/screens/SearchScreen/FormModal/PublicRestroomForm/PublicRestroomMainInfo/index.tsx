@@ -32,7 +32,6 @@ interface PublicRestroomMainInfoProps {
   setShowPlacePhotoErrorMessage: any;
   showRestroomsErrorMessage: boolean;
   setShowRestroomsErrorMessage: any;
-  // toggleCameraOrLibraryModalVisibility: () => void;
 }
 
 const PublicRestroomMainInfo = ({
@@ -47,8 +46,7 @@ const PublicRestroomMainInfo = ({
   setShowPlacePhotoErrorMessage,
   showRestroomsErrorMessage,
   setShowRestroomsErrorMessage,
-}: // toggleCameraOrLibraryModalVisibility,
-PublicRestroomMainInfoProps) => {
+}: PublicRestroomMainInfoProps) => {
   const [restroomToAdd, setRestroomToAdd] = useState('');
   const [showRestroomModal, setShowRestroomModal] = useState(false);
 
@@ -202,13 +200,14 @@ PublicRestroomMainInfoProps) => {
       style={styles.vertical_scrollable_wrapper}
     >
       <RequiredTextField
-        labelText={'Place name'}
-        placeholder={'New York Public Library - Bryant Park'}
+        labelText={'Restroom name'}
+        placeholder={'Washington Square Park Public Restroom'}
         value={placeInfo.name} // todo: autocapitalize first letter of each word
         showErrorMessage={showNameErrorMessage}
-        errorMessage={'Please enter a name for this place'}
+        errorMessage={'Please enter a name for this restroom'}
         onChangeText={(text: string) => updatePlaceInfo('name', text)}
         onBlur={onBlurNameField}
+        autoCapitalize={'words'}
         // labelType={}
         // name={'name'}
       />
@@ -231,7 +230,7 @@ PublicRestroomMainInfoProps) => {
       </View>
 
       <Label
-        text={'Restrooms'}
+        text={'Restroom features'}
         isRequiredField
         isRedText={showRestroomsErrorMessage}
         wrapperStyle={styles.restrooms_label_wrapper}
@@ -240,6 +239,13 @@ PublicRestroomMainInfoProps) => {
       <View style={styles.restroom_items_wrapper}>
         {TEMP_RESTROOMS.map((restroom) => {
           const { gender, type } = restroom;
+          const restrooms = floors[0].locations[0].restrooms;
+          const restroomIndex = floors[0].locations[0].restrooms.findIndex(
+            (restroom) => restroom.gender === gender && restroom.type === type,
+          );
+          const restroomInfo = restrooms[restroomIndex];
+          console.log('🇺🇸restroomInfo:', JSON.stringify(restroomInfo, null, 2));
+
           return (
             <RestroomItem
               key={`${gender}${type}`}
@@ -248,6 +254,21 @@ PublicRestroomMainInfoProps) => {
               isSelected={floors[0].locations[0].restrooms.some(
                 (restroom) => restroom.gender === gender && restroom.type === type,
               )}
+              imageCount={restroomInfo?.images.length}
+              roomCount={restroomInfo?.roomCount}
+              // * urinal
+              standardUrinalCount={restroomInfo?.urinal.standardCount}
+              hasAddedStandardUrinal={restroomInfo?.urinal.standardCount > 0 || restroomInfo?.urinal.hasStandardUrinal}
+              hasAddedTroughUrinal={restroomInfo?.urinal.hasTroughUrinal}
+              // * toilet
+              standardToiletCount={restroomInfo?.toilet.standardCount}
+              hasAddedStandardToilet={restroomInfo?.toilet.standardCount > 0 || restroomInfo?.toilet.hasStandardToilet}
+              accessibleToiletCount={restroomInfo?.toilet.accessibleCount}
+              hasAddedAccessibleToilet={
+                restroomInfo?.toilet.accessibleCount > 0 || restroomInfo?.toilet.hasAccessibleToilet
+              }
+              // squatToiletCount={restroomInfo?.toilet.squatCount}
+              // hasAddedSquatToilet={restroomInfo?.toilet.squatCount > 0 || restroomInfo?.toilet.hasSquatToilet}
               onPressRestroomItem={() => onPressRestroomItem(gender, type)}
               onPressAddRestroomInfo={() => onPressAddRestroomInfo(gender, type)}
             />
