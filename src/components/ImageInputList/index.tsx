@@ -7,12 +7,19 @@ import ImageInput from '../ImageInput';
 
 type ImageInputListProps = {
   imageFiles: any[];
+  maxNumberOfSelectableImages?: number;
   onAddImages: any;
   onDeleteImage: any;
   onReplaceImage: any;
 };
 
-const ImageInputList = ({ imageFiles = [], onAddImages, onDeleteImage, onReplaceImage }: ImageInputListProps) => {
+const ImageInputList = ({
+  imageFiles = [],
+  maxNumberOfSelectableImages = 15,
+  onAddImages,
+  onDeleteImage,
+  onReplaceImage,
+}: ImageInputListProps) => {
   const imagesScrollViewRef = useRef(null);
 
   const scrollToEnd = () => {
@@ -54,7 +61,7 @@ const ImageInputList = ({ imageFiles = [], onAddImages, onDeleteImage, onReplace
         );
       })}
       <ImageInput
-        maxNumberOfSelectableImages={20}
+        maxNumberOfSelectableImages={maxNumberOfSelectableImages}
         //  onChangeImage={onAddImages}
         onAddImages={onAddImages}
       />
@@ -64,7 +71,7 @@ const ImageInputList = ({ imageFiles = [], onAddImages, onDeleteImage, onReplace
 
 const styles = StyleSheet.create({
   horizontal_scrollable_photos_wrapper: {
-    flexDirection: 'row',
+    // flexDirection: 'row',
   },
   horizontal_scrollable_photos_content_wrapper: {
     paddingHorizontal: 16,

@@ -22,7 +22,7 @@ const TwoButtons = ({
   onPressLeftButton,
   onPressRightButton,
 }: TwoButtonsProps) => {
-  // console.log('⭐️⭐️⭐️ TwoButtons', isRightButtonDisabled);
+  // console.log('⭐️⭐️⭐️ TwoButtons', BOTTOM_INSET);
   return (
     <View style={styles.buttons_wrapper}>
       <Button

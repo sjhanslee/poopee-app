@@ -50,7 +50,6 @@ const ImageInput = ({
         { text: 'Delete', onPress: onDeleteImage, style: 'destructive' }, // style works only on iOS
         // { text: 'Delete', onPress: () => onChangeImage('delete'), style: 'destructive' }, // style works only on iOS
         { text: 'Replace', onPress: () => alertAddingPhotoOption('replace'), style: 'default' }, // style works only on iOS
-        // { text: 'Replace', onPress: onReplaceImage, style: 'default' }, // style works only on iOS
         // { text: 'Replace', onPress: () => onChangeImage('replace'), style: 'default' }, // style works only on iOS
         { text: 'Cancel', style: 'cancel' }, // style works only on iOS
       ],

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet } from 'react-native';
 import { colors, icons } from '@constants';
 
@@ -7,8 +7,9 @@ interface IconButtonProps {
   buttonType?: 'contained' | 'outlined' | 'text' | 'floating'; // ! delete floating?
   buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle';
   isDisabled?: boolean;
-  onPressIn?: any;
-  onPressOut?: any;
+  showColorChange?: boolean;
+  // onPressIn?: any;
+  // onPressOut?: any;
   onPress?: any;
   onLongPress?: any;
   iconSize?: number;
@@ -21,15 +22,25 @@ const IconButton = ({
   buttonType = 'contained',
   buttonShapeType = 'rounded',
   isDisabled = false,
-  onPressIn,
-  onPressOut,
+  showColorChange = false,
+  // onPressIn,
+  // onPressOut,
   onPress,
   onLongPress,
   iconSize = 24, // ! delete iconSize if not needed
   iconStyle,
   buttonStyle,
 }: IconButtonProps) => {
+  const [isPressed, setIsPressed] = useState(false);
   // console.log('⭐️ IconButton:', icon);
+
+  const onPressIn = () => {
+    setIsPressed(true);
+  };
+
+  const onPressOut = () => {
+    setIsPressed(false);
+  };
 
   return (
     <Pressable
@@ -42,6 +53,7 @@ const IconButton = ({
         styles.default_button,
         styles[`button_${buttonShapeType}`],
         styles[buttonType],
+        showColorChange && isPressed && styles[`${buttonType}_pressed`],
         isDisabled && { opacity: 0.3 }, // todo: need more code for various types of buttons
         buttonStyle,
       ]}
@@ -71,6 +83,9 @@ const styles = StyleSheet.create({
   // * button types
   contained: {
     backgroundColor: colors.PRIMARY,
+  },
+  contained_pressed: {
+    backgroundColor: colors.LIGHT_GRAY, // ! temp color
   },
   outlined: {
     padding: 11, // * need this since "borderWidth: 1" takes up length as well

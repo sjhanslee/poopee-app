@@ -17,7 +17,7 @@ interface BadgeProps {
 const Badge = ({ text, icon, isBoldText = false, isFloating = false, textStyle, wrapperStyle }: BadgeProps) => {
   return (
     <View style={[styles.badge_wrapper, isFloating && defaultStyles.shadow_dark, wrapperStyle]}>
-      <Text excludeFontPadding style={[isBoldText && styles.bold_text, textStyle]}>
+      <Text numberOfLines={1} excludeFontPadding style={[isBoldText && styles.bold_text, textStyle]}>
         {text}
       </Text>
     </View>

@@ -70,7 +70,10 @@ const styles = StyleSheet.create({
     // borderColor: 'purple',
     // borderWidth: 1,
   },
-  children_wrapper: {},
+  children_wrapper: {
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
 });
 
 export default OverlayModal;
