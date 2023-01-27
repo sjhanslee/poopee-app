@@ -18,6 +18,7 @@ type TextFieldProps = {
   onBlur?: any;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters' | undefined;
   keyboardType?: KeyboardTypeOptions;
+  wrapperStyle?: any;
 };
 
 const TextField = ({
@@ -34,9 +35,10 @@ const TextField = ({
   onBlur,
   autoCapitalize,
   keyboardType = 'default',
+  wrapperStyle,
 }: TextFieldProps) => {
   return (
-    <View style={styles.label_and_text_field_wrapper}>
+    <View style={[styles.label_and_text_field_wrapper, wrapperStyle]}>
       {labelText && (
         <Label text={labelText} textType={labelType} isRequiredField={isRequiredField} isRedText={showErrorMessage} />
       )}
@@ -72,8 +74,8 @@ const styles = StyleSheet.create({
   currency_symbol_and_text_field_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderColor: 'black',
-    borderWidth: 1,
+    // borderColor: 'black',
+    // borderWidth: 1,
   },
   currency_symbol_text: {
     marginRight: 4,
