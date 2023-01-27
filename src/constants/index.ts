@@ -11,4 +11,5 @@ export {
 } from './dimensions';
 export { default as icons } from './icons';
 export { default as defaultStyles } from './styles';
+export { TEMP_INITIAL_REGION, TEMP_USER_COORDINATES } from './tempGlobalStates';
 export { FIFTEEN_MINUTES, FIFTEEN_MINUTES_BEFORE_MIDNIGHT, MIDNIGHT, ONE_MINUTE_BEFORE_MIDNIGHT } from './times';
