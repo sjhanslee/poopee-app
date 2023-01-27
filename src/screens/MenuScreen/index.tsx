@@ -1,11 +1,37 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { Screen } from '@components';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+import { Button, Screen } from '@components';
+import routes from '@routes';
+import { colors } from '@constants';
 
-const MenuScreen = () => {
+type MenuScreenProps = {
+  navigation: any;
+};
+
+const MenuScreen = ({ navigation }: MenuScreenProps) => {
+  const goToSubmissionsStack = () => {
+    navigation.navigate(routes.SUBMISSIONS_STACK);
+  };
+
+  const onPressReviewSubmissions = () => {
+    goToSubmissionsStack();
+  };
+
   return (
     <Screen style={styles.screen_wrapper}>
       <Text>MenuScreen</Text>
+      <ScrollView
+      // contentContainerStyle={{ borderColor: 'blue', borderWidth: 5 }}
+      // style={{ borderColor: 'red', borderWidth: 5 }}
+      >
+        <Button
+          text={'Submissions Review'}
+          iconLeft={'gray_square'}
+          buttonShapeType={'rectangle'}
+          onPress={onPressReviewSubmissions}
+          buttonStyle={{ justifyContent: 'flex-start', backgroundColor: colors.GRAY_LINE_1 }}
+        />
+      </ScrollView>
     </Screen>
   );
 };
