@@ -2,6 +2,7 @@ import React from 'react';
 import { ImageBackground, ScrollView, StyleSheet, View } from 'react-native';
 import { Badge, Label, Text } from '@components';
 import { getCurrencySymbol } from '@utils';
+import TempLoadingImage from '@images/gray_rectangle.png';
 
 type PriceListProps = {
   labelText: string;
@@ -19,11 +20,15 @@ const PriceList = ({ labelText, items }: PriceListProps) => {
         style={styles.horizontal_scrollable_items_wrapper}
       >
         {items?.map((item) => {
-          const { name, price, currencyCode, imageUrl } = item;
+          const { name, price, currencyCode, imageUrls } = item;
+          const imageUrl = imageUrls[0];
+
           return (
             <View key={name} style={styles.item_wrapper}>
               <ImageBackground
                 source={{ uri: imageUrl }}
+                defaultSource={TempLoadingImage}
+                // source={imageUrl ? { uri: imageUrl } : TempItemImage}
                 resizeMode={'cover'}
                 imageStyle={styles.item_image}
                 style={styles.item_image_wrapper}

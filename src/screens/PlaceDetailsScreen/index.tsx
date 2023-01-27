@@ -1,136 +1,141 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, Image, ScrollView, StyleSheet, View } from 'react-native';
-import { Divider } from '@components';
+import React from 'react';
+import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Divider, Screen, Text } from '@components';
 import MainInfo from './MainInfo';
-import RestroomInfo from './RestroomInfo';
+import FloorsOverview from './FloorsOverview';
 import PriceList from './PriceList';
-import TEMP_PLACE_DETAILS from './TEMP_PLACE_DETAILS.json';
 import { colors } from '@constants';
+import TempLoadingImage from '@images/gray_rectangle.png';
+import { getPlaceFullName } from '@utils';
 
-// * for 11/4 Friday ~
-// todo: Overview
+import { useQuery } from '@apollo/client';
+import { GET_PLACE } from '@gql';
 
-type DetailedPlaceInfo = {
-  id: number;
-  // address: string;
-  // phoneNumber: string;
-  // images: any[]; // !
-  // mediaUrls: any[]; // !
-  // facilities: string[];
-  // amenities: string[];
-  // accessibilityFeatures: string[];
-  // otherInfo: any;
-  // reports: any[];
-  floors: any[];
-  // restroomLocations: any[];
-  openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed' | 'permanently_closed';
-  openingHours: any[];
-  items: any[];
-  // tipInfo: any;
-  notes: any;
-  // hasStandardParking: boolean;
-  // hasAccessibleParking: boolean;
-  // hasMultipleEntrances: boolean;
-  // entrances: any[];
-  // ratings: any[];
-  // reviews: any[];
-  // reviewTags: string[];
-  // rating: number;
-  // reviewCount: number;
-  // createdAt: string;
-  // updatedAt: string;
-};
+// todo: work on top images flatlist
 
 type PlaceDetailsScreenProps = {
   //
 };
 
 const PlaceDetailsScreen = ({ navigation, route }) => {
-  const { basicPlaceInfo } = route.params;
-  // console.log('PlaceDetailsScreen basicPlaceInfo:', JSON.stringify(basicPlaceInfo, null, 2));
+  // const { placeId, placeName } = route.params;
+  const { placeBasicInfo } = route.params;
   const {
-    // id,
-    // name,
-    // locationDescriptor,
+    _id,
+    name,
+    areaName,
     generalCategory,
     specificCategory,
-    coordinatesInfo,
+    coordinates,
+    imageUrls,
     mainImageUrl,
-    restroomFacilityImages,
+    restroomImages,
     restroomFeatures,
-    restroomLocationCount,
-    isOpen,
-    isTemporarilyClosed,
-    // openingHours,
-    isFree,
-    cheapestItemInfo,
-    paymentMethods,
-    isKeyRequired,
-    isPasscodeRequired,
-    // hasStandardParking,
-    // hasAccessibleParking,
-    rating,
-    numberOfReviews,
-    createdAt,
+    locationCount,
+    // createdAt,
     updatedAt,
-    // openStatus,
-    pricePoint, // ! rename to costStatus?
-    placeName,
-  } = basicPlaceInfo;
+  } = placeBasicInfo;
+  /* stuff I can also pass through route.params
+      _id,
+      name,
+      areaName,
+      generalCategory
+      specificCategory
+      coordinates
+      imageUrls
+      mainImageUrl
+      restroomImages
+      restroomFeatures
+      locationCount
+      createdAt
+      updatedAt
+  */
 
-  const [detailedPlaceInfo, setDetailedPlaceInfo] = useState<DetailedPlaceInfo>({});
-  // console.log('PlaceDetailsScreen:', JSON.stringify(detailedPlaceInfo, null, 2));
-  // console.log('detailedPlaceInfo?.restroomLocations.length', detailedPlaceInfo?.restroomLocations?.length);
-  // console.log('detailedPlaceInfo?.restroomLocations', JSON.stringify(detailedPlaceInfo?.restroomLocations, null, 2));
-  const { id, floors, openStatus, openingHours, items, notes } = detailedPlaceInfo;
+  const { loading, error, data } = useQuery(GET_PLACE, {
+    // variables: { placeId: placeId },
+    variables: { placeId: _id },
+    onCompleted: () => {
+      console.log('PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
+    },
+    onError: () => {
+      console.log('PlaceDetailsScreen onError:', JSON.stringify(error, null, 2));
+    },
+  });
 
-  useEffect(() => {
-    setDetailedPlaceInfo(TEMP_PLACE_DETAILS);
-  }, []);
+  // console.log('1️⃣ PlaceDetailsScreen placeId:', placeId, JSON.stringify(data, null, 2));
+  // console.log('1️⃣ PlaceDetailsScreen placeId:', _id, JSON.stringify(data, null, 2));
 
-  // useEffect(() => {
-  //  fetch(`....${id}`)
-  //   .then(res => res.json())
-  //   .then(res => {
-  //     setState(res.data)
-  //   })
-  // }, []);
+  // const { id, floors, openStatus, openingHours, items, notes } = detailedPlaceInfo;
 
   // ! temp -> add more photos probs
-  const getImages = () => {
-    const mainImage = { gender: null, category: null, floor: null, imageCategory: 'exterior', url: mainImageUrl };
-    const cardImages = [mainImage, ...restroomFacilityImages];
-    // console.log('cardImages:', JSON.stringify(cardImages, null, 2));
-    return cardImages;
-  };
+  // const getImages = () => {
+  //   const mainImage = { gender: null, category: null, floor: null, imageCategory: 'exterior', url: mainImageUrl };
+  //   const cardImages = [mainImage, ...restroomFacilityImages];
+  //   // console.log('cardImages:', JSON.stringify(cardImages, null, 2));
+  //   return cardImages;
+  // };
+
+  if (loading) {
+    return (
+      <Screen isContentCentered>
+        <ActivityIndicator />
+      </Screen>
+    );
+  }
+
+  if (error) {
+    return (
+      <Screen isContentCentered>
+        <Text>ERROR</Text>
+      </Screen>
+    );
+  }
+
+  // const { specificCategory, imageUrls, floors, items } = data.place;
+  // const mainImageUrl = imageUrls[0];
+  const { floors, items } = data.place;
+
+  const tempCheapestItem = { price: 3.5, currencyCode: 'USD' };
+  const tempPricePoint = '$999';
 
   return (
     // <Screen>
     <ScrollView style={styles.scroll_view} contentContainerStyle={styles.scroll_view_content_wrapper}>
       <View style={styles.top_images_wrapper}>
-        <FlatList
+        {/* <FlatList
           data={getImages()}
           renderItem={({ item }) => <Image source={{ uri: item.url }} resizeMode={'cover'} style={styles.top_image} />}
           ItemSeparatorComponent={() => <Divider isTransparent isVertical thicknessLevel={'thin'} />}
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.vertical_scrollable_top_images_wrapper}
+        /> */}
+        <Image
+          source={{ uri: mainImageUrl }}
+          defaultSource={TempLoadingImage}
+          resizeMode={'cover'}
+          style={{ height: 200 }}
         />
       </View>
 
       <MainInfo
-        placeName={placeName}
-        pricePoint={pricePoint}
+        placeName={getPlaceFullName(name, areaName)}
+        pricePoint={tempPricePoint}
         specificCategory={specificCategory}
-        restroomLocationCount={restroomLocationCount}
-        openStatus={openStatus}
-        openingHours={openingHours}
+        locationCount={locationCount}
+        // openStatus={openStatus} // * not in MVP
+        // openingHours={openingHours} // * not in MVP
         restroomFeatures={restroomFeatures}
       />
 
       <Divider style={styles.line_divider} />
 
-      <RestroomInfo placeId={id} floors={floors} notes={notes} />
+      <FloorsOverview
+        // placeId={placeId}
+        placeId={_id}
+        floors={floors}
+        // notes={notes} // * not in MVP
+      />
 
       <Divider style={styles.line_divider} />
 
@@ -144,16 +149,17 @@ const styles = StyleSheet.create({
   scroll_view: {
     backgroundColor: colors.BACKGROUND,
     // backgroundColor: colors.WHITE,
-    // borderColor: 'red',
-    // borderWidth: 5,
+    borderColor: 'red',
+    borderWidth: 5,
   },
   scroll_view_content_wrapper: {
     paddingBottom: 160,
-    // borderColor: 'blue',
-    // borderWidth: 5,
+    borderColor: 'blue',
+    borderWidth: 5,
   },
   top_images_wrapper: {
-    //
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
   vertical_scrollable_top_images_wrapper: {
     //

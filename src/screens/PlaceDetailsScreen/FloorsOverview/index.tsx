@@ -5,19 +5,25 @@ import { Button, Divider, Icon, Label, Text } from '@components';
 import routes from '@routes';
 import { fontColors } from '@constants';
 
-type RestroomInfoProps = {
+// todo: uncomment 'view floor maps' button after MVP
+
+type FloorsOverviewProps = {
   placeId: number;
   floors: any[];
-  notes: any[];
+  // notes: any[]; // * not in MVP
 };
 
-const RestroomInfo = ({ placeId, floors, notes }: RestroomInfoProps) => {
-  const navigation = useNavigation();
+const FloorsOverview = ({
+  placeId,
+  floors,
+}: //  notes
+FloorsOverviewProps) => {
+  // const navigation = useNavigation();
 
-  const goToFloorMapsScreen = () => {
-    // console.log('goToFloorMapsScreen', JSON.stringify(floors, null, 2));
-    navigation.navigate(routes.FLOOR_MAPS, { placeId, basicFloors: floors });
-  };
+  // const goToFloorMapsScreen = () => {
+  //   // console.log('goToFloorMapsScreen', JSON.stringify(floors, null, 2));
+  //   navigation.navigate(routes.FLOOR_MAPS, { placeId, basicFloors: floors });
+  // };
 
   const getFloorsInDescendingOrder = () => {
     const reorderedFloors = floors?.slice().reverse();
@@ -26,21 +32,28 @@ const RestroomInfo = ({ placeId, floors, notes }: RestroomInfoProps) => {
 
   return (
     <View style={styles.restroom_info_wrapper}>
-      <Button
+      {/* <Button
         text={'View floor maps'}
         iconRight={'chevron_right'}
         onPress={goToFloorMapsScreen}
         buttonStyle={{ alignSelf: 'flex-end' }}
-      />
+      /> */}
 
-      {getFloorsInDescendingOrder()?.map((floor) => {
-        const { name, restroomLocationCount, restroomFeatures } = floor;
+      {getFloorsInDescendingOrder()?.map((floor, index) => {
+        const { floorCode, order, restroomTypes, locations } = floor;
+        const floorLocationCount = locations.length;
+
         return (
-          <View key={name} style={styles.floor_wrapper}>
-            <Label text={name} textType={'label_large'} wrapperStyle={styles.floor_label_wrapper} />
+          <View key={floorCode} style={styles.floor_wrapper}>
+            <Label
+              text={floorCode === 'floor_2' ? 'dsjfnjfndskjfnjsdnfdsjfdmkf' : floorCode}
+              // text={floorCode}
+              textType={'label_large'}
+              wrapperStyle={styles.floor_label_wrapper}
+            />
             <Divider isVertical />
             <View style={styles.genders_and_types_wrapper}>
-              {restroomFeatures?.map((feature, index, array) => {
+              {restroomTypes?.map((feature, index, array) => {
                 const { gender, type } = feature;
                 const iconName = type === 'accessible' ? `${gender}_${type}` : gender;
                 const prevFeature = array[index - 1];
@@ -55,32 +68,18 @@ const RestroomInfo = ({ placeId, floors, notes }: RestroomInfoProps) => {
                   />
                 );
               })}
-              {!restroomFeatures && <Text>-</Text>}
+              {!restroomTypes && <Text>-</Text>}
             </View>
 
-            {restroomLocationCount > 0 && (
-              <View style={styles.floor_restroom_location_count_wrapper}>
+            {floorLocationCount > 0 && (
+              <View style={styles.floor_location_count_wrapper}>
                 <Icon icon={'map'} iconStyle={styles.marker_icon} />
-                <Text style={styles.restroom_location_count_text}>{restroomLocationCount}</Text>
+                <Text style={styles.floor_location_count_text}>{floorLocationCount}</Text>
               </View>
             )}
           </View>
         );
       })}
-
-      <View style={styles.notes_wrapper}>
-        <Text>NOTE:</Text>
-        {notes?.map((note, index) => {
-          return <Text key={index}>- {note}</Text>;
-        })}
-      </View>
-
-      {/* <Button
-        text={'View floor maps'}
-        iconRight={'chevron_right'}
-        onPress={goToFloorMapsScreen}
-        buttonStyle={{ alignSelf: 'flex-end' }}
-      /> */}
     </View>
   );
 };
@@ -110,8 +109,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 16,
-    // borderColor: 'yellow',
-    // borderWidth: 5,
+    borderColor: 'yellow',
+    borderWidth: 5,
   },
   gender_icon: {
     // height: 20,
@@ -123,7 +122,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
 
-  floor_restroom_location_count_wrapper: {
+  floor_location_count_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     marginRight: 16,
@@ -136,19 +135,12 @@ const styles = StyleSheet.create({
     // borderColor: 'blue',
     // borderWidth: 1,
   },
-  restroom_location_count_text: {
+  floor_location_count_text: {
     minWidth: 20,
     color: fontColors.MEDIUM_GRAY,
     // borderColor: 'blue',
     // borderWidth: 1,
   },
-
-  notes_wrapper: {
-    marginVertical: 24,
-    marginHorizontal: 16,
-    borderColor: 'green',
-    borderWidth: 5,
-  },
 });
 
-export default RestroomInfo;
+export default FloorsOverview;

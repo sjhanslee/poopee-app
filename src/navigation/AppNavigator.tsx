@@ -8,6 +8,7 @@ import {
   fontColors,
   // STATUS_BAR_HEIGHT
 } from '@constants';
+import { getPlaceFullName } from '@utils';
 
 // todo: remove comments
 
@@ -35,8 +36,10 @@ const AppNavigator = () => {
         name={routes.PLACE_DETAILS}
         component={PlaceDetailsScreen}
         options={({ route }) => {
-          const { placeName } = route?.params?.basicPlaceInfo;
-          // const headerTitleText = locationDescriptor ? `${name} - ${locationDescriptor}` : name;
+          // const { placeName } = route?.params;
+          const { placeBasicInfo } = route?.params;
+          const { name, areaName } = placeBasicInfo;
+          const placeName = getPlaceFullName(name, areaName);
           return {
             headerLeftLabelVisible: false,
             headerTitle: placeName,

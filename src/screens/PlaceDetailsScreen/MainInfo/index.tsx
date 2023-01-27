@@ -2,16 +2,18 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Badge, Heading, Icon, Text } from '@components';
 import OpeningHours from './OpeningHours';
-import GendersAndTypes from './GendersAndTypes';
+import GendersAndFeatures from './GendersAndFeatures';
 import { fontColors } from '@constants';
+
+// todo: uncomment and work on tips-related code after MVP
 
 type MainInfoProps = {
   placeName: string;
   pricePoint: string;
   specificCategory: string;
-  restroomLocationCount: number;
-  openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed' | 'permanently_closed';
-  openingHours: any[];
+  locationCount: number;
+  // openStatus: 'opens_soon' | 'open' | 'closes_soon' | 'closed' | 'temporarily_closed' | 'permanently_closed';
+  // openingHours: any[];
   restroomFeatures: any;
 };
 
@@ -19,9 +21,9 @@ const MainInfo = ({
   placeName,
   pricePoint,
   specificCategory,
-  restroomLocationCount,
-  openStatus,
-  openingHours,
+  locationCount,
+  // openStatus, // * not in MVP
+  // openingHours, // * not in MVP
   restroomFeatures,
 }: MainInfoProps) => {
   return (
@@ -32,20 +34,20 @@ const MainInfo = ({
       <View style={styles.badges_wrapper}>
         <Badge text={pricePoint} isFloating wrapperStyle={styles.badge} />
         <Badge text={specificCategory} isFloating wrapperStyle={styles.badge} />
-        <Badge text={`${restroomLocationCount} restroom locations`} isFloating />
+        <Badge text={`${locationCount} locations`} isFloating />
       </View>
 
-      <OpeningHours openStatus={openStatus} openingHours={openingHours} />
+      {/* <OpeningHours openStatus={openStatus} openingHours={openingHours} /> */}
 
-      <View style={styles.tip_section_wrapper}>
+      {/* <View style={styles.tip_section_wrapper}>
         <Icon icon={'megaphone'} iconStyle={styles.icon_left} />
         <Text style={styles.tip_text}>
           Lorem ipsum dolor sit amet consectetur adipisicing elit. Natus aperiam distinctio possimus dignissimos
           repudiandae! Aspernatur itaque,
         </Text>
-      </View>
+      </View> */}
 
-      <GendersAndTypes restroomFeatures={restroomFeatures} />
+      <GendersAndFeatures restroomFeatures={restroomFeatures} />
     </View>
   );
 };
