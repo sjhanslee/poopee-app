@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, ImageInput, Label, OverlayModal, RequiredTextField } from '@components';
+import { Button, ImageInput, Label, OverlayModal, TextField } from '@components';
 import { getCurrencySymbol } from '@utils';
 import { colors, defaultStyles, fontColors } from '@constants';
 
@@ -97,10 +97,11 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
 
   return (
     <OverlayModal title={'Good/Service Info'} isVisible={isVisible} onClose={onClose}>
-      <RequiredTextField
+      <TextField
         labelText={'Good/Service name'}
         placeholder={'Hot dog'}
         value={item.name} // todo: autocapitalize first letter of each word
+        isRequiredField
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please write the name of the good or service'}
         onChangeText={(text: string) =>
@@ -128,11 +129,12 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
             // borderWidth: 1,
           }}
         >
-          <RequiredTextField
+          <TextField
             labelText={'Price'}
             placeholder={'1.00'}
             value={item.price === 0 ? '' : item.price.toString()} // todo: autocapitalize first letter of each word
             currencySymbol={getCurrencySymbol(item.currencyCode)}
+            isRequiredField
             showErrorMessage={showPriceErrorMessage}
             errorMessage={'Please include the price'}
             onChangeText={(text: string) =>
@@ -140,6 +142,12 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
                 return { ...prevItem, price: text }; // ! change to number, up to two decimal places
               })
             }
+            onBlur={() => {
+              console.log('onBlur');
+              setItem((prevItem) => {
+                return { ...prevItem, price: Number(prevItem.price) };
+              });
+            }}
             // onBlur={onBlurNameField}
             // labelType={}
             // name={'name'}

@@ -95,7 +95,7 @@ type CategorySelectionModalProps = {
   currentSpecificCategory: string;
   isVisible: boolean;
   toggleVisibility: () => void;
-  updatePlaceInfo: (name: string, value: any) => void;
+  setPlace: any;
   setShowCategoryErrorMessage: (value: boolean) => void;
 };
 
@@ -104,7 +104,7 @@ const CategorySelectionModal = ({
   currentSpecificCategory,
   isVisible,
   toggleVisibility,
-  updatePlaceInfo,
+  setPlace,
   setShowCategoryErrorMessage,
 }: CategorySelectionModalProps) => {
   const [selectedGeneralCategory, setSelectedGeneralCategory] = useState<string>(currentGeneralCategory); // ! not sure if good practice
@@ -143,25 +143,22 @@ const CategorySelectionModal = ({
 
   const onPressClose = () => {
     // todo: fix error message check logic
-    if (!currentGeneralCategory && !currentSpecificCategory && !selectedGeneralCategory && !selectedSpecificCategory) {
+    if (!currentGeneralCategory && !currentSpecificCategory) {
       setShowCategoryErrorMessage(true);
     }
     toggleVisibility();
   };
 
   const onPressDone = () => {
+    console.log('onPressDone:');
     if (currentGeneralCategory !== selectedGeneralCategory) {
-      updatePlaceInfo('generalCategory', selectedGeneralCategory);
+      setPlace((prevInfo) => ({ ...prevInfo, generalCategory: selectedGeneralCategory }));
     }
     if (currentSpecificCategory !== selectedSpecificCategory) {
-      updatePlaceInfo('specificCategory', selectedSpecificCategory);
+      setPlace((prevInfo) => ({ ...prevInfo, specificCategory: selectedSpecificCategory }));
     }
     // todo: fix error message check logic
-    if (!selectedGeneralCategory && !selectedSpecificCategory) {
-      setShowCategoryErrorMessage(true);
-    } else {
-      setShowCategoryErrorMessage(false);
-    }
+    setShowCategoryErrorMessage(!selectedGeneralCategory && !selectedSpecificCategory); // ! delete -> not being called anyways
     toggleVisibility();
   };
 
@@ -230,11 +227,7 @@ const CategorySelectionModal = ({
       <Button
         text={'Done'}
         buttonShapeType={'rounded_corners'}
-        isDisabled={
-          // (currentGeneralCategory === selectedGeneralCategory &&
-          //   currentSpecificCategory === selectedSpecificCategory) ||
-          !selectedGeneralCategory && !selectedSpecificCategory
-        }
+        isDisabled={!selectedGeneralCategory && !selectedSpecificCategory}
         onPress={onPressDone}
         buttonStyle={styles.done_button_wrapper}
       />

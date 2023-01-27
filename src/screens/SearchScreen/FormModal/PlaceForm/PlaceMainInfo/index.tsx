@@ -1,35 +1,29 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { Button, ImageInputList, Label, RequiredTextField, Text } from '@components';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, ImageInput, ImageInputList, Label, TextField, Text } from '@components';
 import CategorySelectionModal from './CategorySelectionModal';
 import { BOTTOM_INSET, fontColors } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
-// todo: find a way to take multiple photos
-// todo: find a way to add multiple photos from library with react-native-image-picker
 // todo: work on onPressImage (change image or delete image)
 
 interface PlaceMainInfoProps {
   placeInfo: any;
-  updatePlaceInfo: (name: string, value: any) => void;
   setPlaceInfo: (prevInfo: any) => void;
   showNameErrorMessage: boolean;
   setShowNameErrorMessage: any;
   showCategoryErrorMessage: boolean;
   setShowCategoryErrorMessage: any;
-  // toggleCameraOrLibraryModalVisibility: () => void;
 }
 
 const PlaceMainInfo = ({
   placeInfo,
-  updatePlaceInfo,
   setPlaceInfo,
   showNameErrorMessage,
   setShowNameErrorMessage,
   showCategoryErrorMessage,
   setShowCategoryErrorMessage,
-}: // toggleCameraOrLibraryModalVisibility,
-PlaceMainInfoProps) => {
+}: PlaceMainInfoProps) => {
   const [showCategorySelectionModal, setShowCategorySelectionModal] = useState<boolean>(false);
 
   // console.log('placeInfo.images:', JSON.stringify(placeInfo.images, null, 2));
@@ -37,6 +31,21 @@ PlaceMainInfoProps) => {
   const toggleCategorySelectionModalVisibility = () => {
     setShowCategorySelectionModal((prevState) => !prevState);
   };
+
+  // * use this code if user can only add one image
+  // const addImage = (imageFile: any) => {
+  //   // console.log('PlaceMainInfo addImage', JSON.stringify(imageFile, null, 2));
+  //   setPlaceInfo((prevInfo) => {
+  //     return { ...prevInfo, images: [imageFile] };
+  //   });
+  // };
+
+  // const deleteImage = () => {
+  //   // console.log('PlaceMainInfo deleteImage', imageUri);
+  //   setPlaceInfo((prevInfo) => {
+  //     return { ...prevInfo, images: [] };
+  //   });
+  // };
 
   const addImage = (imageFiles: any) => {
     // console.log('PlaceMainInfo addImage', JSON.stringify(imageFiles, null, 2));
@@ -53,7 +62,7 @@ PlaceMainInfoProps) => {
   };
 
   const replaceImage = (prevImageUri: string, newImageFile: any) => {
-    // console.log('💋PlaceMainInfo replaceImage', newImageFile);
+    // console.log('💋 PlaceMainInfo replaceImage', newImageFile);
     setPlaceInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const index = updatedInfo.images.findIndex((image) => image.uri === prevImageUri);
@@ -76,14 +85,16 @@ PlaceMainInfoProps) => {
       contentContainerStyle={styles.vertical_scrollable_content_wrapper}
       style={styles.vertical_scrollable_wrapper}
     >
-      <RequiredTextField
+      <TextField
         labelText={'Place name'}
         placeholder={'New York Public Library - Bryant Park'}
         value={placeInfo.name} // todo: autocapitalize first letter of each word
+        isRequiredField
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please enter a name for this place'}
-        onChangeText={(text: string) => updatePlaceInfo('name', text)}
+        onChangeText={(text: string) => setPlaceInfo((prevInfo) => ({ ...prevInfo, name: text }))}
         onBlur={onBlurNameField}
+        autoCapitalize={'words'}
         // labelType={}
         // name={'name'}
       />
@@ -119,23 +130,30 @@ PlaceMainInfoProps) => {
           currentSpecificCategory={placeInfo.specificCategory}
           isVisible={showCategorySelectionModal}
           toggleVisibility={toggleCategorySelectionModalVisibility}
-          updatePlaceInfo={updatePlaceInfo}
+          setPlace={setPlaceInfo}
           setShowCategoryErrorMessage={setShowCategoryErrorMessage}
         />
       )}
 
       <View style={styles.photos_section_wrapper}>
-        <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
+        <Label text={'Photo'} wrapperStyle={styles.photos_section_label_wrapper} />
         <Text style={styles.photos_section_description_text}>
           Upload representative photos of the place (building exterior, popular indoor areas, etc.)
         </Text>
 
         <ImageInputList
           imageFiles={placeInfo.images}
+          maxNumberOfSelectableImages={3}
           onAddImages={addImage}
           onDeleteImage={deleteImage}
           onReplaceImage={replaceImage}
         />
+        {/* <ImageInput
+          imageUri={placeInfo.images[0]?.uri || ''}
+          onAddImages={addImage}
+          onDeleteImage={deleteImage}
+          onReplaceImage={replaceImage}
+        /> */}
       </View>
     </ScrollView>
   );
@@ -176,7 +194,9 @@ const styles = StyleSheet.create({
   },
 
   photos_section_wrapper: {
-    marginBottom: 24,
+    // marginHorizontal: 16,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
   photos_section_label_wrapper: {
     marginHorizontal: 16,

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, ImageInput, ImageInputList, Label, RequiredTextField, Text } from '@components';
+import { Button, ImageInput, ImageInputList, Label, TextField, Text } from '@components';
 // import CategorySelectionModal from './CategorySelectionModal';
 import { BOTTOM_INSET, fontColors } from '@constants';
 import RestroomItem from '../../PlaceForm/LocationsInfo/LocationModal/LocationInfo/RestroomItem'; // todo: update import route
@@ -22,7 +22,6 @@ const TEMP_RESTROOMS = [
 
 interface PublicRestroomMainInfoProps {
   placeInfo: any;
-  updatePlaceInfo: (name: string, value: any) => void;
   setPlaceInfo: (prevInfo: any) => void;
   floors: any;
   setFloors: any;
@@ -36,7 +35,6 @@ interface PublicRestroomMainInfoProps {
 
 const PublicRestroomMainInfo = ({
   placeInfo,
-  updatePlaceInfo,
   setPlaceInfo,
   floors,
   setFloors,
@@ -199,13 +197,14 @@ const PublicRestroomMainInfo = ({
       contentContainerStyle={styles.vertical_scrollable_content_wrapper}
       style={styles.vertical_scrollable_wrapper}
     >
-      <RequiredTextField
+      <TextField
         labelText={'Restroom name'}
         placeholder={'Washington Square Park Public Restroom'}
         value={placeInfo.name} // todo: autocapitalize first letter of each word
+        isRequiredField
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please enter a name for this restroom'}
-        onChangeText={(text: string) => updatePlaceInfo('name', text)}
+        onChangeText={(text: string) => setPlaceInfo((prevInfo) => ({ ...prevInfo, name: text }))}
         onBlur={onBlurNameField}
         autoCapitalize={'words'}
         // labelType={}

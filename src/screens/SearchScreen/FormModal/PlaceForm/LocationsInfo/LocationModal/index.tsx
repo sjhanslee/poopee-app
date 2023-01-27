@@ -57,8 +57,8 @@ const LocationModal = ({
     },
     male_private: {
       isPresent: false,
-      roomCount: 0,
       images: [],
+      roomCount: 0,
       urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
       toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
     },
@@ -70,8 +70,8 @@ const LocationModal = ({
     },
     female_private: {
       isPresent: false,
-      roomCount: 0,
       images: [],
+      roomCount: 0,
       urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
       toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
     },
@@ -83,8 +83,8 @@ const LocationModal = ({
     },
     unisex_private: {
       isPresent: false,
-      roomCount: 0,
       images: [],
+      roomCount: 0,
       urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
       toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
     },
@@ -196,8 +196,8 @@ const LocationModal = ({
           updatedRestrooms.push({
             gender: gender,
             type: type,
-            roomCount: currentRestroom.roomCount,
             images: currentRestroom.images,
+            roomCount: currentRestroom.roomCount,
             // general: currentRestroom.general, // todo
             urinal: currentRestroom.urinal,
             toilet: currentRestroom.toilet,

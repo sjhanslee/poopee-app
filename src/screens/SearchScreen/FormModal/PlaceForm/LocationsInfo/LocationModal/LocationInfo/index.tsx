@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, ImageInput, Label, RequiredTextField, Text } from '@components';
+import { Button, ImageInput, Label, TextField, Text } from '@components';
 import RestroomItem from './RestroomItem';
 import { colors, fontColors } from '@constants';
 
@@ -100,11 +100,7 @@ const LocationInfo = ({
   };
 
   const onBlurLocationDescription = () => {
-    if (!locationInfo.description.length) {
-      setShowLocationDescriptionErrorMessage(true);
-    } else {
-      setShowLocationDescriptionErrorMessage(false);
-    }
+    setShowLocationDescriptionErrorMessage(!locationInfo.description.length);
   };
 
   // const addImage = (imageFile: any) => {
@@ -285,9 +281,10 @@ const LocationInfo = ({
       </ScrollView>
 
       {showFloorTextField && (
-        <RequiredTextField
+        <TextField
           placeholder={'e.g. LL, Lower Level, etc.'}
           value={locationInfo.floorCode}
+          isRequiredField
           showErrorMessage={showFloorCodeErrorMessage}
           errorMessage={'Please enter what floor the restroom is on'}
           onChangeText={(text) => {
@@ -299,10 +296,11 @@ const LocationInfo = ({
         />
       )}
 
-      <RequiredTextField
+      <TextField
         labelText={'Where is it located?'}
         placeholder={'e.g. near the booths, in the back, etc.'}
         value={locationInfo.description}
+        isRequiredField
         showErrorMessage={showLocationDescriptionErrorMessage}
         errorMessage={'Please describe where the restroom is located'}
         onChangeText={(text) => {

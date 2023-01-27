@@ -66,6 +66,7 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
     });
   };
 
+  // todo: fetch restroomFeatures via GraphQL (this is unnecessary code)
   // * get a list of icons related to gender and feature (male_standard, male_accessible, male_baby_changing_station, etc.)
   const getLocationFeatureIcons = (restrooms: any) => {
     const icons: string[] = [];

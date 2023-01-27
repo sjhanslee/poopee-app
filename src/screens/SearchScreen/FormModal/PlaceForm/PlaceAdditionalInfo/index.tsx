@@ -1,26 +1,20 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ItemInput, Label, Text } from '@components';
-import CostStatusItems from './CostStatusItems';
 import ItemModal from './ItemModal';
 import { BOTTOM_INSET } from '@constants';
 import TempDefaultItemImage from '@images/poopee_button.png';
 
 type PlaceAdditionalInfoProps = {
-  // currentCostStatus: 'free' | 'paid' | null;
   items: any;
   setPlaceInfo: any;
 };
 
-const PlaceAdditionalInfo = ({
-  // currentCostStatus,
-  items,
-  setPlaceInfo,
-}: PlaceAdditionalInfoProps) => {
+const PlaceAdditionalInfo = ({ items, setPlaceInfo }: PlaceAdditionalInfoProps) => {
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
   const [showItemModal, setShowItemModal] = useState(false);
 
-  console.log('PlaceAdditionalInfo items:', JSON.stringify(items, null, 2));
+  // console.log('PlaceAdditionalInfo items:', JSON.stringify(items, null, 2));
   const itemsScrollViewRef = useRef(null);
 
   const toggleItemModalVisibility = () => {
@@ -64,7 +58,6 @@ const PlaceAdditionalInfo = ({
       contentContainerStyle={styles.vertical_scrollable_content_wrapper}
       style={styles.vertical_scrollable_wrapper}
     >
-      {/* <CostStatusItems currentStatus={currentCostStatus} setPlaceInfo={setPlaceInfo} /> */}
       <Label text={'Price List'} wrapperStyle={{ marginHorizontal: 16 }} />
       <Text style={styles.price_list_description_text}>Add purchasable goods/services at this place</Text>
 
