@@ -1,14 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
-import { Heading, IconButton, Screen } from '@components';
+import { Heading, IconButton } from '@components';
 import Header from './Header';
 import MapContent from './MapContent';
 import ListContent from './ListContent';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import { defaultStyles, fontColors, TEMP_INITIAL_REGION, TEMP_USER_COORDINATES } from '@constants';
-import TEMP_PLACES from './TEMP_PLACES.json';
-import { convertDistanceFormat, getCurrentTime, getDistance, getOpenStatus, getPricePoint } from '@utils';
 
 import { useQuery } from '@apollo/client';
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
@@ -29,63 +27,29 @@ interface SearchScreenProps {}
 const SearchScreen = () => {
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('list');
   const [places, setPlaces] = useState([]);
-  // const [filters, setFilters] = useState([]);
-  const [showFilterModal, setShowFilterModal] = useState(false);
+  const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'place' | ''>('');
   const [showFormModal, setShowFormModal] = useState(false);
-  const [isAddingPublicRestroom, setIsAddingPublicRestroom] = useState(false); // ! awkward name
-
-  // console.log('SearchScreen places:', JSON.stringify(places, null, 2));
+  const [showFilterModal, setShowFilterModal] = useState(false);
 
   // const { loading, error, data } = useQuery(GET_PLACES_NEARBY, {
   //   variables: { coordinates: TEMP_USER_COORDINATES },
+  //   onCompleted: () => {
+  //     setPlaces(data.getPlacesNearby);
+  //   },
+  //   onError: () => {
+  //     console.log('onError', error);
+  //   },
+  // });
   const { loading, error, data } = useQuery(GET_PLACES_WITHIN, {
-    variables: { rectangle: { ...TEMP_INITIAL_REGION } },
+    variables: { rectangle: { ...TEMP_INITIAL_REGION } }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
     onCompleted: () => {
       console.log('onCompleted:', JSON.stringify(data, null, 2));
-      // setPlaces(data.getPlacesNearby);
-      setPlaces(data.getPlacesWithin);
-      // todo: decide whether to 1) keep this + add pricePoint, openStatus, formatted floor name, category-related code here OR 2) remove everything
-      // const placesWithDistance = data.getPlacesNearby.map((place) => {
-      //   const distanceInKm = getDistance(
-      //     [TEMP_USER_COORDINATES.latitude, TEMP_USER_COORDINATES.longitude],
-      //     [place.coordinates.latitude, place.coordinates.longitude],
-      //   );
-      //   // * distance in text form (ex. "100m", "1.4km")
-      //   const distance = convertDistanceFormat(distanceInKm);
-      //   return { ...place, distance };
-      // });
-      // setPlaces(placesWithDistance);
+      // setPlaces(data.getPlacesWithin); // ! temporarily commented out
     },
     onError: () => {
       console.log('onError', error);
     },
   });
-
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     // setFilters(TEMP_FILTER_LIST);
-  //     // * adding openStatus and pricePoint to each place
-  //     // ! not sure if good code
-  //     const placesWithOpenStatusesAndPricePoints = TEMP_PLACES.data.map((place) => {
-  //       const { name, locationDescriptor, isTemporarilyClosed, openingHours, isFree, cheapestItemInfo } = place;
-  //       // const openStatus = isTemporarilyClosed ? 'temporarily_closed' : getOpenStatus(currentTime, openingHours);
-  //       const openStatus = isTemporarilyClosed ? 'temporarily_closed' : getOpenStatus(CURRENT_TIME, openingHours);
-  //       const pricePoint = getPricePoint(isFree, cheapestItemInfo);
-  //       const placeName = locationDescriptor ? `${name} - ${locationDescriptor}` : name; // ! should just ask Josh to do this in backend?
-  //       return { ...place, openStatus, pricePoint, placeName };
-  //     });
-  //     setPlaces(placesWithOpenStatusesAndPricePoints);
-  //     // setPlaces(TEMP_PLACES.data);
-  //   }, 1000);
-  //   // fetch(
-  //   //   '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
-  //   // )
-  //   //   .then((res) => res.json())
-  //   //   .then((res) => {
-  //   //     setPlaces(res.data);
-  //   //   });
-  //   return () => console.log('SearchScreen UNMOUNT');
-  // }, []);
 
   const toggleCurrentTab = () => {
     setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
@@ -117,16 +81,14 @@ const SearchScreen = () => {
 
   // * when PUBLIC RESTROOM is selected after pressing 'Add place button'
   const onPressPublicRestroom = () => {
-    console.log('SearchScreen onPressPublicRestroom:');
-    setIsAddingPublicRestroom(true);
-    toggleFormModalVisibility();
+    setFormPlaceType('public_restroom'); // * set formPlaceType
+    toggleFormModalVisibility(); // * show form modal
   };
 
   // * when PLACE is selected after pressing 'Add place button'
   const onPressPlace = () => {
-    console.log('SearchScreen onPressPlace:');
-    setIsAddingPublicRestroom(false);
-    toggleFormModalVisibility();
+    setFormPlaceType('place'); // * set formPlaceType
+    toggleFormModalVisibility(); // * show form modal
   };
 
   return (
@@ -157,7 +119,7 @@ const SearchScreen = () => {
       {showFilterModal && <FilterModal isVisible={showFilterModal} onClose={toggleFilterModalVisibility} />}
       {showFormModal && (
         <FormModal
-          isPublicRestroom={isAddingPublicRestroom}
+          isPublicRestroom={formPlaceType === 'public_restroom'}
           isVisible={showFormModal}
           onClose={toggleFormModalVisibility}
         />
@@ -180,8 +142,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     zIndex: 1,
-    borderColor: 'purple',
-    borderWidth: 5,
+    // borderColor: 'purple',
+    // borderWidth: 5,
   },
 
   error_text_wrapper: {
