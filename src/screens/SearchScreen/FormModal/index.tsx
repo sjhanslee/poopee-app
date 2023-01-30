@@ -12,20 +12,21 @@ import { CREATE_PLACE } from '@gql';
   * DONE
   // todo: change floor name adding part to buttons + text input
   // todo: floor order prop (common floors only)
+  // todo: add coordinates -> install google maps library
+  // todo: SubmissionsScreen
+  // todo: install item-dragging library for floors ordering
+  // todo: apply Alerts in certain actions
+  ㄴ when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
+  // todo: show diff UI for restroom with added fixtures info/image/etc. in LocationModal -> RestroomItem
 
   * MAIN
-  todo: add coordinates -> install google maps library
-  todo: SubmissionsScreen
+  todo: fix placeInfo.coordinates structure (remove latitudeDelta and longitudeDelta) -> it's very confusing right now
 
   * LATER
+  todo: create Google Maps API key for android
   todo: update installed libraries to latest versions
-  todo: install item-dragging library for floors ordering
-  todo: apply Alerts in certain actions
-  ㄴ when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
   todo: need to add permissions stuff
   todo (android): TwoButtons shows when keyboard is up -> fix this
-
-  todo: show diff UI for restroom with added fixtures info/image/etc. in LocationInfo
   todo: PlaceAdditionalInfo -> ItemInput -> price format (00.00 for USD, 0,000 for KRW, etc.)
   todo: fix import route for PublicRestroom Place-related files
 
@@ -50,9 +51,6 @@ type FormModalProps = {
 const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => {
   const [createPlace, { data, error }] = useMutation(CREATE_PLACE);
 
-  // const [formHeaderTitles, setFormHeaderTitles] = useState<string[]>(
-  //   isPublicRestroom ? PUBLIC_RESTROOM_FORM_HEADER_TITLES : PLACE_FORM_HEADER_TITLES,
-  // );
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [placeInfo, setPlaceInfo] = useState({
     name: '', // Macys Herald Square
@@ -62,8 +60,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     coordinates: {
       latitude: 0.0,
       longitude: 0.0,
-      latitudeDelta: 0.5, // ! removing this when submitting form
-      longitudeDelta: 0.5, // ! removing this when submitting form
+      latitudeDelta: 0.5, // ! removing this when submitting form // ! FIX CODE (MESSY)
+      longitudeDelta: 0.5, // ! removing this when submitting form // ! FIX CODE (MESSY)
     },
     images: [
       // { uri: '', type: '', name: '' }
@@ -86,20 +84,24 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const [floors, setFloors] = useState<any>([
     // {
     //   floorCode: 'floor_1',
-    //   order: 1,
+    //   order: 0,
     //   locations: [
     //     {
     //       id: 1,
     //       // id: Math.random().toString(),
     //       description: 'AAA',
-    //       images: [
-    //         // { uri: 'https://via.placeholder.com/130/ff0000/?text=1', type: 'temp type', name: 'temp name' }
-    //       ],
+    //       images: [{ uri: 'https://via.placeholder.com/130/008000/?text=1', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           images: [],
+    //           images: [
+    //             {
+    //               uri: 'https://via.placeholder.com/130/ffd600/?text=restroompic',
+    //               type: 'temp type',
+    //               name: 'temp name',
+    //             },
+    //           ],
     //           urinal: { standardCount: 1, hasTroughUrinal: true },
     //           toilet: { standardCount: 1, accessibleCount: 1 },
     //         },
@@ -124,7 +126,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //       id: 2,
     //       // id: Math.random().toString(),
     //       description: 'BBB',
-    //       images: [{ uri: 'https://via.placeholder.com/130/ff0000/?text=2', type: 'temp type', name: 'temp name' }],
+    //       images: [{ uri: 'https://via.placeholder.com/130/008000/?text=2', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
     //         {
     //           gender: 'male',
@@ -139,7 +141,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     // },
     // {
     //   floorCode: 'floor_2',
-    //   order: 2,
+    //   order: 1,
     //   locations: [
     //     {
     //       id: 3,
@@ -204,14 +206,13 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // * if place is public restroom, update place category and floors state on mount
   useEffect(() => {
     if (isPublicRestroom) {
-      setPlaceInfo((prevInfo) => {
-        return { ...prevInfo, generalCategory: 'public', specificCategory: 'public_restroom' };
-      });
+      setPlaceInfo((prevInfo) => ({ ...prevInfo, generalCategory: 'public', specificCategory: 'public_restroom' }));
       setFloors([
         {
           floorCode: 'single_floor',
           order: 1,
-          locations: [{ id: '1', description: 'single_location', images: [], restrooms: [] }],
+          locations: [{ description: 'single_location', images: [], restrooms: [] }],
+          // locations: [{ id: '1', description: 'single_location', images: [], restrooms: [] }],
         },
       ]);
     }

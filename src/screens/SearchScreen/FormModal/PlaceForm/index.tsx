@@ -3,7 +3,8 @@ import React from 'react';
 import { Text } from '@components';
 import CoordinatesInfo from './CoordinatesInfo';
 import PlaceMainInfo from './PlaceMainInfo';
-import LocationsInfo from './LocationsInfo';
+// import LocationsInfo from './LocationsInfo';
+import Locations2Info from './Locations2Info';
 import PlaceAdditionalInfo from './PlaceAdditionalInfo';
 
 interface PlaceFormProps {
@@ -57,7 +58,8 @@ const PlaceForm = ({
           />
         );
       case 2:
-        return <LocationsInfo floors={floors} setFloors={setFloors} />;
+        // return <LocationsInfo floors={floors} setFloors={setFloors} />;
+        return <Locations2Info floors={floors} setFloors={setFloors} />;
       case 3:
         return <PlaceAdditionalInfo items={placeInfo.items} setPlaceInfo={setPlaceInfo} />;
       default: // do nothing

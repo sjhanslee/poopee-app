@@ -1,0 +1,292 @@
+// import { Schema } from 'mongoose';
+// import { Readable } from 'stream';
+
+// export type GraphQLUploadImages = {
+//   promise: Promise<{ mimetype: string; createReadStream: () => Readable }>;
+// }[];
+
+// export interface RestroomImageInfo {
+//   floorCode: string;
+//   type: string;
+//   feature: string;
+//   gender: string;
+//   url: string;
+// }
+
+// export interface PlaceInput {
+//   name: string;
+//   areaName: string | null;
+//   generalCategory: string;
+//   specificCategory: string | null;
+//   coordinates: Coordinates;
+//   items: ItemInput[];
+//   images: GraphQLUploadImages;
+//   imageUrls?: string[];
+//   floors: FloorInput[];
+// }
+
+// export interface Rectangle {
+//   longitude: number;
+//   latitude: number;
+//   longitudeDelta: number;
+//   latitudeDelta: number;
+// }
+
+// export interface Coordinates {
+//   longitude: number;
+//   latitude: number;
+// }
+
+// export interface ItemInput {
+//   name: string;
+//   price: number;
+//   currencyCode: string;
+//   images: GraphQLUploadImages;
+//   imageUrls?: string[];
+// }
+
+// export interface FloorInput {
+//   floorCode: string;
+//   order: number;
+//   locations: LocationInput[];
+// }
+
+// export interface LocationInput {
+//   description: string;
+//   images: GraphQLUploadImages;
+//   imageUrls?: string[];
+//   restrooms: RestroomInput[];
+// }
+
+// export type RestroomFeature = 'standard' | 'accessible';
+
+// export interface RestroomGenderAndFeature {
+//   gender: Gender;
+//   feature: RestroomFeature;
+// }
+
+// export type RestroomInput = PrivateRestroomInput | SharedRestroomInput;
+
+export type Gender = 'male' | 'female' | 'unisex';
+export type RestroomType = 'private' | 'shared';
+
+// export interface PrivateRestroomInput {
+//   gender: Gender;
+//   type: RestroomType;
+//   images: GraphQLUploadImages;
+//   imageUrls?: string[];
+//   roomCount: number;
+//   toilet: PrivateToilet;
+//   urinal?: PrivateUrinal;
+// }
+
+// export interface PrivateToilet {
+//   hasStandardToilet: boolean | null;
+//   hasAccessibleToilet: boolean | null;
+// }
+
+// export interface PrivateUrinal {
+//   hasStandardUrinal: boolean | null;
+//   hasTroughUrinal: boolean | null;
+// }
+
+// export interface SharedRestroomInput {
+//   gender: Gender;
+//   type: RestroomType;
+//   images: GraphQLUploadImages;
+//   imageUrls?: string[];
+//   toilet: SharedToilet;
+//   urinal?: SharedUrinal;
+// }
+
+// export interface SharedToilet {
+//   standardCount: number | null;
+//   accessibleCount: number | null;
+// }
+
+// export interface SharedUrinal {
+//   standardCount: number | null;
+//   hasTroughUrinal: boolean | null;
+// }
+
+// export interface IPlace {
+//   name: string;
+//   areaName: string | null;
+//   generalCategory: string;
+//   specificCategory: string | null;
+//   coordinates: Coordinates;
+//   imageUrls: string[];
+//   items: IItem[];
+//   floors: IFloor[];
+//   reviewState?: 'pending' | 'reviewed';
+//   createdAt?: Date;
+//   updatedAt?: Date;
+// }
+
+// export interface IItem {
+//   name: string;
+//   price: number;
+//   currencyCode: string;
+//   imageUrls: string[];
+// }
+
+// export interface IFloor {
+//   floorCode: string;
+//   order: number;
+//   locations: ILocation[];
+// }
+
+// export interface ILocation {
+//   description: string | null;
+//   imageUrls: string[];
+//   restrooms: IRestroom[];
+// }
+
+// export type IRestroom = IPrivateRestroom | ISharedRestroom;
+
+// export interface IPrivateRestroom {
+//   gender: Gender;
+//   type: RestroomType;
+//   imageUrls: string[];
+//   roomCount: number;
+//   toilet: PrivateToilet;
+//   urinal?: PrivateUrinal;
+// }
+
+// export interface PrivateToilet {
+//   hasStandardToilet: boolean | null;
+//   hasAccessibleToilet: boolean | null;
+// }
+
+// export interface PrivateUrinal {
+//   hasStandardUrinal: boolean | null;
+//   hasTroughUrinal: boolean | null;
+// }
+
+// export interface ISharedRestroom {
+//   gender: Gender;
+//   type: RestroomType;
+//   imageUrls: string[];
+//   toilet: SharedToilet;
+//   urinal?: SharedUrinal;
+// }
+
+// export interface SharedToilet {
+//   standardCount: number | null;
+//   accessibleCount: number | null;
+// }
+
+// export interface SharedUrinal {
+//   standardCount: number | null;
+//   hasTroughUrinal: boolean | null;
+// }
+
+// const pointSchema = new Schema({
+//   type: {
+//     type: String,
+//     enum: ['Point'],
+//     required: true,
+//   },
+//   coordinates: {
+//     type: [Number],
+//     required: true,
+//   },
+// });
+
+// export const placeSchema = new Schema<IPlace>(
+//   {
+//     name: { type: String, required: true },
+//     areaName: { type: String, default: null },
+//     generalCategory: { type: String, required: true },
+//     specificCategory: { type: String, default: null },
+//     coordinates: {
+//       type: pointSchema,
+//       // NOTE: 2dsphere index is required to run geospatial queries
+//       index: '2dsphere',
+//       required: true,
+//       get: (coordinates: { type: 'Point'; coordinates: [number, number] }): { longitude: number; latitude: number } => {
+//         return {
+//           longitude: coordinates.coordinates[0],
+//           latitude: coordinates.coordinates[1],
+//         };
+//       },
+//       set: (coordinatesInput: {
+//         longitude: number;
+//         latitude: number;
+//       }): { type: 'Point'; coordinates: [number, number] } => {
+//         return {
+//           type: 'Point',
+//           coordinates: [coordinatesInput.longitude, coordinatesInput.latitude],
+//         };
+//       },
+//     },
+//     imageUrls: [String],
+//     items: [
+//       {
+//         name: String,
+//         price: Number,
+//         currencyCode: String,
+//         imageUrls: [String],
+//       },
+//     ],
+//     floors: [
+//       {
+//         floorCode: { type: String, required: true },
+//         order: { type: Number, required: true },
+//         locations: [
+//           {
+//             imageUrls: [String],
+//             description: { type: String, required: true },
+//             restrooms: [
+//               {
+//                 gender: {
+//                   type: String,
+//                   enum: ['male', 'female', 'unisex'],
+//                   required: true,
+//                 },
+//                 type: {
+//                   type: String,
+//                   enum: ['shared', 'private'],
+//                   required: true,
+//                 },
+//                 imageUrls: [String],
+//                 roomCount: Number,
+//                 toilet: {
+//                   // shared
+//                   standardCount: Number,
+//                   accessibleCount: Number,
+//                   // private
+//                   hasStandardToilet: Boolean,
+//                   hasAccessibleToilet: Boolean,
+//                 },
+//                 urinal: {
+//                   hasTroughUrinal: Boolean,
+//                   // shared
+//                   standardCount: Number,
+//                   // private
+//                   hasStandardUrinal: Boolean,
+//                 },
+//               },
+//             ],
+//           },
+//         ],
+//       },
+//     ],
+//     createdAt: {
+//       type: Date,
+//       transform: (createdAt: Date) => {
+//         return createdAt.toISOString();
+//       },
+//     },
+//     updatedAt: {
+//       type: Date,
+//       transform: (updatedAt: Date) => {
+//         return updatedAt.toISOString();
+//       },
+//     },
+//     reviewState: { type: String, default: 'pending' },
+//   },
+//   {
+//     timestamps: true,
+//   },
+// );
