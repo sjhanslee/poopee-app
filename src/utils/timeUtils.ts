@@ -30,7 +30,7 @@ export const isOpeningOrClosingSoon = (currentTime: string, openOrCloseTime: str
   return opensOrClosesSoon;
 };
 
-// todo: refactor
+// todo: refactor or delete (if not used)
 export const getOpenStatus = (currentTime: string, openingHoursForTodayAndTomorrow: any) => {
   let openStatus = '';
   const todaysIndex = 0;

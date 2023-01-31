@@ -7,9 +7,11 @@ type BottomButtonProps = {
   text: string;
   isDisabled?: boolean;
   onPress: () => void;
+  textStyle?: any;
+  buttonStyle?: any;
 };
 
-const BottomButton = ({ text, isDisabled = false, onPress }: BottomButtonProps) => {
+const BottomButton = ({ text, isDisabled = false, onPress, textStyle, buttonStyle }: BottomButtonProps) => {
   return (
     <View style={styles.button_wrapper}>
       <Button
@@ -17,7 +19,8 @@ const BottomButton = ({ text, isDisabled = false, onPress }: BottomButtonProps) 
         buttonShapeType={'rounded_corners'}
         isDisabled={isDisabled}
         onPress={onPress}
-        buttonStyle={styles.button}
+        textStyle={textStyle}
+        buttonStyle={[styles.button, buttonStyle]}
       />
     </View>
   );

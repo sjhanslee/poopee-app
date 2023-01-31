@@ -11,6 +11,7 @@ interface LabelProps {
   isRequiredField?: boolean;
   isRedText?: boolean;
   numberOfLines?: number;
+  // textStyle?: any;
   wrapperStyle?: any;
 }
 
@@ -20,11 +21,20 @@ const Label = ({
   isRequiredField = false,
   isRedText = false,
   numberOfLines = 2,
+  // textStyle,
   wrapperStyle,
 }: LabelProps) => {
   return (
     <View style={[styles.label_wrapper, wrapperStyle]}>
-      <Text type={textType} numberOfLines={numberOfLines} style={[styles.text, isRedText && styles.text_red]}>
+      <Text
+        type={textType}
+        numberOfLines={numberOfLines}
+        style={[
+          styles.text,
+          // textStyle,
+          isRedText && styles.text_red,
+        ]}
+      >
         {text}
       </Text>
       {isRequiredField && (
