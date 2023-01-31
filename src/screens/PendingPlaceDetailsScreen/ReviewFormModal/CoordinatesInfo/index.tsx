@@ -7,16 +7,17 @@ import BlueMapMarkerImage from '@images/map_marker.png';
 
 // todo: try moving floating buttons and marker image inside MapView component -> toggling button's visibility state didn't work when inside MapView
 // todo: the pointy part in Blue Marker seems to be significantly below the red pin (after one onRegionChangeComplete)
+// todo: fix timer/interval-related warning that's showing occasionally (Warning: Can't perform a React state update on an unmounted component.)
 
 const MILLION = 1000000;
 
 type CoordinatesInfoProps = {
   coordinates: { latitude: number; longitude: number };
   setPlace: any;
-  goToNextStep: () => void;
+  onPressNext: () => void;
 };
 
-const CoordinatesInfo = ({ coordinates, setPlace, goToNextStep }: CoordinatesInfoProps) => {
+const CoordinatesInfo = ({ coordinates, setPlace, onPressNext }: CoordinatesInfoProps) => {
   const [newCoordinates, setNewCoordinates] = useState({ latitude: 0, longitude: 0 });
   // const [isLocationEnabled, setIsLocationEnabled] = useState(false);
   const [isMovingMarker, setIsMovingMarker] = useState(false);
@@ -50,7 +51,7 @@ const CoordinatesInfo = ({ coordinates, setPlace, goToNextStep }: CoordinatesInf
   };
 
   const onPressBackToMostRecentCoordinates = () => {
-    mapRef.current.animateToRegion(coordinates, 1000); // * animate to coordinates saved in ReviewFormModal -> place -> coordinates
+    mapRef.current.animateToRegion(coordinates, 2000); // * animate to coordinates saved in ReviewFormModal -> place -> coordinates
     setShowBackToMostRecentCoordinatesButton(false); // * hide back button
   };
 
@@ -69,10 +70,6 @@ const CoordinatesInfo = ({ coordinates, setPlace, goToNextStep }: CoordinatesInf
     }
     toggleMovingMarkerState(); // * set isMovingMarker state back to false
     setShowBackToMostRecentCoordinatesButton(false); // * hide back button
-  };
-
-  const onPressNext = () => {
-    goToNextStep(); // * go to next step
   };
 
   return (
@@ -160,7 +157,7 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
     // borderColor: 'red',
-    // borderWidth: 5,
+    // borderWidth: 1,
   },
 
   top_buttons_wrapper: {
