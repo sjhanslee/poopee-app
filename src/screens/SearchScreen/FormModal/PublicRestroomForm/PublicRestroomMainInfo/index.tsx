@@ -1,24 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, ImageInput, ImageInputList, Label, TextField, Text } from '@components';
-// import CategorySelectionModal from './CategorySelectionModal';
-import { BOTTOM_INSET, fontColors } from '@constants';
-import RestroomItem from '../../PlaceForm/LocationsInfo/LocationModal/LocationInfo/RestroomItem'; // todo: update import route
-import RestroomModal from './RestroomModal';
+import { ImageInput, Label, TextField, Text } from '@components';
+import RestroomItem from '../../PlaceForm/LocationsInfo/LocationModal/RestroomItem';
+import RestroomModal from '../../PlaceForm/LocationsInfo/LocationModal/RestroomModal';
+import { BOTTOM_INSET, fontColors, TEMP_RESTROOMS } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
 // todo: find a way to take multiple photos
 // todo: find a way to add multiple photos from library with react-native-image-picker
 // todo: work on onPressImage (change image or delete image)
-
-const TEMP_RESTROOMS = [
-  { gender: 'male', type: 'shared' },
-  { gender: 'male', type: 'private' },
-  { gender: 'female', type: 'shared' },
-  { gender: 'female', type: 'private' },
-  { gender: 'unisex', type: 'shared' },
-  { gender: 'unisex', type: 'private' },
-];
 
 interface PublicRestroomMainInfoProps {
   placeInfo: any;
@@ -45,15 +35,16 @@ const PublicRestroomMainInfo = ({
   showRestroomsErrorMessage,
   setShowRestroomsErrorMessage,
 }: PublicRestroomMainInfoProps) => {
-  const [restroomToAdd, setRestroomToAdd] = useState('');
+  const [selectedRestroomIndex, setSelectedRestroomIndex] = useState(-1);
   const [showRestroomModal, setShowRestroomModal] = useState(false);
 
-  // console.log('placeInfo.images:', JSON.stringify(placeInfo.images, null, 2));
+  const restrooms = floors[0].locations[0].restrooms;
+  console.log('PublicRestroomMainInfo restrooms:', JSON.stringify(restrooms, null, 2));
 
-  useEffect(() => {
-    console.log('PublicRestroomMainInfo MOUNT');
-    return () => console.log('PublicRestroomMainInfo UNMOUNT');
-  }, []);
+  // useEffect(() => {
+  //   console.log('PublicRestroomMainInfo MOUNT');
+  //   return () => console.log('PublicRestroomMainInfo UNMOUNT');
+  // }, []);
 
   const toggleRestroomModalVisibility = () => {
     setShowRestroomModal((prevState) => !prevState);
@@ -61,16 +52,12 @@ const PublicRestroomMainInfo = ({
 
   const addImage = (imageFile: any) => {
     // console.log('PublicRestroomMainInfo addImage', JSON.stringify(imageFile, null, 2));
-    setPlaceInfo((prevInfo) => {
-      return { ...prevInfo, images: [imageFile] };
-    });
+    setPlaceInfo((prevInfo) => ({ ...prevInfo, images: [imageFile] }));
   };
 
   const deleteImage = () => {
     // console.log('PublicRestroomMainInfo deleteImage', imageUri);
-    setPlaceInfo((prevInfo) => {
-      return { ...prevInfo, images: [] };
-    });
+    setPlaceInfo((prevInfo) => ({ ...prevInfo, images: [] }));
   };
 
   const replaceImage = (prevImageUri: string, newImageFile: any) => {
@@ -84,45 +71,8 @@ const PublicRestroomMainInfo = ({
     });
   };
 
-  // ! faced shallow copy problem (floors state kept updating when its copy got updated) so restroomInfo code is long
-  const getSelectedRestroomInfo = () => {
-    const index = floors[0].locations[0].restrooms.findIndex(
-      (restroom) => `${restroom.gender}_${restroom.type}` === restroomToAdd,
-    );
-    // const restroomInfo = floors[0].locations[0].restrooms[index];
-    const restroom = floors[0].locations[0].restrooms[index];
-    const isSharedRestroom = restroomToAdd.split('_')[1] === 'shared';
-    const restroomInfo = isSharedRestroom
-      ? {
-          isPresent: true,
-          images: [...restroom.images],
-          // general: {},
-          urinal: { ...restroom.urinal },
-          toilet: { ...restroom.toilet },
-          // sink: { ...restroom.sink },
-        }
-      : {
-          isPresent: true,
-          roomCount: restroom.roomCount,
-          images: [...restroom.images],
-          // general: {},
-          urinal: { ...restroom.urinal },
-          toilet: { ...restroom.toilet },
-          // sink: { ...restroom.sink },
-        };
-    console.log(
-      '👿 PublicRestroomMainInfo getSelectedRestroomInfo restroomInfo:',
-      JSON.stringify(restroomInfo, null, 2),
-    );
-    return restroomInfo;
-  };
-
   const onBlurNameField = () => {
-    if (!placeInfo.name) {
-      setShowNameErrorMessage(true);
-    } else {
-      setShowNameErrorMessage(false);
-    }
+    setShowNameErrorMessage(!placeInfo.name);
   };
 
   const onAddImage = (imageFile: any) => {
@@ -130,44 +80,25 @@ const PublicRestroomMainInfo = ({
     showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
   };
 
-  const onPressRestroomItem = (gender: string, restroomType: string) => {
-    const isDeselecting = floors[0].locations[0].restrooms.some(
-      (restroom) => restroom.gender === gender && restroom.type === restroomType,
-    );
-    // console.log('👆 PublicRestroomMainInfo onPressRestroomItem: isDeselecting?', isDeselecting);
-    // * deselecting restroom
-    if (isDeselecting) {
-      // todo: toggle state showing OverlayModal ('are you sure? you'll lose info you added') -> only if they added extra info!!!
-      Alert.alert('Are you sure??'); // ! temp
-      setFloors((prevFloors) => {
-        const updatedFloors = [...prevFloors];
-        const updatedRestrooms = updatedFloors[0].locations[0].restrooms.filter(
-          (restroom) => !(restroom.gender === gender && restroom.type === restroomType),
-        );
-        updatedFloors[0].locations[0].restrooms = updatedRestrooms;
-        return updatedFloors;
-      });
-    }
-    // * selecting restroom
-    else {
-      setFloors((prevFloors) => {
-        const updatedFloors = [...prevFloors];
-        // * for private restroom
-        if (restroomType === 'private') {
-          updatedFloors[0].locations[0].restrooms.push({
+  // * selecting restroom
+  const addRestroom = (gender: string, restroomType: string) => {
+    console.log('PublicRestroomMainInfo addRestroom:', gender, restroomType);
+    // * update floors state
+    setFloors((prevFloors) => {
+      const updatedFloors = [...prevFloors];
+      const isPrivateRestroom = restroomType === 'private';
+      const newRestroom = isPrivateRestroom
+        ? {
             gender: gender,
             type: restroomType,
-            roomCount: 0,
             images: [],
+            roomCount: 0,
             // general: {},
             urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
             // sink: { hasFaucet: false },
-          });
-        }
-        // * for shared restroom
-        else {
-          updatedFloors[0].locations[0].restrooms.push({
+          }
+        : {
             gender: gender,
             type: restroomType,
             images: [],
@@ -175,21 +106,74 @@ const PublicRestroomMainInfo = ({
             urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
             // sink: { faucetCount: 0 },
-          });
-        }
-        return updatedFloors;
-      });
-    }
+          };
+      updatedFloors[0].locations[0].restrooms.push(newRestroom);
+      return updatedFloors;
+    });
+  };
 
-    // * hide error
-    if (showRestroomsErrorMessage) {
-      setShowRestroomsErrorMessage(false);
+  // * deselecting restroom
+  const removeRestroom = (restroomIndex: number) => {
+    console.log('PublicRestroomMainInfo removeRestroom:');
+    // * update floors state
+    setFloors((prevFloors) => {
+      const updatedFloors = [...prevFloors];
+      updatedFloors[0].locations[0].restrooms.splice(restroomIndex, 1); // splice(start, deleteCount)
+      return updatedFloors;
+    });
+  };
+
+  const onPressRestroomItem = (gender: string, restroomType: string, restroomIndex: number) => {
+    const isDeselecting = restroomIndex !== -1;
+    console.log('PublicRestroomMainInfo onPressRestroomItem: isDeselecting', isDeselecting);
+    // * deselecting restroom
+    if (isDeselecting) {
+      const restroom = restrooms[restroomIndex];
+      console.log('PublicRestroomMainInfo onPressRestroomItem: restroom', JSON.stringify(restroom, null, 2));
+      const isSharedRestroom = restroomType === 'shared';
+      const { images, urinal, toilet } = restroom;
+      const noImage = images.length === 0;
+      const noUrinalInfo = isSharedRestroom
+        ? urinal.standardCount === 0 && !urinal.hasTroughUrinal
+        : !urinal.hasStandardUrinal && !urinal.hasTroughUrinal;
+      const noToiletInfo = isSharedRestroom
+        ? toilet.standardCount === 0 && toilet.accessibleCount === 0
+        : !toilet.hasStandardToilet && !toilet.hasAccessibleToilet;
+      const noInfo = noImage && noUrinalInfo && noToiletInfo;
+      console.log('PublicRestroomMainInfo onPressRestroomItem noInfo:', noInfo);
+      noInfo
+        ? removeRestroom(restroomIndex)
+        : Alert.alert('Deselect', 'Are you sure you want to deselect this restroom?', [
+            { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+            { text: 'Deselect', onPress: () => removeRestroom(restroomIndex) },
+          ]);
+    }
+    // * selecting restroom
+    else {
+      addRestroom(gender, restroomType);
     }
   };
 
-  const onPressAddRestroomInfo = (gender: string, restroomType: string) => {
-    setRestroomToAdd(`${gender}_${restroomType}`);
-    toggleRestroomModalVisibility();
+  const onPressAddEditRestroomInfo = (restroomIndex: number) => {
+    setSelectedRestroomIndex(restroomIndex); // * set selectedRestroomIndex
+    toggleRestroomModalVisibility(); // * show restroom modal
+  };
+
+  const onPressCloseRestroomModal = () => {
+    toggleRestroomModalVisibility(); // * hide restroom modal
+  };
+
+  // * save info added in restroom modal
+  const onPressSaveRestroomInfo = (restroomIndex: number, restroom: any) => {
+    console.log('PublicRestroomMainInfo onPressSaveRestroomInfo: restroomIndex', restroomIndex);
+    setFloors((prevFloors) => {
+      const updatedFloors = [...prevFloors];
+      updatedFloors[0].locations[0].restrooms[restroomIndex] = {
+        ...updatedFloors[0].locations[0].restrooms[restroomIndex],
+        ...restroom,
+      };
+      return updatedFloors;
+    });
   };
 
   return (
@@ -207,8 +191,6 @@ const PublicRestroomMainInfo = ({
         onChangeText={(text: string) => setPlaceInfo((prevInfo) => ({ ...prevInfo, name: text }))}
         onBlur={onBlurNameField}
         autoCapitalize={'words'}
-        // labelType={}
-        // name={'name'}
       />
 
       <View style={styles.photos_section_wrapper}>
@@ -236,40 +218,34 @@ const PublicRestroomMainInfo = ({
       />
       {showRestroomsErrorMessage && <Text style={styles.error_message}>Please add restrooms (temp text)</Text>}
       <View style={styles.restroom_items_wrapper}>
-        {TEMP_RESTROOMS.map((restroom) => {
-          const { gender, type } = restroom;
-          const restrooms = floors[0].locations[0].restrooms;
-          const restroomIndex = floors[0].locations[0].restrooms.findIndex(
-            (restroom) => restroom.gender === gender && restroom.type === type,
-          );
+        {TEMP_RESTROOMS.map((tempRestroom) => {
+          const { gender, type } = tempRestroom;
+          const restroomIndex = restrooms.findIndex((restroom) => restroom.gender === gender && restroom.type === type);
           const restroomInfo = restrooms[restroomIndex];
-          console.log('🇺🇸restroomInfo:', JSON.stringify(restroomInfo, null, 2));
+          console.log('🇺🇸 restroomIndex:', restroomIndex);
+          console.log('🇺🇸 restroomInfo:', JSON.stringify(restroomInfo, null, 2));
 
           return (
             <RestroomItem
               key={`${gender}${type}`}
               gender={gender}
               type={type}
-              isSelected={floors[0].locations[0].restrooms.some(
-                (restroom) => restroom.gender === gender && restroom.type === type,
-              )}
+              isSelected={restrooms.some((restroom) => restroom.gender === gender && restroom.type === type)}
               imageCount={restroomInfo?.images.length}
               roomCount={restroomInfo?.roomCount}
               // * urinal
-              standardUrinalCount={restroomInfo?.urinal.standardCount}
-              hasAddedStandardUrinal={restroomInfo?.urinal.standardCount > 0 || restroomInfo?.urinal.hasStandardUrinal}
-              hasAddedTroughUrinal={restroomInfo?.urinal.hasTroughUrinal}
+              urinalStandardCount={restroomInfo?.urinal.standardCount}
+              hasUrinalStandard={restroomInfo?.urinal.standardCount > 0 || restroomInfo?.urinal.hasStandardUrinal}
+              hasUrinalTrough={restroomInfo?.urinal.hasTroughUrinal}
               // * toilet
-              standardToiletCount={restroomInfo?.toilet.standardCount}
-              hasAddedStandardToilet={restroomInfo?.toilet.standardCount > 0 || restroomInfo?.toilet.hasStandardToilet}
-              accessibleToiletCount={restroomInfo?.toilet.accessibleCount}
-              hasAddedAccessibleToilet={
-                restroomInfo?.toilet.accessibleCount > 0 || restroomInfo?.toilet.hasAccessibleToilet
-              }
-              // squatToiletCount={restroomInfo?.toilet.squatCount}
-              // hasAddedSquatToilet={restroomInfo?.toilet.squatCount > 0 || restroomInfo?.toilet.hasSquatToilet}
-              onPressRestroomItem={() => onPressRestroomItem(gender, type)}
-              onPressAddRestroomInfo={() => onPressAddRestroomInfo(gender, type)}
+              toiletStandardCount={restroomInfo?.toilet.standardCount}
+              hasToiletStandard={restroomInfo?.toilet.standardCount > 0 || restroomInfo?.toilet.hasStandardToilet}
+              toiletAccessibleCount={restroomInfo?.toilet.accessibleCount}
+              hasToiletAccessible={restroomInfo?.toilet.accessibleCount > 0 || restroomInfo?.toilet.hasAccessibleToilet}
+              // toiletSquatCount={restroomInfo?.toilet.squatCount}
+              // hasToiletSquat={restroomInfo?.toilet.squatCount > 0 || restroomInfo?.toilet.hasSquatToilet}
+              onPress={() => onPressRestroomItem(gender, type, restroomIndex)}
+              onPressAddEditInfo={() => onPressAddEditRestroomInfo(restroomIndex)}
             />
           );
         })}
@@ -277,11 +253,11 @@ const PublicRestroomMainInfo = ({
 
       {showRestroomModal && (
         <RestroomModal
-          restroomInfo={getSelectedRestroomInfo()}
-          setFloors={setFloors}
-          genderAndType={restroomToAdd}
+          restroomIndex={selectedRestroomIndex}
+          initialRestroom={restrooms[selectedRestroomIndex]}
           isVisible={showRestroomModal}
-          onClose={toggleRestroomModalVisibility}
+          onClose={onPressCloseRestroomModal}
+          onSave={onPressSaveRestroomInfo}
         />
       )}
     </ScrollView>
