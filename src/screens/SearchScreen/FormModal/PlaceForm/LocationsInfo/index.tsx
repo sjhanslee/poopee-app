@@ -5,16 +5,9 @@ import { Button, Icon, IconButton, Text } from '@components';
 import LocationModal from './LocationModal';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 import TempDefaultImage from '@icons/temp/gray_square.png';
-// import TempDefaultImage from '@images/poopee_button.png';
 
 // TODO: work on component
-
-/*
-  * STATES
-  - selectedFloorCode
-  - selectedLocationIndex
-  - showLocationModal
-*/
+// todo: rename gender_male icon to gender_male_standard
 
 const DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON = 32; // 64
 const TWO_BUTTONS_HEIGHT = 51;
@@ -30,99 +23,98 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
   const [showLocationModal, setShowLocationModal] = useState(false);
 
   const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
-  const selectedFloorOrder = selectedFloorIndex !== -1 ? floors[selectedFloorIndex].order : 999;
-  const selectedFloorLocations = selectedFloorIndex !== -1 ? floors[selectedFloorIndex].locations : [];
-  // console.log('LocationsInfo selectedFloorOrder:', selectedFloorOrder);
+  const selectedFloorLocations = selectedFloorIndex === -1 ? [] : floors[selectedFloorIndex].locations;
   const hasAddedLocation = floors.length > 0;
-  // console.log('hasAddedLocation:', hasAddedLocation);
+  const hasMultipleFloors = floors.length > 1;
 
   // * if there's no added location yet, automatically show LocationModal
   useEffect(() => {
-    !hasAddedLocation &&
-      setTimeout(() => {
-        setShowLocationModal(true);
-      }, 300);
+    !hasAddedLocation && setTimeout(() => setShowLocationModal(true), 300);
   }, []);
 
   // * if there are already floors/locations added, set the first floor in floors array as the selected floor
   useEffect(() => {
     hasAddedLocation && setSelectedFloorCode(floors[0].floorCode);
-  }, [hasAddedLocation]);
-  // useEffect(() => {
-  //   hasAddedLocation && setSelectedFloorCode(floors[0].floorCode);
-  // }, []);
+  }, [hasAddedLocation]); // or no dependencies
 
+  // * FLOORS-RELATED
   const onPressFloorButton = (floorCode: string) => {
-    // console.log('onPressFloorButton:', floorCode);
     setSelectedFloorCode(floorCode); // * set selectedFloorCode
   };
 
   const onDragEndFloorButton = (updatedFloorsData) => {
-    // console.log('onDragEnd updatedFloorsData:', JSON.stringify(updatedFloorsData, null, 2));
-    setFloors((prevInfo) => {
-      const updatedFloors = updatedFloorsData.map((floor, index) => {
-        return { ...floor, order: index };
-      });
-      // console.log('onDragEnd updatedFloors:', JSON.stringify(updatedFloors, null, 2));
+    setFloors((prevFloors) => {
+      const updatedFloors = updatedFloorsData.map((floor, index) => ({ ...floor, order: index }));
       return updatedFloors;
     });
   };
 
-  // * LOCATION-RELATED
-  const toggleLocationModalVisibility = () => {
-    setShowLocationModal((prevState) => !prevState);
-  };
-
-  // ! fix name
-  const onPressLocationItemVer2 = (locationIndex: number) => {
-    // console.log('onPressLocationItemVer2:', locationIndex);
+  // * LOCATIONS-RELATED
+  const onPressLocationItem = (locationIndex: number) => {
     setSelectedLocationIndex(locationIndex); // * set selectedLocationIndex
     toggleLocationModalVisibility(); // * show location modal
   };
 
-  // todo: fix -> replace locationId with locationIndex
-  const deleteLocation = (locationId: string) => {
-    // console.log('deleteLocation:');
+  const deleteLocation = (locationIndex: number) => {
     setFloors((prevFloors) => {
-      const floorIndex = prevFloors.findIndex((floor) =>
-        floor.locations.some((location) => location.id === locationId),
-      );
       const updatedFloors = [...prevFloors];
+      const floorIndex = prevFloors.findIndex((floor) => floor.floorCode === selectedFloorCode);
       const isOnlyLocationOnFloor = updatedFloors[floorIndex].locations.length === 1;
       // * if only location on floor, delete floor object
       if (isOnlyLocationOnFloor) {
-        const newFloors = updatedFloors.filter((floor, index) => index !== floorIndex);
+        // const newFloors = updatedFloors.filter((floor, index) => index !== floorIndex);
+        const newFloors = updatedFloors.filter((floor) => floor.floorCode !== selectedFloorCode);
         return newFloors;
       }
       // * if one of many locations on floor, delete location object
       else {
-        const updatedLocations = updatedFloors[floorIndex].locations.filter((location) => location.id !== locationId);
+        const updatedLocations = updatedFloors[floorIndex].locations.filter(
+          (location, index) => index !== locationIndex,
+        );
         updatedFloors[floorIndex].locations = updatedLocations;
         return updatedFloors;
       }
     });
   };
 
-  const onPressDeleteLocationItem = (locationId: string) => {
+  // todo (later): find a neater way to set selectedFloorCode to the new first floor index after deleting an entire floor (perhaps using useEffect)
+  const onDeleteLocation = (locationIndex: number) => {
+    const isOnlyLocationInFloor = selectedFloorLocations.length === 1;
+    const isOnlyFloor = floors.length === 1;
+    if (isOnlyLocationInFloor) {
+      if (isOnlyFloor) {
+        setSelectedFloorCode(''); // * initialize selectedFloorCode
+      } else {
+        const nextIndex = selectedFloorIndex === 0 ? 1 : selectedFloorIndex - 1;
+        const nextFloorCode = floors[nextIndex].floorCode;
+        setSelectedFloorCode(nextFloorCode); // * set selectedFloorCode to a new first floor index after deleting an entire floor
+      }
+    }
+    deleteLocation(locationIndex); // * delete location from floor in floors state
+  };
+
+  const onPressDeleteLocationItem = (locationIndex: number) => {
     Alert.alert('Delete', 'Are you sure you want to delete this location?', [
       { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
-      { text: 'Delete', onPress: () => deleteLocation(locationId) },
+      { text: 'Delete', onPress: () => onDeleteLocation(locationIndex) },
     ]);
   };
 
   // * LOCATION MODAL-RELATED
+  const toggleLocationModalVisibility = () => {
+    setShowLocationModal((prevState) => !prevState);
+  };
+
   const onPressCloseLocationModal = () => {
     toggleLocationModalVisibility(); // * hide location modal
     setSelectedLocationIndex(-1); // * initialize selectedLocationIndex
   };
 
   const onPressAddANewLocation = () => {
-    // setSelectedLocationIndex(-1); // ! delete? (might not need this line) * set selectedLocationIndex to '-1' since it's a new location
     toggleLocationModalVisibility(); // * show location modal
   };
 
   const addNewLocation = (location: any) => {
-    console.log('LocationsInfo addNewLocation:');
     const { floorCode, description, images, restrooms } = location;
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
@@ -139,17 +131,16 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
 
   // ! replaced initialFloorCode with selectedFloorCode, locationIndex with selectedLocationIndex
   const editLocation = (location: any) => {
-    // todo: destructure location object
-    console.log('LocationsInfo editLocation:');
+    const { floorCode, description, images, restrooms } = location;
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
-      const currentFloorIndex = prevFloors.findIndex((floor) => floor.floorCode === location.floorCode);
+      const currentFloorIndex = prevFloors.findIndex((floor) => floor.floorCode === floorCode);
       const initialFloorIndex = prevFloors.findIndex((floor) => floor.floorCode === selectedFloorCode);
       const initialFloor = prevFloors[initialFloorIndex]; // const initialFloor = updatedFloors[initialFloorIndex];
       const initialFloorOrder = initialFloor.order;
       const initialFloorLocationCount = initialFloor.locations.length;
       const isOnlyLocationInInitialFloor = initialFloorLocationCount === 1;
-      const changedFloorCode = selectedFloorCode.length > 0 && selectedFloorCode !== location.floorCode;
+      const changedFloorCode = selectedFloorCode.length > 0 && selectedFloorCode !== floorCode;
       // * 🅰️ if CHANGED floorCode
       if (changedFloorCode) {
         const isNewFloor = currentFloorIndex === -1;
@@ -171,31 +162,18 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
           }
           // * for BOTH 'only' and 'one of many'
           const newFloorIndex = isOnlyLocationInInitialFloor ? prevFloors.length - 1 : prevFloors.length; // - 1 since initial floor object is being moved aka deleted first
-          const updatedFloor = {
-            floorCode: location.floorCode,
-            order: newFloorIndex, // ! temp (or is it?)
-            locations: [
-              {
-                description: location.description,
-                images: location.images,
-                restrooms: location.restrooms,
-              },
-            ],
-          };
+          const updatedFloor = { floorCode, order: newFloorIndex, locations: [{ description, images, restrooms }] }; // ! temp order (or is it?)
           updatedFloors.splice(newFloorIndex, 0, updatedFloor); // * create new floor with new location
         }
         // * 2️⃣ if changed to another existing floor
         else {
           // * for BOTH 'only' and 'one of many'
           // * add new location to the other existing floor
-          updatedFloors[currentFloorIndex].locations.push({
-            description: location.description,
-            images: location.images,
-            restrooms: location.restrooms,
-          });
+          updatedFloors[currentFloorIndex].locations.push({ description, images, restrooms });
           // * 2️⃣-1️⃣ is the only location in the initial floor
           if (isOnlyLocationInInitialFloor) {
             updatedFloors.splice(initialFloorIndex, 1); // * remove initial floor from floors
+            // * subtract 1 from order number for floors with initially higher order numbers
             updatedFloors.forEach((floor) => {
               const isFloorOrderHigher = floor.order > initialFloorOrder;
               isFloorOrderHigher && floor.order--;
@@ -209,28 +187,14 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
       }
       // * 🅱️ if SAME floorCode
       else {
-        updatedFloors[currentFloorIndex].locations[selectedLocationIndex] = {
-          description: location.description,
-          images: location.images,
-          restrooms: location.restrooms,
-        };
+        updatedFloors[currentFloorIndex].locations[selectedLocationIndex] = { description, images, restrooms };
       }
       return updatedFloors;
     });
   };
 
-  // ! better naming
   const onPressDoneLocationModal = (location: any) => {
     const isNewLocation = selectedLocationIndex === -1;
-    console.log(
-      'LocationsInfo onPressDoneLocationModal: isNewLocation',
-      isNewLocation,
-      JSON.stringify(location, null, 2),
-    );
-    console.log(
-      'LocationsInfo onPressDoneLocationModal: location.restrooms',
-      JSON.stringify(location.restrooms, null, 2),
-    );
     if (isNewLocation) {
       addNewLocation(location); // * adding a new location
     } else {
@@ -291,104 +255,91 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
     <View style={styles.locations_info_wrapper}>
       {hasAddedLocation ? (
         <>
-          <DraggableFlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={(item, index) => item.floorCode}
-            data={floors}
-            renderItem={({ item, drag, getIndex, isActive }) => {
-              const { floorCode, order, locations } = item;
-              const isSelectedFloor = floorCode === selectedFloorCode;
-              return (
-                <ScaleDecorator
-                // activeScale={1.05}
-                >
-                  <Button
-                    // key={floorCode}
-                    text={floorCode}
-                    isDisabled={isActive}
-                    // onPress={() => onPressFloorButton(id, order)}
-                    onPress={() => onPressFloorButton(floorCode)}
-                    onLongPress={drag}
-                    buttonStyle={[
-                      styles.floor_button_wrapper,
-                      { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                    ]}
-                  />
-                </ScaleDecorator>
-              );
-            }}
-            // onDragBegin={() => console.log('onDragBegin')}
-            // onRelease={() => console.log('onRelease')}
-            onDragEnd={({ data }) => onDragEndFloorButton(data)}
-            contentContainerStyle={styles.horizontal_scrollable_draggable_floor_buttons_content_wrapper}
-            containerStyle={styles.horizontal_scrollable_draggable_floor_buttons_wrapper}
-          />
-          {selectedFloorCode !== '' && (
-            <ScrollView
-              contentContainerStyle={styles.vertical_scrollable_locations_content_wrapper}
-              style={styles.vertical_scrollable_locations_wrapper}
-            >
-              {selectedFloorLocations.length > 0 ? (
-                selectedFloorLocations.map((location, index: number) => {
-                  const { id, description, images, restrooms } = location;
-                  // console.log('😎 selectedFloorLocations id:', id);
-                  const imageUri = images.length > 0 ? images[0].uri : '';
-                  const tempOrder = 0;
-                  return (
-                    <Pressable
-                      // key={id}
-                      key={index}
-                      // onPress={() => onPressLocationItem(selectedFloorCode, tempOrder, location)}
-                      onPress={() => onPressLocationItemVer2(index)}
-                      style={styles.location_item_wrapper}
-                    >
-                      <Image
-                        // source={imageUri ? { uri: imageUri } : TempDefaultImage}
-                        source={{ uri: imageUri }}
-                        defaultSource={TempDefaultImage}
-                        style={styles.location_image}
-                      />
-                      <View style={styles.description_and_restroom_features_wrapper}>
-                        <Text numberOfLines={2} style={styles.description_text}>
-                          {/* {selectedFloorCode !== 'single_floor' && `${selectedFloorCode}, `} */}
-                          {description}
-                        </Text>
-                        <IconButton
-                          icon={'clear'}
-                          buttonType={'text'}
-                          onPress={() => onPressDeleteLocationItem(id)}
-                          buttonStyle={styles.clear_button}
-                        />
-                        <View style={styles.feature_icons_wrapper}>
-                          {getLocationFeatureIcons(restrooms).map((icon, index, array) => {
-                            const gender = icon.split('_')[0];
-                            const featureType = icon.split('_')[1]; // 'standard' || 'accessible' || 'baby_changing_station'
-                            const iconName = featureType === 'standard' ? gender : icon; // todo: just rename gender_male icon to gender_male_standard and I won't need this code anymore
-                            const prevIcon = array[index - 1];
-                            const isFirstIcon = index === 0;
-                            const isNewGender = gender !== prevIcon?.split('_')[0];
-                            return (
-                              <Icon
-                                key={icon}
-                                icon={`gender_${iconName}_min_width`}
-                                isSquare={false}
-                                iconStyle={[styles.gender_icon, !isFirstIcon && isNewGender && styles.new_gender_icon]}
-                              />
-                            );
-                          })}
-                        </View>
-                      </View>
-                    </Pressable>
-                  );
-                })
-              ) : (
-                <View style={styles.no_location_wrapper}>
-                  <Text>No locations added on this floor!</Text>
-                </View>
-              )}
-            </ScrollView>
+          {hasMultipleFloors && (
+            <DraggableFlatList
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item, index) => item.floorCode}
+              data={floors}
+              renderItem={({ item, drag, getIndex, isActive }) => {
+                const { floorCode, order, locations } = item;
+                const isSelectedFloor = floorCode === selectedFloorCode;
+                return (
+                  <ScaleDecorator
+                  // activeScale={1.05}
+                  >
+                    <Button
+                      text={floorCode}
+                      isDisabled={isActive}
+                      onPress={() => onPressFloorButton(floorCode)}
+                      onLongPress={drag}
+                      buttonStyle={[
+                        styles.floor_button_wrapper,
+                        { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
+                      ]}
+                    />
+                  </ScaleDecorator>
+                );
+              }}
+              // onDragBegin={() => console.log('onDragBegin')}
+              // onRelease={() => console.log('onRelease')}
+              onDragEnd={({ data }) => onDragEndFloorButton(data)}
+              contentContainerStyle={styles.horizontal_scrollable_draggable_floor_buttons_content_wrapper}
+              containerStyle={styles.horizontal_scrollable_draggable_floor_buttons_wrapper}
+            />
           )}
+          <ScrollView
+            contentContainerStyle={[
+              styles.vertical_scrollable_locations_content_wrapper,
+              { paddingTop: hasMultipleFloors ? 0 : 24 },
+            ]}
+            style={styles.vertical_scrollable_locations_wrapper}
+          >
+            {selectedFloorLocations.map((location, index: number) => {
+              const { description, images, restrooms } = location;
+              const imageUri = images.length > 0 ? images[0].uri : '';
+              return (
+                <Pressable key={index} onPress={() => onPressLocationItem(index)} style={styles.location_item_wrapper}>
+                  <Image
+                    // source={imageUri ? { uri: imageUri } : TempDefaultImage}
+                    source={{ uri: imageUri }}
+                    defaultSource={TempDefaultImage}
+                    style={styles.location_image}
+                  />
+                  <View style={styles.description_and_restroom_features_wrapper}>
+                    <Text numberOfLines={2} style={styles.description_text}>
+                      {floors.length === 1 && selectedFloorCode !== 'single_floor' && `${selectedFloorCode}, `}
+                      {description}
+                    </Text>
+                    <IconButton
+                      icon={'clear'}
+                      buttonType={'text'}
+                      onPress={() => onPressDeleteLocationItem(index)}
+                      buttonStyle={styles.clear_button}
+                    />
+                    <View style={styles.feature_icons_wrapper}>
+                      {getLocationFeatureIcons(restrooms).map((icon, index, array) => {
+                        const gender = icon.split('_')[0];
+                        const featureType = icon.split('_')[1]; // 'standard' || 'accessible' || 'baby_changing_station'
+                        const iconName = featureType === 'standard' ? gender : icon; // todo: just rename gender_male icon to gender_male_standard and I won't need this code anymore
+                        const prevIcon = array[index - 1];
+                        const isFirstIcon = index === 0;
+                        const isNewGender = gender !== prevIcon?.split('_')[0];
+                        return (
+                          <Icon
+                            key={icon}
+                            icon={`gender_${iconName}_min_width`}
+                            isSquare={false}
+                            iconStyle={[styles.gender_icon, !isFirstIcon && isNewGender && styles.new_gender_icon]}
+                          />
+                        );
+                      })}
+                    </View>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </>
       ) : (
         <View style={styles.no_location_wrapper}>
@@ -438,7 +389,6 @@ const styles = StyleSheet.create({
     // borderColor: 'green',
     // borderWidth: 1,
   },
-
   floor_button_wrapper: {
     // height: 48, // ! temp commented out
     // width: 48, // ! temp commented out
@@ -454,7 +404,6 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   vertical_scrollable_locations_content_wrapper: {
-    // paddingTop: 24,
     paddingBottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON + 42 + 24, // 42 is height of 'add new location' button
     // borderColor: 'blue',
     // borderWidth: 5,

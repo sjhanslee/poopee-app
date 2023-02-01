@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { FullscreenModal, Text, TwoButtons } from '@components';
 import PlaceForm from './PlaceForm';
 import PublicRestroomForm from './PublicRestroomForm';
@@ -17,7 +17,7 @@ import { CREATE_PLACE } from '@gql';
   // todo: install item-dragging library for floors ordering
   // todo: apply Alerts in certain actions
   ㄴ when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
-  // todo: show diff UI for restroom with added fixtures info/image/etc. in LocationModal -> RestroomItem
+  // todo: show diff UI for restroom with added fixtures info/image/etc. in RestroomItem
 
   * MAIN
   todo: fix placeInfo.coordinates structure (remove latitudeDelta and longitudeDelta) -> it's very confusing right now
@@ -29,6 +29,7 @@ import { CREATE_PLACE } from '@gql';
   todo (android): TwoButtons shows when keyboard is up -> fix this
   todo: PlaceAdditionalInfo -> ItemInput -> price format (00.00 for USD, 0,000 for KRW, etc.)
   todo: fix import route for PublicRestroom Place-related files
+  todo: should be able to save progress via AsyncStorage
 
   * AFTER FINISHING BETA VERSION
   todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
@@ -87,8 +88,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //   order: 0,
     //   locations: [
     //     {
-    //       id: 1,
-    //       // id: Math.random().toString(),
     //       description: 'AAA',
     //       images: [{ uri: 'https://via.placeholder.com/130/008000/?text=1', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
@@ -123,8 +122,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //       ],
     //     },
     //     {
-    //       id: 2,
-    //       // id: Math.random().toString(),
     //       description: 'BBB',
     //       images: [{ uri: 'https://via.placeholder.com/130/008000/?text=2', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
@@ -144,8 +141,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //   order: 1,
     //   locations: [
     //     {
-    //       id: 3,
-    //       // id: Math.random().toString(),
     //       description: 'AAA',
     //       images: [{ uri: 'https://via.placeholder.com/130/ff0000/?text=3', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
@@ -166,8 +161,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //       ],
     //     },
     //     {
-    //       id: 4,
-    //       // id: Math.random().toString(),
     //       description: 'BBB',
     //       images: [{ uri: 'https://via.placeholder.com/130/ff0000/?text=4', type: 'temp type', name: 'temp name' }],
     //       restrooms: [
@@ -201,7 +194,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const isLastStep = currentStepIndex === formHeaderTitles.length - 1;
 
   // console.log('⭐️ FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
-  console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
+  // console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
 
   // * if place is public restroom, update place category and floors state on mount
   useEffect(() => {
@@ -247,9 +240,9 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     console.log('🎉 submitForm called');
     try {
       // const result = {};
-      const result = await createPlace({ variables: { place: formInfo } }); // ! temporarily commented out
+      const result = await createPlace({ variables: { place: formInfo } });
       console.log('🎉🎉 result', JSON.stringify(result, null, 2));
-      console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
+      // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
     } catch (err) {
       console.log('❌❌❌ error', JSON.stringify(error, null, 2));
       console.log('❌❌ error', JSON.stringify(err, null, 2));
@@ -268,7 +261,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         coordinates: { latitude: placeInfo.coordinates.latitude, longitude: placeInfo.coordinates.longitude },
         floors,
       };
-      console.log('🎉🎉🎉 formData 🎉🎉🎉', JSON.stringify(formData, null, 2));
+      console.log('🎉 formData 🎉', JSON.stringify(formData, null, 2));
       // const placeInput = {
       //   name: 'New test place',
       //   generalCategory: 'shopping',
@@ -339,6 +332,13 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     }
   };
 
+  const onPressClose = () => {
+    Alert.alert('Leave form?', 'All info will be lost.', [
+      { text: 'Stay', onPress: () => console.log('Stay Pressed'), style: 'cancel' },
+      { text: 'Leave', onPress: onClose }, // * close form modal
+    ]);
+  };
+
   // const getHeaderTitles = () => {
   //   switch (currentStepIndex) {
   //     case 0:
@@ -396,7 +396,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       headerTitleText={formHeaderTitles[currentStepIndex]}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
-      onPressRightHeaderButton={onClose}
+      onPressRightHeaderButton={onPressClose}
     >
       <View style={styles.progress_bar_wrapper}>
         <View
