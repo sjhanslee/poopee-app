@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label, Text } from '@atoms';
 import { TextField, ImageInputList } from '@molecules';
-import CategorySelectionModal from './CategorySelectionModal';
+import { CategorySelectionModal } from '@templates';
 import { BOTTOM_INSET, fontColors } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information

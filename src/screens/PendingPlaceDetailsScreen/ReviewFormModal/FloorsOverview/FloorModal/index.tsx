@@ -3,8 +3,8 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-nat
 import { Button, Icon, IconButton, Label, Text } from '@atoms';
 import { TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
+import { LocationModal } from '@templates';
 import LocationItem from './LocationItem';
-import LocationModal from '../../../../SearchScreen/FormModal/PlaceForm/LocationsInfo/LocationModal'; // todo: fix import route
 import { BOTTOM_INSET, colors, defaultStyles, fontColors, TEMP_COMMON_FLOORS } from '@constants';
 import TempDefaultImage from '@images/gray_rectangle.png';
 
@@ -261,7 +261,14 @@ const FloorModal = ({
         style={styles.vertical_scrollable_wrapper}
       >
         {isNewFloor && (
-          <View style={{ borderColor: 'red', borderWidth: 1 }}>
+          <View
+            style={
+              {
+                // borderColor: 'red',
+                // borderWidth: 1,
+              }
+            }
+          >
             <Label
               text={'Which floor?'}
               isRequiredField

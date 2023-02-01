@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Label, Text } from '@atoms';
 import { ItemInput } from '@molecules';
-import ItemModal from './ItemModal';
+import { ItemModal } from '@templates';
 import { BOTTOM_INSET } from '@constants';
 import TempDefaultItemImage from '@images/poopee_button.png';
 

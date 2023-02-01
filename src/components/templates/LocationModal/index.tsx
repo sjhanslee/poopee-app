@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label, Text } from '@atoms';
-import { BottomButton, TextField } from '@molecules';
+import { BottomButton, RestroomItem, TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
-import RestroomItem from './RestroomItem';
-import RestroomModal from './RestroomModal';
+import { RestroomModal } from '@templates';
 import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constants';
 
 // todo: fix modal within a modal warning sign (red underline)

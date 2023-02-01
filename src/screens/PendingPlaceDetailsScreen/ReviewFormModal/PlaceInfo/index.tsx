@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Icon, ImageInput, Label, Text } from '@atoms';
 import { BottomButton, ImageInputList, TextField } from '@molecules';
-import CategorySelectionModal from '../../../SearchScreen/FormModal/PlaceForm/PlaceMainInfo/CategorySelectionModal'; // todo: fix import route
+import { CategorySelectionModal } from '@templates';
 import routes from '@routes';
 import { BOTTOM_INSET, colors, defaultStyles, fontColors } from '@constants';
 import TempDefaultImage from '@images/gray_rectangle.png';
