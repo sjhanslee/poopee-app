@@ -37,9 +37,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
     console.log('FloorsOverview onDragEnd updatedFloorsData:', JSON.stringify(updatedFloorsData, null, 2));
     setPlace((prevInfo) => {
       const updatedFloors = updatedFloorsData.map((floor, index, array) => {
-        const floorIndex = array.length - 1 - index;
-        return { ...floor, order: floorIndex };
-        // return { ...floor, order: index };
+        return { ...floor, order: index };
       });
       return { ...prevInfo, floors: updatedFloors };
     });
@@ -69,7 +67,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
       <DraggableFlatList
         // keyExtractor={(item, index) => item._id || item.floorCode}
         keyExtractor={(item, index) => item.floorCode} // todo: create logic to prevent adding existing floors to the place.floors array (ex. if floor_2 exists but user tries to add floor_2 as new floor)
-        data={floors}
+        data={floors.slice().reverse()} // * reverse array to descending order / .slice() prevents mutation of the floors array
         renderItem={({ item, drag, getIndex, isActive }) => {
           const { _id, floorCode, order, locations } = item;
           return (
@@ -91,7 +89,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
         onDragBegin={() => console.log('onDragBegin')}
         onRelease={() => console.log('onRelease')}
         // onDragEnd={() => console.log('onDragEnd')}
-        onDragEnd={({ data }) => onDragEndFloorItem(data)}
+        onDragEnd={({ data }) => onDragEndFloorItem(data.reverse())} // * reverse array back to original ascending order
         // autoscrollThreshold={1}
         // autoscrollSpeed={100}
         // animationConfig={}
