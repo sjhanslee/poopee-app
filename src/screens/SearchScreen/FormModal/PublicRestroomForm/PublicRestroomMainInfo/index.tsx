@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { ImageInput, Label, TextField, Text } from '@components';
+import { ImageInput, Label, Text } from '@atoms';
+import { TextField } from '@molecules';
 import RestroomItem from '../../PlaceForm/LocationsInfo/LocationModal/RestroomItem'; // todo: fix import route
 import RestroomModal from '../../PlaceForm/LocationsInfo/LocationModal/RestroomModal'; // todo: fix import route
 import { BOTTOM_INSET, fontColors, TEMP_RESTROOMS } from '@constants';

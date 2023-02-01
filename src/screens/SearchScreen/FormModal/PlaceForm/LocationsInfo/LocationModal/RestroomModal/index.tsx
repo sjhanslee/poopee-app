@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { BottomButton, Divider, FullscreenModal, IconButton, ImageInputList, Label, Text } from '@components';
+import { Divider, IconButton, Label, Text } from '@atoms';
+import { BottomButton, ImageInputList } from '@molecules';
+import { FullscreenModal } from '@organisms';
 import { colors } from '@constants';
 
 type Fixture = 'toilet' | 'urinal';

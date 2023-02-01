@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, IconButton } from '@components';
+import { Button, IconButton } from '@atoms';
 import { colors, defaultStyles, fontColors, STATUS_BAR_HEIGHT } from '@constants';
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?

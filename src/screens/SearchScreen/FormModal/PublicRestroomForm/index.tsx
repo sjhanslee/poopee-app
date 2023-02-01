@@ -1,6 +1,6 @@
 import React from 'react';
 // import { View } from 'react-native';
-import { Text } from '@components';
+import { Text } from '@atoms';
 import CoordinatesInfo from '../PlaceForm/CoordinatesInfo'; // todo: update import route
 import PublicRestroomMainInfo from './PublicRestroomMainInfo';
 // import PlaceMainInfo from '../PlaceForm/PlaceMainInfo'; // todo: update import route

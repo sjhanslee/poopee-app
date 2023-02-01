@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
-import { BottomButton, Button } from '@components';
+import { Button } from '@atoms';
+import { BottomButton } from '@molecules';
 import FloorItem from './FloorItem';
 import FloorModal from './FloorModal';
 

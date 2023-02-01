@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { Icon, IconButton, Text } from '@components';
+import { Icon, IconButton, Text } from '@atoms';
 import { colors } from '@constants';
 import TempDefaultImage from '@images/gray_rectangle.png';
 

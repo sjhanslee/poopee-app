@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { BottomButton, ItemInput, Label, Text } from '@components';
+import { Label, Text } from '@atoms';
+import { BottomButton, ItemInput } from '@molecules';
 // import ItemModal from './ItemModal';
 import ItemModal from '../../../SearchScreen/FormModal/PlaceForm/PlaceAdditionalInfo/ItemModal'; // todo: fix import route
 import { BOTTOM_INSET } from '@constants';

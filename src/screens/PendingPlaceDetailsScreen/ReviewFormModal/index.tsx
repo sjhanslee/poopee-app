@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
-import { FullscreenModal, Text, TwoButtons } from '@components';
+import { Text } from '@atoms';
+import { TwoButtons } from '@molecules';
+import { FullscreenModal } from '@organisms';
 import CoordinatesInfo from './CoordinatesInfo';
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';

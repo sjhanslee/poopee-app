@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, View } from 'react-native';
-import { Divider, Screen, Text } from '@components';
+import { Divider, Text } from '@atoms';
+import { Screen } from '@organisms';
 import MainInfo from './MainInfo';
 import FloorsOverview from './FloorsOverview';
 import PriceList from './PriceList';

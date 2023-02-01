@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
-import { FullscreenModal, Text, TwoButtons } from '@components';
+import { Text } from '@atoms';
+import { TwoButtons } from '@molecules';
+import { FullscreenModal } from '@organisms';
 import PlaceForm from './PlaceForm';
 import PublicRestroomForm from './PublicRestroomForm';
 import { colors, DEVICE_WIDTH } from '@constants';

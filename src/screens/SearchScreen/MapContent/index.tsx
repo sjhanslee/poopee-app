@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useNavigation } from '@react-navigation/native';
-import { Text } from '@components';
+import { Text } from '@atoms';
 import routes from '@routes';
 import { colors } from '@constants';
 import { getPlaceFullName } from '@utils';
@@ -149,7 +149,7 @@ export default MapContent;
 // import React from 'react';
 // import { Pressable, StyleSheet, View } from 'react-native';
 // import { useNavigation } from '@react-navigation/native';
-// import { Text } from '@components';
+// import { Text } from '@atoms';
 // import routes from '@routes';
 
 // // todo: change all 'is___Visible' states to 'show___'

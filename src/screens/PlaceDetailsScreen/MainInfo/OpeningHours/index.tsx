@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Badge, Button, Icon } from '@components';
+import { Badge, Button, Icon } from '@atoms';
 import DailyOpeningHours from './DailyOpeningHours';
 import { colors, MIDNIGHT, ONE_MINUTE_BEFORE_MIDNIGHT } from '@constants';
 

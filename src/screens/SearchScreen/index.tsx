@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
-import { Heading, IconButton } from '@components';
+import { Heading, IconButton } from '@atoms';
 import Header from './Header';
 import MapContent from './MapContent';
 import ListContent from './ListContent';
@@ -44,7 +44,7 @@ const SearchScreen = () => {
     variables: { rectangle: { ...TEMP_INITIAL_REGION } }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
     onCompleted: () => {
       console.log('onCompleted:', JSON.stringify(data, null, 2));
-      // setPlaces(data.getPlacesWithin); // ! temporarily commented out
+      setPlaces(data.getPlacesWithin); // ! temporarily commented out
     },
     onError: () => {
       console.log('onError', error);

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Button, Divider, Icon, Label, Text } from '@components';
+import { Button, Divider, Icon, Label, Text } from '@atoms';
 import routes from '@routes';
 import { fontColors } from '@constants';
 

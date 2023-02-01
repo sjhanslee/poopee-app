@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
-import { IconButton, Screen, Text } from '@components';
+import { IconButton, Text } from '@atoms';
+import { Screen } from '@organisms';
 import ListContent from './ListContent';
 import MapContent from './MapContent';
 import routes from '@routes';

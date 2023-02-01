@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, ImageInput, Label, OverlayModal, TextField } from '@components';
+import { Button, ImageInput, Label } from '@atoms';
+import { TextField } from '@molecules';
+import { OverlayModal } from '@organisms';
 import { getCurrencySymbol } from '@utils';
 import { colors, defaultStyles, fontColors } from '@constants';
 

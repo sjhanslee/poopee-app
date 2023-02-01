@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, FullscreenModal, Icon, IconButton, Label, Text, TextField } from '@components';
+import { Button, Icon, IconButton, Label, Text } from '@atoms';
+import { TextField } from '@molecules';
+import { FullscreenModal } from '@organisms';
 import LocationItem from './LocationItem';
 import LocationModal from '../../../../SearchScreen/FormModal/PlaceForm/LocationsInfo/LocationModal'; // todo: fix import route
 import { BOTTOM_INSET, colors, defaultStyles, fontColors, TEMP_COMMON_FLOORS } from '@constants';

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, FullscreenModal, Icon, Label } from '@components';
+import { Button, Icon, Label } from '@atoms';
+import { FullscreenModal } from '@organisms';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
 // todo: add popup modal with TextInput allowing user to type in specific category if 'other' is pressed

@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Icon } from '@components';
+import { Icon } from '@atoms';
 import { colors, defaultStyles } from '@constants';
 
 type GenderAndFeatureIconProps = {

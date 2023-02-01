@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageBackground, ScrollView, StyleSheet, View } from 'react-native';
-import { Badge, Label, Text } from '@components';
+import { Badge, Label, Text } from '@atoms';
 import { getCurrencySymbol } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 

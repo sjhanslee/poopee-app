@@ -1,6 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { TabBar } from '@components';
+import { TabBar } from '@organisms';
 import { SearchScreen } from '@screens';
 import MenuStack from './MenuStack';
 import routes from '@routes';

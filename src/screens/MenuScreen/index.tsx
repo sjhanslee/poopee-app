@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
-import { Button, Screen } from '@components';
+import { Button } from '@atoms';
+import { Screen } from '@organisms';
 import routes from '@routes';
 import { colors } from '@constants';
 

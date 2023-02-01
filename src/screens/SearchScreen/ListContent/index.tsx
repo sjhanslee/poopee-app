@@ -1,7 +1,8 @@
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Divider, ListCard } from '@components';
+import { Divider } from '@atoms';
+import { ListCard } from '@molecules';
 import { colors, STATUS_BAR_HEIGHT } from '@constants';
 import routes from '@routes';
 import { convertDistanceFormat, getDistance, getPlaceFullName } from '@utils';

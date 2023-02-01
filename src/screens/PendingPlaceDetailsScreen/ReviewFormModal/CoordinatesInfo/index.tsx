@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
-import { Button, IconButton } from '@components';
+import { Button, IconButton } from '@atoms';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 import BlueMapMarkerImage from '@images/map_marker.png';
 

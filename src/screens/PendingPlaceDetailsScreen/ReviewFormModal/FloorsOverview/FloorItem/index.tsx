@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Badge, Icon, Label, Text } from '@components';
+import { Badge, Icon, Label, Text } from '@atoms';
 import { colors, fontColors } from '@constants';
 
 type FloorItemProps = {

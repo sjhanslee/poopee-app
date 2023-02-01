@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
-import { Badge, Divider, Heading, Icon, Text } from '@components';
+import { Badge, Divider, Heading, Icon, Text } from '@atoms';
 // import TopContent from './TopContent';
 // import BottomContent from './BottomContent';
 import { colors, defaultStyles, isIos } from '@constants';
@@ -163,7 +163,8 @@ const styles = StyleSheet.create({
   },
 
   full_width_image: {
-    height: 150,
+    // height: 150,
+    height: 50, // ! temp
     // borderColor: 'red',
     // borderWidth: 2,
   },
@@ -173,7 +174,8 @@ const styles = StyleSheet.create({
   },
   image_wrapper: {
     width: 300,
-    height: 150,
+    // height: 150,
+    height: 50, // ! temp
     padding: 8,
     // borderColor: 'green',
     // borderWidth: 5,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { Divider, Text } from '@components';
+import { Divider, Text } from '@atoms';
 import SubmissionCard from '../SubmissionCard';
 import { colors } from '@constants';
 import { convertDistanceFormat, getDistance, getPlaceFullName } from '@utils';

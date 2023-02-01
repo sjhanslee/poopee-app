@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Image, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { PinchGestureHandler, PanGestureHandler } from 'react-native-gesture-handler';
-import { Button, Divider, Icon, IconButton, Label, Screen, Text } from '@components';
+import { Button, Divider, Icon, IconButton, Label, Text } from '@atoms';
+import { Screen } from '@organisms';
 import RestroomLocationInfoModal from './RestroomLocationInfoModal';
 // import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS.json';
 import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS_2.json';

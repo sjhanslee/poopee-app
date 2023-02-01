@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, ImageInput, ImageInputList, Label, TextField, Text } from '@components';
+import { Button, ImageInput, Label, Text } from '@atoms';
+import { TextField, ImageInputList } from '@molecules';
 import CategorySelectionModal from './CategorySelectionModal';
 import { BOTTOM_INSET, fontColors } from '@constants';
 

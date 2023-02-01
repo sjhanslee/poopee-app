@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Badge, Heading, Icon, Text } from '@components';
+import { Badge, Heading, Icon, Text } from '@atoms';
 import OpeningHours from './OpeningHours';
 import GendersAndFeatures from './GendersAndFeatures';
 import { fontColors } from '@constants';

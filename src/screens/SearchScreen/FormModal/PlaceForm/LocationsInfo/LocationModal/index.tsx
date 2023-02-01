@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
-import { BottomButton, Button, FullscreenModal, ImageInput, Label, Text, TextField } from '@components';
+import { Button, ImageInput, Label, Text } from '@atoms';
+import { BottomButton, TextField } from '@molecules';
+import { FullscreenModal } from '@organisms';
 import RestroomItem from './RestroomItem';
 import RestroomModal from './RestroomModal';
 import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constants';

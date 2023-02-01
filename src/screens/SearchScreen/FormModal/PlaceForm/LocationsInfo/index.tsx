@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
-import { Button, Icon, IconButton, Text } from '@components';
+import { Button, Icon, IconButton, Text } from '@atoms';
 import LocationModal from './LocationModal';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 import TempDefaultImage from '@icons/temp/gray_square.png';

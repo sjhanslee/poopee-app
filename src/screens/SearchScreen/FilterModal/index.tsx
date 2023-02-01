@@ -1,6 +1,8 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, FullscreenModal, Heading, IconButton, NewFeatureItems, TwoButtons } from '@components';
+import { Button, Heading, IconButton } from '@atoms';
+import { TwoButtons } from '@molecules';
+import { FeatureItemList, FullscreenModal } from '@organisms';
 import { BOTTOM_INSET, defaultStyles } from '@constants';
 
 // todo: wip
@@ -56,7 +58,7 @@ const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
         </View>
         <Button text={'See more'} iconRight={'chevron_right'} buttonStyle={styles.button_see_more} />
         {/* <Heading text={'Features'} /> */}
-        <NewFeatureItems labelText={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
+        <FeatureItemList labelText={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
         <Heading text={'Rating'} />
         <View style={{ flexDirection: 'row', justifyContent: 'center', borderColor: 'blue', borderWidth: 5 }}>
           <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />

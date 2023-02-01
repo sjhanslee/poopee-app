@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert, ImageBackground, Modal, StyleSheet, View } from 'react-native';
-import { Divider, Heading, Icon, Label, Text } from '@components';
+import { Divider, Heading, Icon, Label, Text } from '@atoms';
 import { BOTTOM_INSET, colors, defaultStyles, fontColors } from '@constants';
 
 type RestroomLocationInfoModalProps = {

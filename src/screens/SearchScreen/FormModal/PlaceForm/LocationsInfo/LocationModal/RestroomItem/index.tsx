@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Button, Icon, Text } from '@components';
+import { Button, Icon, Text } from '@atoms';
 import { Gender, RestroomType } from '@types';
 import { colors } from '@constants';
 
