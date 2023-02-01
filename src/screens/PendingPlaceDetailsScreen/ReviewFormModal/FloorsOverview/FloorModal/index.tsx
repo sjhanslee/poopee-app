@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, FullscreenModal, Icon, IconButton, Label, Text, TextField } from '@components';
 import LocationItem from './LocationItem';
-import LocationModal from '../../../../SearchScreen/FormModal/PlaceForm/LocationsInfo/LocationModal';
+import LocationModal from '../../../../SearchScreen/FormModal/PlaceForm/LocationsInfo/LocationModal'; // todo: fix import route
 import { BOTTOM_INSET, colors, defaultStyles, fontColors, TEMP_COMMON_FLOORS } from '@constants';
 import TempDefaultImage from '@images/gray_rectangle.png';
+
+// TODO: work on component
 
 /*
   * PROPS:
@@ -34,7 +36,7 @@ const FloorModal = ({
   floorInfo = {}, // ! delete
   //
   initialLocations = [],
-  initialFloorCode = 'dflkdmflm', // ! delete one
+  initialFloorCode = '', // ! delete one
   initialFloorId, // ! delete one
   setPlace,
   isVisible,

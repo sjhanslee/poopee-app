@@ -7,7 +7,9 @@ import BlueMapMarkerImage from '@images/map_marker.png';
 
 // todo: try moving floating buttons and marker image inside MapView component -> toggling button's visibility state didn't work when inside MapView
 // todo: the pointy part in Blue Marker seems to be significantly below the red pin (after one onRegionChangeComplete)
+// ㄴ seems to not be a problem for real device (iPhone 7), perhaps only on simulator?
 // todo: fix timer/interval-related warning that's showing occasionally (Warning: Can't perform a React state update on an unmounted component.)
+// ㄴ not sure if CoordinatesInfo or PlaceInfo
 
 const MILLION = 1000000;
 
@@ -190,8 +192,8 @@ const styles = StyleSheet.create({
     bottom: 27,
     ...defaultStyles.shadow_dark,
     opacity: 0.5,
-    borderColor: 'black',
-    borderWidth: 1,
+    // borderColor: 'black',
+    // borderWidth: 1,
   },
 
   next_button: {

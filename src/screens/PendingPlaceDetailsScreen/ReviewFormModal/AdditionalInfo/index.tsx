@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { BottomButton, ItemInput, Label, Text } from '@components';
 // import ItemModal from './ItemModal';
-import ItemModal from '../../../SearchScreen/FormModal/PlaceForm/PlaceAdditionalInfo/ItemModal';
+import ItemModal from '../../../SearchScreen/FormModal/PlaceForm/PlaceAdditionalInfo/ItemModal'; // todo: fix import route
 import { BOTTOM_INSET } from '@constants';
 import TempDefaultItemImage from '@images/poopee_button.png';
 

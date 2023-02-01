@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { FullscreenModal, Text, TwoButtons } from '@components';
 import CoordinatesInfo from './CoordinatesInfo';
@@ -36,19 +36,19 @@ type ReviewFormModalProps = {
 const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormModalProps) => {
   const [updatePlace, { data, error }] = useMutation(UPDATE_PLACE);
 
-  const [currentStepIndex, setCurrentStepIndex] = useState<number>(2);
-  // const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
+  // const [currentStepIndex, setCurrentStepIndex] = useState<number>(2);
+  const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
 
-  // ! perhaps change this state into a useMemo variable?
-  const [submittedPlaceFullName, setSubmittedPlaceFullName] = useState(''); // * need this state to compare submitted name with our edited name
   const [place, setPlace] = useState<PendingPlace | {}>({});
   // const [place, setPlace] = useState({ ...submittedPlaceInfo, images: [] }); // ! temp
   // console.log('⭐️ ReviewFormModal place:', JSON.stringify(place, null, 2));
 
+  // const submittedPlaceFullName = useMemo(() => submittedPlaceInfo.name, [submittedPlaceInfo]);
+  const submittedPlaceFullName = submittedPlaceInfo.name; // * need this state to compare submitted name with our edited name
+
   const isFirstStep = currentStepIndex === 0;
 
   useEffect(() => {
-    setSubmittedPlaceFullName(submittedPlaceInfo.name);
     setPlace({ ...submittedPlaceInfo, images: [] });
   }, []);
 

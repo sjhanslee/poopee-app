@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import DraggableFlatList, { OpacityDecorator, ScaleDecorator, ShadowDecorator } from 'react-native-draggable-flatlist';
-import { BottomButton, Button, Text } from '@components';
+import { StyleSheet, View } from 'react-native';
+import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
+import { BottomButton, Button } from '@components';
 import FloorItem from './FloorItem';
 import FloorModal from './FloorModal';
-import { BOTTOM_INSET } from '@constants';
 
 // TODO: work on component
 // todo: choose either selectedFloorCode or selectedFloorId and delete the unused state
+// todo: create separate floorCode modal? to change floorCode only
 
 type FloorsOverviewProps = {
   floors: any;
@@ -17,8 +17,8 @@ type FloorsOverviewProps = {
 
 const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) => {
   // console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
-  const [selectedFloorCode, setSelectedFloorCode] = useState('');
-  const [selectedFloorId, setSelectedFloorId] = useState('');
+  const [selectedFloorCode, setSelectedFloorCode] = useState(''); // ! delete one
+  const [selectedFloorId, setSelectedFloorId] = useState(''); // ! delete one
   const [showFloorModal, setShowFloorModal] = useState(false);
 
   const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode); // ! delete one
@@ -155,64 +155,3 @@ const styles = StyleSheet.create({
 });
 
 export default FloorsOverview;
-
-{
-  /* <ScrollView
-        contentContainerStyle={styles.vertical_scrollable_elevation_content_wrapper}
-        style={styles.vertical_scrollable_elevation_wrapper}
-      >
-        {floors
-          // .sort((a, b) => b.order - a.order)
-          .map((floor) => {
-            const { _id, floorCode, order, locations } = floor;
-            return (
-              <FloorItem
-                key={_id || floorCode} // newly created floors won't have '_id'
-                floorCode={floorCode}
-                order={order}
-                locations={locations}
-                onPress={() => onPressFloorItem(_id)}
-              />
-            );
-          })}
-      </ScrollView> */
-}
-
-{
-  /* <Button
-          text={'edit floor (doesnt work)'}
-          buttonShapeType={'rectangle'}
-          onPress={() => {
-            console.log('edit floor');
-            setPlace((prevInfo) => {
-              const updatedInfo = { ...prevInfo };
-              console.log('BEFORE updatedInfo.floors[0].floorCode:', updatedInfo.floors[0].floorCode);
-              updatedInfo.floors[0].floorCode = 'FAKE_FLOOR_############';
-              console.log('AFTER updatedInfo.floors[0].floorCode:', updatedInfo.floors[0].floorCode);
-              console.log('😎 updatedInfo:', JSON.stringify(updatedInfo, null, 2));
-              return updatedInfo;
-              // const updatedInfo = { ...prevInfo };
-              // const fakeFloor = {
-              //   floorCode: 'FAKE_FLOOR',
-              //   order: 999,
-              //   locations: [],
-              // };
-              // updatedInfo.floors[0] = fakeFloor;
-              // console.log('😎 updatedInfo:', JSON.stringify(updatedInfo, null, 2));
-              // return updatedInfo;
-            });
-          }}
-        /> */
-}
-{
-  /* <Button
-          text={'delete floor (it works)'}
-          buttonShapeType={'rectangle'}
-          onPress={() => {
-            console.log('delete floor');
-            setPlace((prevInfo) => {
-              return { ...prevInfo, floors: prevInfo.floors.filter((floor, index) => index !== 0) };
-            });
-          }}
-        /> */
-}
