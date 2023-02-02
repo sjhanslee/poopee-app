@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { Heading, IconButton } from '@atoms';
+import { ListContent } from '@templates';
 import Header from './Header';
 import MapContent from './MapContent';
-import ListContent from './ListContent';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import routes from '@routes';
-import { defaultStyles, fontColors, TEMP_INITIAL_REGION, TEMP_USER_COORDINATES } from '@constants';
+import { colors, defaultStyles, fontColors, TEMP_INITIAL_REGION, TEMP_USER_COORDINATES } from '@constants';
 
 import { useQuery } from '@apollo/client';
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
@@ -28,11 +28,13 @@ interface SearchScreenProps {
 }
 
 const SearchScreen = ({ navigation }: SearchScreenProps) => {
-  const [currentTab, setCurrentTab] = useState<'map' | 'list'>('list');
+  const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
   const [places, setPlaces] = useState([]);
   const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'place' | ''>('');
   const [showFormModal, setShowFormModal] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
+
+  const isMapTab = currentTab === 'map';
 
   // const { loading, error, data } = useQuery(GET_PLACES_NEARBY, {
   //   variables: { coordinates: TEMP_USER_COORDINATES },
@@ -54,25 +56,33 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     },
   });
 
+  // todo: work on header
+  useEffect(() => {
+    navigation.setOptions({
+      headerTransparent: isMapTab, // ! delete if unstable
+      header: () => (
+        <Header
+          isMapTab={isMapTab}
+          toggleCurrentTab={toggleCurrentTab}
+          toggleFilterModalVisibility={toggleFilterModalVisibility}
+        />
+      ),
+    });
+  }, [navigation, isMapTab]);
+
   // * TAB
   const toggleCurrentTab = () => {
     setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
   };
 
   // * PLACE CARD
-  const goToPlaceDetailsScreen = (placeId: number, placeName: string) => {
-    navigation.navigate(routes.PLACE_DETAILS, { placeId, placeName });
-    // navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place });
+  const goToPlaceDetailsScreen = (place: any) => {
+    navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place });
   };
 
-  const onPressPlaceCard = (placeId: number, placeName: string) => {
-    goToPlaceDetailsScreen(placeId, placeName);
+  const onPressPlaceCard = (place: any) => {
+    goToPlaceDetailsScreen(place);
   };
-
-  // const onPressCard = (place: any) => {
-  //   console.log('ListContent onPressCard');
-  //   goToPlaceDetailsScreen(place);
-  // };
 
   // * FILTER MODAL
   const toggleFilterModalVisibility = () => {
@@ -86,7 +96,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   const onPressAddPlaceButton = () => {
     Alert.alert(
-      'What type of place is it?', // ! temp text
+      'What type of place is it?', // ! temp text (Is it a public restroom?)
       'Choose from options', // ! temp text
       [
         { text: 'Public Restroom', onPress: onPressPublicRestroom, style: 'default' }, // style works only on iOS
@@ -114,12 +124,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   return (
     <View style={styles.screen_wrapper}>
-      <Header
-        isMapTab={currentTab === 'map'}
-        toggleCurrentTab={toggleCurrentTab}
-        toggleFilterModalVisibility={toggleFilterModalVisibility}
-      />
-
       {loading && <ActivityIndicator style={styles.loading_indicator} />}
       {error && (
         <View style={styles.error_text_wrapper}>
@@ -131,12 +135,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         places={places}
         initialRegion={TEMP_INITIAL_REGION}
         // initialCoordinates={TEMP_USER_COORDINATES}
-        isVisible={currentTab === 'map'}
+        isVisible={isMapTab}
       />
       <ListContent
         places={places}
         userCoordinates={TEMP_USER_COORDINATES}
-        isVisible={currentTab === 'list'}
+        isVisible={!isMapTab}
         onPressPlaceCard={onPressPlaceCard}
       />
 
@@ -157,8 +161,9 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 const styles = StyleSheet.create({
   screen_wrapper: {
     flex: 1,
-    // borderColor: 'orange',
-    // borderWidth: 10,
+    backgroundColor: colors.BACKGROUND,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
 
   loading_indicator: {

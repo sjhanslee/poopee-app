@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { IconButton, Text } from '@atoms';
 import { Screen } from '@organisms';
-import ListContent from './ListContent';
+import { ListContent } from '@templates';
 import MapContent from './MapContent';
 import routes from '@routes';
 import { TEMP_INITIAL_REGION, TEMP_USER_COORDINATES } from '@constants';
+import { getPlaceFullName } from '@utils';
 
 import { useQuery } from '@apollo/client';
 import { GET_PENDING_PLACES } from '@gql';
@@ -34,6 +35,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   // * headerRight IconButton
   useEffect(() => {
     navigation.setOptions({
+      // headerTitleContainerStyle: { borderColor: 'red', borderWidth: 5 },
       headerRight: () => (
         <IconButton
           icon={currentTab === 'map' ? 'list' : 'map'}
@@ -53,8 +55,10 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
     navigation.navigate(routes.PENDING_PLACE_DETAILS, { placeId, placeName });
   };
 
-  const onPressPlaceCard = (placeId: number, placeName: string) => {
-    goToPendingPlaceDetailsScreen(placeId, placeName);
+  const onPressPlaceCard = (place: any) => {
+    const { _id, name, areaName } = place;
+    const placeName = getPlaceFullName(name, areaName);
+    goToPendingPlaceDetailsScreen(_id, placeName);
   };
 
   if (loading) {
@@ -86,6 +90,12 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
         places={submittedPlaces}
         userCoordinates={TEMP_USER_COORDINATES}
         isVisible={currentTab === 'list'}
+        isPendingSubmission
+        ListHeaderComponent={() => (
+          <View style={styles.list_header_wrapper}>
+            <Text type={'label'}>{submittedPlaces.length} pending submissions</Text>
+          </View>
+        )}
         onPressPlaceCard={onPressPlaceCard}
       />
     </Screen>
@@ -96,6 +106,10 @@ const styles = StyleSheet.create({
   screen_wrapper: {
     // borderColor: 'red',
     // borderWidth: 5,
+  },
+  list_header_wrapper: {
+    alignItems: 'center',
+    marginBottom: 24,
   },
 });
 

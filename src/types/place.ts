@@ -32,10 +32,10 @@
 //   latitudeDelta: number;
 // }
 
-// export interface Coordinates {
-//   longitude: number;
-//   latitude: number;
-// }
+export interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
 
 // export interface ItemInput {
 //   name: string;

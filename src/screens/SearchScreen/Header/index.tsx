@@ -5,7 +5,7 @@ import { colors, defaultStyles, fontColors, STATUS_BAR_HEIGHT } from '@constants
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?
 
-const TEMP_POPULAR_FILTERS = [
+const TEMP_COMMON_FILTERS = [
   { id: 1, name: 'open', onPress: () => console.log('Open pressed') },
   // { id: 2, name: 'opens_soon', onPress: () => console.log('Opens soon pressed') },
   { id: 3, name: 'free', onPress: () => console.log('Under $5') },
@@ -26,33 +26,34 @@ const Header = ({ isMapTab, toggleCurrentTab, toggleFilterModalVisibility }: Hea
     <View style={[styles.default_header_wrapper, isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper]}>
       <IconButton
         icon={isMapTab ? 'list' : 'map'}
-        // buttonType={'outlined'}
+        showColorChange
         onPress={toggleCurrentTab}
         buttonStyle={isMapTab && styles.button_floating}
       />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.popular_filter_buttons_scroll_view_content_wrapper}
-        style={styles.popular_filter_buttons_scroll_view_wrapper}
+        contentContainerStyle={styles.horizontal_scrollable_common_filter_buttons_content_wrapper}
+        style={styles.horizontal_scrollable_common_filter_buttons_wrapper}
       >
-        {TEMP_POPULAR_FILTERS.map((filter) => {
+        {TEMP_COMMON_FILTERS.map((filter) => {
           return (
             <Button
               key={filter.id}
               text={filter.name}
               buttonType={'outlined'}
+              buttonSizeType={'small'}
               // buttonType={'floating'}
               onPress={filter.onPress}
-              textStyle={styles.button_popular_filter_text}
-              buttonStyle={styles.button_popular_filter}
+              textStyle={styles.common_filter_button_text}
+              buttonStyle={styles.common_filter_button}
             />
           );
         })}
       </ScrollView>
       <IconButton
         icon={'filter'}
-        // buttonType={'outlined'}
+        showColorChange
         onPress={toggleFilterModalVisibility}
         buttonStyle={isMapTab && styles.button_floating}
       />
@@ -62,43 +63,40 @@ const Header = ({ isMapTab, toggleCurrentTab, toggleFilterModalVisibility }: Hea
 
 const styles = StyleSheet.create({
   default_header_wrapper: {
-    position: 'absolute',
-    top: STATUS_BAR_HEIGHT,
     flexDirection: 'row',
-    alignItems: 'center',
+    paddingTop: STATUS_BAR_HEIGHT,
     paddingHorizontal: 8,
+    paddingBottom: 8,
     // backgroundColor: 'orange',
-    zIndex: 1,
   },
   map_header_wrapper: {
-    backgroundColor: 'transparent',
+    // backgroundColor: 'transparent', // todo: use this if headerTransparent from navigation.setOptions is unstable
   },
   list_header_wrapper: {
     backgroundColor: colors.PRIMARY,
     borderBottomColor: colors.GRAY_LINE_1,
     borderBottomWidth: 1,
   },
-  button_floating: {
-    ...defaultStyles.shadow_dark,
-  },
-  popular_filter_buttons_scroll_view_content_wrapper: {
-    // borderColor: 'green',
-    // borderWidth: 1,
-  },
-  popular_filter_buttons_scroll_view_wrapper: {
+
+  horizontal_scrollable_common_filter_buttons_wrapper: {
     marginHorizontal: 8,
-    paddingVertical: 12,
     // borderColor: 'red',
     // borderWidth: 1,
   },
-  button_popular_filter: {
+  horizontal_scrollable_common_filter_buttons_content_wrapper: {
+    alignItems: 'center',
+    // borderColor: 'green',
+    // borderWidth: 1,
+  },
+  common_filter_button: {
     marginHorizontal: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
     backgroundColor: colors.BACKGROUND,
   },
-  button_popular_filter_text: {
+  common_filter_button_text: {
     color: fontColors.SECONDARY,
+  },
+  button_floating: {
+    ...defaultStyles.shadow_dark,
   },
 });
 

@@ -117,11 +117,11 @@ const PlaceDetails = ({ place, children }: PlaceDetailsProps) => {
 
 const styles = StyleSheet.create({
   vertical_scrollable_content_wrapper: {
+    paddingBottom: 160, // ! don't remember why I added this
     borderColor: 'red',
     borderWidth: 5,
   },
   vertical_scrollable_wrapper: {
-    paddingBottom: 160, // ! don't remember why I added this
     backgroundColor: colors.BACKGROUND,
     // backgroundColor: colors.WHITE,
     borderColor: 'blue',
