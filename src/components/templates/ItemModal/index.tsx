@@ -31,8 +31,8 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
   const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
   const [showPriceErrorMessage, setShowPriceErrorMessage] = useState(false);
 
-  console.log('ItemModal item:', JSON.stringify(item, null, 2));
-  console.log('ItemModal selectedItemIndex:', selectedItemIndex);
+  // console.log('ItemModal item:', JSON.stringify(item, null, 2));
+  // console.log('ItemModal selectedItemIndex:', selectedItemIndex);
 
   useEffect(() => {
     if (Object.keys(selectedItem).length === 0) return;

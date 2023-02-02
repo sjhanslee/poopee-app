@@ -6,6 +6,7 @@ import MapContent from './MapContent';
 import ListContent from './ListContent';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
+import routes from '@routes';
 import { defaultStyles, fontColors, TEMP_INITIAL_REGION, TEMP_USER_COORDINATES } from '@constants';
 
 import { useQuery } from '@apollo/client';
@@ -22,9 +23,11 @@ import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
 // todo: add permissions
 // todo: design mini place card on figma
 
-interface SearchScreenProps {}
+interface SearchScreenProps {
+  navigation: any;
+}
 
-const SearchScreen = () => {
+const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('list');
   const [places, setPlaces] = useState([]);
   const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'place' | ''>('');
@@ -43,7 +46,7 @@ const SearchScreen = () => {
   const { loading, error, data } = useQuery(GET_PLACES_WITHIN, {
     variables: { rectangle: { ...TEMP_INITIAL_REGION } }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
     onCompleted: () => {
-      console.log('onCompleted:', JSON.stringify(data, null, 2));
+      // console.log('onCompleted:', JSON.stringify(data, null, 2));
       setPlaces(data.getPlacesWithin); // ! temporarily commented out
     },
     onError: () => {
@@ -51,14 +54,32 @@ const SearchScreen = () => {
     },
   });
 
+  // * TAB
   const toggleCurrentTab = () => {
     setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
   };
 
+  // * PLACE CARD
+  const goToPlaceDetailsScreen = (placeId: number, placeName: string) => {
+    navigation.navigate(routes.PLACE_DETAILS, { placeId, placeName });
+    // navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place });
+  };
+
+  const onPressPlaceCard = (placeId: number, placeName: string) => {
+    goToPlaceDetailsScreen(placeId, placeName);
+  };
+
+  // const onPressCard = (place: any) => {
+  //   console.log('ListContent onPressCard');
+  //   goToPlaceDetailsScreen(place);
+  // };
+
+  // * FILTER MODAL
   const toggleFilterModalVisibility = () => {
     setShowFilterModal((prevState) => !prevState);
   };
 
+  // * FORM MODAL
   const toggleFormModalVisibility = () => {
     setShowFormModal((prevState) => !prevState);
   };
@@ -112,7 +133,12 @@ const SearchScreen = () => {
         // initialCoordinates={TEMP_USER_COORDINATES}
         isVisible={currentTab === 'map'}
       />
-      <ListContent places={places} userCoordinates={TEMP_USER_COORDINATES} isVisible={currentTab === 'list'} />
+      <ListContent
+        places={places}
+        userCoordinates={TEMP_USER_COORDINATES}
+        isVisible={currentTab === 'list'}
+        onPressPlaceCard={onPressPlaceCard}
+      />
 
       <IconButton icon={'add'} onPress={onPressAddPlaceButton} buttonStyle={styles.button_add_place} />
 

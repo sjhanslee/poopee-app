@@ -5,7 +5,7 @@ import MapView, { Marker } from 'react-native-maps';
 import { colors } from '@constants';
 import { getPlaceFullName } from '@utils';
 
-// todo: wip
+// todo: create template
 
 interface MapContentProps {
   places: any; // ! should pass the least amount of info to MapContent? (MapContent doesn't need every detail from places)

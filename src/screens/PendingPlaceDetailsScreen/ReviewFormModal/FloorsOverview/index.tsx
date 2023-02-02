@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button } from '@atoms';
-import { BottomButton } from '@molecules';
-import FloorItem from './FloorItem';
+import { BottomButton, FloorItem } from '@molecules';
 import FloorModal from './FloorModal';
 
+// todo: rename component
 // TODO: work on component
 // todo: choose either selectedFloorCode or selectedFloorId and delete the unused state
 // todo: create separate floorCode modal? to change floorCode only
@@ -17,7 +17,7 @@ type FloorsOverviewProps = {
 };
 
 const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) => {
-  // console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
+  console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
   const [selectedFloorCode, setSelectedFloorCode] = useState(''); // ! delete one
   const [selectedFloorId, setSelectedFloorId] = useState(''); // ! delete one
   const [showFloorModal, setShowFloorModal] = useState(false);
@@ -69,7 +69,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
         keyExtractor={(item, index) => item.floorCode} // todo: create logic to prevent adding existing floors to the place.floors array (ex. if floor_2 exists but user tries to add floor_2 as new floor)
         data={floors.slice().reverse()} // * reverse array to descending order / .slice() prevents mutation of the floors array
         renderItem={({ item, drag, getIndex, isActive }) => {
-          const { _id, floorCode, order, locations } = item;
+          const { _id, floorCode, order, restroomFeatures, locations } = item;
           return (
             <ScaleDecorator
             // activeScale={1.05}
@@ -78,8 +78,10 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
                 // key={_id || floorCode} // newly created floors won't have '_id'
                 floorCode={floorCode}
                 order={order}
-                locations={locations}
-                isActive={isActive}
+                restroomFeatures={restroomFeatures}
+                locations={locations} // ! change to locationCount after Josh fixes restroomFeatures-related code in backend
+                isDisabled={isActive}
+                showBottomBadges
                 onPress={() => onPressFloorItem(floorCode, _id)} // ! delete one argument
                 onLongPress={drag}
               />

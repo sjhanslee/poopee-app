@@ -1,4 +1,4 @@
-type CurrencyCode = 'USD' | 'KRW';
+import { CurrencyCode } from '@types';
 
 export const getCurrencySymbol = (currencyCode: CurrencyCode) => {
   switch (currencyCode) {
@@ -7,7 +7,7 @@ export const getCurrencySymbol = (currencyCode: CurrencyCode) => {
     case 'KRW':
       return '₩';
     default: // nothing
-      break;
+      return '$WAGGGG';
   }
 };
 

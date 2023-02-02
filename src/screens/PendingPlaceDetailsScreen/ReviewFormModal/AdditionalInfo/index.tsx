@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Label, Text } from '@atoms';
 import { BottomButton, ItemInput } from '@molecules';
 import { ItemModal } from '@templates';
 import { BOTTOM_INSET } from '@constants';
-import TempDefaultItemImage from '@images/poopee_button.png';
+// import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: fix images/imageUrls error
 
@@ -53,10 +53,7 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
   };
 
   const onPressDeleteItem = (itemIndex: number) => {
-    Alert.alert('Delete', 'Are you sure you want to delete this item?', [
-      { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
-      { text: 'Delete', onPress: () => deleteItem(itemIndex) },
-    ]);
+    deleteItem(itemIndex);
   };
 
   const onPressItemModalClose = () => {
@@ -89,8 +86,9 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
                   name={name}
                   price={price}
                   currencyCode={currencyCode}
+                  imageUri={imageUrls[0]}
                   // imageUri={images[0]?.uri || TempDefaultItemImage}
-                  imageUri={imageUrls[0] || images[0]?.uri || TempDefaultItemImage}
+                  // imageUri={imageUrls[0] || images[0]?.uri || TempDefaultItemImage} // todo: fix error
                   onPress={() => onPressItem(item, index)}
                   onDelete={() => onPressDeleteItem(index)}
                   //
@@ -150,9 +148,8 @@ const styles = StyleSheet.create({
   },
 
   item_input_wrapper: {
-    width: 100,
     marginRight: 8,
-    // borderColor: 'red',
+    // borderColor: 'green',
     // borderWidth: 1,
   },
 });

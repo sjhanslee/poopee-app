@@ -24,7 +24,10 @@ export const GET_PENDING_PLACE = gql`
         _id
         floorCode
         order
-
+        restroomFeatures {
+          gender
+          feature
+        }
         locations {
           _id
           description

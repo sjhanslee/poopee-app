@@ -257,8 +257,6 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
         <>
           {hasMultipleFloors && (
             <DraggableFlatList
-              horizontal
-              showsHorizontalScrollIndicator={false}
               keyExtractor={(item, index) => item.floorCode}
               data={floors}
               renderItem={({ item, drag, getIndex, isActive }) => {
@@ -284,6 +282,8 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
               // onDragBegin={() => console.log('onDragBegin')}
               // onRelease={() => console.log('onRelease')}
               onDragEnd={({ data }) => onDragEndFloorButton(data)}
+              horizontal
+              showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.horizontal_scrollable_draggable_floor_buttons_content_wrapper}
               containerStyle={styles.horizontal_scrollable_draggable_floor_buttons_wrapper}
             />

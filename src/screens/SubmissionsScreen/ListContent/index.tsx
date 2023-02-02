@@ -1,11 +1,12 @@
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Divider, Text } from '@atoms';
-import SubmissionCard from '../SubmissionCard';
+import { ListCard } from '@molecules';
 import { colors } from '@constants';
 import { convertDistanceFormat, getDistance, getPlaceFullName } from '@utils';
 
-// todo: fix problem where you can't press on SubmissionCard while ScrollView containing images is scrolling
+// todo: fix problem where you can't press on ListCard while ScrollView containing images is scrolling
+// todo: create template
 
 interface ListContentProps {
   places: any;
@@ -26,6 +27,7 @@ const ListContent = ({ places, userCoordinates, isVisible, onPressPlaceCard }: L
       data={places}
       renderItem={({ item }) => {
         const { _id, name, areaName, coordinates } = item;
+        const placeName = getPlaceFullName(name, areaName);
         const distanceInKm = getDistance(
           [userCoordinates.latitude, userCoordinates.longitude],
           [coordinates.latitude, coordinates.longitude],
@@ -33,11 +35,13 @@ const ListContent = ({ places, userCoordinates, isVisible, onPressPlaceCard }: L
         // * distance in text form (ex. "100m", "1.4km")
         const distanceText = convertDistanceFormat(distanceInKm);
         return (
-          <SubmissionCard
+          <ListCard
             place={item}
+            // todo: add badges array prop ?
             distanceText={distanceText}
+            isPendingSubmission
             //  onPress={() => onPressPlaceCard(item)}
-            onPress={() => onPressPlaceCard(_id, getPlaceFullName(name, areaName))}
+            onPress={() => onPressPlaceCard(_id, placeName)}
           />
         );
       }}

@@ -4,7 +4,6 @@ import { Label, Text } from '@atoms';
 import { ItemInput } from '@molecules';
 import { ItemModal } from '@templates';
 import { BOTTOM_INSET } from '@constants';
-import TempDefaultItemImage from '@images/poopee_button.png';
 
 type PlaceAdditionalInfoProps = {
   items: any;
@@ -40,7 +39,7 @@ const PlaceAdditionalInfo = ({ items, setPlaceInfo }: PlaceAdditionalInfoProps) 
   };
 
   const onPressDeleteItem = (itemIndex: number) => {
-    console.log('onPressDeleteItem itemIndex:', itemIndex);
+    // console.log('onPressDeleteItem itemIndex:', itemIndex);
     setPlaceInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = prevInfo.items.filter((item, index) => index !== itemIndex);
@@ -78,14 +77,10 @@ const PlaceAdditionalInfo = ({ items, setPlaceInfo }: PlaceAdditionalInfoProps) 
                 name={name}
                 price={price}
                 currencyCode={currencyCode}
-                imageUri={images[0]?.uri || TempDefaultItemImage}
+                imageUri={images[0]?.uri}
                 onPress={() => onPressItem(item, index)}
                 onDelete={() => onPressDeleteItem(index)}
-                //
               />
-              {/* <Text numberOfLines={2} style={{ marginTop: 8, textAlign: 'center' }}>
-                {name}
-              </Text> */}
             </View>
           );
         })}
@@ -139,9 +134,8 @@ const styles = StyleSheet.create({
   },
 
   item_input_wrapper: {
-    width: 100,
     marginRight: 8,
-    // borderColor: 'red',
+    // borderColor: 'blue',
     // borderWidth: 1,
   },
 });

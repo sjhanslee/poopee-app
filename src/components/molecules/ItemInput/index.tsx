@@ -1,41 +1,63 @@
 import React from 'react';
-import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import { Badge, Icon, IconButton, Text } from '@atoms';
+import { CurrencyCode } from '@types';
 import { getCurrencySymbol } from '@utils';
 import { colors } from '@constants';
+import TempLoadingImage from '@images/gray_rectangle.png';
+import TempDefaultImage from '@images/poopee_button.png';
 
 type ItemInputProps = {
   name?: string;
   price?: number;
-  currencyCode?: 'USD' | 'KRW';
-  imageUri?: string;
-  onPress: any;
+  currencyCode?: CurrencyCode;
+  imageUri?: string | undefined;
+  isViewOnly?: boolean;
+  onPress?: any;
   onDelete?: any;
 };
 
-const ItemInput = ({ name, price, currencyCode, imageUri, onPress, onDelete }: ItemInputProps) => {
-  // const onPress = () => {
-  //   console.log('ItemInput onPress');
-  // };
+const ItemInput = ({
+  name = '',
+  price = 0,
+  currencyCode = 'USD',
+  imageUri,
+  isViewOnly = false,
+  onPress,
+  onDelete,
+}: ItemInputProps) => {
+  const isAddedItem = name.length > 0 && price > 0;
+
+  const onPressDelete = () => {
+    Alert.alert('Delete', 'Are you sure you want to delete this item?', [
+      { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+      { text: 'Delete', onPress: onDelete },
+    ]);
+  };
+
   return (
-    <Pressable key={imageUri} onPress={onPress} style={styles.item_input_wrapper}>
+    <Pressable key={imageUri} disabled={isViewOnly} onPress={onPress} style={styles.item_input_wrapper}>
       <View style={styles.square_image_wrapper}>
-        {imageUri ? (
+        {isAddedItem ? (
           <ImageBackground
-            source={typeof imageUri === 'number' ? imageUri : { uri: imageUri }}
+            source={imageUri ? { uri: imageUri } : TempDefaultImage}
+            defaultSource={TempLoadingImage}
             resizeMode={'cover'}
             imageStyle={styles.image}
             style={styles.image_background}
           >
-            <IconButton
-              icon={'clear'}
-              buttonType={'text'}
-              onPress={onDelete}
-              iconStyle={styles.edit_icon}
-              buttonStyle={styles.edit_button}
-            />
+            {!isViewOnly && (
+              <IconButton
+                icon={'clear'}
+                buttonType={'text'}
+                onPress={onPressDelete}
+                iconStyle={styles.edit_icon}
+                buttonStyle={styles.edit_button}
+              />
+            )}
             <Badge
-              text={getCurrencySymbol(currencyCode) + price.toString()}
+              // text={getCurrencySymbol(currencyCode) + price.toString()}
+              text={getCurrencySymbol(currencyCode) + price.toFixed(2)}
               isFloating
               wrapperStyle={styles.price_badge}
             />
@@ -45,7 +67,7 @@ const ItemInput = ({ name, price, currencyCode, imageUri, onPress, onDelete }: I
         )}
       </View>
 
-      {name && (
+      {name.length > 0 && (
         <Text numberOfLines={2} style={{ marginTop: 8, textAlign: 'center' }}>
           {name}
         </Text>

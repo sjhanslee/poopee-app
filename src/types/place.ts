@@ -58,16 +58,15 @@
 //   restrooms: RestroomInput[];
 // }
 
-// export type RestroomFeature = 'standard' | 'accessible';
-
-// export interface RestroomGenderAndFeature {
-//   gender: Gender;
-//   feature: RestroomFeature;
-// }
+export interface RestroomGenderAndFeature {
+  gender: Gender;
+  feature: RestroomFeature;
+}
 
 // export type RestroomInput = PrivateRestroomInput | SharedRestroomInput;
 
 export type Gender = 'male' | 'female' | 'unisex';
+export type RestroomFeature = 'standard' | 'accessible';
 export type RestroomType = 'private' | 'shared';
 
 // export interface PrivateRestroomInput {

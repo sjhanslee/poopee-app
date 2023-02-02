@@ -13,9 +13,10 @@ interface ListContentProps {
   places: any;
   userCoordinates: { latitude: number; longitude: number };
   isVisible: boolean;
+  onPressPlaceCard: any;
 }
 
-const ListContent = ({ places, userCoordinates, isVisible }: ListContentProps) => {
+const ListContent = ({ places, userCoordinates, isVisible, onPressPlaceCard }: ListContentProps) => {
   const navigation = useNavigation();
 
   const goToPlaceDetailsScreen = (place: any) => {
@@ -52,8 +53,10 @@ const ListContent = ({ places, userCoordinates, isVisible }: ListContentProps) =
           return (
             <ListCard
               place={item}
+              // todo: add badges array prop ?
               distanceText={distanceText}
               // onPress={() => onPressCard(_id, getPlaceFullName(name, areaName))}
+              // onPress={() => onPressPlaceCard(_id, getPlaceFullName(name, areaName))}
               onPress={() => onPressCard(item)}
             />
           );
