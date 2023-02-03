@@ -4,6 +4,7 @@ import { Button, IconButton } from '@atoms';
 import { colors, defaultStyles, fontColors, STATUS_BAR_HEIGHT } from '@constants';
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?
+// todo: change header to position: 'absolute' if toggling problem still arises (when toggling from 'list' to 'map', the header is briefly seen with position: 'relative' in MapContent)
 
 const TEMP_COMMON_FILTERS = [
   { id: 1, name: 'open', onPress: () => console.log('Open pressed') },

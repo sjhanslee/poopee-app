@@ -105,6 +105,14 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onS
     });
   };
 
+  // todo: add logic checking if order changed
+  const onDragEndImageInput = (updatedImageFiles) => {
+    // console.log('onDragEndImageInput updatedImageFiles:', JSON.stringify(updatedImageFiles, null, 2));
+    setRestroom((prevInfo) => {
+      return { ...prevInfo, images: updatedImageFiles };
+    });
+  };
+
   // todo: need to check if user has made any changes (only checking noInfo isn't enough)
   const onPressClose = () => {
     const { images, urinal, toilet } = restroom;
@@ -168,6 +176,7 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onS
             onAddImages={onAddImages}
             onDeleteImage={onDeleteImage}
             onReplaceImage={onReplaceImage}
+            onDragEndImageInput={onDragEndImageInput}
           />
         </View>
 
@@ -317,7 +326,6 @@ const styles = StyleSheet.create({
   photos_section_description_text: {
     marginTop: 8,
     marginHorizontal: 16,
-    marginBottom: 12,
   },
 
   room_count_row_wrapper: {

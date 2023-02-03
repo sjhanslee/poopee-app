@@ -14,6 +14,7 @@ type ImageInputProps = {
   onAddImages?: any;
   onDeleteImage?: any;
   onReplaceImage?: any;
+  onLongPress?: any;
 };
 
 const ImageInput = ({
@@ -23,6 +24,7 @@ const ImageInput = ({
   onAddImages,
   onDeleteImage,
   onReplaceImage,
+  onLongPress,
 }: ImageInputProps) => {
   const alertAddingPhotoOption = (action: 'add' | 'replace') => {
     // console.log('alertAddingPhotoOption:');
@@ -89,6 +91,7 @@ const ImageInput = ({
       key={imageUri}
       // onPress={() => onPressImage(imageUri)}
       onPress={onPress}
+      onLongPress={onLongPress}
       style={styles.image_input_wrapper}
     >
       {imageUri ? (

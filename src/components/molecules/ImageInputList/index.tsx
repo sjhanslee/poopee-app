@@ -1,9 +1,11 @@
 import React, { useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { ImageInput } from '@atoms';
 
+// todo: change onContentSizeChange logic (prevent scrollToEnd on DELETE, REPLACE, or DRAG (should only scroll to end on ADD)
 // todo: add option to add tags to images
-// todo: prevent scrollToEnd on DELETE or REPLACE (should only scroll to end on ADD)
+// todo: add isEditable or isViewOnly prop to differentiate between view only and edit mode
 
 type ImageInputListProps = {
   imageFiles: any[];
@@ -11,6 +13,7 @@ type ImageInputListProps = {
   onAddImages: any;
   onDeleteImage: any;
   onReplaceImage: any;
+  onDragEndImageInput: any;
 };
 
 const ImageInputList = ({
@@ -19,66 +22,93 @@ const ImageInputList = ({
   onAddImages,
   onDeleteImage,
   onReplaceImage,
+  onDragEndImageInput,
 }: ImageInputListProps) => {
-  const imagesScrollViewRef = useRef(null);
+  console.log('imageFiles:', JSON.stringify(imageFiles, null, 2));
+  const draggableImageInputListRef = useRef(null);
 
   const scrollToEnd = () => {
-    imagesScrollViewRef?.current?.scrollToEnd();
+    draggableImageInputListRef?.current?.scrollToEnd();
   };
 
   // const onContentSizeChange = () => {
   //   if (imageFiles)
   // }
 
+  // const onDragEndImageInput = (updatedImageFiles) => {
+
+  // };
+
   return (
-    <ScrollView
-      ref={imagesScrollViewRef}
+    <DraggableFlatList
+      //
+      ListFooterComponent={() => {
+        return (
+          <ImageInput
+            maxNumberOfSelectableImages={maxNumberOfSelectableImages}
+            //  onChangeImage={onAddImages}
+            onAddImages={onAddImages}
+          />
+        );
+      }}
+      ref={draggableImageInputListRef} // todo: change name
+      keyExtractor={(item) => item.uri}
+      data={imageFiles}
+      renderItem={({ item, drag, getIndex, isActive }) => {
+        const { uri, type, name } = item;
+        return (
+          <ScaleDecorator
+          // activeScale={1.05}
+          >
+            <View style={styles.image_input_wrapper}>
+              <ImageInput
+                imageUri={uri}
+                // onChangeImage={(action: 'delete' | 'replace') => {
+                //   if (action === 'delete') {
+                //     console.log('=== DELETE ===');
+                //     onDeleteImage(uri);
+                //   } else {
+                //     console.log('=== REPLACE ===');
+                //     onReplaceImage(uri);
+                //   }
+                // }}
+                onDeleteImage={() => onDeleteImage(uri)}
+                onReplaceImage={onReplaceImage}
+                onLongPress={drag}
+              />
+            </View>
+          </ScaleDecorator>
+        );
+      }}
+      //   // onDragBegin={() => console.log('onDragBegin')}
+      //   // onRelease={() => console.log('onRelease')}
+      onDragEnd={({ data }) => onDragEndImageInput(data)}
+      onContentSizeChange={scrollToEnd} // todo: change scrolling logic (only scroll to end when size is increased)
       horizontal
       showsHorizontalScrollIndicator={false}
-      onContentSizeChange={scrollToEnd}
       contentContainerStyle={styles.horizontal_scrollable_photos_content_wrapper}
       style={styles.horizontal_scrollable_photos_wrapper}
-    >
-      {imageFiles.map((imageFile) => {
-        const { uri, type, name } = imageFile;
-        return (
-          <View key={uri} style={styles.image_input_wrapper}>
-            <ImageInput
-              imageUri={uri}
-              // onChangeImage={(action: 'delete' | 'replace') => {
-              //   if (action === 'delete') {
-              //     console.log('=== DELETE ===');
-              //     onDeleteImage(uri);
-              //   } else {
-              //     console.log('=== REPLACE ===');
-              //     onReplaceImage(uri);
-              //   }
-              // }}
-              onDeleteImage={() => onDeleteImage(uri)}
-              onReplaceImage={onReplaceImage}
-            />
-          </View>
-        );
-      })}
-      <ImageInput
-        maxNumberOfSelectableImages={maxNumberOfSelectableImages}
-        //  onChangeImage={onAddImages}
-        onAddImages={onAddImages}
-      />
-    </ScrollView>
+    />
   );
 };
 
 const styles = StyleSheet.create({
   horizontal_scrollable_photos_wrapper: {
     // flexDirection: 'row',
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   horizontal_scrollable_photos_content_wrapper: {
+    paddingVertical: 12, // ! temp value
     paddingHorizontal: 16,
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
 
   image_input_wrapper: {
     marginRight: 8,
+    // borderColor: 'green',
+    // borderWidth: 1,
   },
 });
 

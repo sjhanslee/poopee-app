@@ -86,6 +86,14 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
     });
   };
 
+  // todo: add logic checking if order changed
+  const onDragEndImageInput = (updatedImageFiles) => {
+    // console.log('onDragEndImageInput updatedImageFiles:', JSON.stringify(updatedImageFiles, null, 2));
+    setPlace((prevInfo) => {
+      return { ...prevInfo, images: updatedImageFiles };
+    });
+  };
+
   // * for submitted images
   const deleteSubmittedImage = (imageUri: string, imageIndex: number) => {
     // * delete image from place.imageUrls
@@ -223,6 +231,7 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
             onAddImages={addImage}
             onDeleteImage={deleteImage}
             onReplaceImage={replaceImage}
+            onDragEndImageInput={onDragEndImageInput}
           />
         </View>
       </ScrollView>
@@ -283,7 +292,6 @@ const styles = StyleSheet.create({
   photos_section_description_text: {
     marginTop: 8,
     marginHorizontal: 16,
-    marginBottom: 12,
   },
 
   // * submitted photos
