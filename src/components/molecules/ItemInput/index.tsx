@@ -68,7 +68,7 @@ const ItemInput = ({
       </View>
 
       {name.length > 0 && (
-        <Text numberOfLines={2} style={{ marginTop: 8, textAlign: 'center' }}>
+        <Text numberOfLines={2} style={styles.name_text}>
           {name}
         </Text>
       )}
@@ -78,6 +78,7 @@ const ItemInput = ({
 
 const styles = StyleSheet.create({
   item_input_wrapper: {
+    width: 100,
     // borderColor: 'blue',
     // borderWidth: 1,
   },
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: 100,
-    width: 100,
+    // width: 100,
     backgroundColor: colors.GRAY_LINE_1,
     borderRadius: 15,
     // borderColor: 'red',
@@ -118,6 +119,10 @@ const styles = StyleSheet.create({
     bottom: 4,
     left: 4,
     marginRight: 4, // * for the large, long numbers
+  },
+  name_text: {
+    marginTop: 8,
+    textAlign: 'center',
   },
 });
 

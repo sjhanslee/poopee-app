@@ -2,16 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { IconButton, Text } from '@atoms';
 import { Screen } from '@organisms';
-import { ListContent } from '@templates';
-import MapContent from './MapContent';
+import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
 import { TEMP_INITIAL_REGION, TEMP_USER_COORDINATES } from '@constants';
 import { getPlaceFullName } from '@utils';
 
 import { useQuery } from '@apollo/client';
 import { GET_PENDING_PLACES } from '@gql';
-
-// const TEMP_PLACE_ID = '63bbbb471fe55f61b726c044';
 
 type SubmissionsScreenProps = {
   navigation: any;
@@ -84,13 +81,14 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
         initialRegion={TEMP_INITIAL_REGION}
         // initialCoordinates={TEMP_USER_COORDINATES}
         isVisible={currentTab === 'map'}
+        cardType={'submissions_map'}
         onPressPlaceCard={onPressPlaceCard}
       />
       <ListContent
         places={submittedPlaces}
         userCoordinates={TEMP_USER_COORDINATES}
         isVisible={currentTab === 'list'}
-        isPendingSubmission
+        cardType={'submissions_list'}
         ListHeaderComponent={() => (
           <View style={styles.list_header_wrapper}>
             <Text type={'label'}>{submittedPlaces.length} pending submissions</Text>

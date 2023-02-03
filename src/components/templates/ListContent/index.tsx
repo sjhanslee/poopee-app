@@ -3,15 +3,14 @@ import { FlatList, StyleSheet } from 'react-native';
 import { Divider } from '@atoms';
 import { ListCard } from '@molecules';
 import { Coordinates } from '@types';
-import { convertDistanceFormat, getDistance } from '@utils';
 
 // todo: fix problem where you can't press on ListCard while ScrollView containing images is scrolling
 
 interface ListContentProps {
   places: any[];
   userCoordinates: Coordinates;
+  cardType: 'search_list' | 'submissions_list';
   isVisible: boolean;
-  isPendingSubmission?: boolean;
   ListHeaderComponent?:
     | React.ComponentType<any>
     | React.ReactElement<any, string | React.JSXElementConstructor<any>>
@@ -23,8 +22,8 @@ interface ListContentProps {
 const ListContent = ({
   places,
   userCoordinates,
+  cardType,
   isVisible,
-  isPendingSubmission = false,
   ListHeaderComponent,
   onPressPlaceCard,
 }: ListContentProps) => {
@@ -33,19 +32,12 @@ const ListContent = ({
       // keyExtractor={(item) => item.id.toString()}
       data={places}
       renderItem={({ item }) => {
-        const { _id, name, areaName, coordinates } = item;
-        const distanceInKm = getDistance(
-          [userCoordinates.latitude, userCoordinates.longitude],
-          [coordinates.latitude, coordinates.longitude],
-        );
-        // * distance in text form (ex. "100m", "1.4km")
-        const distanceText = convertDistanceFormat(distanceInKm);
+        // const { _id, name, areaName, coordinates } = item;
         return (
           <ListCard
             place={item}
-            // todo: add badges array prop ?
-            distanceText={distanceText}
-            isPendingSubmission={isPendingSubmission}
+            userCoordinates={userCoordinates}
+            cardType={cardType}
             onPress={() => onPressPlaceCard(item)}
           />
         );

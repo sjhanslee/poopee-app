@@ -70,7 +70,8 @@ const styles = StyleSheet.create({
     // backgroundColor: 'orange',
   },
   map_header_wrapper: {
-    // backgroundColor: 'transparent', // todo: use this if headerTransparent from navigation.setOptions is unstable
+    // position: 'absolute', // todo: use this if headerTransparent from navigation.setOptions is unstable (these are also unstable when I checked on iPhone 7)
+    // backgroundColor: 'transparent', // todo: use this if headerTransparent from navigation.setOptions is unstable (these are also unstable when I checked on iPhone 7)
   },
   list_header_wrapper: {
     backgroundColor: colors.PRIMARY,

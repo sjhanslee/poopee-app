@@ -11,14 +11,19 @@ const HomeTabs = () => (
   <Tab.Navigator
     tabBar={(props) => <TabBar {...props} />}
     screenOptions={{ headerShown: false }}
-    // initialRouteName={routes.SEARCH}
-    initialRouteName={routes.MENU_STACK}
+    initialRouteName={routes.SEARCH}
+    // initialRouteName={routes.MENU_STACK}
   >
     <Tab.Screen
       name={routes.SEARCH}
       component={SearchScreen}
       initialParams={{ focusedIcon: 'map-search', unfocusedIcon: 'map-search-outline' }} // ! update
-      options={{ tabBarAccessibilityLabel: 'Search', tabBarLabel: 'Search' }}
+      options={{
+        headerShown: true,
+        // headerMode: 'float', // defaults to 'float' on ios, 'screen' on android
+        tabBarAccessibilityLabel: 'Search',
+        tabBarLabel: 'Search',
+      }}
     />
     {/* <Tab.Screen
       name={routes.TEMP}

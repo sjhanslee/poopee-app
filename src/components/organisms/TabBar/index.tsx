@@ -144,12 +144,13 @@ export default TabBar;
 const styles = StyleSheet.create({
   tab_bar_wrapper: {
     flexDirection: 'row',
-    // justifyContent: 'space-between',
-    // height: isNewIos ? DEVICE_BOTTOM_INSET + 45 : 49,
+    // justifyContent: 'space-between', // ! delete
+    // height: isNewIos ? DEVICE_BOTTOM_INSET + 45 : 49, // ! delete
     paddingBottom: isNewIos ? DEVICE_BOTTOM_INSET : 0,
-    borderTopWidth: 0.5,
-    borderTopColor: colors.LIGHT_GRAY,
     backgroundColor: colors.PRIMARY,
+    // borderTopWidth: 0.5,
+    // borderTopColor: colors.LIGHT_GRAY,
+    ...defaultStyles.shadow_dark, // ! choose between border and shadow
     // borderColor: 'green',
     // borderWidth: 1,
   },

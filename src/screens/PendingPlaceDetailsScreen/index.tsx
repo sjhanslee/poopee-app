@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Button, Text } from '@atoms';
 import { Screen } from '@organisms';
-import { PlaceDetails } from '@templates';
+import { PlaceDetailsContent } from '@templates';
 import ReviewFormModal from './ReviewFormModal';
 import { defaultStyles } from '@constants';
 
@@ -55,7 +55,7 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
   }
 
   return (
-    <PlaceDetails place={data.place}>
+    <PlaceDetailsContent place={data.place}>
       <View style={styles.review_place_button_wrapper}>
         <Button text={'Review Place'} onPress={onPressReviewPlace} buttonStyle={styles.review_place_button} />
       </View>
@@ -68,7 +68,7 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
           />
         )}
       </>
-    </PlaceDetails>
+    </PlaceDetailsContent>
   );
 };
 

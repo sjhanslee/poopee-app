@@ -7,7 +7,8 @@ const convertToRadius = (angle: number) => {
 // todo: get rid of getDistance function if React Native Maps API calculates distance for us
 // todo: need to provide distance in imperial units as well
 
-export const getDistance = ([userLatitude, userLongitude], [placeLatitude, placeLongitude]) => {
+export const getDistance = ([userLatitude, userLongitude]: number[], [placeLatitude, placeLongitude]: number[]) => {
+  // console.log('🧮 getDistance:');
   const userLatitudeInRadius = convertToRadius(userLatitude);
   const userLongitudeInRadius = convertToRadius(userLongitude);
   const placeLatitudeInRadius = convertToRadius(placeLatitude);
@@ -28,6 +29,8 @@ export const getDistance = ([userLatitude, userLongitude], [placeLatitude, place
 
 // * if distance is less than 1km, convert to meters
 export const convertDistanceFormat = (distanceInKm: number) => {
+  // console.log('🧮 convertDistanceFormat:', distanceInKm);
+  if (typeof distanceInKm !== 'number') return 'INVALID INPUT';
   const formattedDistance =
     distanceInKm >= 1 ? `${Math.round(distanceInKm * 10) / 10}km` : `${Math.round(distanceInKm * 1000)}m`;
   // console.log('convertDistanceFormat formattedDistance:', formattedDistance);

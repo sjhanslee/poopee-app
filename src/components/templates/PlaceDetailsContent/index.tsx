@@ -10,14 +10,14 @@ import TempDefaultImage from '@images/poopee_button.png';
 
 // TODO: work on component
 
-type PlaceDetailsProps = {
+type PlaceDetailsContentProps = {
   // route: any;
   place: any;
   children?: JSX.Element | JSX.Element[];
 };
 
-const PlaceDetails = ({ place, children }: PlaceDetailsProps) => {
-  console.log('🅰️🅰️🅰️ PlaceDetails:', JSON.stringify(place, null, 2));
+const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
+  // console.log('🅰️🅰️🅰️ PlaceDetailsContent:', JSON.stringify(place, null, 2));
 
   const tempCheapestItem = { price: 3.5, currencyCode: 'USD' };
   const tempPricePoint = '$999';
@@ -36,7 +36,7 @@ const PlaceDetails = ({ place, children }: PlaceDetailsProps) => {
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        {/* <Heading text={'PlaceDetails'} /> */}
+        {/* <Heading text={'PlaceDetailsContent'} /> */}
         {/* <View style={styles.top_images_wrapper}>
           <FlatList
             data={[{ gender: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]}
@@ -207,4 +207,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PlaceDetails;
+export default PlaceDetailsContent;

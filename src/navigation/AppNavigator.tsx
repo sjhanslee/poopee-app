@@ -21,6 +21,7 @@ const AppNavigator = () => {
         // headerMode: 'float', //might need this to change android
         // gestureResponseDistance: { vertical: 300 }, //default is 135
         gestureEnabled: true,
+        // headerMode: 'float', // defaults to 'float' on ios, 'screen' on android
         headerStyle: {
           backgroundColor: colors.PRIMARY,
           // shadowColor: "transparent", // to remove bottom border on header

@@ -2,7 +2,7 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 import { Text } from '@atoms';
 import { Screen } from '@organisms';
-import { PlaceDetails } from '@templates';
+import { PlaceDetailsContent } from '@templates';
 import { colors } from '@constants';
 
 import { useQuery } from '@apollo/client';
@@ -52,7 +52,7 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
     // variables: { placeId: placeId },
     variables: { placeId: _id },
     onCompleted: () => {
-      console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
+      // console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
     },
     onError: () => {
       console.log('PlaceDetailsScreen onError:', JSON.stringify(error, null, 2));
@@ -83,7 +83,7 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
   const tempCheapestItem = { price: 3.5, currencyCode: 'USD' };
   const tempPricePoint = '$999';
 
-  return <PlaceDetails place={{ ...data.place, ...placeBasicInfo }} />;
+  return <PlaceDetailsContent place={{ ...data.place, ...placeBasicInfo }} />;
 };
 
 const styles = StyleSheet.create({});

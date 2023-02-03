@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { Heading, IconButton } from '@atoms';
-import { ListContent } from '@templates';
+import { ListContent, MapContent } from '@templates';
 import Header from './Header';
-import MapContent from './MapContent';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import routes from '@routes';
@@ -135,11 +134,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         places={places}
         initialRegion={TEMP_INITIAL_REGION}
         // initialCoordinates={TEMP_USER_COORDINATES}
+        cardType={'search_map'}
         isVisible={isMapTab}
+        onPressPlaceCard={onPressPlaceCard}
       />
       <ListContent
         places={places}
         userCoordinates={TEMP_USER_COORDINATES}
+        cardType={'search_list'}
         isVisible={!isMapTab}
         onPressPlaceCard={onPressPlaceCard}
       />

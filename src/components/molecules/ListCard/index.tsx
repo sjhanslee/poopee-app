@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
-import { Badge, Divider, Heading, Icon, Text } from '@atoms';
+import { Badge, Divider, Heading, Text } from '@atoms';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
-import { colors, defaultStyles, DEVICE_WIDTH, isIos } from '@constants';
-import { getPlaceFullName, getPricePoint } from '@utils';
+import { Coordinates } from '@types';
+import { colors, defaultStyles, isIos } from '@constants';
+import { convertDistanceFormat, getDistance, getPlaceFullName, getPricePoint } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempDefaultImage from '@images/poopee_button.png';
 
@@ -18,18 +19,16 @@ import TempDefaultImage from '@images/poopee_button.png';
 // todo: add type prop to images
 // todo: install momentjs and calculate time since submission (sec, min, hour, days, weeks, years ago)
 // todo: find out why icons load slowly when not setting images as state
+// todo: add badges array prop ?
 
 type ListCardProps = {
   place: any;
-  distanceText: string;
-  isPendingSubmission?: boolean;
+  userCoordinates: Coordinates;
+  cardType: 'search_map' | 'search_list' | 'submissions_map' | 'submissions_list'; // ! delete
   onPress: any;
 };
 
-const ListCard = ({ place, distanceText, isPendingSubmission = false, onPress }: ListCardProps) => {
-  // console.log('ListCard place:', JSON.stringify(place, null, 2));
-  const [images, setImages] = useState([]);
-
+const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) => {
   const {
     // _id, // ! not needed
     // reviewState, // ! not needed
@@ -60,22 +59,43 @@ const ListCard = ({ place, distanceText, isPendingSubmission = false, onPress }:
     // placeName, // ! delete * newly added // ! need to review related code
     // distance, // * newly added in 1/13/2023 -> "200m", "1.5km"
   } = place;
+  // console.log('ListCard place:', JSON.stringify(place, null, 2));
 
+  const [images, setImages] = useState([]);
   // const images = useMemo(
   //   () => [{ gender: '', floorCode: '', url: mainImageUrl }, ...restroomImages],
   //   [mainImageUrl, restroomImages],
   // );
   // console.log('images:', JSON.stringify(images, null, 2));
+  // console.log(cardType, name, 'images:', images.length);
+
+  const distanceInKm = useMemo(() => {
+    // console.log('USEMEMO 1111');
+    return getDistance(
+      [userCoordinates.latitude, userCoordinates.longitude],
+      [place.coordinates.latitude, place.coordinates.longitude],
+    );
+  }, [userCoordinates.latitude, userCoordinates.longitude, place.coordinates.latitude, place.coordinates.longitude]);
+  // * distance in text form (ex. "100m", "1.4km")
+  const distanceText = useMemo(() => {
+    // console.log('USEMEMO 2222');
+    return convertDistanceFormat(distanceInKm);
+  }, [distanceInKm]);
+
+  const isSearchScreenListContent = cardType === 'search_list';
+  const isSubmissionsScreen = cardType === 'submissions_map' || cardType === 'submissions_list';
+  const isMapContent = cardType === 'search_map' || cardType === 'submissions_map';
 
   useEffect(() => {
+    // console.log('ListCard useEffect');
     const mainImage = { gender: '', floorCode: '', url: mainImageUrl };
     const cardImages = [mainImage, ...restroomImages];
     setImages(cardImages);
-  }, []);
+  }, [mainImageUrl, restroomImages]);
 
   const renderBadges = (
     <View pointerEvents={'none'} style={styles.floating_badges_wrapper}>
-      {isPendingSubmission ? (
+      {isSubmissionsScreen ? (
         <>
           <Badge text={`${locationCount} locations`} isFloating wrapperStyle={styles.floating_badge} />
           <Badge text={`${imageCount} photos`} isFloating wrapperStyle={styles.floating_badge} />
@@ -94,7 +114,7 @@ const ListCard = ({ place, distanceText, isPendingSubmission = false, onPress }:
   );
 
   return (
-    <Pressable onPress={onPress} style={styles.card_wrapper}>
+    <Pressable onPress={onPress} style={[isMapContent ? styles.map_card_wrapper : styles.list_card_wrapper]}>
       <View style={styles.top_content_wrapper}>
         {images.length <= 1 ? (
           // todo: create atom component
@@ -103,7 +123,7 @@ const ListCard = ({ place, distanceText, isPendingSubmission = false, onPress }:
             // source={{ uri: mainImageUrl }}
             defaultSource={TempLoadingImage}
             resizeMode={'cover'}
-            style={[styles.full_width_image, { height: isPendingSubmission ? 150 : 200 }]}
+            style={[styles.full_width_image, { height: isSearchScreenListContent ? 200 : 150 }]}
             // style={styles.full_width_image}
           />
         ) : (
@@ -118,9 +138,9 @@ const ListCard = ({ place, distanceText, isPendingSubmission = false, onPress }:
                     source={{ uri: url }}
                     defaultSource={TempLoadingImage}
                     resizeMode={'cover'}
-                    imageStyle={styles.image}
-                    style={[styles.image_wrapper, { height: isPendingSubmission ? 150 : 200 }]}
-                    // style={styles.image_wrapper}
+                    imageStyle={styles.scrollable_image}
+                    style={[styles.scrollable_image_wrapper, { height: isSearchScreenListContent ? 200 : 150 }]}
+                    // style={styles.scrollable_image_wrapper}
                   >
                     {gender.length > 0 && (
                       <View style={styles.restroom_image_text_wrapper}>
@@ -179,19 +199,25 @@ const ListCard = ({ place, distanceText, isPendingSubmission = false, onPress }:
           </Text>
         </View>
 
-        {isPendingSubmission && <Text style={styles.created_date_text}>{updatedAt}</Text>}
+        {isSubmissionsScreen && <Text style={styles.created_date_text}>{updatedAt}</Text>}
       </View>
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  card_wrapper: {
+  map_card_wrapper: {
+    marginHorizontal: 16,
+    marginBottom: 16,
     backgroundColor: colors.WHITE,
-    overflow: isIos ? 'visible' : 'hidden', // ?
+    borderRadius: 20,
+    ...defaultStyles.shadow_dark,
+    overflow: 'hidden',
+  },
+  list_card_wrapper: {
+    backgroundColor: colors.WHITE,
     ...defaultStyles.shadow_light, // ?
-    // borderColor: 'red',
-    // borderWidth: 1,
+    overflow: isIos ? 'visible' : 'hidden', // ?
   },
 
   // * TOP CONTENT
@@ -200,25 +226,25 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   full_width_image: {
-    width: DEVICE_WIDTH,
+    width: '100%',
     // height: 1, // ! temp
-    // borderColor: 'blue',
-    // borderWidth: 5,
+    // borderColor: 'red',
+    // borderWidth: 2,
   },
   horizontal_scrollable_images_wrapper: {
     // borderColor: 'orange',
     // borderWidth: 5,
   },
-  image_wrapper: {
+  scrollable_image_wrapper: {
     width: 300,
     // height: 1, // ! temp
-    padding: 8,
-    // borderColor: 'green',
+    padding: 8, // ! not sure if necessary
+    // borderColor: 'orange',
     // borderWidth: 5,
   },
-  image: {
+  scrollable_image: {
     // borderColor: 'green',
-    // borderWidth: 5,
+    // borderWidth: 2,
   },
   restroom_image_text_wrapper: {
     alignSelf: 'flex-start',
@@ -237,8 +263,6 @@ const styles = StyleSheet.create({
     bottom: 8,
     flexDirection: 'row',
     paddingLeft: 8,
-    // borderColor: 'black',
-    // borderWidth: 1,
   },
   floating_badge: {
     marginRight: 10,
@@ -274,19 +298,13 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     marginRight: 8,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   distance_text: {
     alignSelf: 'flex-end',
-    // borderColor: 'black',
-    // borderWidth: 1,
   },
 
   created_date_text: {
     marginTop: 12,
-    // borderColor: 'black',
-    // borderWidth: 1,
   },
 });
 
