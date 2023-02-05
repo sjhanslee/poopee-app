@@ -4,6 +4,7 @@ import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatli
 import { Button } from '@atoms';
 import { BottomButton, FloorItem } from '@molecules';
 import FloorModal from './FloorModal';
+import { getFloorRestroomFeatures } from '@utils';
 
 // todo: rename component
 // TODO: work on component
@@ -71,7 +72,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
         keyExtractor={(item, index) => item.floorCode} // todo: create logic to prevent adding existing floors to the place.floors array (ex. if floor_2 exists but user tries to add floor_2 as new floor)
         data={floors.slice().reverse()} // * reverse array to descending order / .slice() prevents mutation of the floors array
         renderItem={({ item, drag, getIndex, isActive }) => {
-          const { _id, floorCode, order, restroomFeatures, locations } = item;
+          const { _id, floorCode, order, locations } = item;
           return (
             <ScaleDecorator
             // activeScale={1.05}
@@ -79,8 +80,8 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
               <FloorItem
                 floorCode={floorCode}
                 order={order}
-                restroomFeatures={restroomFeatures}
-                locations={locations} // ! change to locationCount after Josh fixes restroomFeatures-related code in backend
+                restroomFeatures={getFloorRestroomFeatures(locations)}
+                locationCount={locations.length}
                 isDisabled={isActive}
                 showBottomBadges
                 onPress={() => onPressFloorItem(floorCode, _id)} // ! delete one argument

@@ -24,10 +24,7 @@ export const GET_PENDING_PLACE = gql`
         _id
         floorCode
         order
-        restroomFeatures {
-          gender
-          feature
-        }
+
         locations {
           _id
           description
@@ -69,6 +66,7 @@ export const GET_PENDING_PLACE = gql`
   }
 `;
 
+// ! shouldn't use this during Submissions Review
 // restroomFeatures {
 //   gender
 //   feature

@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Icon, IconButton, Label, Text } from '@atoms';
-import { TextField } from '@molecules';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Button, Label, Text } from '@atoms';
+import { LocationItem, TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { LocationModal } from '@templates';
-import LocationItem from './LocationItem';
 import { BOTTOM_INSET, colors, defaultStyles, fontColors, TEMP_COMMON_FLOORS } from '@constants';
-import TempDefaultImage from '@images/gray_rectangle.png';
 
 // TODO: work on component
 
