@@ -11,8 +11,13 @@ module.exports = {
           '@icons': './src/assets/icons',
           '@images': './src/assets/images',
           '@components': './src/components',
+          '@atoms': './src/components/atoms',
+          '@molecules': './src/components/molecules',
+          '@organisms': './src/components/organisms',
+          '@templates': './src/components/templates',
           '@config': './src/config',
           '@constants': './src/constants',
+          '@gql': './src/gql',
           // '@i18n': './src/i18n',
           // '@locales': './src/locales',
           '@navigation': './src/navigation',
@@ -20,6 +25,7 @@ module.exports = {
           '@screens': './src/screens',
           // '@styles': './src/styles',
           '@utils': './src/utils',
+          '@types': './src/types',
           // '@validates': './src/utils/validates',
           // '@apis': './src/utils/apis',
           // '@axios': './src/utils/axios',
@@ -27,5 +33,6 @@ module.exports = {
         extensions: ['.ios.js', '.android.js', '.js', '.json'],
       },
     ],
+    'react-native-reanimated/plugin', // * Reanimated plugin has to be listed last.
   ],
 };
