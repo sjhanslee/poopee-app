@@ -39,7 +39,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
         {/* <Heading text={'PlaceDetailsContent'} /> */}
         {/* <View style={styles.top_images_wrapper}>
           <FlatList
-            data={[{ gender: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]}
+            data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]}
             renderItem={({ item }) => (
               <Image
                 source={item.url ? { uri: item.url } : TempDefaultImage}
@@ -102,7 +102,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
               const imageUrl = imageUrls[0];
               return (
                 <View key={index} style={styles.item_wrapper}>
-                  <ItemInput name={name} price={price} currencyCode={currencyCode} imageUri={imageUrl} isViewOnly />
+                  <ItemInput name={name} price={price} currencyCode={currencyCode} imageUrl={imageUrl} isViewOnly />
                 </View>
               );
             })}

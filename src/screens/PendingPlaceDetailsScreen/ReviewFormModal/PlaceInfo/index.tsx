@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Icon, ImageInput, Label, Text } from '@atoms';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, Label, Text } from '@atoms';
 import { BottomButton, ImageInputList, TextField } from '@molecules';
 import { CategorySelectionModal } from '@templates';
-import routes from '@routes';
-import { BOTTOM_INSET, colors, defaultStyles, fontColors } from '@constants';
-import TempDefaultImage from '@images/gray_rectangle.png';
+import { colors, fontColors } from '@constants';
+// import TempDefaultImage from '@images/gray_rectangle.png';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
 // todo: find a way to take multiple photos
@@ -13,6 +12,7 @@ import TempDefaultImage from '@images/gray_rectangle.png';
 // todo: work on onPressImage (change image or delete image)
 // todo: fix "Warning: Can't perform a React state update on an unmounted component" warning (when quickly moving to another screen)
 // ㄴ probs related to Promise in getSubmittedImageSizes
+// todo: update submittedImagesDimensions order on onDragEndSubmittedImageInput
 
 interface PlaceInfoProps {
   submittedPlaceFullName: string;
@@ -28,94 +28,108 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
   const [submittedImagesDimensions, setSubmittedImagesDimensions] = useState([]); // [{ width: 0, height: 0 }, { width: 0, height: 0 }]
   // console.log('PlaceInfo submittedImagesDimensions:', JSON.stringify(submittedImagesDimensions, null, 2));
 
-  useEffect(() => {
-    // console.log('useEffect');
-    getSubmittedImageSizes();
-  }, []);
+  // useEffect(() => {
+  //   getSubmittedImageSizes();
+  // }, []);
 
   // todo: convert Promise + then statement to async/await statement (code is from 'https://www.reddit.com/r/reactnative/comments/kvjcfa/comment/gizz1b2/')
-  const getSubmittedImageSizes = () => {
-    const imageDimensions: { width: number; height: number }[] = [];
+  // const getSubmittedImageSizes = () => {
+  //   const imageDimensions: { width: number; height: number }[] = [];
+  //   const imagePromises = place.imageUrls.map((imageUrl) => {
+  //     return new Promise((resolve, reject) => {
+  //       Image.getSize(
+  //         imageUrl,
+  //         (width, height) => {
+  //           // successfully got image dimensions
+  //           imageDimensions.push({ width, height });
+  //           resolve({ url: imageUrl, width, height });
+  //         },
+  //         () => {
+  //           // error case
+  //           console.warn(`Error with ${imageUrl}`);
+  //           resolve(null);
+  //         },
+  //       );
+  //     });
+  //   });
+  //   Promise.all(imagePromises).then(() => setSubmittedImagesDimensions(imageDimensions));
+  // };
 
-    const imagePromises = place.imageUrls.map((imageUrl) => {
-      return new Promise((resolve, reject) => {
-        Image.getSize(
-          imageUrl,
-          (width, height) => {
-            // successfully got image dimensions
-            imageDimensions.push({ width, height });
-            resolve({ url: imageUrl, width, height });
-          },
-          () => {
-            // error case
-            console.warn(`Error with ${imageUrl}`);
-            resolve(null);
-          },
-        );
-      });
-    });
-
-    Promise.all(imagePromises).then(() => setSubmittedImagesDimensions(imageDimensions));
-  };
-
-  const toggleCategorySelectionModalVisibility = () => {
-    setShowCategorySelectionModal((prevState) => !prevState);
-  };
-
-  // * for new images added by reviewer
-  const addImage = (imageFiles: any) => {
-    // console.log('PlaceInfo addImage', JSON.stringify(imageFiles, null, 2));
-    setPlace((prevInfo) => {
-      return { ...prevInfo, images: [...prevInfo.images, ...imageFiles] };
-    });
-  };
-  const deleteImage = (imageUri: string) => {
-    // console.log('PlaceInfo deleteImage', imageUri);
-    setPlace((prevInfo) => {
-      return { ...prevInfo, images: prevInfo.images.filter((image) => image.uri !== imageUri) };
-    });
-  };
-  const replaceImage = (prevImageUri: string, newImageFile: any) => {
-    // console.log('💋PlaceInfo replaceImage', newImageFile);
-    setPlace((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const index = updatedInfo.images.findIndex((image) => image.uri === prevImageUri);
-      updatedInfo.images[index] = newImageFile;
-      // updatedInfo.images[index].uri = newImageFile.uri; // ! not sure if this is better -> kinda risky since we're assuming that 'name' and 'type' is the same for all image files
-      return updatedInfo;
-    });
-  };
-
-  // todo: add logic checking if order changed
-  const onDragEndImageInput = (updatedImageFiles) => {
-    // console.log('onDragEndImageInput updatedImageFiles:', JSON.stringify(updatedImageFiles, null, 2));
-    setPlace((prevInfo) => {
-      return { ...prevInfo, images: updatedImageFiles };
-    });
-  };
-
-  // * for submitted images
-  const deleteSubmittedImage = (imageUri: string, imageIndex: number) => {
-    // * delete image from place.imageUrls
-    setPlace((prevInfo) => {
-      return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== imageUri) };
-    });
-    // * delete image dimensions from submittedImagesDimensions
-    setSubmittedImagesDimensions((prevDimensions) => {
-      return prevDimensions.filter((dimension, index) => index !== imageIndex);
-    });
-  };
-
+  // * PLACE NAME
   const onBlurNameField = () => {
     setShowNameErrorMessage(!place.name);
   };
 
-  const onPressSubmittedImage = (imageUri: string, imageIndex: number) => {
-    Alert.alert('Delete', 'Are you sure you want to delete this image?', [
-      { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
-      { text: 'Delete', onPress: () => deleteSubmittedImage(imageUri, imageIndex) },
-    ]);
+  // * CATEGORY SELECTION MODAL
+  const toggleCategorySelectionModalVisibility = () => {
+    setShowCategorySelectionModal((prevState) => !prevState);
   };
+
+  // * PLACE IMAGES
+  const onAddImages = (imageUrls: string[]) => {
+    setPlace((prevInfo) => {
+      return { ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] };
+    });
+  };
+
+  const onDeleteImage = (selectedImageUrl: string) => {
+    setPlace((prevInfo) => {
+      return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
+    });
+  };
+
+  const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
+    // console.log('onReplaceImage: FROM', prevImageUrl); // 문제없음
+    // console.log('onReplaceImage:   TO', newImageUrl); // 문제없음
+    setPlace((prevInfo) => {
+      // const updatedInfo = { ...prevInfo };
+      // const index = prevInfo.imageUrls.indexOf(prevImageUrl);
+      // console.log('onReplaceImage index:', index); // 문제없음
+      // console.log('onReplaceImage updatedInfo.imageUrls[index]: BEFORE', updatedInfo.imageUrls[index]);
+      // updatedInfo.imageUrls[index] = newImageUrl; // TODO: find out why this isn't changing the state (updatedInfo.imageUrls[index] = newImageUrl)
+      // console.log('onReplaceImage updatedInfo.imageUrls[index]:  AFTER', updatedInfo.imageUrls[index]);
+      // return updatedInfo;
+      // * will stick with this solution for now
+      const index = prevInfo.imageUrls.indexOf(prevImageUrl);
+      const updatedImageUrls = [...prevInfo.imageUrls];
+      updatedImageUrls.splice(index, 1, newImageUrl); // splice(start, deleteCount, item)
+      return { ...prevInfo, imageUrls: updatedImageUrls };
+    });
+  };
+
+  // // todo: add logic checking if order changed
+  // const onDragEndSubmittedImageInput = (updatedImageUrls: string[]) => {
+  //   onDragEndImageInput(updatedImageUrls);
+  //   // setSubmittedImagesDimensions((prevDimensions) => {
+  //   //   return {...prevDimensions, }
+  //   // })
+  // };
+
+  // todo: add logic checking if order changed
+  const onDragEndImageInput = (updatedImageUrls: string[]) => {
+    setPlace((prevInfo) => {
+      return { ...prevInfo, imageUrls: updatedImageUrls };
+    });
+  };
+
+  // // * for submitted images
+  // const deleteSubmittedImage = (selectedImageUrl: string, imageIndex: number) => {
+  //   // * delete image from place.imageUrls
+  //   setPlace((prevInfo) => {
+  //     return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
+  //   });
+  //   // * delete image dimensions from submittedImagesDimensions
+  //   setSubmittedImagesDimensions((prevDimensions) => {
+  //     return prevDimensions.filter((dimension, index) => index !== imageIndex);
+  //   });
+  // };
+
+  // const onPressSubmittedImage = (imageUrl: string, imageIndex: number) => {
+  //   Alert.alert('Delete', 'Are you sure you want to delete this image?', [
+  //     { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+  //     { text: 'Delete', onPress: () => deleteSubmittedImage(imageUrl, imageIndex) },
+  //   ]);
+  // };
 
   return (
     <>
@@ -185,7 +199,7 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
           />
         )}
 
-        <View style={styles.photos_section_wrapper}>
+        {/* <View style={styles.photos_section_wrapper}>
           <Label text={'Submitted main photos (imageUrls)'} wrapperStyle={styles.photos_section_label_wrapper} />
           {place.imageUrls.length > 0 ? (
             <ScrollView
@@ -194,7 +208,6 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
               style={styles.horizontal_scrollable_submitted_images_wrapper}
             >
               {place.imageUrls.map((imageUrl, index) => {
-                // console.log('🔥 imageUrl:', imageUrl);
                 return (
                   <Pressable key={imageUrl} onPress={() => onPressSubmittedImage(imageUrl, index)}>
                     <Image source={{ uri: imageUrl }} defaultSource={TempDefaultImage} style={styles.submitted_image} />
@@ -216,21 +229,21 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
               </Text>
             </View>
           )}
-        </View>
+        </View> */}
 
         <View style={styles.photos_section_wrapper}>
-          <Label text={'New main photos (images)'} wrapperStyle={styles.photos_section_label_wrapper} />
+          <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
           <Text style={styles.photos_section_description_text}>
             Upload representative photos of the place (exterior, interior, etc.)
           </Text>
 
           <ImageInputList
-            imageFiles={place.images}
-            // imageFiles={place.imageUrls}
+            imageUrls={place.imageUrls}
             maxNumberOfSelectableImages={3}
-            onAddImages={addImage}
-            onDeleteImage={deleteImage}
-            onReplaceImage={replaceImage}
+            onAddImages={onAddImages}
+            onDeleteImage={onDeleteImage}
+            onReplaceImage={onReplaceImage}
+            // onDragEndImageInput={onDragEndSubmittedImageInput}
             onDragEndImageInput={onDragEndImageInput}
           />
         </View>
@@ -295,41 +308,41 @@ const styles = StyleSheet.create({
   },
 
   // * submitted photos
-  horizontal_scrollable_submitted_images_wrapper: {
-    marginTop: 8,
-  },
-  horizontal_scrollable_submitted_images_content_wrapper: {
-    paddingHorizontal: 16,
-  },
-  submitted_image: {
-    width: 300,
-    height: 200,
-  },
-  icon_clear: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
-    tintColor: colors.WHITE,
-    ...defaultStyles.shadow_dark,
-  },
-  submitted_image_dimensions_wrapper: {
-    flexDirection: 'row',
-  },
-  submitted_image_width_text: {
-    marginRight: 16,
-  },
+  // horizontal_scrollable_submitted_images_wrapper: {
+  //   marginTop: 8,
+  // },
+  // horizontal_scrollable_submitted_images_content_wrapper: {
+  //   paddingHorizontal: 16,
+  // },
+  // submitted_image: {
+  //   width: 300,
+  //   height: 200,
+  // },
+  // icon_clear: {
+  //   position: 'absolute',
+  //   top: 16,
+  //   right: 16,
+  //   tintColor: colors.WHITE,
+  //   ...defaultStyles.shadow_dark,
+  // },
+  // submitted_image_dimensions_wrapper: {
+  //   flexDirection: 'row',
+  // },
+  // submitted_image_width_text: {
+  //   marginRight: 16,
+  // },
 
-  // ! temp
-  submitted_image_none_text: {
-    height: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    // borderColor: 'blue',
-    // borderWidth: 5,
-  },
-  none_text: {
-    color: 'red',
-  },
+  // // ! temp
+  // submitted_image_none_text: {
+  //   height: 50,
+  //   justifyContent: 'center',
+  //   alignItems: 'center',
+  //   // borderColor: 'blue',
+  //   // borderWidth: 5,
+  // },
+  // none_text: {
+  //   color: 'red',
+  // },
 });
 
 // export default memo(PlaceInfo); // works but commenting out

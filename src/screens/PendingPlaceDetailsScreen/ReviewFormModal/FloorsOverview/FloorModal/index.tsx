@@ -19,7 +19,7 @@ import TempDefaultImage from '@images/gray_rectangle.png';
   - locations
   - selectedFloorCode
   - selectedLocationId
-  - (FUTURE) floorMapImageUri
+  - (FUTURE) floorMapImageUrl
   - (FUTURE) floorMapCoordinates
 */
 
@@ -48,9 +48,8 @@ const FloorModal = ({
   // console.log('🌸 FloorModal initialLocations', JSON.stringify(initialLocations, null, 2));
   // * floor-related states
   const [floorCode, setFloorCode] = useState(''); // ! needed for new floors only? aka this is a new floor modal
-  console.log('FloorModal floorCode state:', floorCode);
   const [orderText, setOrderText] = useState(''); // ! delete
-  const [locations, setLocations] = useState([]);
+  const [locations, setLocations] = useState<any[]>([]);
   const [showFloorTextFields, setShowFloorTextFields] = useState(false); // !
   const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState(false); // !
   const [showOrderErrorMessage, setShowOrderErrorMessage] = useState(false); // !
@@ -60,6 +59,7 @@ const FloorModal = ({
   const [selectedLocationIndex, setSelectedLocationIndex] = useState<number>(-1);
   const [showLocationModal, setShowLocationModal] = useState(false);
 
+  // console.log('FloorModal floorCode state:', floorCode, JSON.stringify(locations, null, 2));
   // console.log('FloorModal floorCode:', floorCode, 'orderText', orderText);
   // console.log('🌸 FloorModal locations:', JSON.stringify(locations, null, 2));
 
@@ -67,7 +67,7 @@ const FloorModal = ({
   const isNewFloor = !initialFloorCode; // ! delete one
 
   useEffect(() => {
-    console.log('FloorModal useEffect initialFloorCode', initialFloorCode);
+    // console.log('FloorModal useEffect initialFloorCode', initialFloorCode);
     if (isNewFloor) return;
     // setFloorCodeAndOrder({ floorCode: floorInfo.floorCode, order: floorInfo.order.toString() });
     // setFloorCode(floorInfo.floorCode);
@@ -84,12 +84,12 @@ const FloorModal = ({
   };
 
   const onPressTypeFloor = () => {
-    console.log('onPressTypeFloor:');
+    // console.log('onPressTypeFloor:');
     toggleFloorTextFieldsVisibility(); // * show floor text fields
   };
 
   const onPressFloorButton = (selectedFloorCode: string, order: number) => {
-    console.log('onPressFloorButton:', selectedFloorCode, order);
+    // console.log('onPressFloorButton:', selectedFloorCode, order);
     // setFloorCodeAndOrder({ floorCode: selectedFloorCode, order: order.toString() });
     setFloorCode(selectedFloorCode);
     setOrderText(order.toString());
@@ -109,7 +109,7 @@ const FloorModal = ({
   };
 
   const onPressLocationItem = (locationIndex: number) => {
-    console.log('onPressLocationItem:', locationIndex);
+    // console.log('onPressLocationItem:', locationIndex);
     setSelectedLocationIndex(locationIndex);
     toggleLocationModalVisibility(); // * show location modal
   };
@@ -120,7 +120,7 @@ const FloorModal = ({
   // };
 
   const deleteLocationItem = (locationId: string) => {
-    console.log('deleteLocationItem:', locationId);
+    // console.log('deleteLocationItem:', locationId);
     setLocations((prevLocations) => {
       return prevLocations.filter((location) => location._id !== locationId);
     });
@@ -146,21 +146,25 @@ const FloorModal = ({
   };
 
   const addNewLocation = (location: any) => {
-    console.log('FloorModal addNewLocation:');
-    const { floorCode, description, images, restrooms } = location; // _id, imageUrls
-    const newLocation = { description, images, restrooms }; // add _id, imageUrls or not?
+    // console.log('FloorModal addNewLocation:');
+    const { floorCode, description, imageUrls, restrooms } = location; // _id
+    const newLocation = {
+      description,
+      imageUrls,
+      restrooms,
+    }; // add _id or not?
     setLocations((prevLocations) => [...prevLocations, newLocation]);
   };
 
   const editLocation = (location: any) => {
-    console.log('FloorModal editLocation:');
-    const { floorCode, description, images, restrooms } = location; // _id, imageUrls
+    // console.log('🥶 FloorModal editLocation:', JSON.stringify(location, null, 2));
+    const { floorCode, description, imageUrls, restrooms } = location; // _id
     setLocations((prevLocations) => {
       const updatedLocations = [...prevLocations];
       updatedLocations[selectedLocationIndex] = {
         ...prevLocations[selectedLocationIndex], // ! fix red line
         description,
-        images,
+        imageUrls,
         restrooms,
       };
       return updatedLocations;
@@ -169,7 +173,7 @@ const FloorModal = ({
 
   const onPressDoneLocationModal = (location: any) => {
     const isNewLocation = selectedLocationIndex === -1;
-    console.log('FloorModal onPressDoneLocationModal: isNewLocation', isNewLocation, JSON.stringify(location, null, 2));
+    // console.log('FloorModal onPressDoneLocationModal: isNewLocation', isNewLocation, JSON.stringify(location, null, 2));
     if (isNewLocation) {
       addNewLocation(location); // * adding a new location
     } else {
@@ -192,7 +196,7 @@ const FloorModal = ({
     //   return updatedInfo;
     // });
     setPlace((prevInfo) => {
-      const floorIndex = prevInfo.floors.findIndex((floor) => floor.floorCode === floorCode); // ! this might not be accurate until Josh changes the floors order to descending order
+      const floorIndex = prevInfo.floors.findIndex((floor) => floor.floorCode === floorCode);
       const isAlreadyAddedFloor = floorIndex !== -1;
       // * if new floor modal but already added the floor (에러처리 땜에 추가함)
       if (isNewFloor && isAlreadyAddedFloor) {
@@ -217,7 +221,7 @@ const FloorModal = ({
       // * is editing floor
       // todo: need to handle situations where user edits a floor and changes the floorCode to a new one (floorIndex === -1)
       const floorIdx = prevInfo.floors.findIndex((floor) => floor._id === floorInfo._id);
-      console.log('❌ isEditing floor floorIdx', floorIdx);
+      // console.log('❌ isEditing floor floorIdx', floorIdx);
       const updatedFloor = {
         // _id: '',
         floorCode: floorCode,
@@ -355,21 +359,19 @@ const FloorModal = ({
             )}
           </View>
         )}
+
         <Label text={'Locations'} wrapperStyle={styles.locations_section_label} />
         {locations.length > 0 ? (
           locations.map((location, index) => {
-            // todo: fix this entire mapping region (imageUrls vs images, _id vs index)
-            const { _id, description, imageUrls, images, restrooms } = location;
-            // const locationImageUri = imageUrls[0]; // ! this is the original
-            // const locationImageUri = imageUrls[0] || images[0]?.uri; // ! fix after only needing imageUrls
+            // todo: fix this entire mapping region (_id vs index as key)
+            const { _id, description, imageUrls, restrooms } = location;
+            const locationImageUrl = imageUrls[0];
             return (
               <LocationItem
                 // key={_id} // ! new locations created during submissions review stage don't have _id's
-                key={index}
+                key={index} // ! PERHAPS locationImageUrl ????? try it
                 description={description}
-                // imageUri={locationImageUri}
-                // imageUri={images[0]?.uri || ''}
-                imageUri={'temp'}
+                imageUrl={locationImageUrl}
                 restrooms={restrooms}
                 // onPress={() => onPressLocationItem(_id)} // ! new locations created during submissions review stage don't have _id's
                 // onPressDelete={() => onPressDeleteLocation(_id)} // ! new locations created during submissions review stage don't have _id's
@@ -402,15 +404,18 @@ const FloorModal = ({
         />
       </View>
 
-      {showLocationModal && (
-        <LocationModal
-          initialLocation={locations[selectedLocationIndex]}
-          initialFloorCode={floorCode} // ! not sure about this prop
-          isVisible={showLocationModal}
-          onClose={onPressCloseLocationModal}
-          onDone={onPressDoneLocationModal}
-        />
-      )}
+      <>
+        {showLocationModal && (
+          <LocationModal
+            initialLocation={locations[selectedLocationIndex]}
+            initialFloorCode={floorCode} // ! not sure about this prop
+            isAdminMode // * will hide floor section
+            isVisible={showLocationModal}
+            onClose={onPressCloseLocationModal}
+            onDone={onPressDoneLocationModal}
+          />
+        )}
+      </>
     </FullscreenModal>
   );
 };

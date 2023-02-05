@@ -11,27 +11,30 @@ import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constan
 type LocationModalProps = {
   initialLocation: any;
   initialFloorCode: string;
+  isAdminMode?: boolean;
   isVisible: boolean;
   onClose: () => void;
   onDone: (location: any) => void;
-  showFloorSection?: boolean;
 };
 
 const LocationModal = ({
   initialLocation = {},
   initialFloorCode,
+  isAdminMode = false,
   isVisible,
   onClose,
   onDone,
-  showFloorSection = false,
 }: LocationModalProps) => {
   const [location, setLocation] = useState({
     floorCode: '',
     // floorOrder: 0, // ! not sure if I should use this
     description: '',
-    images: [], // [{ uri: '', type: '', name: '' }]
+    imageUrls: [],
   });
   const [restrooms, setRestrooms] = useState([]);
+  // console.log('🇺🇸 LocationModal location:', JSON.stringify(location, null, 2));
+  // console.log('🏳️‍🌈 LocationModal restrooms:', JSON.stringify(restrooms, null, 2));
+
   const [selectedRestroomIndex, setSelectedRestroomIndex] = useState(-1);
   const [showFloorTextField, setShowFloorTextField] = useState(false);
   const [showRestroomModal, setShowRestroomModal] = useState(false);
@@ -42,17 +45,15 @@ const LocationModal = ({
 
   const isNewLocation = Object.keys(initialLocation).length === 0;
   const isButtonDisabled =
-    (showFloorSection && !location.floorCode) || !location.description || !location.images.length || !restrooms.length;
+    (!isAdminMode && !location.floorCode) || !location.description || !location.imageUrls.length || !restrooms.length; // TODO:
 
-  // * if previously added location, set local states (floorCode, description, images) on mount (not in submissions review mode)
+  // * if previously added location, set local states (floorCode, description, imageUrls) on mount (not in submissions review mode)
   useEffect(() => {
-    // console.log('LocationModal useEffect initialLocation:', JSON.stringify(initialLocation, null, 2));
     if (!isNewLocation) {
       setLocation({
         floorCode: initialFloorCode,
         description: initialLocation.description,
-        // images: initialLocation.images,
-        images: initialLocation.images || [{ uri: initialLocation.imageUrls[0], type: 'temp', name: 'temp' }], // ! temp testing
+        imageUrls: initialLocation.imageUrls,
       });
       setRestrooms(initialLocation.restrooms);
     }
@@ -60,31 +61,29 @@ const LocationModal = ({
 
   // * if in submissions review mode, set floorCode state for new location
   useEffect(() => {
-    const isReviewingSubmission = !showFloorSection;
-    if (isReviewingSubmission && isNewLocation) {
-      // console.log('LocationModal useEffect IN SUBMISSIONS REVIEW MODE FOR NEW LOCATION');
+    if (isAdminMode && isNewLocation) {
       setLocation((prevInfo) => ({ ...prevInfo, floorCode: initialFloorCode }));
     }
   }, []);
 
   // * LOCATION IMAGE
-  const addImage = (imageFile: any) => {
-    setLocation((prevInfo) => ({ ...prevInfo, images: [imageFile] })); // imageFile
+  const addImage = (imageUrl: string) => {
+    setLocation((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
+  };
+
+  const onAddImage = (imageUrl: string) => {
+    addImage(imageUrl);
+    showLocationPhotoErrorMessage && setShowLocationPhotoErrorMessage(false);
   };
 
   // todo: disable deleting image if image is required
   const deleteImage = () => {
-    setLocation((prevInfo) => ({ ...prevInfo, images: [] })); // imageFile: { uri: '', type: '', name: '' }
+    setLocation((prevInfo) => ({ ...prevInfo, imageUrls: [] })); // imageFile: { uri: '', type: '', name: '' }
   };
 
-  // todo: find a way to get rid of prevImageUri param?
-  const replaceImage = (prevImageUri: string, newImageFile: any) => {
-    setLocation((prevInfo) => ({ ...prevInfo, images: [newImageFile] })); // imageFile: newImageFile
-  };
-
-  const onAddImage = (imageFile: any) => {
-    addImage(imageFile);
-    showLocationPhotoErrorMessage && setShowLocationPhotoErrorMessage(false);
+  // todo: find a way to get rid of prevImageUrl param?
+  const replaceImage = (prevImageUrl: string, newImageUrl: string) => {
+    setLocation((prevInfo) => ({ ...prevInfo, imageUrls: [newImageUrl] }));
   };
 
   const onDeleteImage = () => {
@@ -92,9 +91,9 @@ const LocationModal = ({
     setShowLocationPhotoErrorMessage(true);
   };
 
-  // todo: find a way to get rid of prevImageUri param?
-  const onReplaceImage = (prevImageUri: string, newImageFile: any) => {
-    replaceImage(prevImageUri, newImageFile);
+  // todo: find a way to get rid of prevImageUrl param?
+  const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
+    replaceImage(prevImageUrl, newImageUrl);
     showLocationPhotoErrorMessage && setShowLocationPhotoErrorMessage(false);
   };
 
@@ -135,12 +134,11 @@ const LocationModal = ({
     setRestrooms((prevRestrooms) => {
       const updatedRestrooms = [...prevRestrooms];
       const isPrivateRestroom = restroomType === 'private';
-      // console.log('isPrivateRestroom:', isPrivateRestroom);
       const newRestroom = isPrivateRestroom
         ? {
             gender: gender,
             type: restroomType,
-            images: [],
+            imageUrls: [],
             roomCount: 0,
             // general: {},
             urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
@@ -150,7 +148,7 @@ const LocationModal = ({
         : {
             gender: gender,
             type: restroomType,
-            images: [],
+            imageUrls: [],
             // general: {},
             urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
@@ -177,8 +175,8 @@ const LocationModal = ({
     if (isDeselecting) {
       const restroom = restrooms[restroomIndex];
       const isSharedRestroom = restroomType === 'shared';
-      const { images, urinal, toilet } = restroom;
-      const noImage = images.length === 0;
+      const { imageUrls, urinal, toilet } = restroom;
+      const noImage = imageUrls.length === 0;
       const noUrinalInfo = isSharedRestroom
         ? urinal.standardCount === 0 && !urinal.hasTroughUrinal
         : !urinal.hasStandardUrinal && !urinal.hasTroughUrinal;
@@ -215,7 +213,6 @@ const LocationModal = ({
 
   // * SAVE RESTROOM INFO IN RESTROOM MODAL
   const onPressSaveRestroomInfo = (restroomIndex: number, restroom: any) => {
-    console.log('LocationModal onPressSaveRestroomInfo:', restroomIndex);
     setRestrooms((prevRestrooms) => {
       const updatedRestrooms = [...prevRestrooms];
       updatedRestrooms[restroomIndex] = { ...prevRestrooms[restroomIndex], ...restroom };
@@ -226,20 +223,20 @@ const LocationModal = ({
   // * CLOSE LOCATION MODAL
   const onPressClose = () => {
     let showAlert: boolean;
-    const { floorCode, description, images } = location;
+    const { floorCode, description, imageUrls } = location;
     // * for a new location
     if (isNewLocation) {
       showAlert =
-        (showFloorSection && floorCode.length > 0) ||
+        (!isAdminMode && floorCode.length > 0) ||
         description.length > 0 ||
-        images.length > 0 ||
-        restrooms.length > 0;
+        imageUrls.length > 0 ||
+        restrooms.length > 0; // TODO:
     }
     // * for a location being editted
     else {
       const changedFloorCode = floorCode !== initialFloorCode;
       const changedDescription = description !== initialLocation.description;
-      const changedImage = images[0]?.uri !== initialLocation.images[0].uri; // ! need to wait for imageUrls vs images problem solution (지금은 어쩔 수 없음)
+      const changedImage = imageUrls[0] !== initialLocation.imageUrls[0];
       const changedRestrooms =
         initialLocation.restrooms.length !== restrooms.length ||
         initialLocation.restrooms.some((savedRestroom, index) => {
@@ -263,7 +260,6 @@ const LocationModal = ({
   };
 
   const onPressDone = () => {
-    // console.log('LocationModalonPressDone:');
     const locationInfo = { ...location, restrooms };
     onDone(locationInfo); // * update state in upper component
     onClose(); // * close location modal & set selectedLocationIndex back to -1
@@ -271,8 +267,8 @@ const LocationModal = ({
 
   const onPressDoneDisabled = () => {
     // * if disabled button is pressed
-    !location.images[0]?.uri && setShowLocationPhotoErrorMessage(true);
-    showFloorSection && !location.floorCode && setShowFloorCodeErrorMessage(true);
+    !location.imageUrls[0] && setShowLocationPhotoErrorMessage(true); // TODO:
+    !isAdminMode && !location.floorCode && setShowFloorCodeErrorMessage(true);
     !location.description && setShowLocationDescriptionErrorMessage(true);
     const hasNotAddedRestroom = restrooms.length === 0;
     hasNotAddedRestroom && setShowRestroomsErrorMessage(true);
@@ -297,15 +293,14 @@ const LocationModal = ({
           )}
           <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
           <ImageInput
-            // imageUri={location.images[0]?.uri || ''}
-            imageUri={location.images[0]?.uri}
+            imageUrl={location.imageUrls[0]}
             onAddImages={onAddImage}
             onDeleteImage={onDeleteImage}
             onReplaceImage={onReplaceImage}
           />
         </View>
 
-        {showFloorSection && (
+        {!isAdminMode && (
           <>
             <Label
               text={'What floor is it on?'}
@@ -345,7 +340,6 @@ const LocationModal = ({
               {TEMP_COMMON_FLOORS.map((floor) => {
                 const { id, tempEngShortName, order } = floor;
                 const isSelectedFloor = location.floorCode === id;
-                // console.log('isSelectedFloor:', id, isSelectedFloor);
                 return (
                   <Button
                     key={id}
@@ -405,17 +399,17 @@ const LocationModal = ({
                 gender={gender}
                 type={type}
                 isSelected={Object.keys(restroom).length > 0}
-                imageCount={restroom?.images?.length}
-                roomCount={restroom?.roomCount}
+                imageCount={restroom.imageUrls?.length}
+                roomCount={restroom.roomCount}
                 // * urinal
-                urinalStandardCount={restroom?.urinal?.standardCount}
-                hasUrinalStandard={restroom?.urinal?.standardCount > 0 || restroom?.urinal?.hasStandardUrinal}
-                hasUrinalTrough={restroom?.urinal?.hasTroughUrinal}
+                urinalStandardCount={restroom.urinal?.standardCount}
+                hasUrinalStandard={restroom.urinal?.standardCount > 0 || restroom.urinal?.hasStandardUrinal}
+                hasUrinalTrough={restroom.urinal?.hasTroughUrinal}
                 // * toilet
-                toiletStandardCount={restroom?.toilet?.standardCount}
-                hasToiletStandard={restroom?.toilet?.standardCount > 0 || restroom?.toilet?.hasStandardToilet}
-                toiletAccessibleCount={restroom?.toilet?.accessibleCount}
-                hasToiletAccessible={restroom?.toilet?.accessibleCount > 0 || restroom?.toilet?.hasAccessibleToilet}
+                toiletStandardCount={restroom.toilet?.standardCount}
+                hasToiletStandard={restroom.toilet?.standardCount > 0 || restroom.toilet?.hasStandardToilet}
+                toiletAccessibleCount={restroom.toilet?.accessibleCount}
+                hasToiletAccessible={restroom.toilet?.accessibleCount > 0 || restroom.toilet?.hasAccessibleToilet}
                 onPress={() => onPressRestroomItem(gender, type, restroomIndex)}
                 // onPressAddEditInfo={() => onPressAddEditRestroomInfo(gender, type)}
                 onPressAddEditInfo={() => onPressAddEditRestroomInfo(restroomIndex)}
@@ -432,15 +426,17 @@ const LocationModal = ({
         buttonStyle={isButtonDisabled && styles.done_button_disabled}
       />
 
-      {showRestroomModal && (
-        <RestroomModal
-          restroomIndex={selectedRestroomIndex}
-          initialRestroom={restrooms[selectedRestroomIndex]}
-          isVisible={showRestroomModal}
-          onClose={onPressCloseRestroomModal}
-          onSave={onPressSaveRestroomInfo}
-        />
-      )}
+      <>
+        {showRestroomModal && (
+          <RestroomModal
+            restroomIndex={selectedRestroomIndex}
+            initialRestroom={restrooms[selectedRestroomIndex]}
+            isVisible={showRestroomModal}
+            onClose={onPressCloseRestroomModal}
+            onSave={onPressSaveRestroomInfo}
+          />
+        )}
+      </>
     </FullscreenModal>
   );
 };

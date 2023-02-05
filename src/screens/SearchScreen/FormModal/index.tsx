@@ -20,8 +20,10 @@ import { CREATE_PLACE } from '@gql';
   // todo: apply Alerts in certain actions
   ㄴ when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
   // todo: show diff UI for restroom with added fixtures info/image/etc. in RestroomItem
+  // todo: change images to imageUrls
 
   * MAIN
+  todo: refactor choosePhotoFromLibrary and uploadImage
   todo: fix placeInfo.coordinates structure (remove latitudeDelta and longitudeDelta) -> it's very confusing right now
 
   * LATER
@@ -40,6 +42,7 @@ import { CREATE_PLACE } from '@gql';
   todo: add option to add tags to images
   todo: modify place categories -> OverlayModal
   todo: LocationInfo -> add OverlayModal showing all floor names in our db when user decides to select an uncommon floor -> user can select a floor
+  todo: rename placeInfo to place
   */
 
 const PLACE_FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
@@ -66,21 +69,14 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       latitudeDelta: 0.5, // ! removing this when submitting form // ! FIX CODE (MESSY)
       longitudeDelta: 0.5, // ! removing this when submitting form // ! FIX CODE (MESSY)
     },
-    images: [
-      // { uri: '', type: '', name: '' }
-    ],
+    // imageUrls: ['https://via.placeholder.com/130/ffd600/?text=1', 'https://via.placeholder.com/130/ffd600/?text=2'], // ['url']
+    imageUrls: [], // ['url']
     items: [
       // {
       //   name: 'initial item blah haha yeah bro lets go initial item blah haha yeah bro lets go initial item blah haha yeah bro lets go',
       //   price: 15.01,
       //   currencyCode: 'USD', // 'USD', 'KRW'
-      //   images: [
-      //     {
-      //       uri: 'https://via.placeholder.com/130/ffd600/?text=1',
-      //       type: 'temp type 1',
-      //       name: 'temp name 1',
-      //     },
-      //   ], // only one image
+      //   imageUrls: [], // only one image
       // },
     ],
   });
@@ -91,18 +87,14 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //   locations: [
     //     {
     //       description: 'AAA',
-    //       images: [{ uri: 'https://via.placeholder.com/130/008000/?text=1', type: 'temp type', name: 'temp name' }],
+    //       imageUrls: ['https://via.placeholder.com/130/008000/?text=1'],
+    //       // imageUrls: [],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           images: [
-    //             {
-    //               uri: 'https://via.placeholder.com/130/ffd600/?text=restroompic',
-    //               type: 'temp type',
-    //               name: 'temp name',
-    //             },
-    //           ],
+    //           imageUrls: ['https://via.placeholder.com/130/ffd600/?text=restroompic'],
+    //           // imageUrls: [],
     //           urinal: { standardCount: 1, hasTroughUrinal: true },
     //           toilet: { standardCount: 1, accessibleCount: 1 },
     //         },
@@ -110,14 +102,14 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //           gender: 'male',
     //           type: 'private',
     //           roomCount: 3,
-    //           images: [],
+    //           imageUrls: [],
     //           urinal: { hasStandardUrinal: true, hasTroughUrinal: true },
     //           toilet: { hasStandardToilet: true, hasAccessibleToilet: true },
     //         },
     //         {
     //           gender: 'female',
     //           type: 'shared',
-    //           images: [],
+    //           imageUrls: [],
     //           urinal: { standardCount: 2, hasTroughUrinal: true },
     //           toilet: { standardCount: 2, accessibleCount: 2 },
     //         },
@@ -125,12 +117,13 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //     },
     //     {
     //       description: 'BBB',
-    //       images: [{ uri: 'https://via.placeholder.com/130/008000/?text=2', type: 'temp type', name: 'temp name' }],
+    //       imageUrls: ['https://via.placeholder.com/130/008000/?text=2'],
+    //       // imageUrls: [],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           images: [],
+    //           imageUrls: [],
     //           urinal: { standardCount: 3, hasTroughUrinal: false },
     //           toilet: { standardCount: 3, accessibleCount: 3 },
     //         },
@@ -144,19 +137,20 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //   locations: [
     //     {
     //       description: 'AAA',
-    //       images: [{ uri: 'https://via.placeholder.com/130/ff0000/?text=3', type: 'temp type', name: 'temp name' }],
+    //       imageUrls: ['https://via.placeholder.com/130/ff0000/?text=3'],
+    //       // imageUrls: [],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           images: [],
+    //           imageUrls: [],
     //           urinal: { standardCount: 4, hasTroughUrinal: false },
     //           toilet: { standardCount: 4, accessibleCount: 4 },
     //         },
     //         {
     //           gender: 'unisex',
     //           type: 'shared',
-    //           images: [],
+    //           imageUrls: [],
     //           urinal: { standardCount: 5, hasTroughUrinal: false },
     //           toilet: { standardCount: 5, accessibleCount: 5 },
     //         },
@@ -164,19 +158,20 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //     },
     //     {
     //       description: 'BBB',
-    //       images: [{ uri: 'https://via.placeholder.com/130/ff0000/?text=4', type: 'temp type', name: 'temp name' }],
+    //       imageUrls: ['https://via.placeholder.com/130/ff0000/?text=4'],
+    //       // imageUrls: [],
     //       restrooms: [
     //         {
     //           gender: 'male',
     //           type: 'shared',
-    //           images: [],
+    //           imageUrls: [],
     //           urinal: { standardCount: 6, hasTroughUrinal: false },
     //           toilet: { standardCount: 6, accessibleCount: 6 },
     //         },
     //         {
     //           gender: 'female',
     //           type: 'shared',
-    //           images: [],
+    //           imageUrls: [],
     //           urinal: { standardCount: 7, hasTroughUrinal: false },
     //           toilet: { standardCount: 7, accessibleCount: 7 },
     //         },
@@ -205,9 +200,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       setFloors([
         {
           floorCode: 'single_floor',
-          order: 1,
-          locations: [{ description: 'single_location', images: [], restrooms: [] }],
-          // locations: [{ id: '1', description: 'single_location', images: [], restrooms: [] }],
+          order: 0,
+          locations: [{ description: 'single_location', imageUrls: [], restrooms: [] }],
         },
       ]);
     }
@@ -219,7 +213,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         return !(placeInfo.coordinates.latitude && placeInfo.coordinates.longitude); // ! temp
       case 1:
         return isPublicRestroom
-          ? !(placeInfo.name && placeInfo.images.length && floors[0].locations[0].restrooms.length)
+          ? !(placeInfo.name && placeInfo.imageUrls.length && floors[0].locations[0].restrooms.length)
           : !(placeInfo.name && placeInfo.generalCategory);
       case 2:
         return isPublicRestroom ? false : !floors.length;
@@ -242,7 +236,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     console.log('🎉 submitForm called');
     try {
       // const result = {};
-      const result = await createPlace({ variables: { place: formInfo } });
+      const result = await createPlace({ variables: { place: formInfo } }); // ! temporarily commented out
       console.log('🎉🎉 result', JSON.stringify(result, null, 2));
       // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
     } catch (err) {
@@ -272,7 +266,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       //     latitude: 43.44545,
       //     longitude: 58.84895,
       //   },
-      //   images: [],
+      //   imageUrls: [],
       //   items: [],
       //   floors: [
       //     {
@@ -281,12 +275,12 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       //       locations: [
       //         {
       //           description: 'new description',
-      //           images: [],
+      //           imageUrls: [],
       //           restrooms: [
       //             {
       //               gender: 'male',
       //               type: 'shared',
-      //               images: [],
+      //               imageUrls: [],
       //               toilet: {
       //                 standardCount: 1,
       //                 accessibleCount: 2,
@@ -318,7 +312,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       case 1:
         if (isPublicRestroom) {
           if (!placeInfo.name) setShowNameErrorMessage(true);
-          if (!placeInfo.images.length) setShowPlacePhotoErrorMessage(true);
+          if (!placeInfo.imageUrls.length) setShowPlacePhotoErrorMessage(true);
           if (!floors[0].locations[0].restrooms.length) setShowRestroomsErrorMessage(true);
         } else {
           !placeInfo.name && setShowNameErrorMessage(true);
@@ -408,16 +402,18 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
 
       {renderForm()}
 
-      {!isFirstStep && (
-        <TwoButtons
-          leftButtonText={'Back'}
-          rightButtonText={isLastStep ? 'Submit' : 'Next'}
-          isLeftButtonHidden={isFirstStep}
-          isRightButtonDisabled={isButtonDisabled()}
-          onPressLeftButton={onPressLeftButton}
-          onPressRightButton={isButtonDisabled() ? onPressRightButtonDisabled : onPressRightButton}
-        />
-      )}
+      <>
+        {!isFirstStep && (
+          <TwoButtons
+            leftButtonText={'Back'}
+            rightButtonText={isLastStep ? 'Submit' : 'Next'}
+            isLeftButtonHidden={isFirstStep}
+            isRightButtonDisabled={isButtonDisabled()}
+            onPressLeftButton={onPressLeftButton}
+            onPressRightButton={isButtonDisabled() ? onPressRightButtonDisabled : onPressRightButton}
+          />
+        )}
+      </>
     </FullscreenModal>
   );
 };

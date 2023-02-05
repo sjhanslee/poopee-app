@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Text } from '@atoms';
 import { TwoButtons } from '@molecules';
@@ -7,6 +7,7 @@ import CoordinatesInfo from './CoordinatesInfo';
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
 import AdditionalInfo from './AdditionalInfo';
+import { CurrencyCode } from '@types';
 import { colors, DEVICE_WIDTH } from '@constants';
 
 import { UPDATE_PLACE } from '@gql';
@@ -24,9 +25,8 @@ type PendingPlace = {
   coordinates: { latitude: number; longitude: number };
   reviewState: 'pending' | 'reviewed';
   imageUrls: string[];
-  images: any[];
   floors: any[];
-  items: { name: string; price: number; currencyCode: string; imageUrls: string[] }[]; // ! modify (currencyCode)
+  items: { name: string; price: number; currencyCode: CurrencyCode; imageUrls: string[] }[];
 };
 
 type ReviewFormModalProps = {
@@ -36,13 +36,8 @@ type ReviewFormModalProps = {
 };
 
 const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormModalProps) => {
-  const [updatePlace, { data, error }] = useMutation(UPDATE_PLACE);
-
-  // const [currentStepIndex, setCurrentStepIndex] = useState<number>(2);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
-
-  const [place, setPlace] = useState<PendingPlace | {}>({});
-  // const [place, setPlace] = useState({ ...submittedPlaceInfo, images: [] }); // ! temp
+  const [place, setPlace] = useState({ ...submittedPlaceInfo });
   // console.log('⭐️ ReviewFormModal place:', JSON.stringify(place, null, 2));
 
   // const submittedPlaceFullName = useMemo(() => submittedPlaceInfo.name, [submittedPlaceInfo]);
@@ -50,9 +45,7 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
 
   const isFirstStep = currentStepIndex === 0;
 
-  useEffect(() => {
-    setPlace({ ...submittedPlaceInfo, images: [] });
-  }, []);
+  const [updatePlace, { data, error }] = useMutation(UPDATE_PLACE);
 
   const goToPreviousStep = () => {
     setCurrentStepIndex((prevStep) => prevStep - 1);
@@ -63,13 +56,9 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
   };
 
   const submitReviewedForm = async () => {
-    console.log('🎉 submitReviewedForm called');
-    // const formData = { ...place };
-    // console.log('🎉 reviewed formData 🎉', JSON.stringify(formData, null, 2));
-    console.log('🎉 reviewed formData 🎉', JSON.stringify(place, null, 2));
+    console.log('🎉 submitReviewedForm place 🎉', JSON.stringify(place, null, 2));
     try {
-      const result = {};
-      // const result = await createPlace({ variables: { place: formData } }); // ! temporarily commented out
+      const result = {}; // ! temp
       // const result = await createPlace({ variables: { place: place } }); // ! temporarily commented out
       console.log('🎉🎉 result', JSON.stringify(result, null, 2));
       console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
@@ -120,13 +109,14 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
     }
   };
 
-  if (Object.keys(place).length === 0) {
-    return (
-      <Text type={'heading'} style={{ color: 'red' }}>
-        FRICK THIS AIN'T GOOD CODE
-      </Text>
-    );
-  }
+  // ! delete
+  // if (Object.keys(place).length === 0) {
+  //   return (
+  //     <Text type={'heading'} style={{ color: 'red' }}>
+  //       FRICK THIS AIN'T GOOD CODE
+  //     </Text>
+  //   );
+  // }
 
   return (
     <FullscreenModal

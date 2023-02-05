@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, ImageInput, Label, Text } from '@atoms';
+import { Button, Label, Text } from '@atoms';
 import { TextField, ImageInputList } from '@molecules';
 import { CategorySelectionModal } from '@templates';
 import { BOTTOM_INSET, fontColors } from '@constants';
@@ -27,58 +27,44 @@ const PlaceMainInfo = ({
 }: PlaceMainInfoProps) => {
   const [showCategorySelectionModal, setShowCategorySelectionModal] = useState<boolean>(false);
 
-  // console.log('placeInfo.images:', JSON.stringify(placeInfo.images, null, 2));
-
   const toggleCategorySelectionModalVisibility = () => {
     setShowCategorySelectionModal((prevState) => !prevState);
   };
 
   // * use this code if user can only add one image
-  // const addImage = (imageFile: any) => {
-  //   // console.log('PlaceMainInfo addImage', JSON.stringify(imageFile, null, 2));
-  //   setPlaceInfo((prevInfo) => {
-  //     return { ...prevInfo, images: [imageFile] };
-  //   });
-  // };
+  // const onAddImage = (imageUrl: string) => setPlaceInfo((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
+  // const onDeleteImage = () => setPlaceInfo((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
 
-  // const deleteImage = () => {
-  //   // console.log('PlaceMainInfo deleteImage', imageUri);
-  //   setPlaceInfo((prevInfo) => {
-  //     return { ...prevInfo, images: [] };
-  //   });
-  // };
-
-  const addImage = (imageFiles: any) => {
-    // console.log('PlaceMainInfo addImage', JSON.stringify(imageFiles, null, 2));
+  const onAddImages = (imageUrls: string[]) => {
     setPlaceInfo((prevInfo) => {
-      return { ...prevInfo, images: [...prevInfo.images, ...imageFiles] };
+      return { ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] };
     });
   };
 
-  const deleteImage = (imageUri: string) => {
-    // console.log('PlaceMainInfo deleteImage', imageUri);
+  const onDeleteImage = (selectedImageUrl: string) => {
     setPlaceInfo((prevInfo) => {
-      return { ...prevInfo, images: prevInfo.images.filter((image) => image.uri !== imageUri) };
+      return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
     });
   };
 
-  const replaceImage = (prevImageUri: string, newImageFile: any) => {
-    // console.log('💋 PlaceMainInfo replaceImage', newImageFile);
+  const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
     setPlaceInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      const index = updatedInfo.images.findIndex((image) => image.uri === prevImageUri);
-      updatedInfo.images[index] = newImageFile;
-      // updatedInfo.images[index].uri = newImageFile.uri; // ! not sure if this is better -> kinda risky since we're assuming that 'name' and 'type' is the same for all image files
+      const index = updatedInfo.imageUrls.indexOf(prevImageUrl);
+      updatedInfo.imageUrls[index] = newImageUrl;
       return updatedInfo;
     });
   };
 
+  // todo: add logic checking if order changed
+  const onDragEndImageInput = (updatedImageUrls: string[]) => {
+    setPlaceInfo((prevInfo) => {
+      return { ...prevInfo, imageUrls: updatedImageUrls };
+    });
+  };
+
   const onBlurNameField = () => {
-    if (!placeInfo.name) {
-      setShowNameErrorMessage(true);
-    } else {
-      setShowNameErrorMessage(false);
-    }
+    setShowNameErrorMessage(!placeInfo.name);
   };
 
   return (
@@ -96,8 +82,6 @@ const PlaceMainInfo = ({
         onChangeText={(text: string) => setPlaceInfo((prevInfo) => ({ ...prevInfo, name: text }))}
         onBlur={onBlurNameField}
         autoCapitalize={'words'}
-        // labelType={}
-        // name={'name'}
       />
 
       <View style={styles.category_selection_and_error_message_wrapper}>
@@ -143,17 +127,18 @@ const PlaceMainInfo = ({
         </Text>
 
         <ImageInputList
-          imageFiles={placeInfo.images}
+          imageUrls={placeInfo.imageUrls}
           maxNumberOfSelectableImages={3}
-          onAddImages={addImage}
-          onDeleteImage={deleteImage}
-          onReplaceImage={replaceImage}
+          onAddImages={onAddImages}
+          onDeleteImage={onDeleteImage}
+          onReplaceImage={onReplaceImage}
+          onDragEndImageInput={onDragEndImageInput}
         />
         {/* <ImageInput
-          imageUri={placeInfo.images[0]?.uri || ''}
-          onAddImages={addImage}
-          onDeleteImage={deleteImage}
-          onReplaceImage={replaceImage}
+          imageUri={placeInfo.imageUrls[0]}
+          onAddImages={onAddImages}
+          onDeleteImage={onDeleteImage}
+          onReplaceImage={onReplaceImage}
         /> */}
       </View>
     </ScrollView>
@@ -205,7 +190,6 @@ const styles = StyleSheet.create({
   photos_section_description_text: {
     marginTop: 8,
     marginHorizontal: 16,
-    marginBottom: 12,
   },
 });
 

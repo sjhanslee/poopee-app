@@ -19,38 +19,36 @@ type RestroomModalProps = {
 };
 
 const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onSave }: RestroomModalProps) => {
-  const [restroom, setRestroom] = useState({});
-  // console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
-  const gender = initialRestroom.gender;
-  const restroomType = initialRestroom.type;
-  const isNotFemale = gender !== 'female';
-  const isSharedRestroom = restroomType === 'shared';
-
-  useEffect(() => {
-    // console.log('RestroomModal useEffect initialRestroom:', JSON.stringify(initialRestroom, null, 2));
-    isSharedRestroom
-      ? setRestroom({
-          images: [...initialRestroom.images],
-          // general: { ... initialRestroom.general },
+  const [restroom, setRestroom] = useState(
+    initialRestroom.type === 'shared'
+      ? {
+          imageUrls: [...initialRestroom.imageUrls],
+          // general: { ...initialRestroom.general },
           urinal: { ...initialRestroom.urinal },
           toilet: { ...initialRestroom.toilet },
-          // sink: { ... initialRestroom.sink },
-        })
-      : setRestroom({
-          images: [...initialRestroom.images],
+          // sink: { ...initialRestroom.sink },
+        }
+      : {
+          imageUrls: [...initialRestroom.imageUrls],
           // general: { ... initialRestroom.general },
           roomCount: initialRestroom.roomCount,
           urinal: { ...initialRestroom.urinal },
           toilet: { ...initialRestroom.toilet },
           // sink: { ... initialRestroom.sink },
-        });
-  }, []);
+        },
+  );
+  // console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
+
+  const gender = initialRestroom.gender;
+  const restroomType = initialRestroom.type;
+  const isNotFemale = gender !== 'female';
+  const isSharedRestroom = restroomType === 'shared';
 
   // * SHARED RESTROOM
   const onUpdateFixtureCount = (fixtureName: Fixture, fixtureType: Feature, amount: number) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo[fixtureName][`${fixtureType}Count`] = updatedInfo[fixtureName][`${fixtureType}Count`] + amount;
+      updatedInfo[fixtureName][`${fixtureType}Count`] += amount;
       return updatedInfo;
     });
   };
@@ -59,7 +57,7 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onS
   const onUpdateRoomCount = (amount: number) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo.roomCount = updatedInfo.roomCount + amount;
+      updatedInfo.roomCount += amount;
       return updatedInfo;
     });
   };
@@ -77,46 +75,44 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onS
   };
 
   // * add restroom image(s)
-  const onAddImages = (imageFiles: any) => {
+  const onAddImages = (imageUrls: string[]) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo.images.push(...imageFiles);
+      updatedInfo.imageUrls.push(...imageUrls);
       return updatedInfo;
     });
   };
 
   // * delete restroom image
-  const onDeleteImage = (imageUri: string) => {
+  const onDeleteImage = (selectedImageUrl: string) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo.images = prevInfo.images.filter((image) => image.uri !== imageUri);
+      updatedInfo.imageUrls = prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl);
       return updatedInfo;
     });
   };
 
   // * replace restroom image
-  const onReplaceImage = (prevImageUri: string, newImageFile: any) => {
+  const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      const index = updatedInfo.images.findIndex((image) => image.uri === prevImageUri);
-      updatedInfo.images[index] = newImageFile;
-      // updatedInfo.images[index].uri = newImageFile.uri; // ! not sure if this is better -> kinda risky since we're assuming that 'name' and 'type' is the same for all image files
+      const index = updatedInfo.imageUrls.indexOf(prevImageUrl);
+      updatedInfo.imageUrls[index] = newImageUrl;
       return updatedInfo;
     });
   };
 
   // todo: add logic checking if order changed
-  const onDragEndImageInput = (updatedImageFiles) => {
-    // console.log('onDragEndImageInput updatedImageFiles:', JSON.stringify(updatedImageFiles, null, 2));
+  const onDragEndImageInput = (updatedImageUrls: string[]) => {
     setRestroom((prevInfo) => {
-      return { ...prevInfo, images: updatedImageFiles };
+      return { ...prevInfo, imageUrls: updatedImageUrls };
     });
   };
 
   // todo: need to check if user has made any changes (only checking noInfo isn't enough)
   const onPressClose = () => {
-    const { images, urinal, toilet } = restroom;
-    const noImage = images.length === 0;
+    const { imageUrls, urinal, toilet } = restroom;
+    const noImage = imageUrls.length === 0;
     const noUrinalInfo = isSharedRestroom
       ? urinal.standardCount === 0 && !urinal.hasTroughUrinal
       : !urinal.hasStandardUrinal && !urinal.hasTroughUrinal;
@@ -172,7 +168,7 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onS
           </Text>
 
           <ImageInputList
-            imageFiles={restroom.images}
+            imageUrls={restroom.imageUrls}
             onAddImages={onAddImages}
             onDeleteImage={onDeleteImage}
             onReplaceImage={onReplaceImage}

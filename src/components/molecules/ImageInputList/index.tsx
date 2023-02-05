@@ -8,7 +8,7 @@ import { ImageInput } from '@atoms';
 // todo: add isEditable or isViewOnly prop to differentiate between view only and edit mode
 
 type ImageInputListProps = {
-  imageFiles: any[];
+  imageUrls: string[];
   maxNumberOfSelectableImages?: number;
   onAddImages: any;
   onDeleteImage: any;
@@ -17,14 +17,17 @@ type ImageInputListProps = {
 };
 
 const ImageInputList = ({
-  imageFiles = [],
+  imageUrls = [],
   maxNumberOfSelectableImages = 15,
   onAddImages,
   onDeleteImage,
   onReplaceImage,
   onDragEndImageInput,
 }: ImageInputListProps) => {
-  console.log('imageFiles:', JSON.stringify(imageFiles, null, 2));
+  // console.log('ImageInputList imageUrls:', JSON.stringify(imageUrls, null, 2));
+
+  // const isImageUrl
+
   const draggableImageInputListRef = useRef(null);
 
   const scrollToEnd = () => {
@@ -32,37 +35,23 @@ const ImageInputList = ({
   };
 
   // const onContentSizeChange = () => {
-  //   if (imageFiles)
+  //   if (imageUrls)
   // }
-
-  // const onDragEndImageInput = (updatedImageFiles) => {
-
-  // };
 
   return (
     <DraggableFlatList
-      //
-      ListFooterComponent={() => {
-        return (
-          <ImageInput
-            maxNumberOfSelectableImages={maxNumberOfSelectableImages}
-            //  onChangeImage={onAddImages}
-            onAddImages={onAddImages}
-          />
-        );
-      }}
       ref={draggableImageInputListRef} // todo: change name
-      keyExtractor={(item) => item.uri}
-      data={imageFiles}
+      keyExtractor={(item) => item}
+      data={imageUrls}
       renderItem={({ item, drag, getIndex, isActive }) => {
-        const { uri, type, name } = item;
+        // const { uri, type, name } = item;
         return (
           <ScaleDecorator
           // activeScale={1.05}
           >
             <View style={styles.image_input_wrapper}>
               <ImageInput
-                imageUri={uri}
+                imageUrl={item}
                 // onChangeImage={(action: 'delete' | 'replace') => {
                 //   if (action === 'delete') {
                 //     console.log('=== DELETE ===');
@@ -72,12 +61,22 @@ const ImageInputList = ({
                 //     onReplaceImage(uri);
                 //   }
                 // }}
-                onDeleteImage={() => onDeleteImage(uri)}
+                isDisabled={isActive}
+                onDeleteImage={() => onDeleteImage(item)}
                 onReplaceImage={onReplaceImage}
                 onLongPress={drag}
               />
             </View>
           </ScaleDecorator>
+        );
+      }}
+      ListFooterComponent={() => {
+        return (
+          <ImageInput
+            maxNumberOfSelectableImages={maxNumberOfSelectableImages}
+            //  onChangeImage={onAddImages}
+            onAddImages={onAddImages}
+          />
         );
       }}
       //   // onDragBegin={() => console.log('onDragBegin')}

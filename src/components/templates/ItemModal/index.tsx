@@ -6,27 +6,27 @@ import { OverlayModal } from '@organisms';
 import { getCurrencySymbol } from '@utils';
 import { colors, defaultStyles, fontColors } from '@constants';
 
+type Item = {
+  name: string;
+  price: number;
+  currencyCode: 'USD' | 'KRW' | '';
+  imageUrls: string[];
+};
+
 type ItemModalProps = {
   selectedItem: any;
-  selectedItemIndex: number | null;
+  selectedItemIndex: number; // ! get rid of selectedItemIndex ? (double check)
   setPlaceInfo: any;
   isVisible: boolean;
   onClose: () => void;
 };
 
-type Item = {
-  name: string;
-  price: number;
-  currencyCode: 'USD' | 'KRW' | '';
-  images: any[];
-};
-
-const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, onClose }: ItemModalProps) => {
+const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlaceInfo, isVisible, onClose }: ItemModalProps) => {
   const [item, setItem] = useState<Item>({
     name: '',
     price: 0,
     currencyCode: 'USD', // 'USD', 'KRW' // ! should bring this value from settings or sth
-    images: [], // only one image
+    imageUrls: [], // only one image
   });
   const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
   const [showPriceErrorMessage, setShowPriceErrorMessage] = useState(false);
@@ -41,11 +41,13 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
 
   const isButtonDisabled = () => {
     // * if modifying old item, disable button if no info has changed
-    if (selectedItemIndex !== null) {
+    // ! get rid of selectedItemIndex and just use Object.keys(selectedItem).length thing
+    // if (selectedItemIndex !== null) {
+    if (selectedItemIndex !== -1) {
       return (
         selectedItem.name === item.name &&
         selectedItem.price === item.price &&
-        selectedItem.images[0]?.uri === item.images[0]?.uri
+        selectedItem.imageUrls[0] === item.imageUrls[0]
       );
     }
     // * if adding a new item, disable button if name or price is left blank
@@ -54,21 +56,21 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
     }
   };
 
-  const addImage = (imageFile: any) => {
+  const addImage = (imageUrl: string) => {
     setItem((prevInfo) => {
-      return { ...prevInfo, images: [imageFile] };
+      return { ...prevInfo, imageUrls: [imageUrl] };
     });
   };
 
   const deleteImage = () => {
     setItem((prevInfo) => {
-      return { ...prevInfo, images: [] };
+      return { ...prevInfo, imageUrls: [] };
     });
   };
 
-  const replaceImage = (prevImageUri: string, newImageFile: any) => {
+  const replaceImage = (prevImageUrl: string, newImageUrl: any) => {
     setItem((prevInfo) => {
-      return { ...prevInfo, images: [newImageFile] };
+      return { ...prevInfo, imageUrls: [newImageUrl] };
     });
   };
 
@@ -76,7 +78,7 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
     setPlaceInfo((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
-      const isEditingItem = selectedItemIndex !== null;
+      const isEditingItem = selectedItemIndex !== -1;
       isEditingItem ? (updatedItems[selectedItemIndex] = item) : updatedItems.push(item);
       updatedInfo.items = updatedItems;
       return updatedInfo;
@@ -88,7 +90,7 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
       name: '',
       price: 0,
       currencyCode: 'USD', // ! should bring this value from settings or sth
-      images: [],
+      imageUrls: [],
     });
   };
 
@@ -159,9 +161,8 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
 
         <View style={styles.photos_section_wrapper}>
           <Label text={'Photo'} wrapperStyle={{ marginBottom: 12 }} />
-          {/* <Text style={styles.photos_section_description_text}>Upload a photo</Text> */}
           <ImageInput
-            imageUri={item.images[0]?.uri || ''}
+            imageUrl={item.imageUrls[0]}
             onAddImages={addImage}
             onDeleteImage={deleteImage}
             onReplaceImage={replaceImage}
@@ -170,7 +171,7 @@ const ItemModal = ({ selectedItem, selectedItemIndex, setPlaceInfo, isVisible, o
       </View>
 
       <Button
-        text={selectedItemIndex === null ? 'Add' : 'Modify'}
+        text={selectedItemIndex === -1 ? 'Add' : 'Modify'}
         buttonShapeType={'rounded_corners'}
         onPress={isButtonDisabled() ? onPressAddOrModifyDisabled : onPressAddOrModify}
         textStyle={isButtonDisabled() && styles.done_button_text_disabled}
@@ -190,10 +191,6 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   // photos_section_label_wrapper: {},
-  // photos_section_description_text: {
-  //   marginTop: 8,
-  //   marginBottom: 12,
-  // },
 
   done_button: {
     marginHorizontal: 16,

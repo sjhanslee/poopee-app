@@ -3,13 +3,16 @@ import { Alert, ImageBackground, Pressable, StyleSheet } from 'react-native';
 import Icon from '../Icon';
 import { colors } from '@constants';
 import { choosePhotoFromLibrary, takePhoto } from '@utils';
+import TempLoadingImage from '@images/gray_rectangle.png';
 
 // todo: fix onChangeImage (delete, replace, add) problem -> created onAddImages, onDeleteImage, onReplaceImage as temp solution -> find way to apply onChangeImage for all three actions during refactoring period
 // todo: request permission (camera & library) in useEffect
+// todo: refactor onPressImageOption
 
 type ImageInputProps = {
-  imageUri?: string;
+  imageUrl?: string | undefined;
   maxNumberOfSelectableImages?: number;
+  isDisabled?: boolean;
   // onChangeImage: any;
   onAddImages?: any;
   onDeleteImage?: any;
@@ -18,8 +21,9 @@ type ImageInputProps = {
 };
 
 const ImageInput = ({
-  imageUri,
+  imageUrl = undefined,
   maxNumberOfSelectableImages = 1,
+  isDisabled = false,
   // onChangeImage,
   onAddImages,
   onDeleteImage,
@@ -64,23 +68,29 @@ const ImageInput = ({
 
   const onPress = () => {
     // console.log('ImageInput onPress line 1');
-    // * image uri is present -> DELETE or REPLACE / no image uri -> ADD
-    imageUri ? alertEditingPhotoOption() : alertAddingPhotoOption('add');
+    // * imageUrl is present -> DELETE or REPLACE / no imageUrl -> ADD
+    if (imageUrl) {
+      alertEditingPhotoOption();
+    } else {
+      alertAddingPhotoOption('add');
+    }
+    // imageUrl ? alertEditingPhotoOption() : alertAddingPhotoOption('add');
   };
 
   const onPressImageOption = async (action: 'add' | 'replace', option: 'camera' | 'library') => {
     // console.log('👆 ImageInput onPressImageOption action', action.toUpperCase(), 'option:', option.toUpperCase());
-    const newImageFiles = await (option === 'camera'
+    const newImageUrls = await (option === 'camera'
       ? takePhoto()
       : choosePhotoFromLibrary(maxNumberOfSelectableImages));
-    // console.log('ImageInput onPressImageOption newImageFiles result:', JSON.stringify(newImageFiles, null, 2));
-    if (newImageFiles) {
+
+    // console.log('ImageInput onPressImageOption newImageUrls result:', JSON.stringify(newImageUrls, null, 2));
+    if (newImageUrls) {
       if (action === 'add') {
         // console.log('🫁🫁🫁 ADDDDDDDDDDD');
-        onAddImages(maxNumberOfSelectableImages === 1 ? newImageFiles[0] : newImageFiles);
+        onAddImages(maxNumberOfSelectableImages === 1 ? newImageUrls[0] : newImageUrls);
       } else {
         // console.log('🫁🫁🫁 REPLACEEEEEEE');
-        onReplaceImage(imageUri, newImageFiles[0]);
+        onReplaceImage(imageUrl, newImageUrls[0]);
       }
       // onChangeImage(imageFile);
     }
@@ -88,15 +98,16 @@ const ImageInput = ({
 
   return (
     <Pressable
-      key={imageUri}
-      // onPress={() => onPressImage(imageUri)}
+      disabled={isDisabled}
+      // onPress={() => onPressImage(imageUrl)}
       onPress={onPress}
       onLongPress={onLongPress}
       style={styles.image_input_wrapper}
     >
-      {imageUri ? (
+      {imageUrl ? (
         <ImageBackground
-          source={{ uri: imageUri }}
+          source={{ uri: imageUrl }}
+          defaultSource={TempLoadingImage}
           resizeMode={'cover'}
           imageStyle={styles.image}
           style={styles.image_background}
@@ -124,9 +135,13 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
     // marginHorizontal: 8,
+    // borderColor: 'blue',
+    // borderWidth: 2,
   },
   image: {
     // borderRadius: 10,
+    // borderColor: 'red',
+    // borderWidth: 2,
   },
   edit_icon: {
     position: 'absolute',

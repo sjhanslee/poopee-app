@@ -6,13 +6,13 @@ import TempDefaultImage from '@images/gray_rectangle.png';
 
 type LocationItemProps = {
   description: string;
-  imageUri: string;
+  imageUrl: string;
   restrooms: any;
   onPress: any;
   onPressDelete: any;
 };
 
-const LocationItem = ({ description, imageUri, restrooms, onPress, onPressDelete }: LocationItemProps) => {
+const LocationItem = ({ description, imageUrl, restrooms, onPress, onPressDelete }: LocationItemProps) => {
   // console.log('LocationItem:', description);
 
   // todo: fetch restroomFeatures via GraphQL (this is unnecessary code)
@@ -64,7 +64,7 @@ const LocationItem = ({ description, imageUri, restrooms, onPress, onPressDelete
   };
   return (
     <Pressable onPress={onPress} style={styles.location_item_wrapper}>
-      <Image source={{ uri: imageUri }} defaultSource={TempDefaultImage} style={styles.location_image} />
+      <Image source={{ uri: imageUrl }} defaultSource={TempDefaultImage} style={styles.location_image} />
       <View style={styles.description_and_restroom_features_wrapper}>
         <Text numberOfLines={2} style={styles.description_text}>
           {description}

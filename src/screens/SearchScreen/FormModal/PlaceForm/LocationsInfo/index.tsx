@@ -115,15 +115,15 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
   };
 
   const addNewLocation = (location: any) => {
-    const { floorCode, description, images, restrooms } = location;
+    const { floorCode, description, imageUrls, restrooms } = location;
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       const floorIndex = prevFloors.findIndex((floor) => floor.floorCode === floorCode);
       const isNewFloor = floorIndex === -1;
       if (isNewFloor) {
-        updatedFloors.push({ floorCode, order: prevFloors.length, locations: [{ description, images, restrooms }] }); // * if new floor
+        updatedFloors.push({ floorCode, order: prevFloors.length, locations: [{ description, imageUrls, restrooms }] }); // * if new floor
       } else {
-        updatedFloors[floorIndex].locations.push({ description, images, restrooms }); // * if previously added floor
+        updatedFloors[floorIndex].locations.push({ description, imageUrls, restrooms }); // * if previously added floor
       }
       return updatedFloors;
     });
@@ -131,7 +131,7 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
 
   // ! replaced initialFloorCode with selectedFloorCode, locationIndex with selectedLocationIndex
   const editLocation = (location: any) => {
-    const { floorCode, description, images, restrooms } = location;
+    const { floorCode, description, imageUrls, restrooms } = location;
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       const currentFloorIndex = prevFloors.findIndex((floor) => floor.floorCode === floorCode);
@@ -162,14 +162,14 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
           }
           // * for BOTH 'only' and 'one of many'
           const newFloorIndex = isOnlyLocationInInitialFloor ? prevFloors.length - 1 : prevFloors.length; // - 1 since initial floor object is being moved aka deleted first
-          const updatedFloor = { floorCode, order: newFloorIndex, locations: [{ description, images, restrooms }] }; // ! temp order (or is it?)
+          const updatedFloor = { floorCode, order: newFloorIndex, locations: [{ description, imageUrls, restrooms }] }; // ! temp order (or is it?)
           updatedFloors.splice(newFloorIndex, 0, updatedFloor); // * create new floor with new location
         }
         // * 2️⃣ if changed to another existing floor
         else {
           // * for BOTH 'only' and 'one of many'
           // * add new location to the other existing floor
-          updatedFloors[currentFloorIndex].locations.push({ description, images, restrooms });
+          updatedFloors[currentFloorIndex].locations.push({ description, imageUrls, restrooms });
           // * 2️⃣-1️⃣ is the only location in the initial floor
           if (isOnlyLocationInInitialFloor) {
             updatedFloors.splice(initialFloorIndex, 1); // * remove initial floor from floors
@@ -187,7 +187,7 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
       }
       // * 🅱️ if SAME floorCode
       else {
-        updatedFloors[currentFloorIndex].locations[selectedLocationIndex] = { description, images, restrooms };
+        updatedFloors[currentFloorIndex].locations[selectedLocationIndex] = { description, imageUrls, restrooms };
       }
       return updatedFloors;
     });
@@ -296,13 +296,12 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
             style={styles.vertical_scrollable_locations_wrapper}
           >
             {selectedFloorLocations.map((location, index: number) => {
-              const { description, images, restrooms } = location;
-              const imageUri = images.length > 0 ? images[0].uri : '';
+              const { description, imageUrls, restrooms } = location;
+              const locationImageUrl = imageUrls[0];
               return (
                 <Pressable key={index} onPress={() => onPressLocationItem(index)} style={styles.location_item_wrapper}>
                   <Image
-                    // source={imageUri ? { uri: imageUri } : TempDefaultImage}
-                    source={{ uri: imageUri }}
+                    source={{ uri: locationImageUrl }}
                     defaultSource={TempDefaultImage}
                     style={styles.location_image}
                   />
@@ -364,7 +363,6 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
           isVisible={showLocationModal}
           onClose={onPressCloseLocationModal}
           onDone={onPressDoneLocationModal}
-          showFloorSection
         />
       )}
     </View>

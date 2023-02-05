@@ -6,8 +6,6 @@ import { ItemModal } from '@templates';
 import { BOTTOM_INSET } from '@constants';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
-// todo: fix images/imageUrls error
-
 type AdditionalInfoProps = {
   items: any;
   setPlace: any;
@@ -15,11 +13,10 @@ type AdditionalInfoProps = {
 };
 
 const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps) => {
-  console.log('AdditionalInfo items:', JSON.stringify(items, null, 2));
-  const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
+  const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
   const [showItemModal, setShowItemModal] = useState(false);
-
   // console.log('AdditionalInfo items:', JSON.stringify(items, null, 2));
+
   const itemsScrollViewRef = useRef(null);
 
   const toggleItemModalVisibility = () => {
@@ -57,7 +54,7 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
   };
 
   const onPressItemModalClose = () => {
-    if (selectedItemIndex !== null) setSelectedItemIndex(null);
+    if (selectedItemIndex !== -1) setSelectedItemIndex(-1);
     toggleItemModalVisibility();
   };
 
@@ -79,16 +76,15 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
           style={styles.horizontal_scrollable_items_wrapper}
         >
           {items.map((item, index) => {
-            const { name, price, currencyCode, imageUrls, images } = item;
+            const { name, price, currencyCode, imageUrls } = item;
+            const itemImageUrl = imageUrls[0];
             return (
               <View key={index} style={styles.item_input_wrapper}>
                 <ItemInput
                   name={name}
                   price={price}
                   currencyCode={currencyCode}
-                  imageUri={imageUrls[0]}
-                  // imageUri={images[0]?.uri || TempDefaultItemImage}
-                  // imageUri={imageUrls[0] || images[0]?.uri || TempDefaultItemImage} // todo: fix error
+                  imageUrl={itemImageUrl}
                   onPress={() => onPressItem(item, index)}
                   onDelete={() => onPressDeleteItem(index)}
                   //
@@ -96,17 +92,13 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
               </View>
             );
           })}
-          <ItemInput
-            onPress={onPressNewItem}
-            //  onChangeImage={onAddImage}
-            // onAddImage={onAddImage}
-          />
+          <ItemInput onPress={onPressNewItem} />
         </ScrollView>
 
         {showItemModal && (
           <ItemModal
-            selectedItem={selectedItemIndex !== null ? items[selectedItemIndex] : {}}
-            selectedItemIndex={selectedItemIndex}
+            selectedItem={items[selectedItemIndex]}
+            selectedItemIndex={selectedItemIndex} // ! get rid of selectedItemIndex ? (double check)
             setPlaceInfo={setPlace}
             isVisible={showItemModal}
             onClose={onPressItemModalClose}

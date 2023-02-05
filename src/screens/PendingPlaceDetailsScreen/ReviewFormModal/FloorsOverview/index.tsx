@@ -17,7 +17,7 @@ type FloorsOverviewProps = {
 };
 
 const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) => {
-  console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
+  // console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
   const [selectedFloorCode, setSelectedFloorCode] = useState(''); // ! delete one
   const [selectedFloorId, setSelectedFloorId] = useState(''); // ! delete one
   const [showFloorModal, setShowFloorModal] = useState(false);
@@ -34,9 +34,11 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
   };
 
   const onDragEndFloorItem = (updatedFloorsData) => {
-    console.log('FloorsOverview onDragEnd updatedFloorsData:', JSON.stringify(updatedFloorsData, null, 2));
+    // console.log('FloorsOverview onDragEnd updatedFloorsData:', JSON.stringify(updatedFloorsData, null, 2));
     setPlace((prevInfo) => {
       const updatedFloors = updatedFloorsData.map((floor, index, array) => {
+        // const newIndex = array.length - index - 1;
+        // return { ...floor, order: newIndex };
         return { ...floor, order: index };
       });
       return { ...prevInfo, floors: updatedFloors };
@@ -65,7 +67,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
   return (
     <>
       <DraggableFlatList
-        // keyExtractor={(item, index) => item._id || item.floorCode}
+        // keyExtractor={(item, index) => index} // todo: create logic to prevent adding existing floors to the place.floors array (ex. if floor_2 exists but user tries to add floor_2 as new floor) // newly created floors won't have '_id'
         keyExtractor={(item, index) => item.floorCode} // todo: create logic to prevent adding existing floors to the place.floors array (ex. if floor_2 exists but user tries to add floor_2 as new floor)
         data={floors.slice().reverse()} // * reverse array to descending order / .slice() prevents mutation of the floors array
         renderItem={({ item, drag, getIndex, isActive }) => {
@@ -75,7 +77,6 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
             // activeScale={1.05}
             >
               <FloorItem
-                // key={_id || floorCode} // newly created floors won't have '_id'
                 floorCode={floorCode}
                 order={order}
                 restroomFeatures={restroomFeatures}
@@ -88,8 +89,8 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
             </ScaleDecorator>
           );
         }}
-        onDragBegin={() => console.log('onDragBegin')}
-        onRelease={() => console.log('onRelease')}
+        // onDragBegin={() => console.log('onDragBegin')}
+        // onRelease={() => console.log('onRelease')}
         // onDragEnd={() => console.log('onDragEnd')}
         onDragEnd={({ data }) => onDragEndFloorItem(data.reverse())} // * reverse array back to original ascending order
         // autoscrollThreshold={1}
@@ -115,7 +116,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
 
       {showFloorModal && (
         <FloorModal
-          floorInfo={floors[selectedFloorIndex]}
+          floorInfo={floors[selectedFloorIndex]} // ! delete
           //
           initialLocations={floors[selectedFloorIndex]?.locations}
           initialFloorCode={selectedFloorCode} // ! delete one

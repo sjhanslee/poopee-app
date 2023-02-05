@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { ImageInput, Label, Text } from '@atoms';
 import { RestroomItem, TextField } from '@molecules';
@@ -39,35 +39,27 @@ const PublicRestroomMainInfo = ({
   const [showRestroomModal, setShowRestroomModal] = useState(false);
 
   const restrooms = floors[0].locations[0].restrooms;
-  console.log('PublicRestroomMainInfo restrooms:', JSON.stringify(restrooms, null, 2));
-
-  // useEffect(() => {
-  //   console.log('PublicRestroomMainInfo MOUNT');
-  //   return () => console.log('PublicRestroomMainInfo UNMOUNT');
-  // }, []);
 
   const toggleRestroomModalVisibility = () => {
     setShowRestroomModal((prevState) => !prevState);
   };
 
-  const addImage = (imageFile: any) => {
-    // console.log('PublicRestroomMainInfo addImage', JSON.stringify(imageFile, null, 2));
-    setPlaceInfo((prevInfo) => ({ ...prevInfo, images: [imageFile] }));
+  const addImage = (imageUrl: string) => {
+    setPlaceInfo((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
+  };
+
+  const onAddImage = (imageUrl: string) => {
+    addImage(imageUrl);
+    showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
   };
 
   const deleteImage = () => {
-    // console.log('PublicRestroomMainInfo deleteImage', imageUri);
-    setPlaceInfo((prevInfo) => ({ ...prevInfo, images: [] }));
+    setPlaceInfo((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
   };
 
-  const replaceImage = (prevImageUri: string, newImageFile: any) => {
-    // console.log('💋PublicRestroomMainInfo replaceImage', newImageFile);
+  const replaceImage = (prevImageUrl: string, newImageUrl: string) => {
     setPlaceInfo((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const index = updatedInfo.images.findIndex((image) => image.uri === prevImageUri);
-      updatedInfo.images[index] = newImageFile;
-      // updatedInfo.images[index].uri = newImageFile.uri; // ! not sure if this is better -> kinda risky since we're assuming that 'name' and 'type' is the same for all image files
-      return updatedInfo;
+      return { ...prevInfo, imageUrls: [newImageUrl] };
     });
   };
 
@@ -75,14 +67,8 @@ const PublicRestroomMainInfo = ({
     setShowNameErrorMessage(!placeInfo.name);
   };
 
-  const onAddImage = (imageFile: any) => {
-    addImage(imageFile);
-    showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
-  };
-
   // * selecting restroom
   const addRestroom = (gender: string, restroomType: string) => {
-    console.log('PublicRestroomMainInfo addRestroom:', gender, restroomType);
     // * update floors state
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
@@ -91,7 +77,7 @@ const PublicRestroomMainInfo = ({
         ? {
             gender: gender,
             type: restroomType,
-            images: [],
+            imageUrls: [],
             roomCount: 0,
             // general: {},
             urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
@@ -101,7 +87,7 @@ const PublicRestroomMainInfo = ({
         : {
             gender: gender,
             type: restroomType,
-            images: [],
+            imageUrls: [],
             // general: {},
             urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
@@ -112,9 +98,15 @@ const PublicRestroomMainInfo = ({
     });
   };
 
+  const onAddRestroom = (gender: string, restroomType: string) => {
+    if (showRestroomsErrorMessage) {
+      setShowRestroomsErrorMessage(false);
+    }
+    addRestroom(gender, restroomType);
+  };
+
   // * deselecting restroom
   const removeRestroom = (restroomIndex: number) => {
-    console.log('PublicRestroomMainInfo removeRestroom:');
     // * update floors state
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
@@ -123,16 +115,19 @@ const PublicRestroomMainInfo = ({
     });
   };
 
+  const onRemoveRestroom = (restroomIndex: number) => {
+    removeRestroom(restroomIndex); // * remove restroom
+    if (restrooms.length === 0) setShowRestroomsErrorMessage(true); // * if there are no restrooms, show error message
+  };
+
   const onPressRestroomItem = (gender: string, restroomType: string, restroomIndex: number) => {
     const isDeselecting = restroomIndex !== -1;
-    console.log('PublicRestroomMainInfo onPressRestroomItem: isDeselecting', isDeselecting);
     // * deselecting restroom
     if (isDeselecting) {
       const restroom = restrooms[restroomIndex];
-      console.log('PublicRestroomMainInfo onPressRestroomItem: restroom', JSON.stringify(restroom, null, 2));
       const isSharedRestroom = restroomType === 'shared';
-      const { images, urinal, toilet } = restroom;
-      const noImage = images.length === 0;
+      const { imageUrls, urinal, toilet } = restroom;
+      const noImage = imageUrls.length === 0;
       const noUrinalInfo = isSharedRestroom
         ? urinal.standardCount === 0 && !urinal.hasTroughUrinal
         : !urinal.hasStandardUrinal && !urinal.hasTroughUrinal;
@@ -140,17 +135,18 @@ const PublicRestroomMainInfo = ({
         ? toilet.standardCount === 0 && toilet.accessibleCount === 0
         : !toilet.hasStandardToilet && !toilet.hasAccessibleToilet;
       const noInfo = noImage && noUrinalInfo && noToiletInfo;
-      console.log('PublicRestroomMainInfo onPressRestroomItem noInfo:', noInfo);
-      noInfo
-        ? removeRestroom(restroomIndex)
-        : Alert.alert('Deselect', 'Are you sure you want to deselect this restroom?', [
-            { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
-            { text: 'Deselect', onPress: () => removeRestroom(restroomIndex) },
-          ]);
+      if (noInfo) {
+        onRemoveRestroom(restroomIndex);
+      } else {
+        Alert.alert('Deselect', 'Are you sure you want to deselect this restroom?', [
+          { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+          { text: 'Deselect', onPress: () => onRemoveRestroom(restroomIndex) },
+        ]);
+      }
     }
     // * selecting restroom
     else {
-      addRestroom(gender, restroomType);
+      onAddRestroom(gender, restroomType);
     }
   };
 
@@ -165,7 +161,6 @@ const PublicRestroomMainInfo = ({
 
   // * save info added in restroom modal
   const onPressSaveRestroomInfo = (restroomIndex: number, restroom: any) => {
-    console.log('PublicRestroomMainInfo onPressSaveRestroomInfo: restroomIndex', restroomIndex);
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       updatedFloors[0].locations[0].restrooms[restroomIndex] = {
@@ -202,7 +197,7 @@ const PublicRestroomMainInfo = ({
         <Text style={styles.photos_section_description_text}>Upload a photo of the restroom exterior</Text>
 
         <ImageInput
-          imageUri={placeInfo.images[0]?.uri || ''}
+          imageUrl={placeInfo.imageUrls[0]}
           onAddImages={onAddImage}
           // onAddImage={addImage}
           onDeleteImage={deleteImage}
@@ -222,16 +217,13 @@ const PublicRestroomMainInfo = ({
           const { gender, type } = tempRestroom;
           const restroomIndex = restrooms.findIndex((restroom) => restroom.gender === gender && restroom.type === type);
           const restroomInfo = restrooms[restroomIndex];
-          console.log('🇺🇸 restroomIndex:', restroomIndex);
-          console.log('🇺🇸 restroomInfo:', JSON.stringify(restroomInfo, null, 2));
-
           return (
             <RestroomItem
               key={`${gender}${type}`}
               gender={gender}
               type={type}
               isSelected={restrooms.some((restroom) => restroom.gender === gender && restroom.type === type)}
-              imageCount={restroomInfo?.images.length}
+              imageCount={restroomInfo?.imageUrls.length}
               roomCount={restroomInfo?.roomCount}
               // * urinal
               urinalStandardCount={restroomInfo?.urinal.standardCount}

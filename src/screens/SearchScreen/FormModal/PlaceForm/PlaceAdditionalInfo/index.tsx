@@ -5,16 +5,18 @@ import { ItemInput } from '@molecules';
 import { ItemModal } from '@templates';
 import { BOTTOM_INSET } from '@constants';
 
+// todo: create template and merge with AdditionalInfo
+
 type PlaceAdditionalInfoProps = {
   items: any;
   setPlaceInfo: any;
 };
 
 const PlaceAdditionalInfo = ({ items, setPlaceInfo }: PlaceAdditionalInfoProps) => {
-  const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
+  const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
   const [showItemModal, setShowItemModal] = useState(false);
-
   // console.log('PlaceAdditionalInfo items:', JSON.stringify(items, null, 2));
+
   const itemsScrollViewRef = useRef(null);
 
   const toggleItemModalVisibility = () => {
@@ -49,7 +51,7 @@ const PlaceAdditionalInfo = ({ items, setPlaceInfo }: PlaceAdditionalInfoProps) 
   };
 
   const onPressItemModalClose = () => {
-    if (selectedItemIndex !== null) setSelectedItemIndex(null);
+    if (selectedItemIndex !== -1) setSelectedItemIndex(-1);
     toggleItemModalVisibility();
   };
 
@@ -70,31 +72,28 @@ const PlaceAdditionalInfo = ({ items, setPlaceInfo }: PlaceAdditionalInfoProps) 
         style={styles.horizontal_scrollable_items_wrapper}
       >
         {items.map((item, index) => {
-          const { name, price, currencyCode, images } = item;
+          const { name, price, currencyCode, imageUrls } = item;
+          const itemImageUrl = imageUrls[0];
           return (
             <View key={index} style={styles.item_input_wrapper}>
               <ItemInput
                 name={name}
                 price={price}
                 currencyCode={currencyCode}
-                imageUri={images[0]?.uri}
+                imageUrl={itemImageUrl}
                 onPress={() => onPressItem(item, index)}
                 onDelete={() => onPressDeleteItem(index)}
               />
             </View>
           );
         })}
-        <ItemInput
-          onPress={onPressNewItem}
-          //  onChangeImage={onAddImage}
-          // onAddImage={onAddImage}
-        />
+        <ItemInput onPress={onPressNewItem} />
       </ScrollView>
 
       {showItemModal && (
         <ItemModal
-          selectedItem={selectedItemIndex !== null ? items[selectedItemIndex] : {}}
-          selectedItemIndex={selectedItemIndex}
+          selectedItem={items[selectedItemIndex]}
+          selectedItemIndex={selectedItemIndex} // ! get rid of selectedItemIndex ? (double check)
           setPlaceInfo={setPlaceInfo}
           isVisible={showItemModal}
           onClose={onPressItemModalClose}

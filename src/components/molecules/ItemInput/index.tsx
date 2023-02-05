@@ -11,7 +11,7 @@ type ItemInputProps = {
   name?: string;
   price?: number;
   currencyCode?: CurrencyCode;
-  imageUri?: string | undefined;
+  imageUrl?: string | undefined;
   isViewOnly?: boolean;
   onPress?: any;
   onDelete?: any;
@@ -21,7 +21,7 @@ const ItemInput = ({
   name = '',
   price = 0,
   currencyCode = 'USD',
-  imageUri,
+  imageUrl,
   isViewOnly = false,
   onPress,
   onDelete,
@@ -36,11 +36,11 @@ const ItemInput = ({
   };
 
   return (
-    <Pressable key={imageUri} disabled={isViewOnly} onPress={onPress} style={styles.item_input_wrapper}>
+    <Pressable disabled={isViewOnly} onPress={onPress} style={styles.item_input_wrapper}>
       <View style={styles.square_image_wrapper}>
         {isAddedItem ? (
           <ImageBackground
-            source={imageUri ? { uri: imageUri } : TempDefaultImage}
+            source={imageUrl ? { uri: imageUrl } : TempDefaultImage}
             defaultSource={TempLoadingImage}
             resizeMode={'cover'}
             imageStyle={styles.image}
