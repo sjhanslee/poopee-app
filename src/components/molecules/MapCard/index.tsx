@@ -20,7 +20,7 @@ const MapCard = ({ place }: MapCardProps) => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const placeName = getPlaceFullName(name, areaName);
-  const images = [{ gender: '', floorCode: '', url: mainImageUrl }, ...restroomImages];
+  const images = [{ gender: '', type: '', floorCode: '', url: mainImageUrl }, ...restroomImages];
   const currentImageUrl = images[currentImageIndex].url;
   // console.log('currentImageUrl:', currentImageUrl);
   // console.log('images:', JSON.stringify(images, null, 2));

@@ -15,6 +15,7 @@ export const GET_PLACES_NEARBY = gql`
       mainImageUrl
       restroomImages {
         gender
+        type
         floorCode
         url
       }

@@ -63,7 +63,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 
   const [images, setImages] = useState([]);
   // const images = useMemo(
-  //   () => [{ gender: '', floorCode: '', url: mainImageUrl }, ...restroomImages],
+  //   () => [{ gender: '', type: '', floorCode: '', url: mainImageUrl }, ...restroomImages],
   //   [mainImageUrl, restroomImages],
   // );
   // console.log('images:', JSON.stringify(images, null, 2));
@@ -88,7 +88,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 
   useEffect(() => {
     // console.log('ListCard useEffect');
-    const mainImage = { gender: '', floorCode: '', url: mainImageUrl };
+    const mainImage = { gender: '', type: '', floorCode: '', url: mainImageUrl };
     const cardImages = [mainImage, ...restroomImages];
     setImages(cardImages);
   }, [mainImageUrl, restroomImages]);
@@ -131,7 +131,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
             // todo: create molecule component
             data={images}
             renderItem={({ item }) => {
-              const { gender, floorCode, url } = item;
+              const { gender, type, floorCode, url } = item;
               return (
                 <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
                   <ImageBackground
@@ -145,7 +145,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                     {gender.length > 0 && (
                       <View style={styles.restroom_image_text_wrapper}>
                         <Text>
-                          {gender} shared/private restroom ({floorCode})
+                          {gender} {type} restroom ({floorCode})
                         </Text>
                       </View>
                     )}
