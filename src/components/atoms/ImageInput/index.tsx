@@ -2,12 +2,13 @@ import React from 'react';
 import { Alert, ImageBackground, Pressable, StyleSheet } from 'react-native';
 import Icon from '../Icon';
 import { colors } from '@constants';
-import { choosePhotoFromLibrary, takePhoto } from '@utils';
+import { choosePhotoFromLibrary, takePhoto, uploadImage } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 
 // todo: fix onChangeImage (delete, replace, add) problem -> created onAddImages, onDeleteImage, onReplaceImage as temp solution -> find way to apply onChangeImage for all three actions during refactoring period
 // todo: request permission (camera & library) in useEffect
-// todo: refactor onPressImageOption
+// todo: refactor onPressOption
+// todo: add error handling code in onPressOption (Promise.all)
 
 type ImageInputProps = {
   imageUrl?: string | undefined;
@@ -30,14 +31,15 @@ const ImageInput = ({
   onReplaceImage,
   onLongPress,
 }: ImageInputProps) => {
+  // * ADDING
   const alertAddingPhotoOption = (action: 'add' | 'replace') => {
     // console.log('alertAddingPhotoOption:');
     Alert.alert(
       'Select Image', // ! temp text
       'Choose from options', // ! temp text
       [
-        { text: 'Take Photo', onPress: () => onPressImageOption(action, 'camera'), style: 'default' }, // style works only on iOS
-        { text: 'Choose from Library', onPress: () => onPressImageOption(action, 'library'), style: 'default' }, // style works only on iOS
+        { text: 'Take Photo', onPress: () => onPressOption(action, 'camera'), style: 'default' }, // style works only on iOS
+        { text: 'Choose from Library', onPress: () => onPressOption(action, 'library'), style: 'default' }, // style works only on iOS
         { text: 'Cancel', style: 'cancel' }, // style works only on iOS
       ],
       {
@@ -47,6 +49,7 @@ const ImageInput = ({
     );
   };
 
+  // * EDITING
   const alertEditingPhotoOption = () => {
     // console.log('alertEditingPhotoOption:');
     Alert.alert(
@@ -66,6 +69,7 @@ const ImageInput = ({
     );
   };
 
+  // * ONPRESS
   const onPress = () => {
     // console.log('ImageInput onPress line 1');
     // * imageUrl is present -> DELETE or REPLACE / no imageUrl -> ADD
@@ -77,24 +81,59 @@ const ImageInput = ({
     // imageUrl ? alertEditingPhotoOption() : alertAddingPhotoOption('add');
   };
 
-  const onPressImageOption = async (action: 'add' | 'replace', option: 'camera' | 'library') => {
-    // console.log('👆 ImageInput onPressImageOption action', action.toUpperCase(), 'option:', option.toUpperCase());
-    const newImageUrls = await (option === 'camera'
-      ? takePhoto()
-      : choosePhotoFromLibrary(maxNumberOfSelectableImages));
+  const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'library') => {
+    const imageFiles =
+      option === 'camera' ? await takePhoto() : await choosePhotoFromLibrary(maxNumberOfSelectableImages);
 
-    // console.log('ImageInput onPressImageOption newImageUrls result:', JSON.stringify(newImageUrls, null, 2));
-    if (newImageUrls) {
-      if (action === 'add') {
-        // console.log('🫁🫁🫁 ADDDDDDDDDDD');
-        onAddImages(maxNumberOfSelectableImages === 1 ? newImageUrls[0] : newImageUrls);
+    console.log('📸 ImageInput onPressOption imageFiles result:', JSON.stringify(imageFiles, null, 2));
+    // TODO: add error handling code
+    if (imageFiles) {
+      const resultImageUrls = await Promise.all(
+        imageFiles.map(async (imageFile, index) => {
+          // if (index === 1) {
+          //   throw new Error('ERRROROOROROOROROROOROR'); // ! delete code
+          // }
+          const uploadedImageUrl = await uploadImage(imageFile);
+          return uploadedImageUrl;
+        }),
+      ).catch((error) => {
+        // console.log('Promise.all error', error);
+        return false;
+      });
+      console.log('⭐️ ImageInput onPressOption PARALLEL resultImageUrls:', JSON.stringify(resultImageUrls, null, 2));
+
+      if (resultImageUrls.length > 0) {
+        if (action === 'add') {
+          // console.log('🫁🫁🫁 ADDDDDDDDDDD');
+          onAddImages(maxNumberOfSelectableImages === 1 ? resultImageUrls[0] : resultImageUrls);
+        } else {
+          // console.log('🫁🫁🫁 REPLACEEEEEEE');
+          onReplaceImage(imageUrl, resultImageUrls[0]);
+        }
       } else {
-        // console.log('🫁🫁🫁 REPLACEEEEEEE');
-        onReplaceImage(imageUrl, newImageUrls[0]);
+        Alert.alert('FAILED TO UPLOAD IMAGES. PLEASE TRY AGAIN');
       }
-      // onChangeImage(imageFile);
     }
   };
+
+  // const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'library') => {
+  //   // console.log('👆 ImageInput onPressOption action', action.toUpperCase(), 'option:', option.toUpperCase());
+  //   const newImageUrls = await (option === 'camera'
+  //     ? takePhoto()
+  //     : choosePhotoFromLibrary(maxNumberOfSelectableImages));
+
+  //   // console.log('ImageInput onPressOption newImageUrls result:', JSON.stringify(newImageUrls, null, 2));
+  //   if (newImageUrls) {
+  //     if (action === 'add') {
+  //       // console.log('🫁🫁🫁 ADDDDDDDDDDD');
+  //       onAddImages(maxNumberOfSelectableImages === 1 ? newImageUrls[0] : newImageUrls);
+  //     } else {
+  //       // console.log('🫁🫁🫁 REPLACEEEEEEE');
+  //       onReplaceImage(imageUrl, newImageUrls[0]);
+  //     }
+  //     // onChangeImage(imageFile);
+  //   }
+  // };
 
   return (
     <Pressable
