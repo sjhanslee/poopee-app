@@ -160,7 +160,7 @@ const PublicRestroomMainInfo = ({
   };
 
   // * save info added in restroom modal
-  const onPressSaveRestroomInfo = (restroomIndex: number, restroom: any) => {
+  const onPressDoneRestroomModal = (restroomIndex: number, restroom: any) => {
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       updatedFloors[0].locations[0].restrooms[restroomIndex] = {
@@ -249,7 +249,7 @@ const PublicRestroomMainInfo = ({
           initialRestroom={restrooms[selectedRestroomIndex]}
           isVisible={showRestroomModal}
           onClose={onPressCloseRestroomModal}
-          onSave={onPressSaveRestroomInfo}
+          onDone={onPressDoneRestroomModal}
         />
       )}
     </ScrollView>

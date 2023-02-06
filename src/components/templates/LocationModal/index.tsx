@@ -212,7 +212,7 @@ const LocationModal = ({
   };
 
   // * SAVE RESTROOM INFO IN RESTROOM MODAL
-  const onPressSaveRestroomInfo = (restroomIndex: number, restroom: any) => {
+  const onPressDoneRestroomModal = (restroomIndex: number, restroom: any) => {
     setRestrooms((prevRestrooms) => {
       const updatedRestrooms = [...prevRestrooms];
       updatedRestrooms[restroomIndex] = { ...prevRestrooms[restroomIndex], ...restroom };
@@ -419,7 +419,7 @@ const LocationModal = ({
         </View>
       </ScrollView>
       <BottomButton
-        text={'Done'}
+        text={isAdminMode ? 'Done' : 'Save'}
         // isDisabled={isButtonDisabled}
         onPress={isButtonDisabled ? onPressDoneDisabled : onPressDone}
         textStyle={isButtonDisabled && styles.done_button_text_disabled}
@@ -433,7 +433,7 @@ const LocationModal = ({
             initialRestroom={restrooms[selectedRestroomIndex]}
             isVisible={showRestroomModal}
             onClose={onPressCloseRestroomModal}
-            onSave={onPressSaveRestroomInfo}
+            onDone={onPressDoneRestroomModal}
           />
         )}
       </>

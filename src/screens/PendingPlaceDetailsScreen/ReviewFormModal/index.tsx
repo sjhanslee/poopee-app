@@ -76,6 +76,14 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
     goToNextStep();
   };
 
+  // todo: save info via AsyncStorage
+  const onPressClose = () => {
+    Alert.alert('Leave form?', 'All info will be lost.', [
+      { text: 'Stay', onPress: () => console.log('Stay Pressed'), style: 'cancel' },
+      { text: 'Leave', onPress: onClose }, // * close form modal
+    ]);
+  };
+
   const onPressSubmit = () => {
     console.log('onPressSubmit:');
     Alert.alert('Submit', 'Are you sure you want to submit?', [
@@ -125,7 +133,7 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
       headerRightButtonIcon={'clear'}
       headerLeftButtonIcon={!isFirstStep ? 'chevron_left' : undefined}
       isVisible={isVisible}
-      onPressRightHeaderButton={onClose}
+      onPressRightHeaderButton={onPressClose}
       onPressLeftHeaderButton={onPressBack}
     >
       <View style={styles.progress_bar_wrapper}>

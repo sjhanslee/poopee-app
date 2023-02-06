@@ -15,10 +15,10 @@ type RestroomModalProps = {
   initialRestroom: any;
   isVisible: boolean;
   onClose: () => void;
-  onSave: (restroomIndex: number, restroom: any) => void;
+  onDone: (restroomIndex: number, restroom: any) => void;
 };
 
-const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onSave }: RestroomModalProps) => {
+const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onDone }: RestroomModalProps) => {
   const [restroom, setRestroom] = useState(
     initialRestroom.type === 'shared'
       ? {
@@ -136,8 +136,8 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onS
     );
   };
 
-  const onPressSave = () => {
-    onSave(restroomIndex, restroom); // * call function to save restroom in upper state
+  const onPressDone = () => {
+    onDone(restroomIndex, restroom); // * call function to save restroom in upper state
     onClose(); // * close restroom modal
   };
 
@@ -299,9 +299,9 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onS
         </View>
       </ScrollView>
       <BottomButton
-        text={'Save'}
+        text={'Done'}
         // isDisabled={}
-        onPress={onPressSave}
+        onPress={onPressDone}
       />
     </FullscreenModal>
   );
