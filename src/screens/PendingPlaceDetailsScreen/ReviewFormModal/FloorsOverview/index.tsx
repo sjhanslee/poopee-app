@@ -7,6 +7,7 @@ import FloorModal from './FloorModal';
 import { getFloorRestroomFeatures } from '@utils';
 
 // todo: add floor name changing overlay modal
+// todo: add function to delete a floor from place.floors
 
 type FloorsOverviewProps = {
   floors: any;

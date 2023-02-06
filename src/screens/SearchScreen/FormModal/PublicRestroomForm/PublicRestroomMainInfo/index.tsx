@@ -6,13 +6,11 @@ import { RestroomModal } from '@templates';
 import { BOTTOM_INSET, fontColors, TEMP_RESTROOMS } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
-// todo: find a way to take multiple photos
-// todo: find a way to add multiple photos from library with react-native-image-picker
 // todo: work on onPressImage (change image or delete image)
 
 interface PublicRestroomMainInfoProps {
-  placeInfo: any;
-  setPlaceInfo: (prevInfo: any) => void;
+  place: any;
+  setPlace: (prevInfo: any) => void;
   floors: any;
   setFloors: any;
   showNameErrorMessage: boolean;
@@ -24,8 +22,8 @@ interface PublicRestroomMainInfoProps {
 }
 
 const PublicRestroomMainInfo = ({
-  placeInfo,
-  setPlaceInfo,
+  place,
+  setPlace,
   floors,
   setFloors,
   showNameErrorMessage,
@@ -45,7 +43,7 @@ const PublicRestroomMainInfo = ({
   };
 
   const addImage = (imageUrl: string) => {
-    setPlaceInfo((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
+    setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
   };
 
   const onAddImage = (imageUrl: string) => {
@@ -54,17 +52,17 @@ const PublicRestroomMainInfo = ({
   };
 
   const deleteImage = () => {
-    setPlaceInfo((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
+    setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
   };
 
   const replaceImage = (prevImageUrl: string, newImageUrl: string) => {
-    setPlaceInfo((prevInfo) => {
+    setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: [newImageUrl] };
     });
   };
 
   const onBlurNameField = () => {
-    setShowNameErrorMessage(!placeInfo.name);
+    setShowNameErrorMessage(!place.name);
   };
 
   // * selecting restroom
@@ -179,11 +177,11 @@ const PublicRestroomMainInfo = ({
       <TextField
         labelText={'Restroom name'}
         placeholder={'Washington Square Park Public Restroom'}
-        value={placeInfo.name} // todo: autocapitalize first letter of each word
+        value={place.name}
         isRequiredField
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please enter a name for this restroom'}
-        onChangeText={(text: string) => setPlaceInfo((prevInfo) => ({ ...prevInfo, name: text }))}
+        onChangeText={(text: string) => setPlace((prevInfo) => ({ ...prevInfo, name: text }))}
         onBlur={onBlurNameField}
         autoCapitalize={'words'}
       />
@@ -197,7 +195,7 @@ const PublicRestroomMainInfo = ({
         <Text style={styles.photos_section_description_text}>Upload a photo of the restroom exterior</Text>
 
         <ImageInput
-          imageUrl={placeInfo.imageUrls[0]}
+          imageUrl={place.imageUrls[0]}
           onAddImages={onAddImage}
           // onAddImage={addImage}
           onDeleteImage={deleteImage}

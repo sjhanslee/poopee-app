@@ -16,12 +16,12 @@ type Item = {
 type ItemModalProps = {
   selectedItem: any;
   selectedItemIndex: number; // ! get rid of selectedItemIndex ? (double check)
-  setPlaceInfo: any;
+  setPlace: any;
   isVisible: boolean;
   onClose: () => void;
 };
 
-const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlaceInfo, isVisible, onClose }: ItemModalProps) => {
+const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, onClose }: ItemModalProps) => {
   const [item, setItem] = useState<Item>({
     name: '',
     price: 0,
@@ -75,7 +75,7 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlaceInfo, isVisib
   };
 
   const onPressAddOrModify = () => {
-    setPlaceInfo((prevInfo) => {
+    setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
       const isEditingItem = selectedItemIndex !== -1;

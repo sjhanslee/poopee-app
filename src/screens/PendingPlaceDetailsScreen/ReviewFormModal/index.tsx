@@ -107,7 +107,7 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
       case 2:
         return <FloorsOverview floors={place.floors} setPlace={setPlace} onPressNext={onPressNext} />;
       // case 3:
-      //   return <PlaceAdditionalInfo items={placeInfo.items} setPlaceInfo={setPlaceInfo} />;
+      //   return <PlaceAdditionalInfo items={place.items} setPlace={setPlace} />;
       case 3:
         return (
           <AdditionalInfoContent

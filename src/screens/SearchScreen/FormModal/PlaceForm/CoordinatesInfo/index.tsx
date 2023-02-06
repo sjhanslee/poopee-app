@@ -36,31 +36,31 @@ type Region = {
 
 type CoordinatesInfoProps = {
   coordinates: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };
-  setPlaceInfo: any;
+  setPlace: any;
   goToNextStep: () => void;
 };
 
-const CoordinatesInfo = ({ coordinates, setPlaceInfo, goToNextStep }: CoordinatesInfoProps) => {
+const CoordinatesInfo = ({ coordinates, setPlace, goToNextStep }: CoordinatesInfoProps) => {
   const [region, setRegion] = useState<Region>({});
   const [isLocationEnabled, setIsLocationEnabled] = useState(false);
   const [showBackToMostRecentCoordinatesButton, setShowBackToMostRecentCoordinatesButton] = useState(false);
 
   const mapRef = useRef(null);
 
-  console.log('📍 CoordinatesInfo region:', JSON.stringify(region, null, 2));
+  // console.log('📍 CoordinatesInfo region:', JSON.stringify(region, null, 2));
 
   // * componentDidMount
   useEffect(() => {
     const { latitude, longitude, latitudeDelta, longitudeDelta } = coordinates;
-    console.log('useEffect latitude:', latitude);
-    console.log('useEffect longitude:', longitude);
+    // console.log('useEffect latitude:', latitude);
+    // console.log('useEffect longitude:', longitude);
     // console.log('useEffect latitude === 0.0:', latitude === 0.0);
     // console.log('useEffect longitude === 0.0:', longitude === 0.0);
     const hasSetCoordinates = !(latitude === 0.0 && longitude === 0.0);
-    console.log('useEffect hasSetCoordinates:', hasSetCoordinates);
+    // console.log('useEffect hasSetCoordinates:', hasSetCoordinates);
     // * set previously added coordinates as initial region
     if (hasSetCoordinates) {
-      console.log('set PREVIOUSLY SET coords ❌❌❌');
+      // console.log('set PREVIOUSLY SET coords ❌❌❌');
       setRegion({
         latitude, // New York
         longitude,
@@ -70,7 +70,7 @@ const CoordinatesInfo = ({ coordinates, setPlaceInfo, goToNextStep }: Coordinate
     }
     // * set default coords depending on user's country (or city?)
     else {
-      console.log('set DEFAULT coords 🗺🗺🗺');
+      // console.log('set DEFAULT coords 🗺🗺🗺');
       setRegion(initialRegion);
     }
   }, []);
@@ -80,7 +80,7 @@ const CoordinatesInfo = ({ coordinates, setPlaceInfo, goToNextStep }: Coordinate
   }, []);
 
   const getUserLocation = () => {
-    console.log('🧭 getUserLocation:');
+    // console.log('🧭 getUserLocation:');
   };
 
   const getInitialRegion = () => {
@@ -97,7 +97,7 @@ const CoordinatesInfo = ({ coordinates, setPlaceInfo, goToNextStep }: Coordinate
   };
 
   const onRegionChangeComplete = (region: any) => {
-    console.log('onRegionChangeComplete region:', JSON.stringify(region, null, 2));
+    // console.log('onRegionChangeComplete region:', JSON.stringify(region, null, 2));
     const { latitude, longitude, latitudeDelta, longitudeDelta } = region;
     const roundedLatitude = Math.round(latitude * MILLION) / MILLION;
     const roundedLongitude = Math.round(longitude * MILLION) / MILLION;
@@ -116,13 +116,13 @@ const CoordinatesInfo = ({ coordinates, setPlaceInfo, goToNextStep }: Coordinate
 
   const onPressNext = () => {
     // * update FormModal coordinates state
-    setPlaceInfo((prevInfo) => ({ ...prevInfo, coordinates: region }));
+    setPlace((prevInfo) => ({ ...prevInfo, coordinates: region }));
     // * go to next step
     goToNextStep();
   };
 
   const onPressBackToMostRecentCoordinates = () => {
-    // * animate to coordinates saved in FormModal -> placeInfo -> coordinates
+    // * animate to coordinates saved in FormModal -> place -> coordinates
     mapRef.current.animateToRegion(coordinates, 1000);
     // * hide back button
     setShowBackToMostRecentCoordinatesButton(false);
@@ -139,7 +139,7 @@ const CoordinatesInfo = ({ coordinates, setPlaceInfo, goToNextStep }: Coordinate
         showsUserLocation
         // showsPointsOfInterest={false}
         onMapReady={() => getUserLocation()}
-        onTouchStart={() => console.log('START')}
+        // onTouchStart={() => console.log('START')}
         // onPanDrag={() => console.log('DRAG')}
         // onTouchMove={() => console.log('MOVE')}
         onRegionChangeComplete={(region) => onRegionChangeComplete(region)}

@@ -10,8 +10,8 @@ interface PlaceFormProps {
   currentStepIndex: number;
   goToNextStep: () => void;
 
-  placeInfo: any;
-  setPlaceInfo: (prevInfo: any) => void;
+  place: any;
+  setPlace: (prevInfo: any) => void;
   showNameErrorMessage: boolean;
   setShowNameErrorMessage: any;
   showCategoryErrorMessage: boolean;
@@ -25,8 +25,8 @@ const PlaceForm = ({
   currentStepIndex,
   goToNextStep,
 
-  placeInfo,
-  setPlaceInfo,
+  place,
+  setPlace,
   showNameErrorMessage,
   setShowNameErrorMessage,
   showCategoryErrorMessage,
@@ -38,18 +38,12 @@ const PlaceForm = ({
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
       case 0:
-        return (
-          <CoordinatesInfo
-            coordinates={placeInfo.coordinates}
-            setPlaceInfo={setPlaceInfo}
-            goToNextStep={goToNextStep}
-          />
-        );
+        return <CoordinatesInfo coordinates={place.coordinates} setPlace={setPlace} goToNextStep={goToNextStep} />;
       case 1:
         return (
           <PlaceMainInfo
-            placeInfo={placeInfo}
-            setPlaceInfo={setPlaceInfo}
+            place={place}
+            setPlace={setPlace}
             showNameErrorMessage={showNameErrorMessage}
             setShowNameErrorMessage={setShowNameErrorMessage}
             showCategoryErrorMessage={showCategoryErrorMessage}
@@ -59,7 +53,7 @@ const PlaceForm = ({
       case 2:
         return <LocationsInfo floors={floors} setFloors={setFloors} />;
       case 3:
-        return <AdditionalInfoContent items={placeInfo.items} setPlace={setPlaceInfo} />;
+        return <AdditionalInfoContent items={place.items} setPlace={setPlace} />;
       default: // do nothing
         // break;
         return <Text>THIS SHOULDNT SHOW</Text>;

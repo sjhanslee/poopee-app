@@ -24,7 +24,7 @@ import { CREATE_PLACE } from '@gql';
 
   * MAIN
   todo: refactor choosePhotoFromLibrary and uploadImage
-  todo: fix placeInfo.coordinates structure (remove latitudeDelta and longitudeDelta) -> it's very confusing right now
+  todo: fix place.coordinates structure (remove latitudeDelta and longitudeDelta) -> it's very confusing right now
 
   * LATER
   todo: create Google Maps API key for android
@@ -42,7 +42,6 @@ import { CREATE_PLACE } from '@gql';
   todo: add option to add tags to images
   todo: modify place categories -> OverlayModal
   todo: LocationInfo -> add OverlayModal showing all floor names in our db when user decides to select an uncommon floor -> user can select a floor
-  todo: rename placeInfo to place
   */
 
 const PLACE_FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
@@ -58,7 +57,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const [createPlace, { data, error }] = useMutation(CREATE_PLACE);
 
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
-  const [placeInfo, setPlaceInfo] = useState({
+  const [place, setPlace] = useState({
     name: '', // Macys Herald Square
     areaName: null,
     generalCategory: '', // shopping
@@ -190,13 +189,13 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === formHeaderTitles.length - 1;
 
-  // console.log('⭐️ FormModal placeInfo:', JSON.stringify(placeInfo, null, 2));
+  // console.log('⭐️ FormModal place:', JSON.stringify(place, null, 2));
   // console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
 
   // * if place is public restroom, update place category and floors state on mount
   useEffect(() => {
     if (isPublicRestroom) {
-      setPlaceInfo((prevInfo) => ({ ...prevInfo, generalCategory: 'public', specificCategory: 'public_restroom' }));
+      setPlace((prevInfo) => ({ ...prevInfo, generalCategory: 'public', specificCategory: 'public_restroom' }));
       setFloors([
         {
           floorCode: 'single_floor',
@@ -210,11 +209,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const isButtonDisabled = () => {
     switch (currentStepIndex) {
       case 0:
-        return !(placeInfo.coordinates.latitude && placeInfo.coordinates.longitude); // ! temp
+        return !(place.coordinates.latitude && place.coordinates.longitude); // ! temp
       case 1:
         return isPublicRestroom
-          ? !(placeInfo.name && placeInfo.imageUrls.length && floors[0].locations[0].restrooms.length)
-          : !(placeInfo.name && placeInfo.generalCategory);
+          ? !(place.name && place.imageUrls.length && floors[0].locations[0].restrooms.length)
+          : !(place.name && place.generalCategory);
       case 2:
         return isPublicRestroom ? false : !floors.length;
       case 3:
@@ -253,8 +252,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     // * if on last step, submit form
     if (isLastStep) {
       const formData = {
-        ...placeInfo,
-        coordinates: { latitude: placeInfo.coordinates.latitude, longitude: placeInfo.coordinates.longitude },
+        ...place,
+        coordinates: { latitude: place.coordinates.latitude, longitude: place.coordinates.longitude },
         floors,
       };
       console.log('🎉 formData 🎉', JSON.stringify(formData, null, 2));
@@ -311,12 +310,12 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         return;
       case 1:
         if (isPublicRestroom) {
-          if (!placeInfo.name) setShowNameErrorMessage(true);
-          if (!placeInfo.imageUrls.length) setShowPlacePhotoErrorMessage(true);
+          if (!place.name) setShowNameErrorMessage(true);
+          if (!place.imageUrls.length) setShowPlacePhotoErrorMessage(true);
           if (!floors[0].locations[0].restrooms.length) setShowRestroomsErrorMessage(true);
         } else {
-          !placeInfo.name && setShowNameErrorMessage(true);
-          !placeInfo.generalCategory && setShowCategoryErrorMessage(true);
+          !place.name && setShowNameErrorMessage(true);
+          !place.generalCategory && setShowCategoryErrorMessage(true);
         }
         return;
       case 2: // todo for PlaceForm, not PublicRestroomForm
@@ -356,8 +355,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         currentStepIndex={currentStepIndex}
         goToNextStep={goToNextStep}
         //
-        placeInfo={placeInfo}
-        setPlaceInfo={setPlaceInfo}
+        place={place}
+        setPlace={setPlace}
         showNameErrorMessage={showNameErrorMessage}
         setShowNameErrorMessage={setShowNameErrorMessage}
         showPlacePhotoErrorMessage={showPlacePhotoErrorMessage}
@@ -373,8 +372,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         currentStepIndex={currentStepIndex}
         goToNextStep={goToNextStep}
         //
-        placeInfo={placeInfo}
-        setPlaceInfo={setPlaceInfo}
+        place={place}
+        setPlace={setPlace}
         showNameErrorMessage={showNameErrorMessage}
         setShowNameErrorMessage={setShowNameErrorMessage}
         showCategoryErrorMessage={showCategoryErrorMessage}

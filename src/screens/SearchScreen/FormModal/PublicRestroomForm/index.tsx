@@ -10,8 +10,8 @@ type PublicRestroomFormProps = {
   currentStepIndex: number;
   goToNextStep: () => void;
 
-  placeInfo: any;
-  setPlaceInfo: (prevInfo: any) => void;
+  place: any;
+  setPlace: (prevInfo: any) => void;
   showNameErrorMessage: boolean;
   setShowNameErrorMessage: any;
   showPlacePhotoErrorMessage: boolean;
@@ -27,8 +27,8 @@ const PublicRestroomForm = ({
   currentStepIndex,
   goToNextStep,
 
-  placeInfo,
-  setPlaceInfo,
+  place,
+  setPlace,
   showNameErrorMessage,
   setShowNameErrorMessage,
   showPlacePhotoErrorMessage,
@@ -42,18 +42,12 @@ const PublicRestroomForm = ({
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
       case 0:
-        return (
-          <CoordinatesInfo
-            coordinates={placeInfo.coordinates}
-            setPlaceInfo={setPlaceInfo}
-            goToNextStep={goToNextStep}
-          />
-        );
+        return <CoordinatesInfo coordinates={place.coordinates} setPlace={setPlace} goToNextStep={goToNextStep} />;
       case 1:
         return (
           <PublicRestroomMainInfo // change component name to PlaceMainInfo?
-            placeInfo={placeInfo}
-            setPlaceInfo={setPlaceInfo}
+            place={place}
+            setPlace={setPlace}
             floors={floors}
             setFloors={setFloors}
             showNameErrorMessage={showNameErrorMessage}
@@ -65,7 +59,7 @@ const PublicRestroomForm = ({
           />
         );
       case 2:
-        return <AdditionalInfoContent items={placeInfo.items} setPlace={setPlaceInfo} />;
+        return <AdditionalInfoContent items={place.items} setPlace={setPlace} />;
       default: // do nothing
         // break;
         return <Text>THIS SHOULDNT SHOW</Text>;

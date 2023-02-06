@@ -7,6 +7,7 @@ import { BOTTOM_INSET } from '@constants';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: refactor hasBottomButton & onPressSubmit-related code
+// todo: uncomment DraggableFlatlist-related code if you find a suitable key value
 
 type AdditionalInfoContentProps = {
   items: any;
@@ -147,7 +148,7 @@ const AdditionalInfoContent = ({
           <ItemModal
             selectedItem={items[selectedItemIndex]}
             selectedItemIndex={selectedItemIndex} // ! get rid of selectedItemIndex ? (double check)
-            setPlaceInfo={setPlace}
+            setPlace={setPlace}
             isVisible={showItemModal}
             onClose={onPressItemModalClose}
           />

@@ -9,8 +9,8 @@ import { BOTTOM_INSET, fontColors } from '@constants';
 // todo: work on onPressImage (change image or delete image)
 
 interface PlaceMainInfoProps {
-  placeInfo: any;
-  setPlaceInfo: (prevInfo: any) => void;
+  place: any;
+  setPlace: (prevInfo: any) => void;
   showNameErrorMessage: boolean;
   setShowNameErrorMessage: any;
   showCategoryErrorMessage: boolean;
@@ -18,8 +18,8 @@ interface PlaceMainInfoProps {
 }
 
 const PlaceMainInfo = ({
-  placeInfo,
-  setPlaceInfo,
+  place,
+  setPlace,
   showNameErrorMessage,
   setShowNameErrorMessage,
   showCategoryErrorMessage,
@@ -32,23 +32,23 @@ const PlaceMainInfo = ({
   };
 
   // * use this code if user can only add one image
-  // const onAddImage = (imageUrl: string) => setPlaceInfo((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
-  // const onDeleteImage = () => setPlaceInfo((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
+  // const onAddImage = (imageUrl: string) => setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
+  // const onDeleteImage = () => setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
 
   const onAddImages = (imageUrls: string[]) => {
-    setPlaceInfo((prevInfo) => {
+    setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] };
     });
   };
 
   const onDeleteImage = (selectedImageUrl: string) => {
-    setPlaceInfo((prevInfo) => {
+    setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
     });
   };
 
   const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
-    setPlaceInfo((prevInfo) => {
+    setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const index = updatedInfo.imageUrls.indexOf(prevImageUrl);
       updatedInfo.imageUrls[index] = newImageUrl;
@@ -58,13 +58,13 @@ const PlaceMainInfo = ({
 
   // todo: add logic checking if order changed
   const onDragEndImageInput = (updatedImageUrls: string[]) => {
-    setPlaceInfo((prevInfo) => {
+    setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: updatedImageUrls };
     });
   };
 
   const onBlurNameField = () => {
-    setShowNameErrorMessage(!placeInfo.name);
+    setShowNameErrorMessage(!place.name);
   };
 
   return (
@@ -75,11 +75,11 @@ const PlaceMainInfo = ({
       <TextField
         labelText={'Place name'}
         placeholder={'New York Public Library - Bryant Park'}
-        value={placeInfo.name} // todo: autocapitalize first letter of each word
+        value={place.name}
         isRequiredField
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please enter a name for this place'}
-        onChangeText={(text: string) => setPlaceInfo((prevInfo) => ({ ...prevInfo, name: text }))}
+        onChangeText={(text: string) => setPlace((prevInfo) => ({ ...prevInfo, name: text }))}
         onBlur={onBlurNameField}
         autoCapitalize={'words'}
       />
@@ -94,7 +94,7 @@ const PlaceMainInfo = ({
           />
           <Button
             text={
-              placeInfo.specificCategory || placeInfo.generalCategory || 'Select a category'
+              place.specificCategory || place.generalCategory || 'Select a category'
               // 'Select a category  Select a category Select a category select'
             }
             buttonType={'text'}
@@ -111,11 +111,11 @@ const PlaceMainInfo = ({
 
       {showCategorySelectionModal && (
         <CategorySelectionModal
-          currentGeneralCategory={placeInfo.generalCategory}
-          currentSpecificCategory={placeInfo.specificCategory}
+          currentGeneralCategory={place.generalCategory}
+          currentSpecificCategory={place.specificCategory}
           isVisible={showCategorySelectionModal}
           toggleVisibility={toggleCategorySelectionModalVisibility}
-          setPlace={setPlaceInfo}
+          setPlace={setPlace}
           setShowCategoryErrorMessage={setShowCategoryErrorMessage}
         />
       )}
@@ -127,7 +127,7 @@ const PlaceMainInfo = ({
         </Text>
 
         <ImageInputList
-          imageUrls={placeInfo.imageUrls}
+          imageUrls={place.imageUrls}
           maxNumberOfSelectableImages={3}
           onAddImages={onAddImages}
           onDeleteImage={onDeleteImage}
@@ -135,7 +135,7 @@ const PlaceMainInfo = ({
           onDragEndImageInput={onDragEndImageInput}
         />
         {/* <ImageInput
-          imageUri={placeInfo.imageUrls[0]}
+          imageUri={place.imageUrls[0]}
           onAddImages={onAddImages}
           onDeleteImage={onDeleteImage}
           onReplaceImage={onReplaceImage}
