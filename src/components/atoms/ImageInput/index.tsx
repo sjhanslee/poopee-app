@@ -84,10 +84,9 @@ const ImageInput = ({
   const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'library') => {
     const imageFiles =
       option === 'camera' ? await takePhoto() : await choosePhotoFromLibrary(maxNumberOfSelectableImages);
-
-    console.log('📸 ImageInput onPressOption imageFiles result:', JSON.stringify(imageFiles, null, 2));
     // TODO: add error handling code
     if (imageFiles) {
+      const START_TIME = new Date();
       const resultImageUrls = await Promise.all(
         imageFiles.map(async (imageFile, index) => {
           // if (index === 1) {
@@ -100,7 +99,11 @@ const ImageInput = ({
         // console.log('Promise.all error', error);
         return false;
       });
-      console.log('⭐️ ImageInput onPressOption PARALLEL resultImageUrls:', JSON.stringify(resultImageUrls, null, 2));
+      const END_TIME = new Date();
+      const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
+      console.log('===========', SECONDS, 'SECONDS ===========');
+
+      // console.log('⭐️ ImageInput onPressOption PARALLEL resultImageUrls:', JSON.stringify(resultImageUrls, null, 2));
 
       if (resultImageUrls.length > 0) {
         if (action === 'add') {

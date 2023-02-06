@@ -1,3 +1,4 @@
+export { default as AdditionalInfoContent } from './AdditionalInfoContent';
 export { default as CategorySelectionModal } from './CategorySelectionModal';
 export { default as ItemModal } from './ItemModal';
 export { default as ListContent } from './ListContent';

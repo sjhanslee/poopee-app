@@ -10,15 +10,25 @@ type LocationItemProps = {
   description: string;
   imageUrl: string;
   restrooms: any;
+  isDisabled?: boolean;
   onPress: any;
   onPressDelete: any;
+  onLongPress?: any;
 };
 
-const LocationItem = ({ description, imageUrl, restrooms, onPress, onPressDelete }: LocationItemProps) => {
+const LocationItem = ({
+  description,
+  imageUrl,
+  restrooms,
+  isDisabled = false,
+  onPress,
+  onPressDelete,
+  onLongPress,
+}: LocationItemProps) => {
   // console.log('LocationItem:', description);
 
   return (
-    <Pressable onPress={onPress} style={styles.location_item_wrapper}>
+    <Pressable disabled={isDisabled} onPress={onPress} onLongPress={onLongPress} style={styles.location_item_wrapper}>
       <Image source={{ uri: imageUrl }} defaultSource={TempDefaultImage} style={styles.location_image} />
       <View style={styles.description_and_restroom_features_wrapper}>
         <Text numberOfLines={2} style={styles.description_text}>

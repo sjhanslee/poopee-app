@@ -1,10 +1,10 @@
 import React from 'react';
 // import { View } from 'react-native';
 import { Text } from '@atoms';
+import { AdditionalInfoContent } from '@templates';
 import CoordinatesInfo from '../PlaceForm/CoordinatesInfo'; // todo: update import route
 import PublicRestroomMainInfo from './PublicRestroomMainInfo';
 // import PlaceMainInfo from '../PlaceForm/PlaceMainInfo'; // todo: update import route
-import PlaceAdditionalInfo from '../PlaceForm/PlaceAdditionalInfo'; // todo: update import route
 
 type PublicRestroomFormProps = {
   currentStepIndex: number;
@@ -65,7 +65,7 @@ const PublicRestroomForm = ({
           />
         );
       case 2:
-        return <PlaceAdditionalInfo items={placeInfo.items} setPlaceInfo={setPlaceInfo} />;
+        return <AdditionalInfoContent items={placeInfo.items} setPlace={setPlaceInfo} />;
       default: // do nothing
         // break;
         return <Text>THIS SHOULDNT SHOW</Text>;

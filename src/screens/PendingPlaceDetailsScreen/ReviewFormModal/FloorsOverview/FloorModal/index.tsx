@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button, Label, Text } from '@atoms';
-import { LocationItem, TextField } from '@molecules';
+import { BottomButton, LocationItem, TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { LocationModal } from '@templates';
 import { BOTTOM_INSET, colors, defaultStyles, fontColors, TEMP_COMMON_FLOORS } from '@constants';
@@ -106,29 +107,53 @@ const FloorModal = ({
     setShowLocationModal((prevState) => !prevState);
   };
 
-  const onPressLocationItem = (locationIndex: number) => {
-    // console.log('onPressLocationItem:', locationIndex);
+  const onPressLocationItem = (locationImageUrl: string) => {
+    // console.log('onPressLocationItem:', locationImageUrl);
+    const locationIndex = locations.findIndex((location) => location.imageUrls[0] === locationImageUrl);
+    // console.log('onPressLocationItem locationIndex:', locationIndex);
     setSelectedLocationIndex(locationIndex);
     toggleLocationModalVisibility(); // * show location modal
   };
+  // const onPressLocationItem = (locationIndex: number) => {
+  //   // console.log('onPressLocationItem:', locationIndex);
+  //   setSelectedLocationIndex(locationIndex);
+  //   toggleLocationModalVisibility(); // * show location modal
+  // };
   // const onPressLocationItem = (locationId: string) => {
   //   console.log('onPressLocationItem:', locationId);
   //   setSelectedLocationId(locationId);
   //   toggleLocationModalVisibility(); // * show location modal
   // };
 
-  const deleteLocationItem = (locationId: string) => {
-    // console.log('deleteLocationItem:', locationId);
+  const deleteLocationItem = (locationImageUrl: string) => {
+    console.log('deleteLocationItem:', locationImageUrl);
     setLocations((prevLocations) => {
-      return prevLocations.filter((location) => location._id !== locationId);
+      return prevLocations.filter((location) => location.imageUrls[0] !== locationImageUrl);
     });
   };
+  // const deleteLocationItem = (locationId: string) => {
+  //   // console.log('deleteLocationItem:', locationId);
+  //   setLocations((prevLocations) => {
+  //     return prevLocations.filter((location) => location._id !== locationId);
+  //   });
+  // };
 
-  const onPressDeleteLocation = (locationId: string) => {
+  const onPressDeleteLocation = (locationImageUrl: string) => {
     Alert.alert('Delete', 'Are you sure you want to delete this location?', [
       { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
-      { text: 'Delete', onPress: () => deleteLocationItem(locationId) },
+      { text: 'Delete', onPress: () => deleteLocationItem(locationImageUrl) },
     ]);
+  };
+  // const onPressDeleteLocation = (locationId: string) => {
+  //   Alert.alert('Delete', 'Are you sure you want to delete this location?', [
+  //     { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+  //     { text: 'Delete', onPress: () => deleteLocationItem(locationId) },
+  //   ]);
+  // };
+
+  const onDragEndLocationItem = (updatedLocations) => {
+    // console.log('onDragEndLocationItem:');
+    setLocations(updatedLocations);
   };
 
   // * LOCATION MODAL-RELATED
@@ -258,149 +283,145 @@ const FloorModal = ({
       onPressRightHeaderButton={onClose}
       hasMarginTop
     >
-      <ScrollView
-        contentContainerStyle={styles.vertical_scrollable_content_wrapper}
-        style={styles.vertical_scrollable_wrapper}
-      >
-        {isNewFloor && (
-          <View
-            style={
-              {
-                // borderColor: 'red',
-                // borderWidth: 1,
-              }
-            }
-          >
-            <Label
-              text={'Which floor?'}
-              isRequiredField
-              isRedText={showFloorCodeErrorMessage || showOrderErrorMessage}
-              wrapperStyle={styles.floors_section_label}
-            />
-            {showFloorCodeErrorMessage && !showFloorTextFields && (
-              <Text style={styles.error_message}>Please select floor</Text>
-            )}
-            <Text style={styles.floors_section_description_text}>
-              Select 'N/A' if the place only has a single floor
-            </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
-              style={[
-                styles.horizontal_scrollable_floor_buttons_wrapper,
-                { marginBottom: showFloorTextFields ? 0 : 12 },
-              ]}
-            >
-              <Button
-                text={'Type floor'}
-                buttonType={'outlined'}
-                onPress={onPressTypeFloor}
-                buttonStyle={{ backgroundColor: showFloorTextFields ? colors.PRIMARY : null }}
-              />
-              <Button
-                text={'N/A'}
-                onPress={() => onPressFloorButton('single_floor', 0)}
-                buttonStyle={[
-                  styles.floor_button_wrapper,
-                  { backgroundColor: floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                ]}
-              />
-              {TEMP_COMMON_FLOORS.map((commonFloor) => {
-                const { id, tempEngShortName, order } = commonFloor;
-                const isSelectedFloor = floorCode === id;
-                return (
-                  <Button
-                    key={id}
-                    text={tempEngShortName}
-                    onPress={() => onPressFloorButton(id, order)}
-                    buttonStyle={[
-                      styles.floor_button_wrapper,
-                      { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                    ]}
+      <DraggableFlatList
+        ListHeaderComponent={() => {
+          return (
+            <>
+              {isNewFloor && (
+                <View
+                // style={{ borderColor: 'red', borderWidth: 1 }}
+                >
+                  <Label
+                    text={'Which floor?'}
+                    isRequiredField
+                    isRedText={showFloorCodeErrorMessage || showOrderErrorMessage}
+                    wrapperStyle={styles.floors_section_label}
                   />
-                );
-              })}
-            </ScrollView>
-            {showFloorTextFields && (
-              <View style={styles.text_fields_wrapper}>
-                <TextField
-                  labelText={'Floor code'}
-                  placeholder={'3F, LL, etc.'}
-                  value={floorCode}
-                  isRequiredField
-                  showErrorMessage={showFloorCodeErrorMessage}
-                  errorMessage={'required'}
-                  // onChangeText={(text) => {
-                  //   setFloorCodeAndOrder((prevInfo) => ({ ...prevInfo, floorCode: text }));
-                  // }}
-                  onChangeText={setFloorCode}
-                  onBlur={onBlurFloorCodeTextField}
-                  wrapperStyle={styles.text_field_wrapper}
-                />
-                <TextField
-                  labelText={'Order'}
-                  placeholder={'1, 2, 3...'}
-                  value={orderText}
-                  isRequiredField
-                  showErrorMessage={showOrderErrorMessage}
-                  errorMessage={'required'}
-                  // onChangeText={(text) => {
-                  //   setFloorCodeAndOrder((prevInfo) => ({ ...prevInfo, order: text }));
-                  // }}
-                  onChangeText={setOrderText}
-                  onBlur={onBlurOrderTextField}
-                  keyboardType={'numeric'}
-                  wrapperStyle={styles.text_field_wrapper}
-                />
-              </View>
-            )}
-          </View>
-        )}
-
-        <Label text={'Locations'} wrapperStyle={styles.locations_section_label} />
-        {locations.length > 0 ? (
-          locations.map((location, index) => {
-            // todo: fix this entire mapping region (_id vs index as key)
-            const { _id, description, imageUrls, restrooms } = location;
-            const locationImageUrl = imageUrls[0];
-            return (
+                  {showFloorCodeErrorMessage && !showFloorTextFields && (
+                    <Text style={styles.error_message}>Please select floor</Text>
+                  )}
+                  <Text style={styles.floors_section_description_text}>
+                    Select 'N/A' if the place only has a single floor
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
+                    style={[
+                      styles.horizontal_scrollable_floor_buttons_wrapper,
+                      { marginBottom: showFloorTextFields ? 0 : 12 },
+                    ]}
+                  >
+                    <Button
+                      text={'Type floor'}
+                      buttonType={'outlined'}
+                      onPress={onPressTypeFloor}
+                      buttonStyle={{ backgroundColor: showFloorTextFields ? colors.PRIMARY : null }}
+                    />
+                    <Button
+                      text={'N/A'}
+                      onPress={() => onPressFloorButton('single_floor', 0)}
+                      buttonStyle={[
+                        styles.floor_button_wrapper,
+                        { backgroundColor: floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
+                      ]}
+                    />
+                    {TEMP_COMMON_FLOORS.map((commonFloor) => {
+                      const { id, tempEngShortName, order } = commonFloor;
+                      const isSelectedFloor = floorCode === id;
+                      return (
+                        <Button
+                          key={id}
+                          text={tempEngShortName}
+                          onPress={() => onPressFloorButton(id, order)}
+                          buttonStyle={[
+                            styles.floor_button_wrapper,
+                            { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
+                          ]}
+                        />
+                      );
+                    })}
+                  </ScrollView>
+                  {showFloorTextFields && (
+                    <View style={styles.text_fields_wrapper}>
+                      <TextField
+                        labelText={'Floor code'}
+                        placeholder={'3F, LL, etc.'}
+                        value={floorCode}
+                        isRequiredField
+                        showErrorMessage={showFloorCodeErrorMessage}
+                        errorMessage={'required'}
+                        // onChangeText={(text) => {
+                        //   setFloorCodeAndOrder((prevInfo) => ({ ...prevInfo, floorCode: text }));
+                        // }}
+                        onChangeText={setFloorCode}
+                        onBlur={onBlurFloorCodeTextField}
+                        wrapperStyle={styles.text_field_wrapper}
+                      />
+                      <TextField // ! delete if unused
+                        labelText={'Order'}
+                        placeholder={'1, 2, 3...'}
+                        value={orderText}
+                        isRequiredField
+                        showErrorMessage={showOrderErrorMessage}
+                        errorMessage={'required'}
+                        // onChangeText={(text) => {
+                        //   setFloorCodeAndOrder((prevInfo) => ({ ...prevInfo, order: text }));
+                        // }}
+                        onChangeText={setOrderText}
+                        onBlur={onBlurOrderTextField}
+                        keyboardType={'numeric'}
+                        wrapperStyle={styles.text_field_wrapper}
+                      />
+                    </View>
+                  )}
+                </View>
+              )}
+              <Label text={'Locations'} wrapperStyle={styles.locations_section_label} />
+            </>
+          );
+        }}
+        keyExtractor={(item) => item.imageUrls[0]} // * locationImageUrl
+        data={locations}
+        renderItem={({ item, drag, getIndex, isActive }) => {
+          const { _id, description, imageUrls, restrooms } = item;
+          const locationImageUrl = imageUrls[0];
+          // console.log(getIndex(), 'locationImageUrl:', locationImageUrl);
+          return (
+            <ScaleDecorator>
               <LocationItem
-                // key={_id} // ! new locations created during submissions review stage don't have _id's
-                key={index} // ! PERHAPS locationImageUrl ????? try it
                 description={description}
                 imageUrl={locationImageUrl}
                 restrooms={restrooms}
-                // onPress={() => onPressLocationItem(_id)} // ! new locations created during submissions review stage don't have _id's
-                // onPressDelete={() => onPressDeleteLocation(_id)} // ! new locations created during submissions review stage don't have _id's
-                onPress={() => onPressLocationItem(index)}
-                onPressDelete={() => onPressDeleteLocation(_id)}
+                isDisabled={isActive}
+                onPress={() => onPressLocationItem(locationImageUrl)}
+                onPressDelete={() => onPressDeleteLocation(locationImageUrl)}
+                onLongPress={drag}
               />
-            );
-          })
-        ) : (
-          <Label
-            text={'No locations added'}
-            textType={'label_large'}
-            wrapperStyle={styles.no_locations_label_wrapper}
-          />
-        )}
-      </ScrollView>
+            </ScaleDecorator>
+          );
+        }}
+        ListEmptyComponent={() => {
+          return (
+            <Label
+              text={'No locations added'}
+              textType={'label_large'}
+              wrapperStyle={styles.no_locations_label_wrapper}
+            />
+          );
+        }}
+        onDragEnd={({ data }) => onDragEndLocationItem(data)}
+        contentContainerStyle={styles.vertical_scrollable_content_wrapper}
+        containerStyle={styles.vertical_scrollable_wrapper}
+      />
 
       <Button
         text={'Add a new location'}
         onPress={onPressAddALocation}
         buttonStyle={styles.add_a_new_location_button}
       />
-      <View style={styles.done_button_wrapper}>
-        <Button
-          text={'Done (NEED TO WORK ON THIS)'}
-          buttonShapeType={'rounded_corners'}
-          isDisabled={!(floorCode && orderText)}
-          onPress={onPressDone}
-          buttonStyle={styles.done_button}
-        />
-      </View>
+
+      <BottomButton text={'Done (NEED TO WORK ON THIS)'} isDisabled={!(floorCode && orderText)} onPress={onPressDone} />
 
       <>
         {showLocationModal && (
@@ -420,13 +441,14 @@ const FloorModal = ({
 
 const styles = StyleSheet.create({
   vertical_scrollable_wrapper: {
+    flex: 1,
     // borderColor: 'red',
-    // borderWidth: 5,
+    // borderWidth: 1,
   },
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
     // borderColor: 'orange',
-    // borderWidth: 5,
+    // borderWidth: 1,
   },
 
   floors_section_label: {
@@ -478,6 +500,8 @@ const styles = StyleSheet.create({
   locations_section_label: {
     marginHorizontal: 16,
     marginBottom: 12,
+    // borderColor: 'green',
+    // borderWidth: 1,
   },
   no_locations_label_wrapper: {
     flex: 1,
@@ -492,17 +516,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: BOTTOM_INSET + 51 + 12 + 24, // * bottom inset + button height + marginTop (12) + 24
     alignSelf: 'center',
-    ...defaultStyles.shadow_dark,
-  },
-  done_button_wrapper: {
-    backgroundColor: colors.BACKGROUND,
-    borderTopColor: colors.GRAY_LINE_1,
-    borderTopWidth: 1,
-  },
-  done_button: {
-    marginTop: 12,
-    marginBottom: BOTTOM_INSET,
-    marginHorizontal: 16,
     ...defaultStyles.shadow_dark,
   },
 });

@@ -1,10 +1,10 @@
 import React from 'react';
 // import { View } from 'react-native';
 import { Text } from '@atoms';
+import { AdditionalInfoContent } from '@templates';
 import CoordinatesInfo from './CoordinatesInfo';
 import PlaceMainInfo from './PlaceMainInfo';
 import LocationsInfo from './LocationsInfo';
-import PlaceAdditionalInfo from './PlaceAdditionalInfo';
 
 interface PlaceFormProps {
   currentStepIndex: number;
@@ -47,7 +47,7 @@ const PlaceForm = ({
         );
       case 1:
         return (
-          <PlaceMainInfo // change component name to PlaceMainInfo?
+          <PlaceMainInfo
             placeInfo={placeInfo}
             setPlaceInfo={setPlaceInfo}
             showNameErrorMessage={showNameErrorMessage}
@@ -59,7 +59,7 @@ const PlaceForm = ({
       case 2:
         return <LocationsInfo floors={floors} setFloors={setFloors} />;
       case 3:
-        return <PlaceAdditionalInfo items={placeInfo.items} setPlaceInfo={setPlaceInfo} />;
+        return <AdditionalInfoContent items={placeInfo.items} setPlace={setPlaceInfo} />;
       default: // do nothing
         // break;
         return <Text>THIS SHOULDNT SHOW</Text>;

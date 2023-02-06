@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Text } from '@atoms';
-import { TwoButtons } from '@molecules';
 import { FullscreenModal } from '@organisms';
+import { AdditionalInfoContent } from '@templates';
 import CoordinatesInfo from './CoordinatesInfo';
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
-import AdditionalInfo from './AdditionalInfo';
 import { CurrencyCode } from '@types';
 import { colors, DEVICE_WIDTH } from '@constants';
 
@@ -110,7 +109,14 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
       // case 3:
       //   return <PlaceAdditionalInfo items={placeInfo.items} setPlaceInfo={setPlaceInfo} />;
       case 3:
-        return <AdditionalInfo items={place.items} setPlace={setPlace} onPressSubmit={onPressSubmit} />;
+        return (
+          <AdditionalInfoContent
+            items={place.items}
+            setPlace={setPlace}
+            hasBottomButton
+            onPressSubmit={onPressSubmit}
+          />
+        );
       default: // do nothing
         // break;
         return <Text>THIS SHOULDNT SHOW</Text>;

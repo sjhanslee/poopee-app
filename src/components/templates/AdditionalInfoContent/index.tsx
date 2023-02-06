@@ -2,32 +2,55 @@ import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Label, Text } from '@atoms';
 import { BottomButton, ItemInput } from '@molecules';
-import { ItemModal } from '@templates';
+import ItemModal from '../ItemModal';
 import { BOTTOM_INSET } from '@constants';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
-type AdditionalInfoProps = {
+// todo: refactor hasBottomButton & onPressSubmit-related code
+
+type AdditionalInfoContentProps = {
   items: any;
   setPlace: any;
-  onPressSubmit: () => void;
+  hasBottomButton?: boolean;
+  onPressSubmit?: () => void;
 };
 
-const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps) => {
+const AdditionalInfoContent = ({
+  items,
+  setPlace,
+  hasBottomButton = false,
+  onPressSubmit = undefined,
+}: AdditionalInfoContentProps) => {
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
   const [showItemModal, setShowItemModal] = useState(false);
-  // console.log('AdditionalInfo items:', JSON.stringify(items, null, 2));
+  // console.log('AdditionalInfoContent items:', JSON.stringify(items, null, 2));
 
-  const itemsScrollViewRef = useRef(null);
+  const draggableItemsRef = useRef(null);
 
   const toggleItemModalVisibility = () => {
     setShowItemModal((prevState) => !prevState);
   };
 
   const scrollToEnd = () => {
-    itemsScrollViewRef?.current?.scrollToEnd();
+    draggableItemsRef?.current?.scrollToEnd();
   };
 
-  const deleteItem = (itemIndex: number) => {
+  // * add new item
+  const onPressNewItem = () => {
+    // console.log('AdditionalInfoContent onPress NEW item');
+    toggleItemModalVisibility();
+  };
+
+  // * edit item
+  const onPressItem = (item: any, index: number) => {
+    // console.log('AdditionalInfoContent onPress item', JSON.stringify(item, null, 2));
+    toggleItemModalVisibility();
+    setSelectedItemIndex(index);
+  };
+
+  // * delete item
+  const onPressDeleteItem = (itemIndex: number) => {
+    // console.log('AdditionalInfoContent onPressDeleteItem itemIndex:', itemIndex);
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = prevInfo.items.filter((item, index) => index !== itemIndex);
@@ -36,22 +59,12 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
     });
   };
 
-  // * edit item
-  const onPressItem = (item: any, index: number) => {
-    // console.log('AdditionalInfo onPress item', JSON.stringify(item, null, 2));
-    toggleItemModalVisibility();
-    setSelectedItemIndex(index);
-  };
-
-  // * add new item
-  const onPressNewItem = () => {
-    // console.log('AdditionalInfo onPress NEW item');
-    toggleItemModalVisibility();
-  };
-
-  const onPressDeleteItem = (itemIndex: number) => {
-    deleteItem(itemIndex);
-  };
+  // const onDragEndItemInput = (updatedItems) => {
+  //   console.log('onDragEndItemInput:');
+  //   setPlace((prevInfo) => {
+  //     return { ...prevInfo, items: updatedItems };
+  //   });
+  // };
 
   const onPressItemModalClose = () => {
     if (selectedItemIndex !== -1) setSelectedItemIndex(-1);
@@ -66,12 +79,48 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
       >
         <Label text={'Price List'} wrapperStyle={{ marginHorizontal: 16 }} />
         <Text style={styles.price_list_description_text}>Add purchasable goods/services at this place</Text>
-
-        <ScrollView
-          ref={itemsScrollViewRef}
+        {/* <DraggableFlatList
+          ref={draggableItemsRef}
+          keyExtractor={(item, index) => index} // ! need a suitable key in order to use DraggableFlatlist
+          data={items}
+          renderItem={({ item, drag, getIndex, isActive }) => {
+            const { name, price, currencyCode, imageUrls } = item;
+            const index = getIndex();
+            console.log(index, 'item:', JSON.stringify(item, null, 2));
+            const itemImageUrl = imageUrls[0];
+            return (
+              <ScaleDecorator>
+                <View style={styles.item_input_wrapper}>
+                  <ItemInput
+                    name={name}
+                    price={price}
+                    currencyCode={currencyCode}
+                    imageUrl={itemImageUrl}
+                    isViewOnly={isActive}
+                    onPress={() => onPressItem(item, index)}
+                    onDelete={() => onPressDeleteItem(index)}
+                    onLongPress={drag}
+                  />
+                </View>
+              </ScaleDecorator>
+            );
+          }}
+          ListFooterComponent={() => {
+            return <ItemInput onPress={onPressNewItem} />;
+          }}
+          onDragEnd={({ data }) => onDragEndItemInput(data)}
+          onContentSizeChange={scrollToEnd}
           horizontal
           showsHorizontalScrollIndicator={false}
-          onContentSizeChange={scrollToEnd}
+          contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
+          containerStyle={styles.horizontal_scrollable_items_wrapper}
+        /> */}
+
+        <ScrollView
+          ref={draggableItemsRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          onContentSizeChange={scrollToEnd} // todo: change scrolling logic (only scroll to end when size is increased)
           contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
           style={styles.horizontal_scrollable_items_wrapper}
         >
@@ -87,7 +136,6 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
                   imageUrl={itemImageUrl}
                   onPress={() => onPressItem(item, index)}
                   onDelete={() => onPressDeleteItem(index)}
-                  //
                 />
               </View>
             );
@@ -105,7 +153,7 @@ const AdditionalInfo = ({ items, setPlace, onPressSubmit }: AdditionalInfoProps)
           />
         )}
       </ScrollView>
-      <BottomButton text={'Submit'} onPress={onPressSubmit} />
+      {hasBottomButton && onPressSubmit != null && <BottomButton text={'Submit'} onPress={onPressSubmit} />}
     </>
   );
 };
@@ -128,12 +176,11 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   horizontal_scrollable_items_wrapper: {
-    flexDirection: 'row',
     // borderColor: 'blue',
     // borderWidth: 5,
   },
   horizontal_scrollable_items_content_wrapper: {
-    alignItems: 'flex-start',
+    alignItems: 'flex-start', // ! delete if DraggableFlatlist is used
     paddingHorizontal: 16,
     // borderColor: 'red',
     // borderWidth: 5,
@@ -146,4 +193,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default AdditionalInfo;
+export default AdditionalInfoContent;

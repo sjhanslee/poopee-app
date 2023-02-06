@@ -86,16 +86,15 @@ const ImageInputList = ({
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.horizontal_scrollable_photos_content_wrapper}
-      style={styles.horizontal_scrollable_photos_wrapper}
+      containerStyle={styles.horizontal_scrollable_photos_wrapper}
     />
   );
 };
 
 const styles = StyleSheet.create({
   horizontal_scrollable_photos_wrapper: {
-    // flexDirection: 'row',
-    // borderColor: 'red',
-    // borderWidth: 1,
+    // borderColor: 'blue',
+    // borderWidth: 10,
   },
   horizontal_scrollable_photos_content_wrapper: {
     paddingVertical: 12, // ! temp value
