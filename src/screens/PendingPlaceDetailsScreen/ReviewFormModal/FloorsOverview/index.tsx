@@ -1,15 +1,12 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button } from '@atoms';
 import { BottomButton, FloorItem } from '@molecules';
 import FloorModal from './FloorModal';
 import { getFloorRestroomFeatures } from '@utils';
 
-// todo: rename component
-// TODO: work on component
-// todo: choose either selectedFloorCode or selectedFloorId and delete the unused state
-// todo: create separate floorCode modal? to change floorCode only
+// todo: add floor name changing overlay modal
 
 type FloorsOverviewProps = {
   floors: any;
@@ -19,23 +16,16 @@ type FloorsOverviewProps = {
 
 const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) => {
   // console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
-  const [selectedFloorCode, setSelectedFloorCode] = useState(''); // ! delete one
-  const [selectedFloorId, setSelectedFloorId] = useState(''); // ! delete one
+  const [selectedFloorCode, setSelectedFloorCode] = useState('');
   const [showFloorModal, setShowFloorModal] = useState(false);
 
-  const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode); // ! delete one
-  // const selectedFloorIndex = floors.findIndex((floor) => floor._id === selectedFloorId); // ! delete one
-
-  // const selectedFloorOrder = selectedFloorIndex !== -1 ? floors[selectedFloorIndex].order : 999;
-  // const selectedFloorLocations = selectedFloorIndex !== -1 ? floors[selectedFloorIndex].locations : [];
-  // const hasAddedLocation = floors.length > 0;
+  const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
 
   const toggleFloorModalVisibility = () => {
     setShowFloorModal((prevState) => !prevState);
   };
 
   const onDragEndFloorItem = (updatedFloorsData) => {
-    // console.log('FloorsOverview onDragEnd updatedFloorsData:', JSON.stringify(updatedFloorsData, null, 2));
     setPlace((prevInfo) => {
       const updatedFloors = updatedFloorsData.map((floor, index, array) => {
         // const newIndex = array.length - index - 1;
@@ -47,9 +37,8 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
   };
 
   // * when floor item is pressed
-  const onPressFloorItem = (floorCode: string, floorId: string) => {
-    setSelectedFloorCode(floorCode); // ! delete one * set selectedFloorCode
-    setSelectedFloorId(floorId); // ! delete one * set selectedFloorId
+  const onPressFloorItem = (floorCode: string) => {
+    setSelectedFloorCode(floorCode);
     toggleFloorModalVisibility(); // * show floor modal
   };
 
@@ -60,9 +49,46 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
 
   // * FLOOR MODAL
   const onCloseFloorModal = () => {
-    setSelectedFloorCode(''); // ! delete one * initialize selectedFloorCode
-    setSelectedFloorId(''); // ! delete one * initialize selectedFloorId
+    setSelectedFloorCode(''); // * initialize selectedFloorCode
     toggleFloorModalVisibility(); // * hide floor modal
+  };
+
+  const addNewFloor = (floorCode: string, locations: any[]) => {
+    const newFloor = { floorCode, order: floors.length, locations };
+    setPlace((prevInfo) => {
+      const updatedFloors = [...prevInfo.floors, newFloor];
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  const editFloor = (floorCode: string, locations: any[]) => {
+    setPlace((prevInfo) => {
+      const floorIndex = prevInfo.floors.findIndex((floor) => floor.floorCode === floorCode);
+      const updatedFloors = [...prevInfo.floors];
+      const updatedFloor = { ...updatedFloors[floorIndex], locations };
+      updatedFloors[floorIndex] = updatedFloor;
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  const onDoneFloorModal = (floorCode: string, locations: any[]) => {
+    const isNewFloor = selectedFloorCode === '';
+    // * adding a new floor
+    if (isNewFloor) {
+      const isDuplicateFloorCode = floors.some((floor) => floor.floorCode === floorCode);
+      // * is trying to add a floor with an already added floorCode
+      if (isDuplicateFloorCode) {
+        Alert.alert('This floor has already been added', 'Please change the floor value');
+        return; // * will not hide Floor Modal
+      }
+      // * trying to add a perfectly new floor
+      addNewFloor(floorCode, locations);
+    }
+    // * editing a floor
+    else {
+      editFloor(floorCode, locations);
+    }
+    onCloseFloorModal(); // * hide Floor Modal
   };
 
   return (
@@ -72,7 +98,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
         keyExtractor={(item, index) => item.floorCode} // todo: create logic to prevent adding existing floors to the place.floors array (ex. if floor_2 exists but user tries to add floor_2 as new floor)
         data={floors.slice().reverse()} // * reverse array to descending order / .slice() prevents mutation of the floors array
         renderItem={({ item, drag, getIndex, isActive }) => {
-          const { _id, floorCode, order, locations } = item;
+          const { floorCode, order, locations } = item;
           return (
             <ScaleDecorator
             // activeScale={1.05}
@@ -84,22 +110,13 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
                 locationCount={locations.length}
                 isDisabled={isActive}
                 showBottomBadges
-                onPress={() => onPressFloorItem(floorCode, _id)} // ! delete one argument
+                onPress={() => onPressFloorItem(floorCode)}
                 onLongPress={drag}
               />
             </ScaleDecorator>
           );
         }}
-        // onDragBegin={() => console.log('onDragBegin')}
-        // onRelease={() => console.log('onRelease')}
-        // onDragEnd={() => console.log('onDragEnd')}
         onDragEnd={({ data }) => onDragEndFloorItem(data.reverse())} // * reverse array back to original ascending order
-        // autoscrollThreshold={1}
-        // autoscrollSpeed={100}
-        // animationConfig={}
-        // dragItemOverflow={true}
-        // indicatorStyle={'black'}
-        // style={{ flex: 1, borderColor: 'blue', borderWidth: 5 }}
         contentContainerStyle={styles.vertical_scrollable_draggable_floor_items_content_wrapper}
         containerStyle={styles.vertical_scrollable_draggable_floor_items_wrapper}
       />
@@ -117,14 +134,11 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
 
       {showFloorModal && (
         <FloorModal
-          floorInfo={floors[selectedFloorIndex]} // ! delete
-          //
           initialLocations={floors[selectedFloorIndex]?.locations}
-          initialFloorCode={selectedFloorCode} // ! delete one
-          initialFloorId={selectedFloorId} // ! delete one
-          setPlace={setPlace}
+          initialFloorCode={selectedFloorCode}
           isVisible={showFloorModal}
           onClose={onCloseFloorModal}
+          onDone={onDoneFloorModal}
         />
       )}
     </>

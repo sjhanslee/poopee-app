@@ -11,10 +11,10 @@ export const TEMP_RESTROOMS: { gender: Gender; type: RestroomType }[] = [
 
 export const TEMP_COMMON_FLOORS = [
   // { id: 'single_floor', tempEngShortName: 'N/A' },
-  { id: 'floor_b2', tempEngShortName: 'B2', order: 1 },
-  { id: 'floor_b1', tempEngShortName: 'B1', order: 2 },
-  { id: 'floor_1', tempEngShortName: '1F', order: 3 },
-  { id: 'floor_2', tempEngShortName: '2F', order: 4 },
-  { id: 'floor_3', tempEngShortName: '3F', order: 5 },
-  { id: 'floor_4', tempEngShortName: '4F', order: 6 },
+  { id: 'floor_b2', tempEngShortName: 'B2' },
+  { id: 'floor_b1', tempEngShortName: 'B1' },
+  { id: 'floor_1', tempEngShortName: '1F' },
+  { id: 'floor_2', tempEngShortName: '2F' },
+  { id: 'floor_3', tempEngShortName: '3F' },
+  { id: 'floor_4', tempEngShortName: '4F' },
 ];

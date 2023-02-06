@@ -338,7 +338,7 @@ const LocationModal = ({
                 ]}
               />
               {TEMP_COMMON_FLOORS.map((floor) => {
-                const { id, tempEngShortName, order } = floor;
+                const { id, tempEngShortName } = floor;
                 const isSelectedFloor = location.floorCode === id;
                 return (
                   <Button

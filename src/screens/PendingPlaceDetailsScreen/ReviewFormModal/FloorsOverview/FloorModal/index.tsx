@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button, Label, Text } from '@atoms';
@@ -7,75 +7,54 @@ import { FullscreenModal } from '@organisms';
 import { LocationModal } from '@templates';
 import { BOTTOM_INSET, colors, defaultStyles, fontColors, TEMP_COMMON_FLOORS } from '@constants';
 
-// TODO: work on component
+// todo (after MVP): create an organism with content from ListHeaderComponent (it's also used in LocationModal)
 
 /*
   * PROPS:
   - initialFloorCode (to display headerTitle)
-  - initialFloorId (???)
   - initialLocations
   * STATES:
   - locations
   - selectedFloorCode
-  - selectedLocationId
   - (FUTURE) floorMapImageUrl
   - (FUTURE) floorMapCoordinates
 */
 
 type FloorModalProps = {
-  floorInfo: any;
-  //
   initialLocations: any[];
   initialFloorCode: string;
-  initialFloorId: string;
-  setPlace: any;
   isVisible: boolean;
   onClose: () => void;
+  onDone: (floorCode: string, locations: any[]) => void;
 };
 
-const FloorModal = ({
-  floorInfo = {}, // ! delete
-  //
-  initialLocations = [],
-  initialFloorCode = '', // ! delete one
-  initialFloorId, // ! delete one
-  setPlace,
-  isVisible,
-  onClose,
-}: FloorModalProps) => {
-  // console.log('🌸 FloorModal floorInfo', JSON.stringify(floorInfo, null, 2));
-  // console.log('🌸 FloorModal initialLocations', JSON.stringify(initialLocations, null, 2));
+const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, onClose, onDone }: FloorModalProps) => {
   // * floor-related states
-  const [floorCode, setFloorCode] = useState(''); // ! needed for new floors only? aka this is a new floor modal
-  const [orderText, setOrderText] = useState(''); // ! delete
-  const [locations, setLocations] = useState<any[]>([]);
+  const [floorCode, setFloorCode] = useState(initialFloorCode); // ! needed for new floors only? aka this is a new floor modal
+  const [locations, setLocations] = useState<any[]>(initialLocations);
   const [showFloorTextFields, setShowFloorTextFields] = useState(false); // !
   const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState(false); // !
-  const [showOrderErrorMessage, setShowOrderErrorMessage] = useState(false); // !
 
   // * location-related states
-  const [selectedLocationId, setSelectedLocationId] = useState(''); // ! delete?
   const [selectedLocationIndex, setSelectedLocationIndex] = useState<number>(-1);
   const [showLocationModal, setShowLocationModal] = useState(false);
 
-  // console.log('FloorModal floorCode state:', floorCode, JSON.stringify(locations, null, 2));
-  // console.log('FloorModal floorCode:', floorCode, 'orderText', orderText);
+  // console.log('FloorModal floorCode:', floorCode);
   // console.log('🌸 FloorModal locations:', JSON.stringify(locations, null, 2));
+  // console.log('FloorModal floorCode state:', floorCode, JSON.stringify(locations, null, 2));
 
-  // const isNewFloor = Object.keys(floorInfo).length === 0; // ! delete one
-  const isNewFloor = !initialFloorCode; // ! delete one
+  const isNewFloor = !initialFloorCode;
 
-  useEffect(() => {
-    // console.log('FloorModal useEffect initialFloorCode', initialFloorCode);
-    if (isNewFloor) return;
-    // setFloorCodeAndOrder({ floorCode: floorInfo.floorCode, order: floorInfo.order.toString() });
-    // setFloorCode(floorInfo.floorCode);
-    setOrderText(floorInfo.order.toString());
-    // setLocations(floorInfo.locations);
-
-    setFloorCode(initialFloorCode);
-    setLocations(initialLocations);
-  }, []);
+  // ! delete if unnecessary to setState on mount
+  // const [floorCode, setFloorCode] = useState('');
+  // const [locations, setLocations] = useState<any[]>([]);
+  // useEffect(() => {
+  //   // console.log('🌸 FloorModal initialLocations', JSON.stringify(initialLocations, null, 2));
+  //   // console.log('FloorModal useEffect initialFloorCode', initialFloorCode);
+  //   if (isNewFloor) return;
+  //   // setFloorCode(initialFloorCode);
+  //   // setLocations(initialLocations);
+  // }, []);
 
   // * FLOORS-RELATED
   const toggleFloorTextFieldsVisibility = () => {
@@ -83,23 +62,15 @@ const FloorModal = ({
   };
 
   const onPressTypeFloor = () => {
-    // console.log('onPressTypeFloor:');
     toggleFloorTextFieldsVisibility(); // * show floor text fields
   };
 
-  const onPressFloorButton = (selectedFloorCode: string, order: number) => {
-    // console.log('onPressFloorButton:', selectedFloorCode, order);
-    // setFloorCodeAndOrder({ floorCode: selectedFloorCode, order: order.toString() });
+  const onPressFloorButton = (selectedFloorCode: string) => {
     setFloorCode(selectedFloorCode);
-    setOrderText(order.toString());
   };
 
   const onBlurFloorCodeTextField = () => {
-    setShowFloorCodeErrorMessage(!floorCode.length ? true : false);
-  };
-
-  const onBlurOrderTextField = () => {
-    setShowOrderErrorMessage(!orderText.length ? true : false);
+    setShowFloorCodeErrorMessage(!floorCode.length);
   };
 
   // * LOCATIONS-RELATED
@@ -107,36 +78,18 @@ const FloorModal = ({
     setShowLocationModal((prevState) => !prevState);
   };
 
+  // ! not sure if better to just use location index instead of imageUrl as parameter
   const onPressLocationItem = (locationImageUrl: string) => {
-    // console.log('onPressLocationItem:', locationImageUrl);
     const locationIndex = locations.findIndex((location) => location.imageUrls[0] === locationImageUrl);
-    // console.log('onPressLocationItem locationIndex:', locationIndex);
     setSelectedLocationIndex(locationIndex);
     toggleLocationModalVisibility(); // * show location modal
   };
-  // const onPressLocationItem = (locationIndex: number) => {
-  //   // console.log('onPressLocationItem:', locationIndex);
-  //   setSelectedLocationIndex(locationIndex);
-  //   toggleLocationModalVisibility(); // * show location modal
-  // };
-  // const onPressLocationItem = (locationId: string) => {
-  //   console.log('onPressLocationItem:', locationId);
-  //   setSelectedLocationId(locationId);
-  //   toggleLocationModalVisibility(); // * show location modal
-  // };
 
   const deleteLocationItem = (locationImageUrl: string) => {
-    console.log('deleteLocationItem:', locationImageUrl);
     setLocations((prevLocations) => {
       return prevLocations.filter((location) => location.imageUrls[0] !== locationImageUrl);
     });
   };
-  // const deleteLocationItem = (locationId: string) => {
-  //   // console.log('deleteLocationItem:', locationId);
-  //   setLocations((prevLocations) => {
-  //     return prevLocations.filter((location) => location._id !== locationId);
-  //   });
-  // };
 
   const onPressDeleteLocation = (locationImageUrl: string) => {
     Alert.alert('Delete', 'Are you sure you want to delete this location?', [
@@ -144,15 +97,8 @@ const FloorModal = ({
       { text: 'Delete', onPress: () => deleteLocationItem(locationImageUrl) },
     ]);
   };
-  // const onPressDeleteLocation = (locationId: string) => {
-  //   Alert.alert('Delete', 'Are you sure you want to delete this location?', [
-  //     { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
-  //     { text: 'Delete', onPress: () => deleteLocationItem(locationId) },
-  //   ]);
-  // };
 
   const onDragEndLocationItem = (updatedLocations) => {
-    // console.log('onDragEndLocationItem:');
     setLocations(updatedLocations);
   };
 
@@ -162,15 +108,12 @@ const FloorModal = ({
   };
 
   const onPressCloseLocationModal = () => {
-    // todo: add alert checking if location length changed or if length is the same, if any of the location info changed
     toggleLocationModalVisibility(); // * hide location modal
-    // setSelectedLocationId(''); // * initialize selectedLocationId
     setSelectedLocationIndex(-1); // * initialize selectedLocationIndex
   };
 
   const addNewLocation = (location: any) => {
-    // console.log('FloorModal addNewLocation:');
-    const { floorCode, description, imageUrls, restrooms } = location; // _id
+    const { description, imageUrls, restrooms } = location; // _id, floorCode
     const newLocation = {
       description,
       imageUrls,
@@ -180,8 +123,7 @@ const FloorModal = ({
   };
 
   const editLocation = (location: any) => {
-    // console.log('🥶 FloorModal editLocation:', JSON.stringify(location, null, 2));
-    const { floorCode, description, imageUrls, restrooms } = location; // _id
+    const { description, imageUrls, restrooms } = location; // _id, floorCode
     setLocations((prevLocations) => {
       const updatedLocations = [...prevLocations];
       updatedLocations[selectedLocationIndex] = {
@@ -196,7 +138,6 @@ const FloorModal = ({
 
   const onPressDoneLocationModal = (location: any) => {
     const isNewLocation = selectedLocationIndex === -1;
-    // console.log('FloorModal onPressDoneLocationModal: isNewLocation', isNewLocation, JSON.stringify(location, null, 2));
     if (isNewLocation) {
       addNewLocation(location); // * adding a new location
     } else {
@@ -205,188 +146,120 @@ const FloorModal = ({
   };
 
   // * FLOOR MODAL-RELATED
-  // todo
-  const onPressDone = () => {
-    console.log('onPressDone: NEED TO WORK ON THIS');
-    // * update place state in ReviewFormModal
-    // setPlace((prevInfo) => {
-    //   const updatedInfo = { ...prevInfo };
-    //   updatedInfo.floors.push({
-    //     floorCode: 'fake_floor_code',
-    //     order: 4444,
-    //     locations: [],
-    //   });
-    //   return updatedInfo;
-    // });
-    setPlace((prevInfo) => {
-      const floorIndex = prevInfo.floors.findIndex((floor) => floor.floorCode === floorCode);
-      const isAlreadyAddedFloor = floorIndex !== -1;
-      // * if new floor modal but already added the floor (에러처리 땜에 추가함)
-      if (isNewFloor && isAlreadyAddedFloor) {
-        // todo: need to alert user if the floor has been added already instead of firing setPlace
-        console.log('❌ isNewFloor && isAlreadyAddedFloor:');
-        return prevInfo; // do nothing
-      }
-      // * if new floor modal
-      if (isNewFloor) {
-        console.log('❌ isNewFloor');
-        const newFloor = {
-          // _id: '',
-          floorCode: floorCode,
-          order: Number(orderText), // * converting from string to number form
-          // floorMapImageUrl: '', // * not in MVP
-          locations: [],
-        };
-        const updatedFloors = [...prevInfo.floors, newFloor];
-        // updatedFloors.sort((a, b) => b.order - a.order);
-        return { ...prevInfo, floors: updatedFloors };
-      }
-      // * is editing floor
-      // todo: need to handle situations where user edits a floor and changes the floorCode to a new one (floorIndex === -1)
-      const floorIdx = prevInfo.floors.findIndex((floor) => floor._id === floorInfo._id);
-      // console.log('❌ isEditing floor floorIdx', floorIdx);
-      const updatedFloor = {
-        // _id: '',
-        floorCode: floorCode,
-        order: Number(orderText), // * converting from string to number form
-        // floorMapImageUrl: '', // * not in MVP
-        locations: [],
-      };
-      const updatedFloors = [...prevInfo.floors];
-      updatedFloors[floorIdx] = updatedFloor;
-      // updatedFloors.sort((a, b) => b.order - a.order);
-      return { ...prevInfo, floors: updatedFloors };
-      // todo: figure out why code below doesn't change state at all
-      // const updatedInfo = { ...prevInfo };
-      // console.log('updatedInfo.floors:', JSON.stringify(updatedInfo.floors, null, 2));
-      // const updatedFloor = {
-      //   // _id: '',
-      //   floorCode: floorCode,
-      //   order: Number(orderText), // * converting from string to number form
-      //   // floorMapImageUrl: '', // * not in MVP
-      //   locations: [],
-      // };
-      // updatedInfo.floors[floorIdx] = updatedFloor;
-      // console.log('updatedInfo.floors:', JSON.stringify(updatedInfo.floors, null, 2));
-      // return updatedInfo;
-    });
+  const onPressClose = () => {
+    // ! changedLocations currently doesn't detect different ordering of restrooms array, but it's trivial so will move on
+    const changedLocations =
+      initialLocations.length !== locations.length || JSON.stringify(initialLocations) !== JSON.stringify(locations);
+    // * if info has been added/editted, alert user
+    if (changedLocations) {
+      Alert.alert(
+        'Discard unsaved changes?',
+        "If you proceed, you will lose all the changes you've made. This cannot be undone.",
+        [
+          { text: 'Keep editing', onPress: () => console.log('Keep editing Pressed'), style: 'cancel' },
+          { text: 'Lose changes', onPress: onClose }, // * close location modal
+        ],
+      );
+    } else {
+      onClose(); // * if no info has been added/editted, close modal
+    }
+  };
 
-    onClose(); // hide floor modal
+  const onPressDone = () => {
+    onDone(floorCode, locations); // * call function to update floor in upper state (if isNewFloor and is trying to add an existing floorCode, will alert user)
+    // onClose(); // ! will add hide modal logic in FloorsOverview -> onDoneFloorModal instead
   };
 
   return (
     <FullscreenModal
-      // headerTitleText={floorInfo.floorCode || 'New Floor'}
       headerTitleText={initialFloorCode || 'New Floor'}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
-      onPressRightHeaderButton={onClose}
+      onPressRightHeaderButton={onPressClose}
       hasMarginTop
     >
       <DraggableFlatList
-        ListHeaderComponent={() => {
-          return (
-            <>
-              {isNewFloor && (
-                <View
-                // style={{ borderColor: 'red', borderWidth: 1 }}
+        // extraData={floorCode}
+        ListHeaderComponent={
+          <>
+            {isNewFloor && (
+              <View
+              // style={{ borderColor: 'red', borderWidth: 1 }}
+              >
+                <Label
+                  text={'Which floor?'}
+                  isRequiredField
+                  isRedText={showFloorCodeErrorMessage}
+                  wrapperStyle={styles.floors_section_label}
+                />
+                {showFloorCodeErrorMessage && !showFloorTextFields && (
+                  <Text style={styles.error_message}>Please select floor</Text>
+                )}
+                <Text style={styles.floors_section_description_text}>
+                  Select 'N/A' if the place only has a single floor
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
+                  style={[
+                    styles.horizontal_scrollable_floor_buttons_wrapper,
+                    { marginBottom: showFloorTextFields ? 0 : 12 },
+                  ]}
                 >
-                  <Label
-                    text={'Which floor?'}
-                    isRequiredField
-                    isRedText={showFloorCodeErrorMessage || showOrderErrorMessage}
-                    wrapperStyle={styles.floors_section_label}
+                  <Button
+                    text={'Type floor'}
+                    buttonType={'outlined'}
+                    onPress={onPressTypeFloor}
+                    buttonStyle={{ backgroundColor: showFloorTextFields ? colors.PRIMARY : null }}
                   />
-                  {showFloorCodeErrorMessage && !showFloorTextFields && (
-                    <Text style={styles.error_message}>Please select floor</Text>
-                  )}
-                  <Text style={styles.floors_section_description_text}>
-                    Select 'N/A' if the place only has a single floor
-                  </Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
-                    style={[
-                      styles.horizontal_scrollable_floor_buttons_wrapper,
-                      { marginBottom: showFloorTextFields ? 0 : 12 },
+                  <Button
+                    text={'N/A'}
+                    onPress={() => onPressFloorButton('single_floor')}
+                    buttonStyle={[
+                      styles.floor_button_wrapper,
+                      { backgroundColor: floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
                     ]}
-                  >
-                    <Button
-                      text={'Type floor'}
-                      buttonType={'outlined'}
-                      onPress={onPressTypeFloor}
-                      buttonStyle={{ backgroundColor: showFloorTextFields ? colors.PRIMARY : null }}
-                    />
-                    <Button
-                      text={'N/A'}
-                      onPress={() => onPressFloorButton('single_floor', 0)}
-                      buttonStyle={[
-                        styles.floor_button_wrapper,
-                        { backgroundColor: floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                      ]}
-                    />
-                    {TEMP_COMMON_FLOORS.map((commonFloor) => {
-                      const { id, tempEngShortName, order } = commonFloor;
-                      const isSelectedFloor = floorCode === id;
-                      return (
-                        <Button
-                          key={id}
-                          text={tempEngShortName}
-                          onPress={() => onPressFloorButton(id, order)}
-                          buttonStyle={[
-                            styles.floor_button_wrapper,
-                            { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                          ]}
-                        />
-                      );
-                    })}
-                  </ScrollView>
-                  {showFloorTextFields && (
-                    <View style={styles.text_fields_wrapper}>
-                      <TextField
-                        labelText={'Floor code'}
-                        placeholder={'3F, LL, etc.'}
-                        value={floorCode}
-                        isRequiredField
-                        showErrorMessage={showFloorCodeErrorMessage}
-                        errorMessage={'required'}
-                        // onChangeText={(text) => {
-                        //   setFloorCodeAndOrder((prevInfo) => ({ ...prevInfo, floorCode: text }));
-                        // }}
-                        onChangeText={setFloorCode}
-                        onBlur={onBlurFloorCodeTextField}
-                        wrapperStyle={styles.text_field_wrapper}
+                  />
+                  {TEMP_COMMON_FLOORS.map((commonFloor) => {
+                    const { id, tempEngShortName } = commonFloor;
+                    const isSelectedFloor = floorCode === id;
+                    return (
+                      <Button
+                        key={id}
+                        text={tempEngShortName}
+                        onPress={() => onPressFloorButton(id)}
+                        buttonStyle={[
+                          styles.floor_button_wrapper,
+                          { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
+                        ]}
                       />
-                      <TextField // ! delete if unused
-                        labelText={'Order'}
-                        placeholder={'1, 2, 3...'}
-                        value={orderText}
-                        isRequiredField
-                        showErrorMessage={showOrderErrorMessage}
-                        errorMessage={'required'}
-                        // onChangeText={(text) => {
-                        //   setFloorCodeAndOrder((prevInfo) => ({ ...prevInfo, order: text }));
-                        // }}
-                        onChangeText={setOrderText}
-                        onBlur={onBlurOrderTextField}
-                        keyboardType={'numeric'}
-                        wrapperStyle={styles.text_field_wrapper}
-                      />
-                    </View>
-                  )}
-                </View>
-              )}
-              <Label text={'Locations'} wrapperStyle={styles.locations_section_label} />
-            </>
-          );
-        }}
+                    );
+                  })}
+                </ScrollView>
+                {showFloorTextFields && (
+                  <TextField
+                    labelText={'Floor code'}
+                    placeholder={'3F, LL, etc.'}
+                    value={floorCode}
+                    isRequiredField
+                    showErrorMessage={showFloorCodeErrorMessage}
+                    errorMessage={'required'}
+                    onChangeText={setFloorCode}
+                    onBlur={onBlurFloorCodeTextField}
+                    wrapperStyle={styles.text_field_wrapper}
+                  />
+                )}
+              </View>
+            )}
+            <Label text={'Locations'} wrapperStyle={styles.locations_section_label} />
+          </>
+        }
         keyExtractor={(item) => item.imageUrls[0]} // * locationImageUrl
         data={locations}
         renderItem={({ item, drag, getIndex, isActive }) => {
-          const { _id, description, imageUrls, restrooms } = item;
+          const { description, imageUrls, restrooms } = item; // _id
           const locationImageUrl = imageUrls[0];
-          // console.log(getIndex(), 'locationImageUrl:', locationImageUrl);
           return (
             <ScaleDecorator>
               <LocationItem
@@ -421,7 +294,7 @@ const FloorModal = ({
         buttonStyle={styles.add_a_new_location_button}
       />
 
-      <BottomButton text={'Done (NEED TO WORK ON THIS)'} isDisabled={!(floorCode && orderText)} onPress={onPressDone} />
+      <BottomButton text={'Done'} isDisabled={!floorCode} onPress={onPressDone} />
 
       <>
         {showLocationModal && (
@@ -483,18 +356,10 @@ const styles = StyleSheet.create({
     // borderRadius: 24,
     // backgroundColor: colors.GRAY_LINE_1,
   },
-  text_fields_wrapper: {
-    flexDirection: 'row',
-    marginLeft: 16,
-    // borderColor: 'red',
-    // borderWidth: 1,
-  },
   text_field_wrapper: {
-    flex: 1,
-    marginRight: 16,
-    marginLeft: 0,
-    // borderColor: 'blue',
-    // borderWidth: 1,
+    marginHorizontal: 16,
+    borderColor: 'blue',
+    borderWidth: 1,
   },
 
   locations_section_label: {

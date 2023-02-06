@@ -38,8 +38,8 @@ const FloorItem = ({
     >
       <View style={styles.top_content_wrapper}>
         <Label
-          // text={floorCode}
-          text={floorCode === 'floor_2' ? 'dsjfnjfndskjfnj' : floorCode}
+          text={floorCode}
+          // text={floorCode === 'floor_2' ? 'dsjfnjfndskjfnj' : floorCode}
           // text={floorCode === 'floor_1' ? '123F' : '2F'}
           textType={'label_large'}
           wrapperStyle={styles.floor_name_label_wrapper}
