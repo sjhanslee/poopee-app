@@ -32,7 +32,7 @@ FloorItemListProps) => {
             // * will use 'restroomFeatures' in PlaceDetailsScreen and 'getFloorRestroomFeatures(locations)' in PendingPlaceDetailsScreen
             restroomFeatures={restroomFeatures || getFloorRestroomFeatures(locations)}
             locationCount={locations.length}
-            isDisabled
+            isViewOnly
           />
         );
       })}

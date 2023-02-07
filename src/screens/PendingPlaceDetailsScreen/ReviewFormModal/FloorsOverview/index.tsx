@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
-import { Button } from '@atoms';
+import { Button, Label } from '@atoms';
 import { BottomButton, FloorItem } from '@molecules';
+import FloorCodeModal from './FloorCodeModal';
 import FloorModal from './FloorModal';
 import { getFloorRestroomFeatures } from '@utils';
 
@@ -18,9 +19,14 @@ type FloorsOverviewProps = {
 const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) => {
   // console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
   const [selectedFloorCode, setSelectedFloorCode] = useState('');
+  const [showFloorCodeModal, setShowFloorCodeModal] = useState(false);
   const [showFloorModal, setShowFloorModal] = useState(false);
 
   const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
+
+  const toggleFloorCodeModalVisibility = () => {
+    setShowFloorCodeModal((prevState) => !prevState);
+  };
 
   const toggleFloorModalVisibility = () => {
     setShowFloorModal((prevState) => !prevState);
@@ -39,7 +45,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
 
   // * when floor item is pressed
   const onPressFloorItem = (floorCode: string) => {
-    setSelectedFloorCode(floorCode);
+    setSelectedFloorCode(floorCode); // * set selectedFloorCode
     toggleFloorModalVisibility(); // * show floor modal
   };
 
@@ -62,12 +68,11 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
     });
   };
 
-  const editFloor = (floorCode: string, locations: any[]) => {
+  const editFloor = (locations: any[]) => {
     setPlace((prevInfo) => {
-      const floorIndex = prevInfo.floors.findIndex((floor) => floor.floorCode === floorCode);
       const updatedFloors = [...prevInfo.floors];
-      const updatedFloor = { ...updatedFloors[floorIndex], locations };
-      updatedFloors[floorIndex] = updatedFloor;
+      const updatedFloor = { ...updatedFloors[selectedFloorIndex], locations };
+      updatedFloors[selectedFloorIndex] = updatedFloor;
       return { ...prevInfo, floors: updatedFloors };
     });
   };
@@ -87,9 +92,55 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
     }
     // * editing a floor
     else {
-      editFloor(floorCode, locations);
+      editFloor(locations);
     }
     onCloseFloorModal(); // * hide Floor Modal
+  };
+
+  const deleteFloor = (floorCode: string) => {
+    setPlace((prevInfo) => {
+      const updatedFloors = prevInfo.floors
+        .filter((floor) => floor.floorCode !== floorCode)
+        .map((floor, index) => ({ ...floor, order: index }));
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  const onDeleteFloor = (floorCode: string) => {
+    Alert.alert('Delete floor?', "If you proceed, you will lose all the changes you've made. This cannot be undone.", [
+      { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+      { text: 'Delete', onPress: () => deleteFloor(floorCode) }, // * close restroom modal
+    ]);
+  };
+
+  // * FLOOR CODE MODAL
+  const onPressFloorCode = (floorCode: string) => {
+    setSelectedFloorCode(floorCode); // * set selectedFloorCode
+    toggleFloorCodeModalVisibility(); // * show FloorCodeModal
+  };
+
+  const onCloseFloorCodeModal = () => {
+    setSelectedFloorCode(''); // * initialize selectedFloorCode
+    toggleFloorCodeModalVisibility(); // * hide FloorCodeModal
+  };
+
+  const editFloorCode = (updatedFloorCode: string) => {
+    setPlace((prevInfo) => {
+      const updatedFloors = [...prevInfo.floors];
+      const updatedFloor = { ...updatedFloors[selectedFloorIndex], floorCode: updatedFloorCode };
+      updatedFloors[selectedFloorIndex] = updatedFloor;
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  const onDoneFloorCodeModal = (updatedFloorCode: string) => {
+    const isDuplicateFloorCode = floors.some((floor) => floor.floorCode === updatedFloorCode);
+    if (isDuplicateFloorCode) {
+      Alert.alert('This floor has already been added', 'Please change the floor value');
+      return; // * will not hide FloorCodeModal
+    }
+    editFloorCode(updatedFloorCode);
+    onCloseFloorCodeModal(); // * initialize selectedFloorCode and hide FloorCodeModal
   };
 
   return (
@@ -109,14 +160,19 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
                 order={order}
                 restroomFeatures={getFloorRestroomFeatures(locations)}
                 locationCount={locations.length}
-                isDisabled={isActive}
-                showBottomBadges
+                isViewOnly={isActive}
+                isAdminMode // * keep this for now
                 onPress={() => onPressFloorItem(floorCode)}
+                onPressFloorCode={() => onPressFloorCode(floorCode)}
+                onPressDelete={() => onDeleteFloor(floorCode)}
                 onLongPress={drag}
               />
             </ScaleDecorator>
           );
         }}
+        ListEmptyComponent={() => (
+          <Label text={'No floors added'} textType={'label_large'} wrapperStyle={styles.no_floors_label_wrapper} />
+        )}
         onDragEnd={({ data }) => onDragEndFloorItem(data.reverse())} // * reverse array back to original ascending order
         contentContainerStyle={styles.vertical_scrollable_draggable_floor_items_content_wrapper}
         containerStyle={styles.vertical_scrollable_draggable_floor_items_wrapper}
@@ -132,6 +188,15 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
       </View>
 
       <BottomButton text={'Next'} isDisabled={!floors.length} onPress={onPressNext} />
+
+      {showFloorCodeModal && (
+        <FloorCodeModal
+          initialFloorCode={selectedFloorCode}
+          isVisible={showFloorCodeModal}
+          onClose={onCloseFloorCodeModal}
+          onDone={onDoneFloorCodeModal}
+        />
+      )}
 
       {showFloorModal && (
         <FloorModal
@@ -155,6 +220,14 @@ const styles = StyleSheet.create({
   vertical_scrollable_draggable_floor_items_content_wrapper: {
     paddingVertical: 24,
     // borderColor: 'green',
+    // borderWidth: 5,
+  },
+  no_floors_label_wrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 200,
+    // borderColor: 'red',
     // borderWidth: 5,
   },
 
