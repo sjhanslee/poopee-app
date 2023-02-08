@@ -32,7 +32,7 @@ const TextField = ({
   errorMessage,
   onChangeText,
   onBlur,
-  autoCapitalize,
+  autoCapitalize = 'sentences',
   keyboardType = 'default',
   wrapperStyle,
 }: TextFieldProps) => {

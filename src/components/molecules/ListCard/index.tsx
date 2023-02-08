@@ -39,9 +39,9 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     // coordinates, // ! not needed
     // imageUrls, // ! not needed -> same image as mainImageUrl
     mainImageUrl,
-    restroomImages, // ! WIP by Josh
+    restroomImages,
     imageCount, // ! only in Submissions Screen ListContent
-    restroomFeatures, // ! WIP by Josh
+    restroomFeatures,
     locationCount,
     itemCount, // ! only in Submissions Screen ListContent
     // openStatus, // * not in MVP

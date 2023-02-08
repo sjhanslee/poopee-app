@@ -8,6 +8,7 @@ import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
 // TODO: work on component
 // todo: rename gender_male icon to gender_male_standard
+// todo (after MVP): create template (LocationListContent?) that LocationsInfo and FloorModal commonly shares
 
 const DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON = 32; // 64
 const TWO_BUTTONS_HEIGHT = 51;

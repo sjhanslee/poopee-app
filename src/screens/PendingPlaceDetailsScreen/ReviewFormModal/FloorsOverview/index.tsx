@@ -146,8 +146,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
   return (
     <>
       <DraggableFlatList
-        // keyExtractor={(item, index) => index} // todo: create logic to prevent adding existing floors to the place.floors array (ex. if floor_2 exists but user tries to add floor_2 as new floor) // newly created floors won't have '_id'
-        keyExtractor={(item, index) => item.floorCode} // todo: create logic to prevent adding existing floors to the place.floors array (ex. if floor_2 exists but user tries to add floor_2 as new floor)
+        keyExtractor={(item, index) => item.floorCode}
         data={floors.slice().reverse()} // * reverse array to descending order / .slice() prevents mutation of the floors array
         renderItem={({ item, drag, getIndex, isActive }) => {
           const { floorCode, order, locations } = item;

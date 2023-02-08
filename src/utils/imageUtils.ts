@@ -72,6 +72,8 @@ export const choosePhotoFromLibrary = async (maxNumberOfSelectableImages: number
           name: fileName, // name doesn't really matter apparently
         });
       });
+      console.log('📸 imageFiles length:', JSON.stringify(imageFiles?.length, null, 2));
+      // console.log('📸 imageFiles result:', JSON.stringify(imageFiles, null, 2));
       return imageFiles;
     }
     // * if user cancels choosing a photo, return false
@@ -105,11 +107,11 @@ export const uploadImage = async (imageFile) => {
       const responseJson = await response.json();
       // console.log('2️⃣ responseJson:', JSON.stringify(responseJson, null, 2));
       if (responseJson.url) {
-        console.log('✅✅✅ UPLOAD SUCCESSFUL ✅✅✅', responseJson.url);
+        console.log('✅✅✅ uploadImage UPLOAD SUCCESSFUL ✅✅✅', responseJson.url);
         return responseJson.url;
       }
     } else {
-      console.log('🚨🚨🚨 PLEASE SELECT A FILE FIRST 🚨🚨🚨');
+      console.log('🚨🚨🚨 uploadImage PLEASE SELECT A FILE FIRST 🚨🚨🚨');
     }
   } catch (error) {
     console.log('uploadImage error', error);

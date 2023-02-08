@@ -4,7 +4,8 @@ import { IconButton, Text } from '@atoms';
 import { RestroomFeatureIconList } from '@molecules';
 import { colors } from '@constants';
 import { getLocationRestroomFeatures } from '@utils';
-import TempDefaultImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/gray_rectangle.png';
+import TempDefaultImage from '@images/poopee_button.png';
 
 type LocationItemProps = {
   description: string;
@@ -29,7 +30,11 @@ const LocationItem = ({
 
   return (
     <Pressable disabled={isDisabled} onPress={onPress} onLongPress={onLongPress} style={styles.location_item_wrapper}>
-      <Image source={{ uri: imageUrl }} defaultSource={TempDefaultImage} style={styles.location_image} />
+      <Image
+        source={imageUrl ? { uri: imageUrl } : TempDefaultImage} // ! location imageUrl is required so TempDefaultImage shouldn't show tbh (might delete TempDefaultImage later)
+        defaultSource={TempLoadingImage}
+        style={styles.location_image}
+      />
       <View style={styles.description_and_restroom_features_wrapper}>
         <Text numberOfLines={2} style={styles.description_text}>
           {description}
