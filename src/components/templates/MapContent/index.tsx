@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
+import { IconButton } from '@atoms';
 import { ListCard } from '@molecules';
 import { colors, defaultStyles } from '@constants';
 import { getPlaceFullName } from '@utils';
@@ -26,6 +27,7 @@ const MapContent = ({
   isVisible,
   onPressPlaceCard,
 }: MapContentProps) => {
+  console.log('MapContent initialRegion:', JSON.stringify(initialRegion, null, 2));
   const [selectedPlaceId, setSelectedPlaceId] = useState('');
 
   const mapRef = useRef(null);
@@ -53,6 +55,12 @@ const MapContent = ({
     setSelectedPlaceId(''); // * deselect selectedPlaceId
   };
 
+  const onPressLocationButton = () => {
+    console.log('onPressLocationButton:');
+    mapRef.current?.animateToRegion(initialRegion, 1000);
+    // * add logic animating to user's location
+  };
+
   return (
     <View
       style={[styles.map_content_wrapper, { display: isVisible ? 'flex' : 'none', zIndex: isPlaceSelected ? 1 : 0 }]}
@@ -63,6 +71,7 @@ const MapContent = ({
         // initialRegion={getInitialRegion()}
         // region={}
         loadingEnabled
+        // followsUserLocation
         showsUserLocation
         // showsPointsOfInterest={false}
         onMapReady={() => getUserLocation()}
@@ -129,6 +138,13 @@ const MapContent = ({
           );
         })}
       </MapView>
+
+      <IconButton // * should only show if user granted location permission
+        icon={'gray_square'}
+        onPress={onPressLocationButton}
+        buttonStyle={styles.user_location_button}
+      />
+
       {isPlaceSelected && (
         <View style={styles.map_card_wrapper}>
           <ListCard
@@ -146,20 +162,28 @@ const MapContent = ({
 const styles = StyleSheet.create({
   map_content_wrapper: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    // justifyContent: 'center',
+    // alignItems: 'center',
     backgroundColor: 'dodgerblue',
     // borderColor: 'blue',
     // borderWidth: 5,
   },
   map: {
-    position: 'absolute',
+    // position: 'absolute',
     height: '100%',
     width: '100%',
     // borderColor: 'red',
     // borderWidth: 5,
   },
 
+  user_location_button: {
+    position: 'absolute',
+    top: 180,
+    right: 8,
+    // right:
+    // borderColor: 'red',
+    // borderWidth: 5,
+  },
   map_card_wrapper: {
     position: 'absolute',
     bottom: 0,
