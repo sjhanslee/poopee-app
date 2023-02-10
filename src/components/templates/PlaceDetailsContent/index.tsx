@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, ImageBackground, ScrollView, StyleSheet, View } from 'react-native';
-import { Badge, Button, Divider, Heading, Label, Text } from '@atoms';
+import React from 'react';
+import { FlatList, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { Badge, Divider, Heading, Label } from '@atoms';
 import { ItemInput } from '@molecules';
-import { FloorItemList, Screen } from '@organisms';
-import { colors, defaultStyles, fontColors } from '@constants';
-import { getCurrencySymbol, getPlaceFullName } from '@utils';
+import { FloorItemList } from '@organisms';
+import routes from '@routes';
+import { colors, fontColors } from '@constants';
+import { getPlaceFullName } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempDefaultImage from '@images/poopee_button.png';
 
@@ -17,18 +19,15 @@ type PlaceDetailsContentProps = {
 };
 
 const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
+  const navigation = useNavigation();
   // console.log('🅰️🅰️🅰️ PlaceDetailsContent:', JSON.stringify(place, null, 2));
 
   const tempCheapestItem = { price: 3.5, currencyCode: 'USD' };
   const tempPricePoint = '$999';
 
-  // ! temp -> add more photos probs
-  // const getImages = () => {
-  //   const mainImage = { gender: null, category: null, floor: null, imageCategory: 'exterior', url: mainImageUrl };
-  //   const cardImages = [mainImage, ...restroomFacilityImages];
-  //   // console.log('cardImages:', JSON.stringify(cardImages, null, 2));
-  //   return cardImages;
-  // };
+  const onPressImage = (imageUrl: string) => {
+    navigation.navigate(routes.VIEW_IMAGE, { imageUrl });
+  };
 
   return (
     <>
@@ -37,25 +36,36 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
         style={styles.vertical_scrollable_wrapper}
       >
         {/* <Heading text={'PlaceDetailsContent'} /> */}
-        {/* <View style={styles.top_images_wrapper}>
-          <FlatList
-            data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]}
-            renderItem={({ item }) => (
+        <View style={styles.top_images_wrapper}>
+          {place.restroomImages.length > 0 ? (
+            <FlatList
+              data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]} // imageCategory: 'exterior'
+              renderItem={({ item }) => (
+                <Pressable onPress={() => onPressImage(item.url)}>
+                  <Image
+                    source={item.url ? { uri: item.url } : TempDefaultImage}
+                    defaultSource={TempLoadingImage}
+                    resizeMode={'cover'}
+                    style={styles.top_image}
+                  />
+                </Pressable>
+              )}
+              ItemSeparatorComponent={() => <Divider isTransparent isVertical thicknessLevel={'thin'} />}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.horizontal_scrollable_top_images_wrapper}
+            />
+          ) : (
+            <Pressable disabled={!place.mainImageUrl} onPress={() => onPressImage(place.mainImageUrl)}>
               <Image
-                source={item.url ? { uri: item.url } : TempDefaultImage}
+                source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempDefaultImage}
                 defaultSource={TempLoadingImage}
                 resizeMode={'cover'}
-                style={styles.top_image}
+                style={styles.full_width_image}
               />
-            )}
-            // data={getImages()}
-            // renderItem={({ item }) => <Image source={{ uri: item.url }} resizeMode={'cover'} style={styles.top_image} />}
-            ItemSeparatorComponent={() => <Divider isTransparent isVertical thicknessLevel={'thin'} />}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.horizontal_scrollable_top_images_wrapper}
-          />
-        </View> */}
+            </Pressable>
+          )}
+        </View>
 
         <View style={styles.main_info_wrapper}>
           <Heading text={getPlaceFullName(place.name, place.areaName)} style={styles.title_text} />
@@ -116,26 +126,37 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
 };
 
 const styles = StyleSheet.create({
-  vertical_scrollable_content_wrapper: {
-    paddingBottom: 160, // ! don't remember why I added this
-    borderColor: 'red',
-    borderWidth: 5,
-  },
   vertical_scrollable_wrapper: {
     backgroundColor: colors.BACKGROUND,
     // backgroundColor: colors.WHITE,
-    borderColor: 'blue',
-    borderWidth: 5,
+    // borderColor: 'blue',
+    // borderWidth: 5,
+  },
+  vertical_scrollable_content_wrapper: {
+    paddingBottom: 160, // ! don't remember why I added this
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
   top_images_wrapper: {
-    //
+    borderColor: 'red',
+    borderWidth: 5,
   },
   horizontal_scrollable_top_images_wrapper: {
     //
+    borderColor: 'blue',
+    borderWidth: 5,
   },
   top_image: {
     width: 300,
     height: 200,
+    borderColor: 'green',
+    borderWidth: 5,
+  },
+  full_width_image: {
+    width: '100%',
+    height: 200,
+    borderColor: 'purple',
+    borderWidth: 5,
   },
 
   // * MAIN INFO

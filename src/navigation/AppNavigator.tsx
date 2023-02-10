@@ -1,7 +1,8 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
-import { FloorMapsScreen, PlaceDetailsScreen } from '@screens';
+import { FloorMapsScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
+import { Icon } from '@atoms';
 import routes from '@routes';
 import {
   colors,
@@ -51,7 +52,33 @@ const AppNavigator = () => {
         }}
       />
       <Stack.Screen name={routes.FLOOR_MAPS} component={FloorMapsScreen} options={{ headerLeftLabelVisible: false }} />
-      {/* <Stack.Screen name={routes.VIEW_IMAGE} component={ViewImageScreen} /> */}
+      <Stack.Screen
+        name={routes.VIEW_IMAGE}
+        component={ViewImageScreen}
+        options={{
+          animationEnabled: false,
+          headerTransparent: true,
+          headerBackImage: () => (
+            <Icon
+              icon={'clear'}
+              iconStyle={{
+                margin: 12,
+                tintColor: colors.WHITE,
+                // borderColor: 'red',
+                // borderWidth: 1,
+              }}
+            />
+          ),
+          headerLeftLabelVisible: false,
+          // headerBackTitleVisible: false,
+          headerLeftContainerStyle: {
+            // borderColor: 'blue',
+            // borderWidth: 1,
+          },
+          // headerStyle: { borderColor: 'red', borderWidth: 5 },
+          headerTintColor: fontColors.WHITE,
+        }}
+      />
       {/* <Stack.Screen name={routes.FILTER} component={FilterScreen} /> */}
     </Stack.Navigator>
   );

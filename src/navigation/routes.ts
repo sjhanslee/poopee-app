@@ -17,4 +17,5 @@ export default Object.freeze({
   SEARCH: 'Search',
   PLACE_DETAILS: 'Place Details',
   FLOOR_MAPS: 'Floor Maps',
+  VIEW_IMAGE: 'View Image',
 });
