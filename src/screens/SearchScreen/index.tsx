@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
 import { Heading, IconButton } from '@atoms';
 import { ListContent, MapContent } from '@templates';
 import Header from './Header';
@@ -18,11 +18,13 @@ import {
 
 import { useQuery } from '@apollo/client';
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
-import { check, openSettings, PERMISSIONS, request, RESULTS } from 'react-native-permissions';
+// import { useGeolocation } from '@hooks';
 import Geolocation from 'react-native-geolocation-service';
-import { Coordinates } from '@types';
+import { check, openSettings, PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 
 // * MAIN
+// todo: when current location is far from New York (initial coordinates), screen focuses on current location right away but animateToCurrentLocation seems to not be completed so can't touch screen for 2000ms (setTimeout time)
+// todo: see if you can get things to work without needing both isLocationDisabled and isAnimationEnabled (delete one ideally)
 // todo: fetch data again when pressing 'search here' button (MapContent only?)
 // todo: add permissions
 // todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
@@ -38,39 +40,59 @@ interface SearchScreenProps {
 }
 
 const SearchScreen = ({ navigation }: SearchScreenProps) => {
+  // console.log('🔍1️⃣ SearchScreen:');
+  // const { isLoading, errorMessage, coordinates, getGeolocation } = useGeolocation();
+  const [isLoading, setIsLoading] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [coordinates, setCoordinates] = useState({ latitude: 40.735927, longitude: -73.990302 }); // * initial coordinates is user's general region (known thru some library I forget the name) 40.735927, -73.990302
+  const [isLocationDisabled, setIsLocationDisabled] = useState(false); // * is playing the role of !hasPermissions
+  // const [isAnimationDisabled, setIsAnimationDisabled] = useState(true); // ! delete
+  const [isAnimationEnabled, setIsAnimationEnabled] = useState(false); // * initial state is 'false' to prevent animation when asking permission on mount
+
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
   const [places, setPlaces] = useState([]);
   const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'place' | ''>('');
   const [showFormModal, setShowFormModal] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
-  // const [userCoordinates, setUserCoordinates] = useState<Coordinates | { latitude: null; longitude: null }>({
-  const [userCoordinates, setUserCoordinates] = useState<Coordinates>({
-    latitude: 0,
-    longitude: 0,
-  });
-  console.log('SearchScreen userCoordinates:', JSON.stringify(userCoordinates, null, 2));
 
   const isMapTab = currentTab === 'map';
 
+  console.log(
+    '🔍1️⃣ SearchScreen isLocDis:',
+    isLocationDisabled,
+    'isAniEna',
+    isAnimationEnabled,
+    // 'isAniDis', // ! delete
+    // isAnimationDisabled, // ! delete
+    // '🔍1️⃣ SearchScreen isLoading:',
+    // isLoading,
+    // 'errorMessage',
+    // errorMessage,
+    'coordinates',
+    JSON.stringify(coordinates, null, 2),
+  );
+
   // const { loading, error, data } = useQuery(GET_PLACES_NEARBY, {
   //   variables: { coordinates: TEMP_USER_COORDINATES },
+  //   onCompleted: () => setPlaces(data.getPlacesNearby),
+  //   onError: () => console.log('onError', error),
+  // });
+  // const { loading, error, data, refetch } = useQuery(GET_PLACES_WITHIN, {
+  //   variables: { rectangle: { ...TEMP_INITIAL_REGION } }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
   //   onCompleted: () => {
-  //     setPlaces(data.getPlacesNearby);
+  //     // console.log('onCompleted length:', data.getPlacesWithin.length);
+  //     console.log('onCompleted:', JSON.stringify(data.getPlacesWithin, null, 2));
+  //     setPlaces(data.getPlacesWithin); // ! temporarily commented out
   //   },
   //   onError: () => {
   //     console.log('onError', error);
   //   },
   // });
-  const { loading, error, data } = useQuery(GET_PLACES_WITHIN, {
-    variables: { rectangle: { ...TEMP_INITIAL_REGION } }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
-    onCompleted: () => {
-      console.log('onCompleted length:', JSON.stringify(data.getPlacesWithin.length, null, 2));
-      setPlaces(data.getPlacesWithin); // ! temporarily commented out
-    },
-    onError: () => {
-      console.log('onError', error);
-    },
-  });
+
+  // useEffect(() => {
+  //   console.log('SearchScreen useEffect refetch:');
+  //   refetch();
+  // }, []);
 
   useEffect(() => {
     navigation.setOptions({
@@ -86,141 +108,130 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   }, [navigation, isMapTab]);
 
   useEffect(() => {
-    getLocationPermissions();
-    // getUserCoordinates(); // ! temp
+    // console.log('🔍 SearchScreen MOUNT: call NOTHING');
+    // console.log('🔍 SearchScreen MOUNT: call getGeol');
+    // getGeolocation();
+    console.log('🔍 SearchScreen MOUNT: call onLoadScreen');
+    onLoadScreen();
   }, []);
 
-  const alertUserToAllowLocation = () => {
-    Alert.alert('이 앱은 위치 권한 허용이 필요합니다.', '앱 설정 화면을 열어서 항상 허용으로 바꿔주세요.', [
-      {
-        text: '네',
-        // 여기서는 설정을 이용하지만, url 의 스킴을 이용해서 다른 앱으로 이동하는 것도 가능하다.
-        // ex) tel://01000000000 혹은 sms://01000000000
-        //  onPress: () => Linking.openSettings(),
-        onPress: () => openSettings(),
-      },
-      {
-        text: '아니오',
-        onPress: () => console.log('No Pressed'),
-        style: 'cancel',
-      },
-    ]);
-  };
+  // todo: add AppState-related useEffect
+  const appStateRef = useRef(AppState.currentState);
+  // console.log('0️⃣ appStateRef:', appStateRef.current);
+  // console.log('0️⃣ AppState.currentState:', AppState.currentState);
 
-  // todo: extract permission logic in hooks file
-  // openSettings
-  // PERMISSIONS.IOS.CAMERA;
-  // PERMISSIONS.IOS.LOCATION_WHEN_IN_USE;
-  // PERMISSIONS.IOS.PHOTO_LIBRARY;
-  // PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
-  // PERMISSIONS.ANDROID.CAMERA;
-  // PERMISSIONS.ANDROID.READ_MEDIA_IMAGES;
-  // permission: 'ios.permission.LOCATION_WHEN_IN_USE' | 'android.permission.ACCESS_FINE_LOCATION',
-  const checkLocationPermission = async (permission) => {
-    try {
-      console.log('🤥 checkLocationPermission permission:', permission);
-      const result = await check(permission);
-      console.log('✅ checkLocationPermission result:', result);
-      return result;
-    } catch (err) {
-      Alert.alert('checkLocationPermission error', err.message);
-      console.warn('❌ checkLocationPermission error:', JSON.stringify(err, null, 2));
-    }
-  };
-
-  const requestLocationPermission = async (permission) => {
-    try {
-      console.log('🤥 requestLocationPermission permission:', permission);
-      const result = await request(permission);
-      console.log('✅ requestLocationPermission result:', result);
-      return result;
-    } catch (err) {
-      Alert.alert('requestLocationPermission error', err.message);
-      console.warn('❌ requestLocationPermission error:', JSON.stringify(err, null, 2));
-    }
-  };
-
-  const getLocationPermissions = async () => {
-    console.log('🏁 getLocationPermissions:');
-    try {
-      // * if device is neither iOS or Android, return
-      if (!isIos && !isAndroid) {
-        console.log('❌ getLocationPermissions IS NEITHER IOS OR ANDROID, RETURN ❌');
-        return;
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      // console.log('1️⃣ AppState.currentState:', AppState.currentState);
+      // console.log('2️⃣ appStateRef.current:', appStateRef.current);
+      // console.log('3️⃣ nextAppState:', nextAppState);
+      if (appStateRef.current === 'background' && nextAppState === 'active') {
+        console.log('🚩🚩🚩 App has come to the foreground! 🚩🚩🚩');
+        onReturnFromBackground();
       }
-      // ! naming
+      appStateRef.current = nextAppState;
+    });
+
+    return () => {
+      console.log('🔍 SearchScreen AppState useEffect UNMOUNT');
+      subscription.remove();
+    };
+  }, []);
+
+  const getPermissions = async () => {
+    console.log('🔍 SearchScreen getPermissions LINE_1:');
+    try {
+      // todo: check both ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION for android
+      // ㄴ const checkPermission = isIos ? await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE) : await checkMultiple(...)
       const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
-      // * CHECK
-      const checkResult = await checkLocationPermission(permission);
-      console.log('👀 getLocationPermissions checkResult:', checkResult);
-
-      switch (checkResult) {
-        case RESULTS.UNAVAILABLE:
-          Alert.alert('1️⃣ This feature is not available (on this device / in this context). RETURN');
-          return;
-        case RESULTS.BLOCKED: // * iOS only // ✅ opening app again after having denied request
-          Alert.alert('2️⃣ The permission is denied and not requestable anymore. RETURN');
-          return;
-        case RESULTS.LIMITED: // * iOS only
-          Alert.alert('3️⃣ The permission is limited: some actions are possible. RETURN');
-          return;
-        case RESULTS.GRANTED: // ✅ opening app again after having accepted request
-          Alert.alert('4️⃣ The permission is already granted. RETURN');
-          getUserCoordinates();
-          // todo: add checkLocationAccuracy or requestLocationAccuracy
-          return;
-        // * CAN REQUEST
-        case RESULTS.DENIED: // ✅ opening app for the first time
-          console.log('5️⃣ The permission has not been requested / is denied but requestable');
-          break;
-        default: // do nothing
-          break;
+      const checkPermission = await check(permission);
+      console.log('🔍⭐️1️⃣ SearchScreen getPermissions checkPermission:', checkPermission);
+      // if (checkPermission === RESULTS.UNAVAILABLE) {}; // ! HAVEN'T COME ACROSS THIS YET
+      // if (checkPermission === RESULTS.LIMITED) {}; // ! HAVEN'T COME ACROSS THIS YET
+      if (checkPermission === RESULTS.DENIED) {
+        const requestPermission = await request(permission);
+        console.log('🔍⭐️2️⃣ SearchScreen getPermissions requestPermission:', requestPermission);
+        // if (requestPermission === RESULTS.DENIED) {}; // ! not sure if needed (android)
+        return requestPermission === RESULTS.GRANTED;
+      } else {
+        return checkPermission === RESULTS.GRANTED;
       }
-
-      // * REQUEST
-      const requestResult = await requestLocationPermission(permission);
-      console.log('👀 getLocationPermissions requestResult:', requestResult);
-      if (requestResult === RESULTS.BLOCKED) {
-        console.log('6️⃣ The user did not accept the request. RETURN'); // ✅ denied request
-        alertUserToAllowLocation(); // * alert user that they need to allow location permission so go to settings
-        return;
-      }
-      // * Android only
-      if (requestResult === RESULTS.DENIED) {
-        Alert.alert('8️⃣ Not sure if this will even show lol'); // ! delete if unnecessary (added for Android potentially)
-      }
-      if (requestResult === RESULTS.GRANTED) {
-        Alert.alert('7️⃣ PERMISSION GRANTED 🎉🎉🎉'); // ✅ accepted request
-        // * add logic here
-        getUserCoordinates();
-        console.log('🏁 getLocationPermissions FINISH');
-        // todo: add checkLocationAccuracy or requestLocationAccuracy
-      }
-    } catch (err) {
-      Alert.alert('getLocationPermissions error', err.message);
-      console.warn('❌ getLocationPermissions error:', JSON.stringify(err, null, 2));
+    } catch (error) {
+      console.warn('🔍❌ SearchScreen getPermissions error', error);
+      setIsLocationDisabled(true); // ! not sure if this makes sense
+      // todo: setErrorMessage
+      // todo: add "try again" Alert if this shows up
     }
   };
 
+  // todo: delete trycatch statement if unnecessary
   const getUserCoordinates = () => {
+    console.log('🔍 SearchScreen getUserCoordinates LINE_1:');
+    // todo: find out why it's taking too long to getCurrentPosition on initial load (couple of seconds)
+    const START_TIME = new Date();
     try {
       Geolocation.getCurrentPosition(
         (position) => {
-          console.log('📍 Geolocation.getCurrentPosition position', JSON.stringify(position, null, 2));
-          setUserCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+          const { coords } = position;
+          console.log(
+            '🔍 SearchScreen getUserCoordinates success, coords:',
+            // JSON.stringify(coords, null, 2)
+          );
+          const roundedLatitude = Math.round(coords.latitude * 1000000) / 1000000;
+          const roundedLongitude = Math.round(coords.longitude * 1000000) / 1000000;
+          setCoordinates({ latitude: roundedLatitude, longitude: roundedLongitude });
+          setIsLocationDisabled(false); // todo: use this if necessary with AppState-related code
+          // setIsAnimationDisabled(false); // ! delete
+          setIsAnimationEnabled(true);
+          // setErrorMessage('');
+          const END_TIME = new Date();
+          const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
+          console.log('===========', SECONDS, 'SECONDS ===========');
         },
-        (err) => {
-          console.warn('❌ Geolocation.getCurrentPosition error:', JSON.stringify(err, null, 2));
+        (error) => {
+          console.warn('🔍❌ SearchScreen getUserCoordinates getCurrentPosition error', error.message); // ✅ 3 times
+          // setIsLocationDisabled(true); // ! delete? shouldn't update this state; user should be able to call getUserCoordinates again
+          setErrorMessage(error.message);
+          // todo: add "try again" Alert if this shows up
         },
         {
           enableHighAccuracy: true,
           timeout: 15000, // ! temp value
-          maximumAge: 5000, // ! temp value
+          maximumAge: 20000, // ! temp value
+          // ! (not sure if maximumAge needs to be low because we don't need the coordinates as much?
+          // ! We already have to location permission which is more important)
         },
       );
-    } catch (err) {
-      console.warn('❌ getUserCoordinates error:', JSON.stringify(err, null, 2));
+    } catch (error) {
+      console.warn('🔍❌ SearchScreen getUserCoordinates trycatch error', error);
+      // setIsLocationDisabled(true); // ! delete? shouldn't update this state; user should be able to call getUserCoordinates again
+      // todo: setErrorMessage
+      // todo: add "try again" Alert if this shows up
     }
+  };
+
+  const onLoadScreen = async () => {
+    console.log('🔍🔥 SearchScreen onLoadScreen LINE_1:');
+    const hasPermission = await getPermissions();
+    console.log('🔍🔥 SearchScreen onLoadScreen: hasPermission', hasPermission);
+    if (hasPermission) {
+      getUserCoordinates();
+    } else {
+      setIsLocationDisabled(true);
+    }
+    // console.log('🎉🎉🎉🎉🎉🎉🎉🎉');
+    // setIsLocationDisabled(!hasPermission); // todo: use this if necessary with AppState-related code
+    // setIsAnimationDisabled(!hasPermission); // ! delete
+    // setIsAnimationEnabled(hasPermission)
+  };
+
+  const onReturnFromBackground = async () => {
+    console.log('🔍💦 SearchScreen onReturnFromBackground LINE_1:');
+    const hasPermission = await getPermissions();
+    console.log('🔍💦 SearchScreen onReturnFromBackground: hasPermission', hasPermission);
+    // setIsAnimationDisabled(true); // ! delete
+    setIsAnimationEnabled(false); // * important that setIsAnimationEnabled is called before setIsLocationDisabled (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
+    setIsLocationDisabled(!hasPermission); // todo: use this if necessary with AppState-related code
   };
 
   // * TAB
@@ -277,21 +288,31 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   return (
     <View style={styles.screen_wrapper}>
-      {loading && <ActivityIndicator style={styles.loading_indicator} />}
+      {/* {loading && <ActivityIndicator style={styles.loading_indicator} />}
       {error && (
         <View pointerEvents={'none'} style={styles.error_text_wrapper}>
           <Heading text={'ERROR LOADING'} style={styles.error_text} />
         </View>
-      )}
+      )} */}
 
       <MapContent
         places={places}
-        initialRegion={{ ...userCoordinates, latitudeDelta: 0.011902, longitudeDelta: 0.08368 }}
-        // initialRegion={TEMP_INITIAL_REGION}
-        // initialCoordinates={TEMP_USER_COORDINATES}
+        // initialRegion={{ ...coordinates, latitudeDelta: 0.011902, longitudeDelta: 0.08368 }} // ! delete when ready
+        // initialRegion={{ ...userCoordinates, latitudeDelta: 0.011902, longitudeDelta: 0.08368 }} // ! delete
+        // initialRegion={TEMP_INITIAL_REGION} // ! delete
+        // initialCoordinates={TEMP_USER_COORDINATES} // ! delete
+        initialCoordinates={coordinates}
         cardType={'search_map'}
         isVisible={isMapTab}
         onPressPlaceCard={onPressPlaceCard}
+        //
+        isLocationDisabled={isLocationDisabled}
+        // getGeolocation={getGeolocation}
+        getUserCoordinates={getUserCoordinates}
+        // isAnimationDisabled={isAnimationDisabled} // ! delete
+        // setIsAnimationDisabled={setIsAnimationDisabled} // ! delete
+        isAnimationEnabled={isAnimationEnabled}
+        setIsAnimationEnabled={setIsAnimationEnabled}
       />
       <ListContent
         places={places}
