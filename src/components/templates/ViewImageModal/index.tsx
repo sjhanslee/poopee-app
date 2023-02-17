@@ -14,16 +14,17 @@ type ViewImageModalProps = {
 
 const ViewImageModal = ({ imageUrl, isVisible, onClose }: ViewImageModalProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [imageHeight, setImageHeight] = useState(0);
   const [imageDimension, setImageDimension] = useState({ width: 0, height: 0 });
+  // console.log('isLoading:', isLoading, 'imageHeight:', imageHeight, 'imageDimension:', imageDimension);
 
   // * get dimensions of image
   useEffect(() => {
     setIsLoading(true);
     const onSuccess = (width, height) => {
-      setImageDimension((prevDimension) => {
-        const newHeight = (height * (DEVICE_WIDTH - 32)) / width;
-        return { ...prevDimension, height: newHeight };
-      });
+      const newHeight = (height * (DEVICE_WIDTH - 32)) / width;
+      setImageHeight(newHeight);
+      setImageDimension({ width, height });
     };
     const onError = () => {};
     Image.getSize(imageUrl, onSuccess, onError);
@@ -37,14 +38,18 @@ const ViewImageModal = ({ imageUrl, isVisible, onClose }: ViewImageModalProps) =
   };
 
   return (
-    <OverlayModal title={'View Image'} isVisible={isVisible} onClose={onClose}>
+    <OverlayModal
+      title={`w: ${imageDimension.width}, h: ${imageDimension.height}`}
+      isVisible={isVisible}
+      onClose={onClose}
+    >
       <>{isLoading && <ActivityIndicator style={styles.loading_indicator} />}</>
       <Image
         source={{ uri: imageUrl }}
         defaultSource={TempLoadingImage}
         resizeMode={'cover'}
         onLoadEnd={onLoadEnd}
-        style={[styles.image, { height: imageDimension.height }]}
+        style={[styles.image, { height: imageHeight }]}
       />
       <View // ! view added temporarily to prevent borderRadius in image
         style={styles.bottom_wrapper}
