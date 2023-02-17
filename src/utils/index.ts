@@ -1,9 +1,14 @@
+import { check, PERMISSIONS, request, RESULTS } from 'react-native-permissions';
+import { isIos } from '@constants';
 import { RestroomGenderAndFeature } from '@types';
+
 export * from './countryUtils';
 export * from './distanceUtils';
 export * from './imageUtils';
 export * from './textUtils';
 export * from './timeUtils';
+
+// todo (after MVP): delete getPermissions and use custom hooks
 
 // ! refactor
 export const getFloorRestroomFeatures = (floorLocations: any) => {
@@ -109,4 +114,30 @@ export const getLocationRestroomFeatures = (restrooms: any) => {
   // console.log('🥶🥶🥶🥶🥶 getLocationRestroomFeatures restroomFeatures:', JSON.stringify(restroomFeatures, null, 2));
 
   return restroomFeatures;
+};
+
+export const getPermissions = async () => {
+  console.log('🙏 utils getPermissions LINE_1:');
+  try {
+    // todo: check both ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION for android
+    // ㄴ const checkPermission = isIos ? await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE) : await checkMultiple(...)
+    const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+    const checkPermission = await check(permission);
+    console.log('🙏⭐️1️⃣ utils getPermissions CHECK:', checkPermission);
+    // if (checkPermission === RESULTS.UNAVAILABLE) {}; // ! HAVEN'T COME ACROSS THIS YET
+    // if (checkPermission === RESULTS.LIMITED) {}; // ! HAVEN'T COME ACROSS THIS YET
+    if (checkPermission === RESULTS.DENIED) {
+      const requestPermission = await request(permission);
+      console.log('🙏⭐️2️⃣ utils getPermissions REQUEST:', requestPermission);
+      // if (requestPermission === RESULTS.DENIED) {}; // ! not sure if needed (android)
+      return requestPermission === RESULTS.GRANTED;
+    } else {
+      return checkPermission === RESULTS.GRANTED;
+    }
+  } catch (error) {
+    console.warn('🙏❌ utils getPermissions error', error);
+    return false;
+    // todo: setErrorMessage
+    // todo: add "try again" Alert if this shows up
+  }
 };
