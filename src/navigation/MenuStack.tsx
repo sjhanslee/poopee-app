@@ -18,7 +18,7 @@ const Stack = createStackNavigator();
 const MenuStack = () => {
   return (
     <Stack.Navigator
-      initialRouteName={routes.SUBMISSIONS_STACK} // ! TEMP
+      // initialRouteName={routes.SUBMISSIONS_STACK} // ! TEMP
       screenOptions={{
         headerStyle: {
           backgroundColor: colors.PRIMARY,

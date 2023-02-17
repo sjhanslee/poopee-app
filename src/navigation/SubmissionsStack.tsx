@@ -3,6 +3,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { SubmissionsScreen, PendingPlaceDetailsScreen } from '@screens';
 import routes from '@routes';
 import { colors } from '@constants';
+import { getPlaceFullName } from '@utils';
 
 // todo: remove comments
 
@@ -21,8 +22,21 @@ const SubmissionsStack = () => {
       <Stack.Screen
         name={routes.PENDING_PLACE_DETAILS}
         component={PendingPlaceDetailsScreen}
+        // options={({ route }) => {
+        //   const { placeName } = route?.params;
+        //   return {
+        //     headerLeftLabelVisible: false,
+        //     headerTitle: placeName,
+        //     //   headerTitle: (props) => <LogoTitle {...props} />,
+        //     title: placeName, // * this acts as backup to headerTitle
+        //     // presentation: 'modal',
+        //   };
+        // }}
         options={({ route }) => {
-          const { placeName } = route?.params;
+          // const { placeName } = route?.params;
+          const { placeBasicInfo } = route?.params;
+          const { name, areaName } = placeBasicInfo;
+          const placeName = getPlaceFullName(name, areaName);
           return {
             headerLeftLabelVisible: false,
             headerTitle: placeName,
