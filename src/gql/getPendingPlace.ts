@@ -3,7 +3,6 @@ import { gql } from '@apollo/client';
 export const GET_PENDING_PLACE = gql`
   query Place($placeId: ID!) {
     place(id: $placeId) {
-      _id
       name
       areaName
       generalCategory
@@ -12,26 +11,16 @@ export const GET_PENDING_PLACE = gql`
         latitude
         longitude
       }
-      reviewState
       imageUrls
-      items {
-        name
-        price
-        currencyCode
-        imageUrls
-      }
       floors {
-        _id
         floorCode
         order
 
         locations {
-          _id
           description
           imageUrls
           restrooms {
             ... on SharedRestroom {
-              _id
               gender
               type
               imageUrls
@@ -45,7 +34,6 @@ export const GET_PENDING_PLACE = gql`
               }
             }
             ... on PrivateRestroom {
-              _id
               gender
               type
               imageUrls
@@ -55,19 +43,43 @@ export const GET_PENDING_PLACE = gql`
                 hasAccessibleToilet
               }
               urinal {
-                hasTroughUrinal
                 hasStandardUrinal
+                hasTroughUrinal
               }
             }
           }
         }
       }
+      items {
+        name
+        price
+        currencyCode
+        imageUrls
+      }
     }
   }
 `;
 
+// ! Testing to see if these should be out
+// _id (place) // ! should not be included
+// _id (floors) // ! should not be included
+// _id (locations) // ! should not be included
+// _id (SharedRestroom) // ! should not be included
+// _id (PrivateRestroom) // ! should not be included
+// ! took this out temporarily
+// reviewState
 // ! shouldn't use this during Submissions Review
 // restroomFeatures {
 //   gender
 //   feature
+// } (floors)
+
+// name
+// areaName
+// generalCategory
+// specificCategory
+// coordinates {
+//   latitude
+//   longitude
 // }
+// imageUrls

@@ -17,6 +17,7 @@ export const GET_PENDING_PLACES = gql`
       mainImageUrl
       restroomImages {
         gender
+        type
         floorCode
         url
       }
@@ -27,10 +28,8 @@ export const GET_PENDING_PLACES = gql`
       }
       locationCount
       itemCount
-
+      createdAt
       updatedAt
     }
   }
 `;
-
-// createdAt

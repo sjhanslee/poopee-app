@@ -29,10 +29,8 @@ export const GET_PLACES_WITHIN = gql`
         price
         currencyCode
       }
-
+      createdAt
       updatedAt
     }
   }
 `;
-
-// createdAt

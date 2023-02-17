@@ -4,12 +4,6 @@ export const GET_PLACE = gql`
   query Place($placeId: ID!) {
     place(id: $placeId) {
       reviewState
-      items {
-        name
-        price
-        currencyCode
-        imageUrls
-      }
       floors {
         _id
         floorCode
@@ -48,16 +42,23 @@ export const GET_PLACE = gql`
                 hasAccessibleToilet
               }
               urinal {
-                hasTroughUrinal
                 hasStandardUrinal
+                hasTroughUrinal
               }
             }
           }
         }
       }
+      items {
+        name
+        price
+        currencyCode
+        imageUrls
+      }
     }
   }
 `;
+
 // export const GET_PLACE = gql`
 //   query Place($placeId: ID!) {
 //     place(id: $placeId) {
