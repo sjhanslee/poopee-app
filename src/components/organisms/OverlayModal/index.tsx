@@ -1,9 +1,10 @@
 import React from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Heading, IconButton } from '@atoms';
 import { colors, defaultStyles } from '@constants';
 
 // todo: work on component
+// todo (after MVP): find out how to make animationType = 'fade' for dark background, and 'slide' for modal content
 
 type OverlayModalProps = {
   title?: string;
@@ -16,7 +17,7 @@ const OverlayModal = ({ title, isVisible, children, onClose }: OverlayModalProps
   // console.log('OverlayModal title:', title);
   return (
     <Modal
-      animationType={'slide'}
+      animationType={'fade'}
       statusBarTranslucent // android only
       transparent={true}
       visible={isVisible}
@@ -25,8 +26,8 @@ const OverlayModal = ({ title, isVisible, children, onClose }: OverlayModalProps
       //   setModalVisible(!modalVisible);
       // }}
     >
-      <View style={styles.overlay_modal_wrapper}>
-        <View style={styles.modal_content_wrapper}>
+      <Pressable onPress={onClose} style={styles.dark_background}>
+        <View onStartShouldSetResponder={() => true} style={styles.modal_content_wrapper}>
           {title && (
             <View style={styles.header_wrapper}>
               <Heading text={title} textType={'heading_small'} style={styles.heading_text} />
@@ -35,26 +36,28 @@ const OverlayModal = ({ title, isVisible, children, onClose }: OverlayModalProps
           )}
           <View style={styles.children_wrapper}>{children}</View>
         </View>
-      </View>
+      </Pressable>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay_modal_wrapper: {
+  dark_background: {
     flex: 1,
     justifyContent: 'center',
+    backgroundColor: '#434343aa', // ! temp
     // borderColor: 'green',
-    // borderWidth: 10,
+    // borderWidth: 5,
+    // backgroundColor: colors.BLACK, // ! delete
+    // opacity: 0.5, // ! delete
   },
   modal_content_wrapper: {
     // maxHeight: 100,
     marginHorizontal: 16,
-    // backgroundColor: 'dodgerblue',
-    // backgroundColor: colors.BACKGROUND,
     backgroundColor: colors.WHITE,
     borderRadius: 15,
     ...defaultStyles.shadow_dark,
+    overflow: 'hidden',
   },
   header_wrapper: {
     flexDirection: 'row',

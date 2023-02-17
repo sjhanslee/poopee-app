@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, ImageBackground, Pressable, StyleSheet } from 'react-native';
 import Icon from '../Icon';
+import { ViewImageModal } from '@templates';
 import { colors } from '@constants';
 import { choosePhotoFromLibrary, takePhoto, uploadImage } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
@@ -31,6 +32,12 @@ const ImageInput = ({
   onReplaceImage,
   onLongPress,
 }: ImageInputProps) => {
+  const [showViewImageModal, setShowViewImageModal] = useState(false);
+
+  const toggleViewImageModalVisibility = () => {
+    setShowViewImageModal((prevState) => !prevState);
+  };
+
   // * ADDING
   const alertAddingPhotoOption = (action: 'add' | 'replace') => {
     // console.log('alertAddingPhotoOption:');
@@ -53,13 +60,14 @@ const ImageInput = ({
   const alertEditingPhotoOption = () => {
     // console.log('alertEditingPhotoOption:');
     Alert.alert(
-      'Delete or Replace?', // ! temp text
+      'What would you like to do?', // ! temp text // Delete or Replace?
       'Choose from options', // ! temp text (Are you sure you want to delete this image?)
       [
         { text: 'Delete', onPress: onDeleteImage, style: 'destructive' }, // style works only on iOS
         // { text: 'Delete', onPress: () => onChangeImage('delete'), style: 'destructive' }, // style works only on iOS
         { text: 'Replace', onPress: () => alertAddingPhotoOption('replace'), style: 'default' }, // style works only on iOS
         // { text: 'Replace', onPress: () => onChangeImage('replace'), style: 'default' }, // style works only on iOS
+        { text: 'View Image', onPress: toggleViewImageModalVisibility, style: 'default' }, // style works only on iOS
         { text: 'Cancel', style: 'cancel' }, // style works only on iOS
       ],
       {
@@ -139,27 +147,26 @@ const ImageInput = ({
   // };
 
   return (
-    <Pressable
-      disabled={isDisabled}
-      // onPress={() => onPressImage(imageUrl)}
-      onPress={onPress}
-      onLongPress={onLongPress}
-      style={styles.image_input_wrapper}
-    >
-      {imageUrl ? (
-        <ImageBackground
-          source={{ uri: imageUrl }}
-          defaultSource={TempLoadingImage}
-          resizeMode={'cover'}
-          imageStyle={styles.image}
-          style={styles.image_background}
-        >
-          <Icon icon={'clear'} iconStyle={styles.edit_icon} />
-        </ImageBackground>
-      ) : (
-        <Icon icon={'add'} />
+    <>
+      <Pressable disabled={isDisabled} onPress={onPress} onLongPress={onLongPress} style={styles.image_input_wrapper}>
+        {imageUrl ? (
+          <ImageBackground
+            source={{ uri: imageUrl }}
+            defaultSource={TempLoadingImage}
+            resizeMode={'cover'}
+            imageStyle={styles.image}
+            style={styles.image_background}
+          >
+            <Icon icon={'clear'} iconStyle={styles.edit_icon} />
+          </ImageBackground>
+        ) : (
+          <Icon icon={'add'} />
+        )}
+      </Pressable>
+      {imageUrl && showViewImageModal && (
+        <ViewImageModal imageUrl={imageUrl} isVisible={showViewImageModal} onClose={toggleViewImageModalVisibility} />
       )}
-    </Pressable>
+    </>
   );
 };
 
@@ -190,6 +197,8 @@ const styles = StyleSheet.create({
     top: 4,
     right: 4,
     // ...defaultStyles.shadow_dark,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
 });
 

@@ -1,0 +1,73 @@
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
+import { OverlayModal } from '@organisms';
+import { DEVICE_WIDTH } from '@constants';
+import TempLoadingImage from '@images/gray_rectangle.png';
+
+// todo: clear out Image.getSize promise on unmount
+
+type ViewImageModalProps = {
+  imageUrl: string;
+  isVisible: boolean;
+  onClose: () => void;
+};
+
+const ViewImageModal = ({ imageUrl, isVisible, onClose }: ViewImageModalProps) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [imageDimension, setImageDimension] = useState({ width: 0, height: 0 });
+
+  // * get dimensions of image
+  useEffect(() => {
+    setIsLoading(true);
+    const onSuccess = (width, height) => {
+      setImageDimension((prevDimension) => {
+        const newHeight = (height * (DEVICE_WIDTH - 32)) / width;
+        return { ...prevDimension, height: newHeight };
+      });
+    };
+    const onError = () => {};
+    Image.getSize(imageUrl, onSuccess, onError);
+
+    // return () => {}
+  }, []);
+
+  // * invoked when loading either succeeds or fails
+  const onLoadEnd = () => {
+    setIsLoading(false);
+  };
+
+  return (
+    <OverlayModal title={'View Image'} isVisible={isVisible} onClose={onClose}>
+      <>{isLoading && <ActivityIndicator style={styles.loading_indicator} />}</>
+      <Image
+        source={{ uri: imageUrl }}
+        defaultSource={TempLoadingImage}
+        resizeMode={'cover'}
+        onLoadEnd={onLoadEnd}
+        style={[styles.image, { height: imageDimension.height }]}
+      />
+      <View // ! view added temporarily to prevent borderRadius in image
+        style={styles.bottom_wrapper}
+      />
+    </OverlayModal>
+  );
+};
+
+const styles = StyleSheet.create({
+  loading_indicator: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: 0,
+    left: 0,
+    zIndex: 1,
+  },
+  image: {
+    // width: DEVICE_WIDTH,
+  },
+  bottom_wrapper: {
+    height: 20,
+  },
+});
+
+export default ViewImageModal;
