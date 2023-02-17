@@ -29,7 +29,7 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
     restroomImages,
     restroomFeatures,
     locationCount,
-    // createdAt,
+    createdAt,
     updatedAt,
   } = placeBasicInfo;
   /* stuff I can also pass through route.params
@@ -52,7 +52,7 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
     // variables: { placeId: placeId },
     variables: { placeId: _id },
     onCompleted: () => {
-      // console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
+      console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
     },
     onError: () => {
       console.log('PlaceDetailsScreen onError:', JSON.stringify(error, null, 2));

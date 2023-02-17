@@ -18,6 +18,7 @@ module.exports = {
           '@config': './src/config',
           '@constants': './src/constants',
           '@gql': './src/gql',
+          '@hooks': './src/hooks',
           // '@i18n': './src/i18n',
           // '@locales': './src/locales',
           '@navigation': './src/navigation',
