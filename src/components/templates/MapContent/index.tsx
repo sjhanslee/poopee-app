@@ -1,19 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
+import { openSettings } from 'react-native-permissions';
 import MapView, { Marker } from 'react-native-maps';
 import { IconButton } from '@atoms';
 import { ListCard } from '@molecules';
 import { Coordinates } from '@types';
 import { colors, defaultStyles } from '@constants';
 // import { getPlaceFullName } from '@utils';
-// import { useGeolocation } from '@hooks';
-import { openSettings } from 'react-native-permissions';
-import Geolocation from 'react-native-geolocation-service';
-import { useGeolocation } from '@hooks';
 
+// todo: add MapView's initialRegion if necessary (just found out that omitting initialRegion shows South Korea as initial region)
 // todo: uncomment timeout-related code in onPressLocationButton if necessary in preventing spamming press action
 // todo: add timeout & clearout to animateToCurrentLocation for situations where the user wants to stop animation by touching on the screen
-// todo: replace initialRegion prop with initialCoordinates?
 // todo (stretch): animate marker to center area when it's initially on the bottom portion of the screen when it's pressed (so that the ListCard doesn't hide the marker)
 // todo (stretch): make the selected place marker look different from the rest (make it bigger, change color, etc.)
 
@@ -21,46 +18,26 @@ let timeoutId: NodeJS.Timeout;
 
 interface MapContentProps {
   places: any; // ! should pass the least amount of info to MapContent? (MapContent doesn't need every detail from places)
-  // initialRegion: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number }; // ! delete when ready
-  initialCoordinates: Coordinates;
+  userCoordinates: Coordinates | null;
   cardType: 'search_map' | 'submissions_map';
+  isAnimatingToUserCoordinates: boolean;
   isVisible: boolean;
-  onPressPlaceCard: (place: any) => void;
-  //
-  isLocationDisabled: boolean;
-  // getGeolocation: () => void;
   getUserCoordinates: () => void;
-  // isAnimationDisabled: boolean; // ! delete
-  // setIsAnimationDisabled: any; // ! delete
-  isAnimationEnabled: boolean;
-  setIsAnimationEnabled: any;
+  onPressPlaceCard: (place: any) => void;
+  onRegionChangeComplete?: (region) => void;
 }
 
 const MapContent = ({
   places,
-  // initialRegion, // ! delete when ready
-  initialCoordinates,
+  userCoordinates,
   cardType,
+  isAnimatingToUserCoordinates,
   isVisible,
-  onPressPlaceCard,
-  //
-  isLocationDisabled,
-  // getGeolocation,
   getUserCoordinates,
-  // isAnimationDisabled, // ! delete
-  // setIsAnimationDisabled, // ! delete
-  isAnimationEnabled,
-  setIsAnimationEnabled,
+  onPressPlaceCard,
+  onRegionChangeComplete,
 }: MapContentProps) => {
-  // ! temp testing code out
-  // const { isLoading, errorMessage, coordinates, getGeolocation } = useGeolocation();
-  // const { getGeolocation } = useGeolocation();
-  // console.log('MapContent isLoading:', isLoading);
-  // console.log('MapContent errorMessage:', errorMessage);
-  // console.log('MapContent coordinates:', JSON.stringify(coordinates, null, 2));
-
-  // console.log('MapContent initialRegion:', JSON.stringify(initialRegion, null, 2));
-  console.log('🗺 MapContent initialCoordinates:', JSON.stringify(initialCoordinates, null, 2));
+  // console.log('🗺 MapContent userCoords:', JSON.stringify(userCoordinates, null, 2));
   const [selectedPlaceId, setSelectedPlaceId] = useState('');
 
   const mapRef = useRef(null);
@@ -71,53 +48,24 @@ const MapContent = ({
 
   useEffect(() => {
     console.log(
-      '🗺 MapContent useEffect isLocDis',
-      isLocationDisabled,
-      'isAniEna',
-      isAnimationEnabled,
-      // 'isAniDis', // ! delete
-      // isAnimationDisabled, // ! delete
-      'initCoords',
-      JSON.stringify(initialCoordinates, null, 2),
+      '🗺 MapContent useEffect',
+      'userCoords',
+      JSON.stringify(userCoordinates, null, 2),
+      'isAnimating',
+      isAnimatingToUserCoordinates,
     );
 
-    // ! delete
-    // if (isAnimationDisabled) {
-    //   console.log('🗺 MapContent useEffect isAnimationDisabled === true, RETURN 🏁');
-    //   return;
-    // }
-    if (!isAnimationEnabled) {
-      console.log('🗺 MapContent useEffect isAnimationEnabled === false, RETURN 🏁');
-      return;
-    }
-    if (!isLocationDisabled) {
-      console.log('🗺 MapContent useEffect -> ANIMATE TO REGION isLocDis is true : ', isLocationDisabled);
+    if (userCoordinates && isAnimatingToUserCoordinates) {
+      console.log(
+        '🗺 MapContent useEffect userCoordinates && isAnimatingToUserCoordinates -> ANIMATE TO REGION',
+        JSON.stringify(userCoordinates, null, 2),
+      );
       animateToCurrentLocation();
     }
-    // if (!isLocationDisabled && initialCoordinates.latitude && initialCoordinates.longitude) {
-    //   console.log('🗺 MapContent useEffect NOT 0, 0 -> ANIMATE TO REGION');
-    //   animateToCurrentLocation();
-    // }
-    // ! delete code related to animating to default region
-    // if (isLocationDisabled) {
-    //   console.log('🗺0️⃣,0️⃣ MapContent useEffect 0,0 -> ANIMATE TO DEFAULT REGION');
-    //   animateToCurrentLocation();
-    // }
-  }, [
-    initialCoordinates,
-    isLocationDisabled,
-    // isAnimationDisabled, // ! delete
-    isAnimationEnabled,
-  ]);
-  // }, [initialCoordinates.latitude, initialCoordinates.longitude]);
+  }, [userCoordinates, isAnimatingToUserCoordinates]);
 
-  const getUserLocation = () => {
-    // console.log('🧭 getUserLocation:');
-  };
-
-  // const getInitialRegion = () => {
-  //   console.log('MapContent getInitialRegion:');
-  //   return { ...initialCoordinates, latitudeDelta: 0.09129671554403274, longitudeDelta: 0.066 };
+  // const getUserLocation = () => {
+  //   console.log('🧭 getUserLocation:');
   // };
 
   const onPressMarker = (placeId: string) => {
@@ -125,7 +73,6 @@ const MapContent = ({
   };
 
   const onPressMap = (e) => {
-    // console.log('onPressMap', JSON.stringify(e.nativeEvent, null, 2));
     if (e.nativeEvent.action === 'marker-press') return; // * do nothing if marker is pressed (onPressMarker is going to be called anyways)
     setSelectedPlaceId(''); // * deselect selectedPlaceId
   };
@@ -153,32 +100,21 @@ const MapContent = ({
   };
 
   const onPressLocationButton = () => {
-    console.log('🗺🧭 onPressLocationButton isLocationDisabled: ', isLocationDisabled);
-    if (isLocationDisabled) {
-      alertUserToGrantPermission();
-    } else {
-      // setIsAnimationDisabled(false); // ! delete
-      setIsAnimationEnabled(true);
-      getUserCoordinates(); // get user's coordinates
+    console.log('🗺🧭 onPressLocationButton userCoords: ', JSON.stringify(userCoordinates, null, 2));
+    if (userCoordinates) {
+      getUserCoordinates(); // get user's coordinates (and setSearchRegion for SearchScreen only)
       // clearTimeout(timeoutId);
       // timeoutId = setTimeout(() => {
       //   getUserCoordinates(); // get user's coordinates
       // }, 200);
+    } else {
+      alertUserToGrantPermission();
     }
-    // getGeolocation(); // ! delete
-    // animateToCurrentLocation(); // ! delete // * animating to user's location
   };
 
   const animateToCurrentLocation = () => {
-    console.log('🗺💨💘 MapContent animateToCurrentLocation:', JSON.stringify(initialCoordinates, null, 2));
-    // mapRef.current?.animateToRegion({ ...coordinates, latitudeDelta: 0.011902, longitudeDelta: 0.08368 }, 1000); // ! temp
-    // mapRef.current?.animateToRegion(initialRegion, 1000); // ! temporarily commented out
-    mapRef.current?.animateToRegion(
-      { ...initialCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 },
-      1000,
-    ); // ! temp
-    // mapRef.current?.animateToRegion({ ...initialCoordinates, latitudeDelta: 0.011902, longitudeDelta: 0.08368 }, 5000); // ! temp
-    // mapRef.current?.animateToRegion({ ...initialCoordinates, latitudeDelta: 50, longitudeDelta: 50 }, 5000); // ! temp
+    console.log('🗺💨💘 MapContent animateToCurrentLocation:', JSON.stringify(userCoordinates, null, 2));
+    mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }, 1000); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
   };
 
   return (
@@ -187,34 +123,34 @@ const MapContent = ({
     >
       <MapView
         ref={mapRef}
-        // initialRegion={{ ...coordinates, latitudeDelta: 0.011902, longitudeDelta: 0.08368 }} // ! temp
-        // initialRegion={initialRegion} // ! temporarily commented out
-        // initialRegion={{ ...initialCoordinates, latitudeDelta: 0.011902, longitudeDelta: 0.08368 }}
-        // initialRegion={{ ...initialCoordinates, latitudeDelta: 0.015, longitudeDelta: 0.0121 }}
-        // initialRegion={{ ...initialCoordinates, latitudeDelta: 1, longitudeDelta: 1 }}
-        // initialRegion={{ ...initialCoordinates, latitudeDelta: 0.5, longitudeDelta: 0.5 }}
-        initialRegion={{ ...initialCoordinates, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
+        // initialRegion={{ ...userCoordinates, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
+        // initialRegion={{ ...userCoordinates, latitudeDelta: 50, longitudeDelta: 50 }}
         // initialRegion={{ latitude: 40.735927, longitude: -73.990302, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
-        // initialRegion={{ ...initialCoordinates, latitudeDelta: 50, longitudeDelta: 50 }}
-        // initialRegion={getInitialRegion()}
         // region={}
         loadingEnabled
         // followsUserLocation
         showsUserLocation
         // showsPointsOfInterest={false}
-        onMapReady={() => getUserLocation()}
+        // onMapReady={() => getUserLocation()}
         // onTouchStart={() => console.log('START')}
         onMarkerDeselect={() => console.log('marker deselect')}
         onPress={onPressMap}
         // onTouchMove={() => console.log('MOVE')}
         // onPanDrag={() => console.log('DRAG')}
-        // onRegionChangeComplete={(region) => onRegionChangeComplete(region)}
+        // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}
+        onRegionChangeComplete={onRegionChangeComplete}
         loadingIndicatorColor={colors.SECONDARY}
         loadingBackgroundColor={colors.PRIMARY}
         compassOffset={{ x: -8, y: 100 }}
         style={styles.map}
         // customMapStyle={mapStyles2}
       >
+        {userCoordinates !== null && (
+          <Marker // * TEMP MARKER
+            coordinate={userCoordinates}
+            pinColor={colors.BLUE}
+          />
+        )}
         {places.map((place) => {
           // console.log('place:', JSON.stringify(place, null, 2));
           const {
@@ -265,16 +201,12 @@ const MapContent = ({
             // </Marker>
           );
         })}
-        <Marker
-          // * TEMP MARKER
-          coordinate={initialCoordinates}
-        />
       </MapView>
 
-      <IconButton // * should only show if user granted location permission
-        icon={isLocationDisabled ? 'location_disabled' : 'location'}
+      <IconButton
+        icon={userCoordinates ? 'location' : 'location_disabled'}
         onPress={onPressLocationButton}
-        iconStyle={{ tintColor: isLocationDisabled ? colors.DANGER : colors.DARK_GRAY }}
+        iconStyle={{ tintColor: userCoordinates ? colors.DARK_GRAY : colors.DANGER }}
         buttonStyle={styles.user_location_button}
       />
 
@@ -282,8 +214,7 @@ const MapContent = ({
         <View style={styles.map_card_wrapper}>
           <ListCard
             place={selectedPlace}
-            // userCoordinates={{ latitude: initialRegion.latitude, longitude: initialRegion.longitude }}
-            userCoordinates={initialCoordinates}
+            userCoordinates={userCoordinates}
             cardType={cardType}
             onPress={() => onPressPlaceCard(selectedPlace)}
           />

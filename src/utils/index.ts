@@ -1,6 +1,7 @@
 import { check, PERMISSIONS, request, RESULTS } from 'react-native-permissions';
+import Geolocation from 'react-native-geolocation-service';
+import { Coordinates, RestroomGenderAndFeature } from '@types';
 import { isIos } from '@constants';
-import { RestroomGenderAndFeature } from '@types';
 
 export * from './countryUtils';
 export * from './distanceUtils';
@@ -140,4 +141,43 @@ export const getPermissions = async () => {
     // todo: setErrorMessage
     // todo: add "try again" Alert if this shows up
   }
+};
+
+export const getUserCoordinates = () => {
+  console.log('getUserCoordinates:');
+  const START_TIME = new Date(); // ! temp
+  return new Promise((resolve, reject) => {
+    Geolocation.getCurrentPosition(
+      (position) => {
+        const { coords } = position;
+        const roundedLatitude = Math.round(coords.latitude * 1000000) / 1000000;
+        const roundedLongitude = Math.round(coords.longitude * 1000000) / 1000000;
+        const END_TIME = new Date(); // ! temp
+        const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000; // ! temp
+        console.log('getUserCoordinates ===========', SECONDS, 'SECONDS ==========='); // ! temp
+        const roundedCoordinates: Coordinates = { latitude: roundedLatitude, longitude: roundedLongitude };
+        console.log(
+          '🛠 utils getUserCoordinates success, roundedCoordinates:',
+          JSON.stringify(roundedCoordinates, null, 2),
+        );
+        resolve(roundedCoordinates);
+        // console.log('AFTER RESOLVE');
+        // return roundedCoordinates;
+      },
+      (error) => {
+        console.warn('🛠❌ utils getUserCoordinates error', error.message); // ✅ _ times
+        // todo: add "try again" Alert if this shows up
+        reject(new Error(error.message)); // todo: find out why this rejection doesn't seem to do anything
+        // reject(error.message);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000, // ! temp value
+        maximumAge: 20000, // ! temp value
+      },
+    );
+  }).catch((error) => {
+    console.warn('🛠❌🛠❌ utils getUserCoordinates error', error.message);
+    return error.message; // * this catch statement was crucial to eliminate unhandled Promise rejection warning
+  });
 };

@@ -25,12 +25,12 @@
 //   floors: FloorInput[];
 // }
 
-// export interface Rectangle {
-//   longitude: number;
-//   latitude: number;
-//   longitudeDelta: number;
-//   latitudeDelta: number;
-// }
+export interface Region {
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+}
 
 export interface Coordinates {
   latitude: number;

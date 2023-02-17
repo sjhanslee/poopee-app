@@ -1,28 +1,74 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { IconButton, Text } from '@atoms';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import Geolocation from 'react-native-geolocation-service';
+import { useLazyQuery, useQuery } from '@apollo/client';
+import { Heading, IconButton, Text } from '@atoms';
 import { Screen } from '@organisms';
 import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
-import { TEMP_INITIAL_REGION, TEMP_USER_COORDINATES } from '@constants';
-import { getPlaceFullName } from '@utils';
-
-import { useQuery } from '@apollo/client';
+import { Coordinates } from '@types';
 import { GET_PENDING_PLACES } from '@gql';
+import { fontColors } from '@constants';
+import { getPermissions, getUserCoordinates } from '@utils';
+
+// todo (after MVP): add Geolocation.watchPosition logic
+// todo (after MVP): call getPendingPlaces again on pullToRefresh
+// todo (after MVP): create template for SearchScreen/SubmissionsScreen common layout
+
+const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
 
 type SubmissionsScreenProps = {
   navigation: any;
 };
 
 const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
-  const [currentTab, setCurrentTab] = useState<'list' | 'map'>('list');
-  const [submittedPlaces, setSubmittedPlaces] = useState([]);
+  // const [isLoading, setIsLoading] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>(null);
+  // const [adminCoordinates, setAdminCoordinates] = useState({ latitude: 40.735927, longitude: -73.990302 });
+  const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
+
+  const [currentTab, setCurrentTab] = useState<'list' | 'map'>('map');
+  const [pendingPlaces, setPendingPlaces] = useState([]);
+
+  const appStateRef = useRef(AppState.currentState);
+
+  console.log(
+    '📨1️⃣ SubmissionsScreen:',
+    'adminCoords',
+    JSON.stringify(adminCoordinates, null, 2),
+    'isAnimating',
+    isAnimatingToAdminCoordinates,
+  );
 
   // * fetching data
-  const { loading, error, data } = useQuery(GET_PENDING_PLACES, {
+  // const [getPendingPlaces, { loading, error, data }] = useLazyQuery(GET_PENDING_PLACES, {
+  //   onCompleted: () => {
+  //     console.log(
+  //       '⭐️ GET_PENDING_PLACES onCompleted',
+  //       data.getPendingPlaces.length,
+  //       // JSON.stringify(data, null, 2)
+  //     );
+  //     const FETCH_END_TIME = new Date();
+  //     const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
+  //     console.log('GET_PENDING_PLACES *********', FETCH_SECONDS, 'SECONDS *********');
+  //     setPendingPlaces(data.getPendingPlaces);
+  //   },
+  //   onError: () => {
+  //     console.log('⭐️ GET_PENDING_PLACES onError', error);
+  //   },
+  // });
+  const { loading, error, data, refetch } = useQuery(GET_PENDING_PLACES, {
     onCompleted: () => {
-      // console.log('SubmissionsScreen onCompleted completed', JSON.stringify(data, null, 2));
-      setSubmittedPlaces(data.getPendingPlaces);
+      console.log(
+        '⭐️ GET_PENDING_PLACES onCompleted',
+        data.getPendingPlaces.length,
+        // JSON.stringify(data, null, 2)
+      );
+      const FETCH_END_TIME = new Date();
+      const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
+      console.log('GET_PENDING_PLACES *********', FETCH_SECONDS, 'SECONDS *********');
+      setPendingPlaces(data.getPendingPlaces);
     },
     onError: () => {
       console.log('SubmissionsScreen onError', error);
@@ -44,54 +90,127 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
     });
   }, [navigation, currentTab]);
 
-  const toggleCurrentTab = () => {
-    setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
+  // * Location permission + getPendingPlaces on mount
+  useEffect(() => {
+    console.log('📨 SubmissionsScreen MOUNT: call onLoadScreen');
+    onLoadScreen();
+    // console.log('🌏🌏🌏 onLoadScreen getPendingPlaces 🌏🌏🌏');
+    // getPendingPlaces();
+    return () => console.log('📨 SubmissionsScreen UNMOUNT');
+  }, []);
+
+  // * AppState change event listener on mount
+  useEffect(() => {
+    console.log('📨 SubmissionsScreen AppState-related useEffect MOUNT');
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (appStateRef.current === 'background' && nextAppState === 'active') {
+        console.log('🚩🚩🚩 App has come to the foreground! 🚩🚩🚩');
+        onReturnFromBackground();
+      }
+      appStateRef.current = nextAppState;
+    });
+    return () => {
+      console.log('📨 SubmissionsScreen AppState useEffect UNMOUNT');
+      subscription.remove();
+    };
+  }, []);
+
+  const getAdminCoordinates = async () => {
+    const result = await getUserCoordinates();
+    console.log('⭐️⭐️⭐️ getAdminCoordinates result:', JSON.stringify(result, null, 2));
+    if (typeof result !== 'string') {
+      console.log('🔥🔥🔥 getAdminCoordinates update states:');
+      setAdminCoordinates(result);
+      setIsAnimatingToAdminCoordinates(true);
+    } else {
+      console.log('🔥🔥🔥❌❌❌ getAdminCoordinates error:', result);
+      setErrorMessage(result);
+    }
   };
 
-  const goToPendingPlaceDetailsScreen = (placeId: number, placeName: string) => {
-    navigation.navigate(routes.PENDING_PLACE_DETAILS, { placeId, placeName });
+  const watchId = useRef<number | null>(null);
+
+  const onLoadScreen = async () => {
+    try {
+      console.log('📨🔥 SubmissionsScreen onLoadScreen LINE_1:');
+      const hasPermission = await getPermissions();
+      console.log('📨🔥 SubmissionsScreen onLoadScreen: hasPermission', hasPermission);
+      if (hasPermission) {
+        await getAdminCoordinates();
+      } else {
+        setAdminCoordinates(null);
+      }
+      // console.log('🌏🌏🌏 onLoadScreen getPendingPlaces 🌏🌏🌏');
+      // getPendingPlaces();
+    } catch (error) {
+      console.log('SubmissionsScreen onLoadScreen error:', error);
+    }
   };
 
-  const onPressPlaceCard = (place: any) => {
-    const { _id, name, areaName } = place;
-    const placeName = getPlaceFullName(name, areaName);
-    goToPendingPlaceDetailsScreen(_id, placeName);
+  const onReturnFromBackground = async () => {
+    try {
+      console.log('📨💦 SubmissionsScreen onReturnFromBackground LINE_1:');
+      const hasPermission = await getPermissions();
+      console.log('📨💦 SubmissionsScreen onReturnFromBackground: hasPermission', hasPermission);
+      setIsAnimatingToAdminCoordinates(false); // * setIsAnimatingToAdminCoordinates might have to be called before setAdminCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
+      if (hasPermission) {
+        const result = await getUserCoordinates();
+        console.log('⭐️⭐️⭐️ onReturnFromBackground result:', JSON.stringify(result, null, 2));
+        if (typeof result !== 'string') {
+          console.log('🔥🔥🔥 onReturnFromBackground update states:');
+          setAdminCoordinates({ latitude: result.latitude, longitude: result.longitude });
+          // setErrorMessage('');
+        } else {
+          console.log('🔥🔥🔥❌❌❌ onReturnFromBackground error:', result);
+          setErrorMessage(result);
+        }
+      } else {
+        setAdminCoordinates(null);
+      }
+    } catch (error) {
+      console.log('SearchScreen onReturnFromBackground error:', error);
+    }
   };
 
-  if (loading) {
-    return (
-      <Screen isContentCentered>
-        <ActivityIndicator />
-      </Screen>
-    );
-  }
-
-  if (error) {
-    <Screen isContentCentered>
-      <Text>ERROR</Text>
-    </Screen>;
-  }
+  // * TAB
+  const toggleCurrentTab = () => setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
+  // * PLACE CARD
+  const goToPendingPlaceDetailsScreen = (place: any) => {
+    navigation.navigate(routes.PENDING_PLACE_DETAILS, { placeBasicInfo: place });
+  };
+  const onPressPlaceCard = (place: any) => goToPendingPlaceDetailsScreen(place);
 
   return (
     <Screen style={styles.screen_wrapper}>
-      {/* <Text>SubmissionsScreen</Text> */}
+      {loading && (
+        <View pointerEvents={'none'} style={styles.loading_indicator_wrapper}>
+          <ActivityIndicator style={styles.loading_indicator} />
+        </View>
+      )}
+      {error && (
+        <View pointerEvents={'none'} style={styles.error_text_wrapper}>
+          <Heading text={'ERROR LOADING'} style={styles.error_text} />
+        </View>
+      )}
 
       <MapContent
-        places={submittedPlaces}
-        initialRegion={TEMP_INITIAL_REGION}
-        // initialCoordinates={TEMP_USER_COORDINATES}
-        isVisible={currentTab === 'map'}
+        places={pendingPlaces}
+        userCoordinates={adminCoordinates}
         cardType={'submissions_map'}
+        isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
+        isVisible={currentTab === 'map'}
+        getUserCoordinates={getAdminCoordinates}
         onPressPlaceCard={onPressPlaceCard}
+        // * no need for onRegionChangeComplete
       />
       <ListContent
-        places={submittedPlaces}
-        userCoordinates={TEMP_USER_COORDINATES}
-        isVisible={currentTab === 'list'}
+        places={pendingPlaces}
+        userCoordinates={adminCoordinates}
         cardType={'submissions_list'}
+        isVisible={currentTab === 'list'}
         ListHeaderComponent={() => (
           <View style={styles.list_header_wrapper}>
-            <Text type={'label'}>{submittedPlaces.length} pending submissions</Text>
+            <Text type={'label'}>{pendingPlaces.length} pending submissions</Text>
           </View>
         )}
         onPressPlaceCard={onPressPlaceCard}
@@ -105,6 +224,43 @@ const styles = StyleSheet.create({
     // borderColor: 'red',
     // borderWidth: 5,
   },
+
+  loading_indicator_wrapper: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+    // borderColor: 'red',
+    // borderWidth: 5,
+    // backgroundColor: 'black',
+    // opacity: 0.5,
+  },
+  loading_indicator: {
+    // borderColor: 'blue',
+    // borderWidth: 5,
+  },
+
+  error_text_wrapper: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+    borderColor: 'green',
+    borderWidth: 20,
+  },
+  error_text: {
+    flex: 0,
+    color: fontColors.RED,
+    borderColor: 'red',
+    borderWidth: 5,
+  },
+
   list_header_wrapper: {
     alignItems: 'center',
     marginBottom: 24,

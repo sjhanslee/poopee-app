@@ -1,6 +1,6 @@
 import React from 'react';
-import { FlatList, StyleSheet } from 'react-native';
-import { Divider } from '@atoms';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { Divider, Text } from '@atoms';
 import { ListCard } from '@molecules';
 import { Coordinates } from '@types';
 
@@ -8,7 +8,7 @@ import { Coordinates } from '@types';
 
 interface ListContentProps {
   places: any[];
-  userCoordinates: Coordinates;
+  userCoordinates: Coordinates | null;
   cardType: 'search_list' | 'submissions_list';
   isVisible: boolean;
   ListHeaderComponent?:
@@ -43,6 +43,11 @@ const ListContent = ({
         );
       }}
       ListHeaderComponent={ListHeaderComponent}
+      ListEmptyComponent={() => (
+        <View style={styles.no_results_wrapper}>
+          <Text>No places around here :(</Text>
+        </View>
+      )}
       ItemSeparatorComponent={() => <Divider isTransparent thicknessLevel={'thick'} />}
       contentContainerStyle={styles.vertical_scrollable_list_content_wrapper}
       style={[styles.vertical_scrollable_list_wrapper, { display: isVisible ? 'flex' : 'none' }]}
@@ -59,6 +64,14 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 80, // * height of 'add place button' (48) + marginTop (8) + marginBottom (8) + 16
     // backgroundColor: 'pink',
+  },
+
+  no_results_wrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 300,
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
 });
 
