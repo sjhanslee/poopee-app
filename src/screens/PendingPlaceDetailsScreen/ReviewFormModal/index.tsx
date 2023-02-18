@@ -6,43 +6,51 @@ import { AdditionalInfoContent } from '@templates';
 import CoordinatesInfo from './CoordinatesInfo';
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
-import { CurrencyCode } from '@types';
+import { Coordinates, CurrencyCode } from '@types';
 import { colors, DEVICE_WIDTH } from '@constants';
 
 import { UPDATE_PLACE } from '@gql';
 import { useMutation } from '@apollo/client';
 
+// reviewState: pending | approved | rejected;
+// publishState: pending | published | unpublished
+
 // const HEADER_TITLES = ['Coordinates Info', 'Place Main Info', 'Floors, Locations & Restrooms', 'Additional Info'];
-const HEADER_TITLES = ['Place Coordinates', 'Place Main Info', 'Floors Overview', 'Additional Info'];
+const HEADER_TITLES = ['Place Coordinates', 'Place Main Info', 'Floors Overview', 'Additional Info', 'Thank You!'];
 
 type PendingPlace = {
-  _id: string;
+  // _id: string; // ! delete
   name: string;
   areaName: string | null;
   generalCategory: string; // ! modify
   specificCategory: string; // ! modify
-  coordinates: { latitude: number; longitude: number };
-  reviewState: 'pending' | 'reviewed';
+  coordinates: Coordinates;
+  // reviewState: 'pending' | 'reviewed'; // todo: uncomment when ready
   imageUrls: string[];
   floors: any[];
-  items: { name: string; price: number; currencyCode: CurrencyCode; imageUrls: string[] }[];
+  items: any[];
 };
 
 type ReviewFormModalProps = {
-  submittedPlaceInfo: any;
+  placeId: string;
+  submittedPlace: any;
   isVisible: boolean;
   onClose: () => void;
 };
 
-const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormModalProps) => {
+const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: ReviewFormModalProps) => {
+  // console.log('ReviewFormModal placeId:', placeId);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
-  const [place, setPlace] = useState({ ...submittedPlaceInfo });
-  // console.log('⭐️ ReviewFormModal place:', JSON.stringify(place, null, 2));
+  const [place, setPlace] = useState({ ...submittedPlace });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // console.log('place._id:', placeId);
+  console.log('⭐️ ReviewFormModal place:', JSON.stringify(place, null, 2));
 
-  // const submittedPlaceFullName = useMemo(() => submittedPlaceInfo.name, [submittedPlaceInfo]);
-  const submittedPlaceFullName = submittedPlaceInfo.name; // * need this state to compare submitted name with our edited name
+  // const submittedPlaceFullName = useMemo(() => submittedPlace.name, [submittedPlace]);
+  const submittedPlaceFullName = submittedPlace.name; // * need this state to compare submitted name with our edited name
 
   const isFirstStep = currentStepIndex === 0;
+  const hasSuccessfullySubmittedForm = currentStepIndex === HEADER_TITLES.length - 1;
 
   const [updatePlace, { data, error }] = useMutation(UPDATE_PLACE);
 
@@ -55,15 +63,31 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
   };
 
   const submitReviewedForm = async () => {
-    console.log('🎉 submitReviewedForm place 🎉', JSON.stringify(place, null, 2));
+    console.log('📣 submitReviewedForm called', JSON.stringify(place, null, 2));
+    const reviewedPlace = { reviewState: 'approved', publishState: 'published', ...place };
+    console.log('reviewedPlace:', JSON.stringify(reviewedPlace, null, 2));
     try {
-      const result = {}; // ! temp
-      // const result = await createPlace({ variables: { place: place } }); // ! temporarily commented out
-      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
-      console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
+      setIsSubmitting(true);
+      setTimeout(() => {
+        const result = {}; // ! temp
+        console.log('🎉🎉 result after 3 seconds', JSON.stringify(result, null, 2));
+        setIsSubmitting(false);
+        return result;
+      }, 3000);
+      // const result = await updatePlace({ variables: { updatePlaceId: placeId, place: place } }); // ! temporarily commented out
+      // console.log('🎉🎉 result', JSON.stringify(result, null, 2));
+      // console.log('data', JSON.stringify(data, null, 2)); // ! logs undefined
     } catch (err) {
       console.log('❌❌❌ error', JSON.stringify(error, null, 2));
       console.log('❌❌ error', JSON.stringify(err, null, 2));
+    }
+  };
+
+  const onSubmitReviewedForm = async () => {
+    const result = await submitReviewedForm();
+    console.log('result:', result);
+    if (result) {
+      goToNextStep(); // * go to 'submitted/thank you' screen
     }
   };
 
@@ -114,6 +138,7 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
             items={place.items}
             setPlace={setPlace}
             hasBottomButton
+            isSubmitting={isSubmitting}
             onPressSubmit={onPressSubmit}
           />
         );
@@ -137,7 +162,7 @@ const ReviewFormModal = ({ submittedPlaceInfo, isVisible, onClose }: ReviewFormM
       // headerTitleText={getHeaderTitles()}
       headerTitleText={HEADER_TITLES[currentStepIndex]}
       headerRightButtonIcon={'clear'}
-      headerLeftButtonIcon={!isFirstStep ? 'chevron_left' : undefined}
+      headerLeftButtonIcon={!isFirstStep || hasSuccessfullySubmittedForm ? 'chevron_left' : undefined}
       isVisible={isVisible}
       onPressRightHeaderButton={onPressClose}
       onPressLeftHeaderButton={onPressBack}

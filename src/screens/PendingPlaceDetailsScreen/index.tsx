@@ -16,12 +16,31 @@ type PendingPlaceDetailsScreenProps = {
 const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) => {
   const [showFormModal, setShowFormModal] = useState(false);
 
-  const { placeId, placeName } = route.params;
+  // const { placeId, placeName } = route.params;
+  const { placeBasicInfo } = route.params;
+  const {
+    _id,
+    // name,
+    // areaName,
+    // generalCategory,
+    // specificCategory,
+    // coordinates,
+    // imageUrls,
+    // mainImageUrl,
+    // restroomImages,
+    // restroomFeatures,
+    // locationCount,
+    // createdAt,
+    // updatedAt,
+  } = placeBasicInfo;
+  // console.log('PendingPlaceDetailsScreen:', _id);
 
   const { loading, error, data } = useQuery(GET_PENDING_PLACE, {
-    variables: { placeId },
+    // variables: { placeId },
+    variables: { placeId: _id },
     onCompleted: () => {
-      console.log('✅ PendingPlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
+      // console.log('✅ PendingPlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
+      // console.log('✅ PendingPlaceDetailsScreen onCompleted floors', JSON.stringify(data.place.floors, null, 2));
     },
     onError: () => {
       console.log('PendingPlaceDetailsScreen onError:', JSON.stringify(error, null, 2));
@@ -33,9 +52,34 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
   };
 
   const onPressReviewPlace = () => {
-    // console.log('PendingPlaceDetailsScreen onPressReviewPlace:');
-    // * show FormModal
-    toggleFormModalVisibility();
+    toggleFormModalVisibility(); // * show FormModal
+  };
+
+  // todo: use longer code in (in Backup Code page in Notion) if current code is risky (assuming that the submitted place format is correct)
+  const cleansePendingPlace = () => {
+    const { coordinates, floors, items } = data.place;
+    const cleansedPlace = {
+      ...data.place,
+      __typename: undefined,
+      coordinates: { ...coordinates, __typename: undefined },
+      floors: floors.map((floor) => ({
+        ...floor,
+        __typename: undefined,
+        locations: floor.locations.map((location) => ({
+          ...location,
+          __typename: undefined,
+          restrooms: location.restrooms.map((restroom) => ({
+            ...restroom,
+            __typename: undefined,
+            toilet: { ...restroom.toilet, __typename: undefined },
+            urinal: { ...restroom.urinal, __typename: undefined },
+          })),
+        })),
+      })),
+      items: items.map((item) => ({ ...item, __typename: undefined })),
+    };
+    // console.log('cleansedPlace:', JSON.stringify(cleansedPlace, null, 2));
+    return cleansedPlace;
   };
 
   if (loading) {
@@ -55,14 +99,19 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
   }
 
   return (
-    <PlaceDetailsContent place={data.place}>
+    <PlaceDetailsContent
+      // place={data.place}
+      place={{ ...data.place, ...placeBasicInfo }}
+    >
       <View style={styles.review_place_button_wrapper}>
         <Button text={'Review Place'} onPress={onPressReviewPlace} buttonStyle={styles.review_place_button} />
       </View>
       <>
         {showFormModal && (
           <ReviewFormModal
-            submittedPlaceInfo={data.place}
+            // placeId={placeId}
+            placeId={_id}
+            submittedPlace={cleansePendingPlace()} // data.place
             isVisible={showFormModal}
             onClose={toggleFormModalVisibility}
           />
