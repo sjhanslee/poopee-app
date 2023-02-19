@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Text } from '@atoms';
 import { FullscreenModal } from '@organisms';
-import { AdditionalInfoContent } from '@templates';
-import CoordinatesInfo from './CoordinatesInfo';
+import { AdditionalInfoContent, CoordinatesInfoContent } from '@templates';
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
 import { Coordinates, CurrencyCode } from '@types';
@@ -11,9 +10,6 @@ import { colors, DEVICE_WIDTH } from '@constants';
 
 import { UPDATE_PLACE } from '@gql';
 import { useMutation } from '@apollo/client';
-
-// reviewState: pending | approved | rejected;
-// publishState: pending | published | unpublished
 
 // const HEADER_TITLES = ['Coordinates Info', 'Place Main Info', 'Floors, Locations & Restrooms', 'Additional Info'];
 const HEADER_TITLES = ['Place Coordinates', 'Place Main Info', 'Floors Overview', 'Additional Info', 'Thank You!'];
@@ -25,7 +21,8 @@ type PendingPlace = {
   generalCategory: string; // ! modify
   specificCategory: string; // ! modify
   coordinates: Coordinates;
-  // reviewState: 'pending' | 'reviewed'; // todo: uncomment when ready
+  reviewState: 'pending' | 'approved' | 'rejected';
+  publishState: 'pending' | 'published' | 'unpublished';
   imageUrls: string[];
   floors: any[];
   items: any[];
@@ -44,7 +41,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   const [place, setPlace] = useState({ ...submittedPlace });
   const [isSubmitting, setIsSubmitting] = useState(false);
   // console.log('place._id:', placeId);
-  console.log('⭐️ ReviewFormModal place:', JSON.stringify(place, null, 2));
+  // console.log('⭐️ ReviewFormModal place:', JSON.stringify(place, null, 2));
 
   // const submittedPlaceFullName = useMemo(() => submittedPlace.name, [submittedPlace]);
   const submittedPlaceFullName = submittedPlace.name; // * need this state to compare submitted name with our edited name
@@ -64,7 +61,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
 
   const submitReviewedForm = async () => {
     console.log('📣 submitReviewedForm called', JSON.stringify(place, null, 2));
-    const reviewedPlace = { reviewState: 'approved', publishState: 'published', ...place };
+    const reviewedPlace = { ...place, reviewState: 'approved', publishState: 'published' };
     console.log('reviewedPlace:', JSON.stringify(reviewedPlace, null, 2));
     try {
       setIsSubmitting(true);
@@ -118,7 +115,14 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
       case 0:
-        return <CoordinatesInfo coordinates={place.coordinates} setPlace={setPlace} onPressNext={onPressNext} />;
+        return (
+          <CoordinatesInfoContent
+            initialPlaceCoordinates={place.coordinates}
+            setPlace={setPlace}
+            goToNextStep={goToNextStep}
+            // onPressNext={onPressNext} // ! delete
+          />
+        );
       case 1:
         return (
           <PlaceInfo

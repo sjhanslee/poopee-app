@@ -1,8 +1,7 @@
 import React from 'react';
 // import { View } from 'react-native';
 import { Text } from '@atoms';
-import { AdditionalInfoContent } from '@templates';
-import CoordinatesInfo from './CoordinatesInfo';
+import { AdditionalInfoContent, CoordinatesInfoContent } from '@templates';
 import PlaceMainInfo from './PlaceMainInfo';
 import LocationsInfo from './LocationsInfo';
 
@@ -38,7 +37,13 @@ const PlaceForm = ({
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
       case 0:
-        return <CoordinatesInfo coordinates={place.coordinates} setPlace={setPlace} goToNextStep={goToNextStep} />;
+        return (
+          <CoordinatesInfoContent
+            initialPlaceCoordinates={place.coordinates}
+            setPlace={setPlace}
+            goToNextStep={goToNextStep}
+          />
+        );
       case 1:
         return (
           <PlaceMainInfo
