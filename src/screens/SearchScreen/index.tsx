@@ -11,7 +11,7 @@ import routes from '@routes';
 import { Coordinates, Region } from '@types';
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
 import { colors, defaultStyles, fontColors } from '@constants';
-import { getPermissions, getUserCoordinates } from '@utils';
+import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 
 // * DONE
 // // fetch data again when moving map or pressing 'search here' button (MapContent only?) - completed 2/17/2023
@@ -20,13 +20,15 @@ import { getPermissions, getUserCoordinates } from '@utils';
 // // see if you can get things to work without needing both isLocationDisabled and isAnimationEnabled (delete one ideally)
 // * MAIN
 // todo: when current location is far from New York (initial coordinates), screen focuses on current location right away but animateToCurrentLocation seems to not be completed so can't touch screen for 2000ms (setTimeout time)
-// todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
 // todo: work on FilterModal
 // * AFTER MVP
+// todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
 // todo: fix error: Failed prop type: Invalid props.style key `elevation` supplied to `Image`
 // todo: turn ListCard into a Bottom Sheet component (with or without third-party library)
 // todo (after MVP): create template for SearchScreen/SubmissionsScreen common layout
 // todo (after MVP): add Geolocation.watchPosition logic
+
+let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 interface SearchScreenProps {
   navigation: any;
@@ -51,7 +53,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const appStateRef = useRef(AppState.currentState);
 
   const isMapTab = currentTab === 'map';
-  const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
 
   console.log(
     '🔍1️⃣ SearchScreen:',
@@ -61,6 +62,10 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     JSON.stringify(searchRegion, null, 2),
     'isAnimating',
     isAnimatingToUserCoordinates,
+    'showFormModal',
+    showFormModal,
+    'formPlaceType',
+    formPlaceType,
   );
 
   // const { loading, error, data } = useQuery(GET_PLACES_NEARBY, {
@@ -108,6 +113,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     console.log('🔍 SearchScreen fetch-related useEffect:');
     if (searchRegion) {
       console.log('🔍 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
+      FETCH_START_TIME = new Date();
       getPlaces();
     }
   }, [searchRegion]);
@@ -141,7 +147,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     console.log('🔍 SearchScreen AppState-related useEffect MOUNT');
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current === 'background' && nextAppState === 'active') {
-        console.log('🚩🚩🚩 App has come to the foreground! 🚩🚩🚩');
+        console.log('🚩🔍🚩 App has come to the foreground! 🚩🔍🚩');
         onReturnFromBackground();
       }
       appStateRef.current = nextAppState;
@@ -273,7 +279,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const toggleFilterModalVisibility = () => setShowFilterModal((prevState) => !prevState);
   // * FORM MODAL
   const toggleFormModalVisibility = () => setShowFormModal((prevState) => !prevState);
-
   const onPressAddPlaceButton = () => {
     Alert.alert(
       'What type of place is it?', // ! temp text (Is it a public restroom?)
@@ -289,46 +294,37 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       },
     );
   };
-
   // * when PUBLIC RESTROOM or PLACE is selected after pressing 'Add place button'
   const onPressPlaceType = (placeType: 'public_restroom' | 'place') => {
-    setFormPlaceType(placeType); // * set formPlaceType
+    // todo: find out why these two state updates are happening separately
+    setFormPlaceType(placeType); // * set formPlaceType (this has to fire before toggleFormModalVisibility)
     toggleFormModalVisibility(); // * show form modal
+  };
+  const onPressCloseFormModal = () => {
+    // todo: find out why these two state updates are happening separately
+    toggleFormModalVisibility(); // * close form modal (this has to fire before setFormPlaceType)
+    setFormPlaceType(''); // * initialize formPlaceType (not needed technically)
   };
 
   const onRegionChangeComplete = (region) => {
     console.log('🔍✅ ✅ ✅ SearchScreen onRegionChangeComplete:', JSON.stringify(region, null, 2));
-    const roundedLatitude = Math.round(region.latitude * 1000000) / 1000000;
-    const roundedLongitude = Math.round(region.longitude * 1000000) / 1000000;
-    const roundedLatitudeDelta = Math.round(region.latitudeDelta * 1000000) / 1000000;
-    const roundedLongitudeDelta = Math.round(region.longitudeDelta * 1000000) / 1000000;
+    const latitude = roundDecimalNumber(region.latitude);
+    const longitude = roundDecimalNumber(region.longitude);
+    const latitudeDelta = roundDecimalNumber(region.latitudeDelta);
+    const longitudeDelta = roundDecimalNumber(region.longitudeDelta);
     const isDifferentRegion =
-      roundedLatitude !== searchRegion?.latitude ||
-      roundedLongitude !== searchRegion?.longitude ||
-      roundedLatitudeDelta !== searchRegion?.latitudeDelta ||
-      roundedLongitudeDelta !== searchRegion?.longitudeDelta;
+      latitude !== searchRegion?.latitude ||
+      longitude !== searchRegion?.longitude ||
+      latitudeDelta !== searchRegion?.latitudeDelta ||
+      longitudeDelta !== searchRegion?.longitudeDelta;
     if (isDifferentRegion) {
       console.log(
         '😈 DIFF REGION',
         JSON.stringify(searchRegion, null, 2),
         'NEW',
-        JSON.stringify(
-          {
-            latitude: roundedLatitude,
-            longitude: roundedLongitude,
-            latitudeDelta: roundedLatitudeDelta,
-            longitudeDelta: roundedLongitudeDelta,
-          },
-          null,
-          2,
-        ),
+        JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
       );
-      setSearchRegion({
-        latitude: roundedLatitude,
-        longitude: roundedLongitude,
-        latitudeDelta: roundedLatitudeDelta,
-        longitudeDelta: roundedLongitudeDelta,
-      });
+      setSearchRegion({ latitude, longitude, latitudeDelta, longitudeDelta });
     }
   };
 
@@ -375,7 +371,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         <FormModal
           isPublicRestroom={formPlaceType === 'public_restroom'}
           isVisible={showFormModal}
-          onClose={toggleFormModalVisibility}
+          onClose={onPressCloseFormModal}
         />
       )}
     </View>

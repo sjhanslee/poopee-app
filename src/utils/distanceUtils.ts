@@ -36,3 +36,9 @@ export const convertDistanceFormat = (distanceInKm: number) => {
   // console.log('convertDistanceFormat formattedDistance:', formattedDistance);
   return formattedDistance;
 };
+
+const MILLION = 1000000;
+
+export const roundDecimalNumber = (number: number) => {
+  return Math.round(number * MILLION) / MILLION;
+};

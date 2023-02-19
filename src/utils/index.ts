@@ -1,5 +1,6 @@
 import { check, PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import Geolocation from 'react-native-geolocation-service';
+import { roundDecimalNumber } from './distanceUtils';
 import { Coordinates, RestroomGenderAndFeature } from '@types';
 import { isIos } from '@constants';
 
@@ -143,24 +144,21 @@ export const getPermissions = async () => {
   }
 };
 
-export const getUserCoordinates = () => {
+export const getUserCoordinates = async () => {
   console.log('getUserCoordinates:');
   const START_TIME = new Date(); // ! temp
   return new Promise((resolve, reject) => {
     Geolocation.getCurrentPosition(
       (position) => {
         const { coords } = position;
-        const roundedLatitude = Math.round(coords.latitude * 1000000) / 1000000;
-        const roundedLongitude = Math.round(coords.longitude * 1000000) / 1000000;
+        const latitude = roundDecimalNumber(coords.latitude);
+        const longitude = roundDecimalNumber(coords.longitude);
         const END_TIME = new Date(); // ! temp
         const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000; // ! temp
         console.log('getUserCoordinates ===========', SECONDS, 'SECONDS ==========='); // ! temp
-        const roundedCoordinates: Coordinates = { latitude: roundedLatitude, longitude: roundedLongitude };
-        console.log(
-          '🛠 utils getUserCoordinates success, roundedCoordinates:',
-          JSON.stringify(roundedCoordinates, null, 2),
-        );
-        resolve(roundedCoordinates);
+        const coordinates: Coordinates = { latitude, longitude };
+        console.log('🛠 utils getUserCoordinates success, coordinates:', JSON.stringify(coordinates, null, 2));
+        resolve(coordinates);
         // console.log('AFTER RESOLVE');
         // return roundedCoordinates;
       },
