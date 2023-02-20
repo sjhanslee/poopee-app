@@ -2,7 +2,7 @@ import { check, PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import Geolocation from 'react-native-geolocation-service';
 import { roundDecimalNumber } from './distanceUtils';
 import { Coordinates, RestroomGenderAndFeature } from '@types';
-import { isIos } from '@constants';
+import { isIos, platformType } from '@constants';
 
 export * from './countryUtils';
 export * from './distanceUtils';
@@ -118,23 +118,40 @@ export const getLocationRestroomFeatures = (restrooms: any) => {
   return restroomFeatures;
 };
 
-export const getPermissions = async () => {
+const PERMISSION_TYPES: any = {
+  location: {
+    ios: PERMISSIONS.IOS.LOCATION_WHEN_IN_USE,
+    android: PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
+  },
+  camera: {
+    ios: PERMISSIONS.IOS.CAMERA,
+    android: PERMISSIONS.ANDROID.CAMERA,
+  },
+  photo_library: {
+    ios: PERMISSIONS.IOS.PHOTO_LIBRARY,
+    android: PERMISSIONS.ANDROID.READ_MEDIA_IMAGES, // ANDROID.WRITE_EXTERNAL_STORAGE,
+  },
+};
+
+export const getPermissions = async (permissionType: 'location' | 'camera' | 'photo_library') => {
   console.log('🙏 utils getPermissions LINE_1:');
   try {
     // todo: check both ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION for android
     // ㄴ const checkPermission = isIos ? await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE) : await checkMultiple(...)
-    const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+    // const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+    const permission = PERMISSION_TYPES[permissionType][platformType];
+    console.log('permission:', permission);
     const checkPermission = await check(permission);
     console.log('🙏⭐️1️⃣ utils getPermissions CHECK:', checkPermission);
     // if (checkPermission === RESULTS.UNAVAILABLE) {}; // ! HAVEN'T COME ACROSS THIS YET
-    // if (checkPermission === RESULTS.LIMITED) {}; // ! HAVEN'T COME ACROSS THIS YET
+    // if (checkPermission === RESULTS.LIMITED) {}; // * ex. when user only allows access to selected photos in photo library
     if (checkPermission === RESULTS.DENIED) {
       const requestPermission = await request(permission);
       console.log('🙏⭐️2️⃣ utils getPermissions REQUEST:', requestPermission);
       // if (requestPermission === RESULTS.DENIED) {}; // ! not sure if needed (android)
       return requestPermission === RESULTS.GRANTED;
     } else {
-      return checkPermission === RESULTS.GRANTED;
+      return checkPermission === RESULTS.GRANTED || checkPermission === RESULTS.LIMITED; // todo: make sure 'limited' works (I think it's supposed to only show selected photos in the photo library)
     }
   } catch (error) {
     console.warn('🙏❌ utils getPermissions error', error);

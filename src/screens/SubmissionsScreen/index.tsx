@@ -14,6 +14,7 @@ import { getPermissions, getUserCoordinates } from '@utils';
 // todo (after MVP): add Geolocation.watchPosition logic
 // todo (after MVP): call getPendingPlaces again on pullToRefresh
 // todo (after MVP): create template for SearchScreen/SubmissionsScreen common layout
+// todo (after MVP): add isLoading prop to ListContent (for conditional rendering of ListEmptyComponent, ListHeaderComponent)
 
 const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
 
@@ -28,7 +29,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   // const [adminCoordinates, setAdminCoordinates] = useState({ latitude: 40.735927, longitude: -73.990302 });
   const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
 
-  const [currentTab, setCurrentTab] = useState<'list' | 'map'>('map');
+  const [currentTab, setCurrentTab] = useState<'list' | 'map'>('list');
   const [pendingPlaces, setPendingPlaces] = useState([]);
 
   const appStateRef = useRef(AppState.currentState);
@@ -104,7 +105,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
     console.log('📨 SubmissionsScreen AppState-related useEffect MOUNT');
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current === 'background' && nextAppState === 'active') {
-        console.log('🚩🚩🚩 App has come to the foreground! 🚩🚩🚩');
+        console.log('🚩📨🚩 App has come to the foreground! 🚩📨🚩');
         onReturnFromBackground();
       }
       appStateRef.current = nextAppState;
@@ -133,7 +134,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   const onLoadScreen = async () => {
     try {
       console.log('📨🔥 SubmissionsScreen onLoadScreen LINE_1:');
-      const hasPermission = await getPermissions();
+      const hasPermission = await getPermissions('location');
       console.log('📨🔥 SubmissionsScreen onLoadScreen: hasPermission', hasPermission);
       if (hasPermission) {
         await getAdminCoordinates();
@@ -150,7 +151,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   const onReturnFromBackground = async () => {
     try {
       console.log('📨💦 SubmissionsScreen onReturnFromBackground LINE_1:');
-      const hasPermission = await getPermissions();
+      const hasPermission = await getPermissions('location');
       console.log('📨💦 SubmissionsScreen onReturnFromBackground: hasPermission', hasPermission);
       setIsAnimatingToAdminCoordinates(false); // * setIsAnimatingToAdminCoordinates might have to be called before setAdminCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {

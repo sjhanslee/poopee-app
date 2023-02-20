@@ -232,7 +232,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const onLoadScreen = async () => {
     try {
       console.log('🔍🔥 SearchScreen onLoadScreen LINE_1:');
-      const hasPermission = await getPermissions();
+      const hasPermission = await getPermissions('location');
       console.log('🔍🔥 SearchScreen onLoadScreen: hasPermission', hasPermission);
       if (hasPermission) {
         getUserCoordinatesAndSetSearchRegion();
@@ -247,7 +247,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const onReturnFromBackground = async () => {
     try {
       console.log('🔍💦 SearchScreen onReturnFromBackground LINE_1:');
-      const hasPermission = await getPermissions();
+      const hasPermission = await getPermissions('location');
       console.log('🔍💦 SearchScreen onReturnFromBackground: hasPermission', hasPermission);
       setIsAnimatingToUserCoordinates(false); // * setIsAnimatingToUserCoordinates might have to be called before setUserCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
@@ -306,6 +306,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     setFormPlaceType(''); // * initialize formPlaceType (not needed technically)
   };
 
+  // todo: change isDifferentRegion logic (choose between 6 or 7 decimals. only compare either latitudeDelta or longitudeDelta (whichever is larger/being used?)) -> currently being rendered an extra time
   const onRegionChangeComplete = (region) => {
     console.log('🔍✅ ✅ ✅ SearchScreen onRegionChangeComplete:', JSON.stringify(region, null, 2));
     const latitude = roundDecimalNumber(region.latitude);

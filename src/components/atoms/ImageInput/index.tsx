@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Alert, ImageBackground, Pressable, StyleSheet } from 'react-native';
+import { openSettings } from 'react-native-permissions';
 import Icon from '../Icon';
 import { ViewImageModal } from '@templates';
 import { colors } from '@constants';
-import { choosePhotoFromLibrary, takePhoto, uploadImage } from '@utils';
+import { choosePhotoFromLibrary, getPermissions, takePhoto, uploadImage } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 
 // todo: fix onChangeImage (delete, replace, add) problem -> created onAddImages, onDeleteImage, onReplaceImage as temp solution -> find way to apply onChangeImage for all three actions during refactoring period
-// todo: request permission (camera & library) in useEffect
+// todo: request permission (camera & photo_library) in useEffect
 // todo: refactor onPressOption
 // todo: add error handling code in onPressOption (Promise.all)
 
@@ -46,7 +47,7 @@ const ImageInput = ({
       'Choose from options', // ! temp text
       [
         { text: 'Take Photo', onPress: () => onPressOption(action, 'camera'), style: 'default' }, // style works only on iOS
-        { text: 'Choose from Library', onPress: () => onPressOption(action, 'library'), style: 'default' }, // style works only on iOS
+        { text: 'Choose from Library', onPress: () => onPressOption(action, 'photo_library'), style: 'default' }, // style works only on iOS
         { text: 'Cancel', style: 'cancel' }, // style works only on iOS
       ],
       {
@@ -89,45 +90,69 @@ const ImageInput = ({
     // imageUrl ? alertEditingPhotoOption() : alertAddingPhotoOption('add');
   };
 
-  const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'library') => {
-    const imageFiles =
-      option === 'camera' ? await takePhoto() : await choosePhotoFromLibrary(maxNumberOfSelectableImages);
-    // TODO: add error handling code
-    if (imageFiles) {
-      const START_TIME = new Date();
-      const resultImageUrls = await Promise.all(
-        imageFiles.map(async (imageFile, index) => {
-          // if (index === 1) {
-          //   throw new Error('ERRROROOROROOROROROOROR'); // ! delete code
-          // }
-          const uploadedImageUrl = await uploadImage(imageFile);
-          return uploadedImageUrl;
-        }),
-      ).catch((error) => {
-        // console.log('Promise.all error', error);
-        return false;
-      });
-      const END_TIME = new Date();
-      const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
-      console.log('===========', SECONDS, 'SECONDS ===========');
+  const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'photo_library') => {
+    console.log('🗾 ImageInput onPressOption LINE_1:');
+    try {
+      const hasPermission = await getPermissions(option);
+      console.log('🗾 ImageInput onPressOption hasPermission:', hasPermission);
+      if (hasPermission) {
+        const imageFiles =
+          option === 'camera' ? await takePhoto() : await choosePhotoFromLibrary(maxNumberOfSelectableImages);
+        // TODO: add error handling code
+        if (imageFiles) {
+          const START_TIME = new Date();
+          const resultImageUrls = await Promise.all(
+            imageFiles.map(async (imageFile, index) => {
+              // if (index === 1) {
+              //   throw new Error('ERRROROOROROOROROROOROR'); // ! delete code
+              // }
+              const uploadedImageUrl = await uploadImage(imageFile);
+              return uploadedImageUrl;
+            }),
+          ).catch((error) => {
+            // console.log('Promise.all error', error);
+            return false;
+          });
+          const END_TIME = new Date();
+          const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
+          console.log('===========', SECONDS, 'SECONDS ===========');
 
-      // console.log('⭐️ ImageInput onPressOption PARALLEL resultImageUrls:', JSON.stringify(resultImageUrls, null, 2));
+          // console.log('⭐️ ImageInput onPressOption PARALLEL resultImageUrls:', JSON.stringify(resultImageUrls, null, 2));
 
-      if (resultImageUrls.length > 0) {
-        if (action === 'add') {
-          // console.log('🫁🫁🫁 ADDDDDDDDDDD');
-          onAddImages(maxNumberOfSelectableImages === 1 ? resultImageUrls[0] : resultImageUrls);
-        } else {
-          // console.log('🫁🫁🫁 REPLACEEEEEEE');
-          onReplaceImage(imageUrl, resultImageUrls[0]);
+          if (resultImageUrls.length > 0) {
+            if (action === 'add') {
+              // console.log('🫁🫁🫁 ADDDDDDDDDDD');
+              onAddImages(maxNumberOfSelectableImages === 1 ? resultImageUrls[0] : resultImageUrls);
+            } else {
+              // console.log('🫁🫁🫁 REPLACEEEEEEE');
+              onReplaceImage(imageUrl, resultImageUrls[0]);
+            }
+          } else {
+            Alert.alert('FAILED TO UPLOAD IMAGES. PLEASE TRY AGAIN');
+          }
         }
       } else {
-        Alert.alert('FAILED TO UPLOAD IMAGES. PLEASE TRY AGAIN');
+        alertUserToGrantPermission(option);
       }
+    } catch (error) {
+      console.warn('🗾 Error ImageInput onPressOption', error);
     }
   };
 
-  // const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'library') => {
+  const alertUserToGrantPermission = (option: 'camera' | 'photo_library') => {
+    console.log('🗾📣 ImageInput alertUserToGrantPermission:');
+    Alert.alert(
+      `NO ${option} PERMISSION`,
+      // `Go to settings and turn on ${option} services (temp text)`,
+      `Please open settings to enable ${option} services (temp text)`,
+      [
+        { text: 'Go to Settings', onPress: openSettings },
+        { text: 'No thanks', onPress: () => console.log('No Thanks Pressed'), style: 'cancel' },
+      ],
+    );
+  };
+
+  // const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'photo_library') => {
   //   // console.log('👆 ImageInput onPressOption action', action.toUpperCase(), 'option:', option.toUpperCase());
   //   const newImageUrls = await (option === 'camera'
   //     ? takePhoto()

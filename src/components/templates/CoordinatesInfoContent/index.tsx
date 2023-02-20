@@ -136,7 +136,7 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
   // * on mount, ask for location permission, then either call updateUserCoordinates or setUserCoordinates to null (might be unnecessary)
   const onLoadScreen = async () => {
     console.log('📌🔥 CoordinatesInfoContent onLoadScreen:');
-    const hasPermission = await getPermissions();
+    const hasPermission = await getPermissions('location');
     console.log('hasPermission:', hasPermission);
     if (hasPermission) {
       updateUserCoordinates();
@@ -148,7 +148,7 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
   const onReturnFromBackground = async () => {
     try {
       console.log('📌💦 CoordinatesInfoContent onReturnFromBackground LINE_1:');
-      const hasPermission = await getPermissions();
+      const hasPermission = await getPermissions('location');
       console.log('📌💦 CoordinatesInfoContent onReturnFromBackground: hasPermission', hasPermission);
       // setIsAnimatingToAdminCoordinates(false); // * setIsAnimatingToAdminCoordinates might have to be called before setAdminCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
