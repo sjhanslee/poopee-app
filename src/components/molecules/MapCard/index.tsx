@@ -59,7 +59,6 @@ const MapCard = ({ place }: MapCardProps) => {
               icon={`gender_${iconName}`}
               buttonType={'text'}
               // isDisabled={currentImageIndex === 0}
-              showColorChange
               onPress={() => onPressRestroomFeature(gender, feature)}
               iconStyle={{
                 tintColor: gender === 'male' ? colors.BLUE : gender === 'female' ? colors.DANGER : colors.PURPLE,
@@ -82,16 +81,10 @@ const MapCard = ({ place }: MapCardProps) => {
       >
         {/* <Text>{placeName}</Text> */}
         <View style={styles.previous_and_next_image_buttons_wrapper}>
-          <IconButton
-            icon={'chevron_left'}
-            isDisabled={currentImageIndex === 0}
-            showColorChange
-            onPress={onPressPreviousImage}
-          />
+          <IconButton icon={'chevron_left'} isDisabled={currentImageIndex === 0} onPress={onPressPreviousImage} />
           <IconButton
             icon={'chevron_right'}
             isDisabled={currentImageIndex === images.length - 1}
-            showColorChange
             onPress={onPressNextImage}
           />
         </View>

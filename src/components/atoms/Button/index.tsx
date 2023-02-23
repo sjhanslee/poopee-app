@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../Text';
 import { colors, defaultStyles, fontColors, icons } from '@constants';
-import ButtonContent from './ButtonContent';
 
 // todo: find out why memo doesn't seem to work here (e.g. on MapContent -> when pressing 'Add a new place')
 // todo: delete ButtonContent file if overkill just to prevent re-rendering (어차피 리렌더링 됨 ㅋ)
@@ -18,8 +17,9 @@ interface ButtonProps {
   // backgroundColor (probs in buttonStyle)
   // text color (probs in textStyle)
   isDisabled?: boolean;
-  onPressIn?: any;
-  onPressOut?: any;
+  hideColorChange?: boolean;
+  // onPressIn?: any;
+  // onPressOut?: any;
   onPress?: any;
   onLongPress?: any;
   buttonStyle?: any;
@@ -34,14 +34,24 @@ const AppButton = ({
   buttonShapeType = 'rounded',
   buttonSizeType = 'medium',
   isDisabled = false,
-  onPressIn,
-  onPressOut,
+  hideColorChange = false,
+  // onPressIn,
+  // onPressOut,
   onPress,
   onLongPress,
   buttonStyle,
   textStyle,
 }: ButtonProps) => {
+  const [isPressed, setIsPressed] = useState(false);
   // console.log('⭐️ Button:', text);
+
+  const onPressIn = () => {
+    setIsPressed(true);
+  };
+
+  const onPressOut = () => {
+    setIsPressed(false);
+  };
 
   return (
     <Pressable
@@ -55,17 +65,28 @@ const AppButton = ({
         styles[`button_${buttonSizeType}`],
         styles[buttonType],
         styles[`button_${buttonShapeType}`],
+        !hideColorChange && isPressed && styles[`${buttonType}_pressed`],
         isDisabled && { backgroundColor: colors.GRAY_LINE_1 }, // todo: need more code for various types of buttons
         buttonStyle,
       ]}
     >
-      <ButtonContent
+      {/* <ButtonContent
         text={text}
         iconLeft={iconLeft}
         iconRight={iconRight}
         buttonShapeType={buttonShapeType}
         textStyle={[isDisabled && { color: fontColors.LIGHT_GRAY }, textStyle]}
-      />
+      /> */}
+      {iconLeft && <Image source={icons[iconLeft]} style={styles.icon_left} />}
+      <Text
+        type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
+        numberOfLines={1}
+        excludeFontPadding // for some reason this solves the problem of android text being below center
+        style={[styles.button_text, textStyle]}
+      >
+        {text}
+      </Text>
+      {iconRight && <Image source={icons[iconRight]} style={styles.icon_right} />}
     </Pressable>
   );
   // return (
@@ -106,12 +127,21 @@ const styles = StyleSheet.create({
   contained: {
     backgroundColor: colors.PRIMARY,
   },
+  contained_pressed: {
+    backgroundColor: colors.LIGHT_GRAY, // ! temp color
+  },
   outlined: {
     borderColor: colors.SECONDARY,
     borderWidth: 1,
   },
+  outlined_pressed: {
+    backgroundColor: colors.GREEN, // ! temp color
+  },
   text: {
     //
+  },
+  text_pressed: {
+    backgroundColor: colors.WHITE, // ! temp color
   },
 
   // * button shape types
@@ -140,24 +170,24 @@ const styles = StyleSheet.create({
     ...defaultStyles.shadow_light,
   },
 
-  // // todo: delete 'text' style
-  // text: {
-  //   // includeFontPadding: false, // for some reason this solves the problem of android text being below center
-  //   // borderColor: 'green',
-  //   // borderWidth: 1,
-  // },
-  // icon_left: {
-  //   height: 24,
-  //   width: 24,
-  //   marginRight: 8,
-  //   backgroundColor: colors.GRAY_LINE_1,
-  // },
-  // icon_right: {
-  //   height: 24,
-  //   width: 24,
-  //   marginLeft: 8,
-  //   backgroundColor: colors.GRAY_LINE_1,
-  // },
+  // todo: delete 'text' style
+  button_text: {
+    // includeFontPadding: false, // for some reason this solves the problem of android text being below center
+    borderColor: 'green',
+    borderWidth: 1,
+  },
+  icon_left: {
+    height: 24,
+    width: 24,
+    marginRight: 8,
+    backgroundColor: colors.GRAY_LINE_1,
+  },
+  icon_right: {
+    height: 24,
+    width: 24,
+    marginLeft: 8,
+    backgroundColor: colors.GRAY_LINE_1,
+  },
 });
 
 // export default memo(AppButton);

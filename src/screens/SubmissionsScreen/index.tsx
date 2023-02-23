@@ -63,8 +63,8 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
     onCompleted: () => {
       console.log(
         '⭐️ GET_PENDING_PLACES onCompleted',
-        data.getPendingPlaces.length,
-        // JSON.stringify(data, null, 2)
+        // data.getPendingPlaces.length,
+        // JSON.stringify(data, null, 2),
       );
       const FETCH_END_TIME = new Date();
       const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
@@ -83,7 +83,6 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       headerRight: () => (
         <IconButton
           icon={currentTab === 'map' ? 'list' : 'map'}
-          showColorChange
           onPress={toggleCurrentTab}
           buttonStyle={{ marginRight: 4 }}
         />

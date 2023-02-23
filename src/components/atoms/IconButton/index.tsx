@@ -7,7 +7,7 @@ interface IconButtonProps {
   buttonType?: 'contained' | 'outlined' | 'text' | 'floating'; // ! delete floating?
   buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle';
   isDisabled?: boolean;
-  showColorChange?: boolean;
+  hideColorChange?: boolean;
   // onPressIn?: any;
   // onPressOut?: any;
   onPress?: any;
@@ -22,7 +22,7 @@ const IconButton = ({
   buttonType = 'contained',
   buttonShapeType = 'rounded',
   isDisabled = false,
-  showColorChange = false,
+  hideColorChange = false,
   // onPressIn,
   // onPressOut,
   onPress,
@@ -53,7 +53,7 @@ const IconButton = ({
         styles.default_button,
         styles[`button_${buttonShapeType}`],
         styles[buttonType],
-        showColorChange && isPressed && styles[`${buttonType}_pressed`],
+        !hideColorChange && isPressed && styles[`${buttonType}_pressed`],
         isDisabled && { opacity: 0.3 }, // todo: need more code for various types of buttons
         buttonStyle,
       ]}

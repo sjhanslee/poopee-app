@@ -27,7 +27,6 @@ const Header = ({ isMapTab, toggleCurrentTab, toggleFilterModalVisibility }: Hea
     <View style={[styles.default_header_wrapper, isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper]}>
       <IconButton
         icon={isMapTab ? 'list' : 'map'}
-        showColorChange
         onPress={toggleCurrentTab}
         buttonStyle={isMapTab && styles.button_floating}
       />
@@ -54,7 +53,6 @@ const Header = ({ isMapTab, toggleCurrentTab, toggleFilterModalVisibility }: Hea
       </ScrollView>
       <IconButton
         icon={'filter'}
-        showColorChange
         onPress={toggleFilterModalVisibility}
         buttonStyle={isMapTab && styles.button_floating}
       />
@@ -92,7 +90,7 @@ const styles = StyleSheet.create({
   },
   common_filter_button: {
     marginHorizontal: 4,
-    backgroundColor: colors.BACKGROUND,
+    // backgroundColor: colors.BACKGROUND,
   },
   common_filter_button_text: {
     color: fontColors.SECONDARY,
