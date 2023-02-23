@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client';
 
 export const GET_PLACES_WITHIN = gql`
-  query GetPlacesWithin($rectangle: RectangleInput!) {
-    getPlacesWithin(rectangle: $rectangle) {
+  query GetPlacesWithin($rectangle: RectangleInput!, $genders: [String]) {
+    getPlacesWithin(rectangle: $rectangle, genders: $genders) {
       _id
       name
       areaName

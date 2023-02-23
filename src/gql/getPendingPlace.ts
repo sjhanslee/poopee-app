@@ -7,6 +7,8 @@ export const GET_PENDING_PLACE = gql`
       areaName
       generalCategory
       specificCategory
+      reviewState
+      publishState
       coordinates {
         latitude
         longitude
