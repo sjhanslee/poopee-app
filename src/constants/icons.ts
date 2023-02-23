@@ -37,6 +37,7 @@ import UrinalTroughIcon from '@icons/temp/urinal_trough.png';
 import GraySquareIcon from '@icons/temp/gray_square.png';
 import LocationIcon from '@icons/temp/location.png';
 import LocationDisabledIcon from '@icons/temp/location_disabled.png';
+import MarkerIcon from '@icons/temp/marker.png';
 
 export default {
   add: AddIcon, // +
@@ -76,4 +77,5 @@ export default {
   gray_square: GraySquareIcon,
   location: LocationIcon,
   location_disabled: LocationDisabledIcon,
+  marker: MarkerIcon,
 };
