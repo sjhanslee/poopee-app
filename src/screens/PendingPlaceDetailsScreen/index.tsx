@@ -55,33 +55,6 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
     toggleFormModalVisibility(); // * show FormModal
   };
 
-  // todo: use longer code in (in Backup Code page in Notion) if current code is risky (assuming that the submitted place format is correct)
-  const cleansePendingPlace = () => {
-    const { coordinates, floors, items } = data.place;
-    const cleansedPlace = {
-      ...data.place,
-      __typename: undefined,
-      coordinates: { ...coordinates, __typename: undefined },
-      floors: floors.map((floor) => ({
-        ...floor,
-        __typename: undefined,
-        locations: floor.locations.map((location) => ({
-          ...location,
-          __typename: undefined,
-          restrooms: location.restrooms.map((restroom) => ({
-            ...restroom,
-            __typename: undefined,
-            toilet: { ...restroom.toilet, __typename: undefined },
-            urinal: { ...restroom.urinal, __typename: undefined },
-          })),
-        })),
-      })),
-      items: items.map((item) => ({ ...item, __typename: undefined })),
-    };
-    // console.log('cleansedPlace:', JSON.stringify(cleansedPlace, null, 2));
-    return cleansedPlace;
-  };
-
   if (loading) {
     return (
       <Screen isContentCentered>
@@ -98,10 +71,14 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
     );
   }
 
+  // todo: use cleansePendingPlace function in Backup Code page in Notion if assuming that the submitted place format is correct is risky
+  const omitTypename = (key, value) => (key === '__typename' ? undefined : value);
+  const cleansedPendingPlace = JSON.parse(JSON.stringify(data.place), omitTypename);
+
   return (
     <PlaceDetailsContent
       // place={data.place}
-      place={{ ...data.place, ...placeBasicInfo }}
+      place={{ ...placeBasicInfo, ...data.place }}
     >
       <View style={styles.review_place_button_wrapper}>
         <Button text={'Review Place'} onPress={onPressReviewPlace} buttonStyle={styles.review_place_button} />
@@ -111,7 +88,7 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
           <ReviewFormModal
             // placeId={placeId}
             placeId={_id}
-            submittedPlace={cleansePendingPlace()} // data.place
+            submittedPlace={cleansedPendingPlace} // data.place
             isVisible={showFormModal}
             onClose={toggleFormModalVisibility}
           />

@@ -31,7 +31,7 @@ const LocationItem = ({
   return (
     <Pressable disabled={isDisabled} onPress={onPress} onLongPress={onLongPress} style={styles.location_item_wrapper}>
       <Image
-        source={imageUrl ? { uri: imageUrl } : TempDefaultImage} // ! location imageUrl is required so TempDefaultImage shouldn't show tbh (might delete TempDefaultImage later)
+        source={imageUrl ? { uri: imageUrl } : TempDefaultImage} // location imageUrl is not required for public_restroom instances
         defaultSource={TempLoadingImage}
         style={styles.location_image}
       />

@@ -44,8 +44,11 @@ const LocationModal = ({
   const [showRestroomsErrorMessage, setShowRestroomsErrorMessage] = useState(false);
 
   const isNewLocation = Object.keys(initialLocation).length === 0;
+  const isPublicRestroom = initialLocation?.description === 'single_location';
   const isButtonDisabled =
-    (!isAdminMode && !location.floorCode) || !location.description || !location.imageUrls.length || !restrooms.length; // TODO:
+    (!isAdminMode && !location.floorCode) ||
+    (!isPublicRestroom && (!location.description || !location.imageUrls.length)) ||
+    !restrooms.length; // TODO:
 
   // * if previously added location, set local states (floorCode, description, imageUrls) on mount (not in submissions review mode)
   useEffect(() => {
@@ -286,19 +289,21 @@ const LocationModal = ({
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        <View style={styles.photos_section_wrapper}>
-          <Label text={'Location photo'} isRequiredField isRedText={showLocationPhotoErrorMessage} />
-          {showLocationPhotoErrorMessage && (
-            <Text style={[styles.error_message, { marginHorizontal: 0 }]}>Please add a photo (temp text)</Text>
-          )}
-          <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
-          <ImageInput
-            imageUrl={location.imageUrls[0]}
-            onAddImages={onAddImage}
-            onDeleteImage={onDeleteImage}
-            onReplaceImage={onReplaceImage}
-          />
-        </View>
+        {!isPublicRestroom && (
+          <View style={styles.photos_section_wrapper}>
+            <Label text={'Location photo'} isRequiredField isRedText={showLocationPhotoErrorMessage} />
+            {showLocationPhotoErrorMessage && (
+              <Text style={[styles.error_message, { marginHorizontal: 0 }]}>Please add a photo (temp text)</Text>
+            )}
+            <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
+            <ImageInput
+              imageUrl={location.imageUrls[0]}
+              onAddImages={onAddImage}
+              onDeleteImage={onDeleteImage}
+              onReplaceImage={onReplaceImage}
+            />
+          </View>
+        )}
 
         {!isAdminMode && (
           <>
@@ -368,16 +373,18 @@ const LocationModal = ({
           </>
         )}
 
-        <TextField
-          labelText={'Where is it located?'}
-          placeholder={'e.g. near the booths, in the back, etc.'}
-          value={location.description}
-          isRequiredField
-          showErrorMessage={showLocationDescriptionErrorMessage}
-          errorMessage={'Please describe where the restroom is located'}
-          onChangeText={(text) => setLocation((prevInfo) => ({ ...prevInfo, description: text }))}
-          onBlur={onBlurLocationDescription}
-        />
+        {!isPublicRestroom && (
+          <TextField
+            labelText={'Where is it located?'}
+            placeholder={'e.g. near the booths, in the back, etc.'}
+            value={location.description}
+            isRequiredField
+            showErrorMessage={showLocationDescriptionErrorMessage}
+            errorMessage={'Please describe where the restroom is located'}
+            onChangeText={(text) => setLocation((prevInfo) => ({ ...prevInfo, description: text }))}
+            onBlur={onBlurLocationDescription}
+          />
+        )}
 
         <Label
           text={'Restrooms'}

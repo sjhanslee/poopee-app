@@ -255,7 +255,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
             <Label text={'Locations'} wrapperStyle={styles.locations_section_label} />
           </>
         }
-        keyExtractor={(item) => item.imageUrls[0]} // * locationImageUrl
+        keyExtractor={(item) => item.imageUrls[0] || item.description} // * locationImageUrl (if public_restroom, just use description, which is 'single_location')
         data={locations}
         renderItem={({ item, drag, getIndex, isActive }) => {
           const { description, imageUrls, restrooms } = item; // _id
