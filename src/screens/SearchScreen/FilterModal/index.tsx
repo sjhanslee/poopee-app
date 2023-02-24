@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Heading, IconButton } from '@atoms';
-import { BottomButton, TwoButtons } from '@molecules';
-import { FeatureItemList, FullscreenModal } from '@organisms';
+import { Button, Heading } from '@atoms';
+import { BottomButton } from '@molecules';
+import { FullscreenModal } from '@organisms';
 import { Filters, Gender } from '@types';
-import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
-
-// todo: wip
+import { TEMP_GENDERS } from '@constants';
 
 const TEMP_FEATURES = [
   { id: 1, name: 'accessible_toilet', icon: 'add' },
@@ -24,9 +22,8 @@ interface FilterModalProps {
 
 const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModalProps) => {
   const [filters, setFilters] = useState<Filters>(initialFilters);
-  // const [filters, setFilters] = useState({
-  //   genders: initialGenders,
-  // });
+
+  const allGendersSelected: boolean = TEMP_GENDERS.every((gender) => filters.genders.includes(gender));
 
   console.log(
     '⭐️ FilterModal:',
@@ -36,34 +33,84 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     JSON.stringify(filters, null, 2),
   );
 
+  // * GENDERS
+  const addAllGenders = () => {
+    setFilters((prevFilters) => ({ ...prevFilters, genders: ['male', 'female', 'unisex'] }));
+  };
+
   const updateGenders = (selectedGender: Gender) => {
-    console.log('FilterModal updateGenders:', selectedGender);
     setFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
+      // * if all genders have been selected (i.e. 'all' is highlighted) previous to press, deselect all genders except selectedGender
+      if (allGendersSelected) {
+        updatedFilters.genders = [selectedGender];
+        return updatedFilters;
+      }
+      // * else, if one or two genders have been selected previous to press
       const isDeselecting = prevFilters.genders.includes(selectedGender);
-      console.log('FilterModal isDeselecting:', isDeselecting);
+      // * deselecting
       if (isDeselecting) {
-        updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
-      } else {
+        const isLastSelectedGender = prevFilters.genders.length === 1;
+        // * if only selected gender prior to press, set selected genders back to 'all'
+        if (isLastSelectedGender) {
+          updatedFilters.genders = ['male', 'female', 'unisex'];
+        }
+        // * deselect
+        else {
+          updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
+        }
+      }
+      // * selecting
+      else {
         updatedFilters.genders.push(selectedGender);
       }
-      console.log('FilterModal updatedFilters AFTER:', JSON.stringify(updatedFilters, null, 2));
       return updatedFilters;
     });
   };
 
-  const onPressGenderButton = (selectedGender: Gender) => {
-    updateGenders(selectedGender);
+  const onPressGenderButton = (selectedGender: Gender | 'all') => {
+    // * 'all' is pressed
+    if (selectedGender === 'all') {
+      // * if all genders have already been selected prior to pressing 'all', return
+      if (allGendersSelected) return;
+      // * add all genders to filters.genders state
+      addAllGenders();
+    }
+    // * 'male', 'female', or 'unisex' is pressed
+    else {
+      updateGenders(selectedGender);
+    }
+  };
+
+  // * RESET
+  const resetFilters = () => {
+    setFilters({
+      genders: ['male', 'female', 'unisex'],
+      // features: ['standard', 'accessible'],
+      // openStatuses: ['open', 'closed', 'opens_soon'],
+      // categories: ['public', 'coffee_shop'],
+      // minRating: 4,
+      // budget: [0, 10], // todo: find out how to incorporate currencies with this
+      // maxDistance: 400, // todo: find out how to incorporate measuring unit system with this
+    });
+  };
+
+  const onReset = () => {
+    resetFilters();
+    // Alert.alert('Reset filters', 'You sure?', [
+    //   { text: 'Reset', onPress: resetFilters },
+    //   { text: 'Cancel', style: 'cancel' },
+    // ]);
   };
 
   return (
     <FullscreenModal
-      // headerTitleText={'Filters'}
+      headerTitleText={'Filters'}
       isVisible={isVisible}
       headerLeftButtonText={'Reset'}
       // headerRightButtonIcon={'clear'}
       headerRightButtonText={'Cancel'}
-      // onPressLeftHeaderButton={onPressReset}
+      onPressLeftHeaderButton={onReset}
       onPressRightHeaderButton={onClose}
       hasMarginTop
     >
@@ -72,32 +119,31 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         style={styles.vertical_scrollable_wrapper}
       >
         <Heading text={'Genders'} />
-        <View style={styles.three_buttons_wrapper}>
+        <View style={styles.buttons_wrapper}>
           <Button
-            text={'male'}
+            text={'all'}
             buttonType={'outlined'}
             buttonSizeType={'small'}
-            theme={filters.genders.includes('male') ? 'secondary' : 'white'}
-            onPress={() => onPressGenderButton('male')}
+            theme={allGendersSelected ? 'secondary' : 'white'}
+            onPress={() => onPressGenderButton('all')}
+            buttonStyle={styles.button}
           />
-          <Button
-            text={'female'}
-            buttonType={'outlined'}
-            buttonSizeType={'small'}
-            theme={filters.genders.includes('female') ? 'secondary' : 'white'}
-            onPress={() => onPressGenderButton('female')}
-            buttonStyle={styles.three_buttons_middle_button}
-          />
-          <Button
-            text={'unisex'}
-            buttonType={'outlined'}
-            buttonSizeType={'small'}
-            theme={filters.genders.includes('unisex') ? 'secondary' : 'white'}
-            onPress={() => onPressGenderButton('unisex')}
-          />
+          {TEMP_GENDERS.map((gender) => {
+            return (
+              <Button
+                key={gender}
+                text={gender}
+                buttonType={'outlined'}
+                buttonSizeType={'small'}
+                theme={!allGendersSelected && filters.genders.includes(gender) ? 'secondary' : 'white'}
+                onPress={() => onPressGenderButton(gender)}
+                buttonStyle={styles.button}
+              />
+            );
+          })}
         </View>
         {/* <Heading text={'Show'} />
-        <View style={styles.three_buttons_wrapper}>
+        <View style={styles.buttons_wrapper}>
           <Button text={'All'} buttonSizeType={'small'} />
           <Button text={'Open'} buttonSizeType={'small'} buttonStyle={styles.three_buttons_middle_button} />
           <Button text={'Opens soon'} buttonSizeType={'small'} />
@@ -138,37 +184,29 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         isDisabled={false}
         onPress={() => onApply(filters)}
       />
-      {/* <TwoButtons
-        leftButtonText={'Reset'}
-        rightButtonText={'Apply'}
-        // isLeftButtonHidden={currentStepIndex === 0}
-        // isRightButtonDisabled={isButtonDisabled()}
-        // onPressLeftButton={onPressLeftButton}
-        // onPressRightButton={onPressRightButton}
-      /> */}
     </FullscreenModal>
   );
 };
 
 const styles = StyleSheet.create({
   vertical_scrollable_wrapper: {
-    borderColor: 'red',
-    borderWidth: 5,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
-    borderColor: 'blue',
-    borderWidth: 5,
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
   // ! naming
-  three_buttons_wrapper: {
+  buttons_wrapper: {
     flexDirection: 'row',
     justifyContent: 'center',
     borderColor: 'red',
     borderWidth: 1,
   },
-  three_buttons_middle_button: {
-    marginHorizontal: 16,
+  button: {
+    marginHorizontal: 8,
   },
   category_buttons_wrapper: {
     flexDirection: 'row',
@@ -177,9 +215,9 @@ const styles = StyleSheet.create({
     borderColor: 'green',
     borderWidth: 5,
   },
-  button: {
-    marginBottom: 8,
-  },
+  // button: {
+  //   marginBottom: 8,
+  // },
   button_see_more: {
     alignSelf: 'flex-end',
   },

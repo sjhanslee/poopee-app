@@ -44,6 +44,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [searchRegion, setSearchRegion] = useState<Region | null>(null); // 0.011902, 0.08368
   const [filters, setFilters] = useState<Filters>({
     genders: ['male', 'female', 'unisex'],
+    // features: ['standard', 'accessible'],
     // openStatuses: ['open', 'closed', 'opens_soon'],
     // categories: ['public', 'coffee_shop'],
     // minRating: 4,
@@ -129,7 +130,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         JSON.stringify(searchRegion, null, 2),
       );
       FETCH_START_TIME = new Date();
-      // getPlaces();
+      getPlaces();
     }
   }, [searchRegion, filters]);
   // }, [searchRegion?.latitude, searchRegion?.longitude, searchRegion?.latitudeDelta, searchRegion?.longitudeDelta]);
@@ -378,7 +379,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   // todo
   const onApplyFilters = (updatedFilters: Filters) => {
-    console.log('🔍 SearchScreen onApplyFilters: updatedFilters', JSON.stringify(updatedFilters, null, 2));
     setFilters(updatedFilters); // * update filters state
     toggleFilterModalVisibility(); // * close filter modal
   };
@@ -388,13 +388,16 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     setFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
       const isDeselecting = prevFilters.genders.includes(selectedGender);
-      console.log('onApplyGender isDeselecting:', isDeselecting);
       if (isDeselecting) {
-        updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
+        const isLastSelectedGender = prevFilters.genders.length === 1;
+        if (isLastSelectedGender) {
+          updatedFilters.genders = ['male', 'female', 'unisex'];
+        } else {
+          updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
+        }
       } else {
         updatedFilters.genders.push(selectedGender);
       }
-      console.log('onApplyGender updatedFilters AFTER:', JSON.stringify(updatedFilters, null, 2));
       return updatedFilters;
     });
   };

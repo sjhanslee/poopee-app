@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, IconButton } from '@atoms';
 import { Filters, Gender } from '@types';
-import { colors, defaultStyles, fontColors, STATUS_BAR_HEIGHT } from '@constants';
+import { colors, defaultStyles, fontColors, STATUS_BAR_HEIGHT, TEMP_GENDERS } from '@constants';
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?
 // todo: change header to position: 'absolute' if toggling problem still arises (when toggling from 'list' to 'map', the header is briefly seen with position: 'relative' in MapContent)
@@ -13,8 +13,6 @@ const TEMP_COMMON_FILTERS: any = [
   { id: 3, name: 'free', onPress: () => console.log('Under $5') },
   { id: 4, name: 'accessible', onPress: () => console.log('Text 1') },
 ];
-
-const TEMP_GENDERS: Gender[] = ['male', 'female', 'unisex'];
 
 interface HeaderProps {
   initialFilters: Filters;
@@ -32,6 +30,9 @@ const Header = ({
   onApplyGender,
 }: HeaderProps) => {
   console.log('Header initialFilters:', JSON.stringify(initialFilters, null, 2));
+
+  // const allGendersSelected: boolean = TEMP_GENDERS.every((gender) => initialFilters.genders.includes(gender));
+
   return (
     <View style={[styles.default_header_wrapper, isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper]}>
       <IconButton
@@ -72,7 +73,27 @@ const Header = ({
           // onPress={() => onApplyFeature('accessible')}
           buttonStyle={styles.common_filter_button}
         /> */}
-        {TEMP_GENDERS.map((gender) => {
+        <Button
+          text={'male'}
+          buttonType={'outlined'}
+          buttonSizeType={'small'}
+          // buttonType={'floating'}
+          theme={initialFilters.genders.includes('male') ? 'secondary' : 'light_yellow'}
+          onPress={() => onApplyGender('male')}
+          // onPress={filter.onPress}
+          buttonStyle={styles.common_filter_button}
+        />
+        <Button
+          text={'female'}
+          buttonType={'outlined'}
+          buttonSizeType={'small'}
+          // buttonType={'floating'}
+          theme={initialFilters.genders.includes('female') ? 'secondary' : 'light_yellow'}
+          onPress={() => onApplyGender('female')}
+          // onPress={filter.onPress}
+          buttonStyle={styles.common_filter_button}
+        />
+        {/* {TEMP_GENDERS.map((gender) => {
           return (
             <Button
               key={gender}
@@ -86,7 +107,7 @@ const Header = ({
               buttonStyle={styles.common_filter_button}
             />
           );
-        })}
+        })} */}
       </ScrollView>
       <IconButton
         icon={'filter'}
