@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     width: 36,
     bottom: 27,
     ...defaultStyles.shadow_dark,
-    opacity: 0.5,
+    opacity: 0.7,
     // borderColor: 'black',
     // borderWidth: 1,
   },

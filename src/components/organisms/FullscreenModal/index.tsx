@@ -12,8 +12,9 @@ interface FullscreenModalProps {
   headerRightButtonText?: string;
   headerRightButtonIcon?: string;
   headerRightText?: string;
-  isVisible: boolean;
   children: JSX.Element | JSX.Element[];
+  isVisible: boolean;
+  animationType?: 'slide' | 'none' | 'fade';
   hasMarginTop?: boolean;
   onPressLeftHeaderButton?: any;
   onPressRightHeaderButton: any;
@@ -27,9 +28,10 @@ const FullscreenModal = ({
   headerRightButtonText,
   headerRightButtonIcon,
   headerRightText,
-  isVisible,
-  hasMarginTop = false,
   children,
+  isVisible,
+  animationType = 'slide',
+  hasMarginTop = false,
   onPressLeftHeaderButton,
   onPressRightHeaderButton,
 }: FullscreenModalProps) => {
@@ -37,7 +39,7 @@ const FullscreenModal = ({
 
   return (
     <Modal
-      animationType={'slide'}
+      animationType={animationType}
       statusBarTranslucent // android only
       transparent={true}
       visible={isVisible}

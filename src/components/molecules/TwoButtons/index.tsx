@@ -6,18 +6,16 @@ import { BOTTOM_INSET, colors, defaultStyles, fontColors } from '@constants';
 // todo: find out if memo works here
 
 interface TwoButtonsProps {
-  leftButtonText: string;
+  leftButtonText?: string;
   rightButtonText: string;
-  isLeftButtonHidden?: boolean;
   isRightButtonDisabled?: boolean;
   onPressLeftButton?: any;
   onPressRightButton?: any;
 }
 
 const TwoButtons = ({
-  leftButtonText,
+  leftButtonText = '',
   rightButtonText,
-  isLeftButtonHidden = false,
   isRightButtonDisabled = false,
   onPressLeftButton,
   onPressRightButton,
@@ -25,14 +23,16 @@ const TwoButtons = ({
   // console.log('⭐️⭐️⭐️ TwoButtons', BOTTOM_INSET);
   return (
     <View style={styles.buttons_wrapper}>
-      <Button
-        text={leftButtonText}
-        buttonShapeType={'rounded_corners'}
-        isDisabled={isLeftButtonHidden}
-        onPress={onPressLeftButton}
-        buttonStyle={[styles.button_left, isLeftButtonHidden && styles.disabled_button_left]}
-        textStyle={isLeftButtonHidden && styles.disabled_button_text_left}
-      />
+      {leftButtonText.length > 0 && (
+        <Button
+          text={leftButtonText}
+          buttonShapeType={'rounded_corners'}
+          // isDisabled={}
+          onPress={onPressLeftButton}
+          // textStyle={}
+          buttonStyle={styles.button_left}
+        />
+      )}
       <Button
         text={rightButtonText}
         buttonShapeType={'rounded_corners'}
@@ -71,12 +71,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 16,
     backgroundColor: colors.GRAY_LINE_1,
-  },
-  disabled_button_left: {
-    backgroundColor: 'transparent',
-  },
-  disabled_button_text_left: {
-    color: 'transparent',
   },
   button_right: {
     flex: 1,

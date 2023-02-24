@@ -24,7 +24,7 @@ interface MapContentProps {
   isVisible: boolean;
   getUserCoordinates: () => void;
   onPressPlaceCard: (place: any) => void;
-  onRegionChangeComplete?: (region) => void;
+  onRegionChangeComplete?: (region, details) => void;
 }
 
 const MapContent = ({
@@ -114,7 +114,8 @@ const MapContent = ({
 
   const animateToCurrentLocation = () => {
     console.log('🗺💨💘 MapContent animateToCurrentLocation:', JSON.stringify(userCoordinates, null, 2));
-    mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }, 1000); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
+    mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.1, longitudeDelta: 0.1 }, 1000); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
+    // mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }, 1000); // ! temporarily commented out // latitudeDelta: 0.011902, longitudeDelta: 0.08368
   };
 
   return (
@@ -138,6 +139,7 @@ const MapContent = ({
         // onTouchMove={() => console.log('MOVE')}
         // onPanDrag={() => console.log('DRAG')}
         // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}
+        // onRegionChangeComplete={(region, details) => onRegionChangeComplete(region, details)}
         onRegionChangeComplete={onRegionChangeComplete}
         loadingIndicatorColor={colors.SECONDARY}
         loadingBackgroundColor={colors.PRIMARY}

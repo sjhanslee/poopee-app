@@ -7,8 +7,7 @@ import PublicRestroomMainInfo from './PublicRestroomMainInfo';
 
 type PublicRestroomFormProps = {
   currentStepIndex: number;
-  goToNextStep: () => void; // ! delete
-  onPressNext: () => void;
+  goToNextStep: () => void;
 
   place: any;
   setPlace: (prevInfo: any) => void;
@@ -25,8 +24,7 @@ type PublicRestroomFormProps = {
 
 const PublicRestroomForm = ({
   currentStepIndex,
-  goToNextStep, // ! delete
-  onPressNext,
+  goToNextStep,
 
   place,
   setPlace,
@@ -48,7 +46,6 @@ const PublicRestroomForm = ({
             initialPlaceCoordinates={place.coordinates}
             setPlace={setPlace}
             goToNextStep={goToNextStep}
-            // onPressNext={onPressNext} // ! delete
           />
         );
       case 1:

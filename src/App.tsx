@@ -11,6 +11,7 @@ import { BASE_URL } from '@constants';
 // todo: move GestureHandlerRootView inwards (only wrapping AppNavigator) if that's how it's supposed to be
 
 const App = () => {
+  console.log('App:');
   const uploadLink = createUploadLink({
     uri: `${BASE_URL}/gql`,
     headers: {
@@ -22,22 +23,9 @@ const App = () => {
     link: uploadLink,
     cache: new InMemoryCache(),
   });
-
-  // client
-  //   .query({
-  //     query: gql`
-  //       query GetLocations {
-  //         locations {
-  //           id
-  //           name
-  //           description
-  //           photo
-  //         }
-  //       }
-  //     `,
-  //   })
-  //   .then((result) => console.log('App result', JSON.stringify(result, null, 2)))
-  //   .catch((error) => console.log('App error', error));
+  // cache: new InMemoryCache({
+  //   addTypename: false,
+  // }),
 
   return (
     <ApolloProvider client={client}>

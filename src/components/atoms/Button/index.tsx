@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Text from '../Text';
 import { colors, defaultStyles, fontColors, icons } from '@constants';
@@ -18,8 +18,8 @@ interface ButtonProps {
   // text color (probs in textStyle)
   isDisabled?: boolean;
   hideColorChange?: boolean;
-  // onPressIn?: any;
-  // onPressOut?: any;
+  // onPressIn?: any; // ! delete
+  // onPressOut?: any; // ! delete
   onPress?: any;
   onLongPress?: any;
   buttonStyle?: any;
@@ -35,40 +35,35 @@ const AppButton = ({
   buttonSizeType = 'medium',
   isDisabled = false,
   hideColorChange = false,
-  // onPressIn,
-  // onPressOut,
+  // onPressIn, // ! delete
+  // onPressOut, // ! delete
   onPress,
   onLongPress,
   buttonStyle,
   textStyle,
 }: ButtonProps) => {
-  const [isPressed, setIsPressed] = useState(false);
-  // console.log('⭐️ Button:', text);
-
-  const onPressIn = () => {
-    setIsPressed(true);
-  };
-
-  const onPressOut = () => {
-    setIsPressed(false);
-  };
+  console.log('⭐️ Button:', text);
 
   return (
     <Pressable
+      // hitSlop={{ top: 0, right: 0, bottom: 0, left: 0 }}
       disabled={isDisabled}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
+      // onPressIn={onPressIn} // ! delete
+      // onPressOut={onPressOut} // ! delete
       onPress={onPress}
       onLongPress={onLongPress}
-      style={[
-        styles.default_button,
-        styles[`button_${buttonSizeType}`],
-        styles[buttonType],
-        styles[`button_${buttonShapeType}`],
-        !hideColorChange && isPressed && styles[`${buttonType}_pressed`],
-        isDisabled && { backgroundColor: colors.GRAY_LINE_1 }, // todo: need more code for various types of buttons
-        buttonStyle,
-      ]}
+      style={({ pressed }) => {
+        console.log('AppButton pressed:', pressed);
+        return [
+          styles.default_button,
+          styles[`button_${buttonSizeType}`],
+          styles[buttonType],
+          styles[`button_${buttonShapeType}`],
+          !hideColorChange && pressed && styles[`${buttonType}_pressed`],
+          isDisabled && { backgroundColor: colors.GRAY_LINE_1 }, // todo: need more code for various types of buttons
+          buttonStyle,
+        ];
+      }}
     >
       {/* <ButtonContent
         text={text}
@@ -89,29 +84,6 @@ const AppButton = ({
       {iconRight && <Image source={icons[iconRight]} style={styles.icon_right} />}
     </Pressable>
   );
-  // return (
-  //   <Pressable
-  //     disabled={isDisabled}
-  //     onPressIn={onPressIn}
-  //     onPressOut={onPressOut}
-  //     onPress={onPress}
-  //     onLongPress={onLongPress}
-  //     style={[styles.default_button, styles[`button_${buttonShapeType}`], styles[buttonType], buttonStyle]}
-  //   >
-  //     {iconLeft && <Image source={icons[iconLeft]} style={styles.icon_left} />}
-  //     {/* {iconLeft && <View style={styles.icon_left} />} */}
-  //     <Text
-  //       type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
-  //       numberOfLines={1}
-  //       excludeFontPadding // for some reason this solves the problem of android text being below center
-  //       style={[styles.text, textStyle]}
-  //     >
-  //       {text}
-  //     </Text>
-  //     {iconRight && <Image source={icons[iconRight]} style={styles.icon_right} />}
-  //     {/* {iconRight && <View style={styles.icon_right} />} */}
-  //   </Pressable>
-  // );
 };
 
 const styles = StyleSheet.create({
@@ -173,8 +145,8 @@ const styles = StyleSheet.create({
   // todo: delete 'text' style
   button_text: {
     // includeFontPadding: false, // for some reason this solves the problem of android text being below center
-    borderColor: 'green',
-    borderWidth: 1,
+    borderColor: 'green', // ! delete
+    borderWidth: 1, // ! delete
   },
   icon_left: {
     height: 24,

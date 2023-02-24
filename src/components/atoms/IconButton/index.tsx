@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Image, Pressable, StyleSheet } from 'react-native';
 import { colors, icons } from '@constants';
 
@@ -8,8 +8,8 @@ interface IconButtonProps {
   buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle';
   isDisabled?: boolean;
   hideColorChange?: boolean;
-  // onPressIn?: any;
-  // onPressOut?: any;
+  // onPressIn?: any; // ! delete
+  // onPressOut?: any; // ! delete
   onPress?: any;
   onLongPress?: any;
   iconSize?: number;
@@ -23,40 +23,34 @@ const IconButton = ({
   buttonShapeType = 'rounded',
   isDisabled = false,
   hideColorChange = false,
-  // onPressIn,
-  // onPressOut,
+  // onPressIn, // ! delete
+  // onPressOut, // ! delete
   onPress,
   onLongPress,
   iconSize = 24, // ! delete iconSize if not needed
   iconStyle,
   buttonStyle,
 }: IconButtonProps) => {
-  const [isPressed, setIsPressed] = useState(false);
   // console.log('⭐️ IconButton:', icon);
-
-  const onPressIn = () => {
-    setIsPressed(true);
-  };
-
-  const onPressOut = () => {
-    setIsPressed(false);
-  };
 
   return (
     <Pressable
       disabled={isDisabled}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
+      // onPressIn={onPressIn} // ! delete
+      // onPressOut={onPressOut} // ! delete
       onPress={onPress}
       onLongPress={onLongPress}
-      style={[
-        styles.default_button,
-        styles[`button_${buttonShapeType}`],
-        styles[buttonType],
-        !hideColorChange && isPressed && styles[`${buttonType}_pressed`],
-        isDisabled && { opacity: 0.3 }, // todo: need more code for various types of buttons
-        buttonStyle,
-      ]}
+      style={({ pressed }) => {
+        console.log('IconButton pressed:', pressed);
+        return [
+          styles.default_button,
+          styles[`button_${buttonShapeType}`],
+          styles[buttonType],
+          !hideColorChange && pressed && styles[`${buttonType}_pressed`],
+          isDisabled && { opacity: 0.3 }, // todo: need more code for various types of buttons
+          buttonStyle,
+        ];
+      }}
     >
       <Image source={icons[icon]} style={[styles.icon, { height: iconSize, width: iconSize }, iconStyle]} />
       {/* <View style={styles.icon} /> */}
@@ -100,6 +94,8 @@ const styles = StyleSheet.create({
     // height: 24,
     // width: 24,
     tintColor: colors.SECONDARY,
+    borderColor: 'red', // ! delete
+    borderWidth: 1, // ! delete
     // backgroundColor: colors.GRAY_LINE_1,
   },
 });
