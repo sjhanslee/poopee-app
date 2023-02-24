@@ -13,6 +13,7 @@ type AdditionalInfoContentProps = {
   items: any;
   setPlace: any;
   hasBottomButton?: boolean;
+  isSubmitting?: boolean; // ! delete if not used
   onPressSubmit?: () => void;
 };
 
@@ -20,6 +21,7 @@ const AdditionalInfoContent = ({
   items,
   setPlace,
   hasBottomButton = false,
+  isSubmitting = false, // ! delete if not used
   onPressSubmit = undefined,
 }: AdditionalInfoContentProps) => {
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
@@ -127,6 +129,7 @@ const AdditionalInfoContent = ({
         >
           {items.map((item, index) => {
             const { name, price, currencyCode, imageUrls } = item;
+            console.log(index, 'item:', JSON.stringify(item, null, 2));
             const itemImageUrl = imageUrls[0];
             return (
               <View key={index} style={styles.item_input_wrapper}>
@@ -154,7 +157,14 @@ const AdditionalInfoContent = ({
           />
         )}
       </ScrollView>
-      {hasBottomButton && onPressSubmit != null && <BottomButton text={'Submit'} onPress={onPressSubmit} />}
+      {hasBottomButton && onPressSubmit != null && (
+        <BottomButton
+          // text={'Submit'}
+          text={isSubmitting ? 'Submitting' : 'Submit'} // ! delete if not used
+          isDisabled={isSubmitting} // ! delete if not used
+          onPress={onPressSubmit}
+        />
+      )}
     </>
   );
 };

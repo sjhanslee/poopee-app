@@ -6,6 +6,9 @@ import { OverlayModal } from '@organisms';
 import { getCurrencySymbol } from '@utils';
 import { colors, defaultStyles, fontColors } from '@constants';
 
+// todo: refactor
+// todo: error handle situation where user modifies price to ''
+
 type Item = {
   name: string;
   price: number;
@@ -44,6 +47,10 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
     // ! get rid of selectedItemIndex and just use Object.keys(selectedItem).length thing
     // if (selectedItemIndex !== null) {
     if (selectedItemIndex !== -1) {
+      // console.log('selectedItem.NAME', selectedItem.name);
+      // console.log('item.NAME:', item.name);
+      // console.log('selectedItem.PRICE:', selectedItem.price);
+      // console.log('item.PRICE:', item.price);
       return (
         selectedItem.name === item.name &&
         selectedItem.price === item.price &&
@@ -52,7 +59,7 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
     }
     // * if adding a new item, disable button if name or price is left blank
     else {
-      return !item.name || !item.price;
+      return !item.name || !item.price || isNaN(item.price);
     }
   };
 
@@ -74,12 +81,16 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
     });
   };
 
+  // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   const onPressAddOrModify = () => {
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
       const isEditingItem = selectedItemIndex !== -1;
-      isEditingItem ? (updatedItems[selectedItemIndex] = item) : updatedItems.push(item);
+      // isEditingItem ? (updatedItems[selectedItemIndex] = item) : updatedItems.push(item);
+      isEditingItem
+        ? (updatedItems[selectedItemIndex] = { ...item, price: Number(item.price) })
+        : updatedItems.push({ ...item, price: Number(item.price) });
       updatedInfo.items = updatedItems;
       return updatedInfo;
     });
@@ -95,8 +106,9 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
   };
 
   const onPressAddOrModifyDisabled = () => {
+    console.log('onPressAddOrModifyDisabled:');
     !item.name && setShowNameErrorMessage(true);
-    !item.price && setShowPriceErrorMessage(true);
+    (!item.price || isNaN(item.price)) && setShowPriceErrorMessage(true);
   };
 
   return (
@@ -149,7 +161,8 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
             onBlur={() => {
               console.log('onBlur');
               setItem((prevItem) => {
-                return { ...prevItem, price: Number(prevItem.price) };
+                return { ...prevItem, price: prevItem.price };
+                // return { ...prevItem, price: Number(prevItem.price) };
               });
             }}
             // onBlur={onBlurNameField}

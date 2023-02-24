@@ -8,22 +8,22 @@ import { convertDistanceFormat, getDistance, getPlaceFullName, getPricePoint } f
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempDefaultImage from '@images/poopee_button.png';
 
+// todo: refactor distanceInKm, distanceText part where userCoordinates is null
 // todo (stretch): zoom in first & last images when bouncing
 // todo: make currentTime a global variable
-// todo: liking/favoriting feature
+// todo (after MVP): liking/favoriting feature
 // todo: find out a way to enable scrolling and pressing for TopContent FlatList without passing 'onPress' prop
-// todo: uncomment openStatus and pricePoint-related code when ready (after MVP?)
-// todo: uncomment heart icon button-related code when ready (after MVP)
-// todo: uncomment ratings-related code and work on implementing ratings
+// todo (after MVP?): uncomment openStatus and pricePoint-related code when ready
+// todo (after MVP): uncomment heart icon button-related code when ready
+// todo (after MVP): uncomment ratings-related code and work on implementing ratings
 // todo: translate createdAt into text form (sec, min, hour, day, week, year ago)
-// todo: add type prop to images
 // todo: install momentjs and calculate time since submission (sec, min, hour, days, weeks, years ago)
 // todo: find out why icons load slowly when not setting images as state
 // todo: add badges array prop ?
 
 type ListCardProps = {
   place: any;
-  userCoordinates: Coordinates;
+  userCoordinates: Coordinates | null;
   cardType: 'search_map' | 'search_list' | 'submissions_map' | 'submissions_list'; // ! delete
   onPress: any;
 };
@@ -71,14 +71,21 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 
   const distanceInKm = useMemo(() => {
     // console.log('USEMEMO 1111');
+    if (!userCoordinates) {
+      return null;
+    }
     return getDistance(
       [userCoordinates.latitude, userCoordinates.longitude],
       [place.coordinates.latitude, place.coordinates.longitude],
     );
-  }, [userCoordinates.latitude, userCoordinates.longitude, place.coordinates.latitude, place.coordinates.longitude]);
+  }, [userCoordinates, place.coordinates.latitude, place.coordinates.longitude]);
+  // }, [userCoordinates.latitude, userCoordinates.longitude, place.coordinates.latitude, place.coordinates.longitude]);
   // * distance in text form (ex. "100m", "1.4km")
   const distanceText = useMemo(() => {
     // console.log('USEMEMO 2222');
+    if (!distanceInKm) {
+      return null;
+    }
     return convertDistanceFormat(distanceInKm);
   }, [distanceInKm]);
 
@@ -194,9 +201,11 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
           <View style={styles.restroom_feature_icons_wrapper}>
             <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
           </View>
-          <Text type={'body'} style={styles.distance_text}>
-            {distanceText}
-          </Text>
+          {distanceText !== null && (
+            <Text type={'body'} style={styles.distance_text}>
+              {distanceText}
+            </Text>
+          )}
         </View>
 
         {isSubmissionsScreen && <Text style={styles.created_date_text}>{updatedAt}</Text>}
