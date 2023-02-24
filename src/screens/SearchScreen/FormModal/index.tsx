@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, StyleSheet, View } from 'react-native';
 import { Text } from '@atoms';
 import { TwoButtons } from '@molecules';
 import { FullscreenModal } from '@organisms';
@@ -21,31 +21,36 @@ import { CREATE_PLACE } from '@gql';
   ㄴ when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
   // todo: show diff UI for restroom with added fixtures info/image/etc. in RestroomItem
   // todo: change images to imageUrls
+  // todo: camera & photo library permission
+  // todo: fix place.coordinates structure (remove latitudeDelta and longitudeDelta) -> it's very confusing right now
+  // todo: need to add permissions stuff
+  // todo: fix import route for PublicRestroom Place-related files
 
   * MAIN
+  todo: add submitted/thankyou screen (show loading animation during submission)
   todo: refactor choosePhotoFromLibrary and uploadImage
-  todo: fix place.coordinates structure (remove latitudeDelta and longitudeDelta) -> it's very confusing right now
 
   * LATER
   todo: create Google Maps API key for android
   todo: update installed libraries to latest versions
-  todo: need to add permissions stuff
   todo (android): TwoButtons shows when keyboard is up -> fix this
   todo: PlaceAdditionalInfo -> ItemInput -> price format (00.00 for USD, 0,000 for KRW, etc.)
-  todo: fix import route for PublicRestroom Place-related files
   todo: should be able to save progress via AsyncStorage
+  todo: refactor isSubmitted-related code (messy + all over the place)
+  todo: uncomment and use isSubmitted-related code if needed
 
   * AFTER FINISHING BETA VERSION
   todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
-  todo: show loading animation during submission
   todo: use Formik and Yup to handle form
   todo: add option to add tags to images
   todo: modify place categories -> OverlayModal
   todo: LocationInfo -> add OverlayModal showing all floor names in our db when user decides to select an uncommon floor -> user can select a floor
+  todo: get rid of setState props and use handlers as props instead
   */
 
 const PLACE_FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
 const PUBLIC_RESTROOM_FORM_HEADER_TITLES = ['Drop Marker', 'Restroom Info', 'Additional Info'];
+let CREATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 type FormModalProps = {
   isPublicRestroom: boolean;
@@ -54,20 +59,32 @@ type FormModalProps = {
 };
 
 const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => {
-  const [createPlace, { data, error }] = useMutation(CREATE_PLACE);
+  const [createPlace, { data, error, loading }] = useMutation(CREATE_PLACE, {
+    onCompleted: () => {
+      console.log('⭐️✅⭐️✅ CREATE_PLACE onCompleted ⭐️✅⭐️✅');
+      const CREATE_PLACE_END_TIME = new Date();
+      const CREATE_PLACE_SECONDS = (CREATE_PLACE_END_TIME.getTime() - CREATE_PLACE_START_TIME.getTime()) / 1000;
+      console.log('CREATE_PLACE *********', CREATE_PLACE_SECONDS, 'SECONDS *********');
+      // setIsSubmitted(true);
+      Alert.alert('Thank you!', 'Your submission has been sent.', [
+        { text: 'Close', onPress: onClose }, // * close form modal
+      ]);
+    },
+    onError: () => {
+      console.log('CREATE_PLACE onError', error?.message);
+      Alert.alert(`Error message: ${error?.message}`);
+    },
+  });
 
+  // const [isSubmitted, setIsSubmitted] = useState(false);
+  // const [loading, setLoading] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [place, setPlace] = useState({
     name: '', // Macys Herald Square
     areaName: null,
     generalCategory: '', // shopping
     specificCategory: '', // department_store
-    coordinates: {
-      latitude: 0.0,
-      longitude: 0.0,
-      latitudeDelta: 0.5, // ! removing this when submitting form // ! FIX CODE (MESSY)
-      longitudeDelta: 0.5, // ! removing this when submitting form // ! FIX CODE (MESSY)
-    },
+    coordinates: null, // or { latitude: null, longitude: null }
     // imageUrls: ['https://via.placeholder.com/130/ffd600/?text=1', 'https://via.placeholder.com/130/ffd600/?text=2'], // ['url']
     imageUrls: [], // ['url']
     items: [
@@ -209,7 +226,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const isButtonDisabled = () => {
     switch (currentStepIndex) {
       case 0:
-        return !(place.coordinates.latitude && place.coordinates.longitude); // ! temp
+        return !place.coordinates; // ! don't need this line tbh
       case 1:
         return isPublicRestroom
           ? !(place.name && place.imageUrls.length && floors[0].locations[0].restrooms.length)
@@ -234,8 +251,23 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const submitForm = async (formInfo) => {
     console.log('🎉 submitForm called');
     try {
+      // setLoading(true);
       // const result = {};
-      const result = await createPlace({ variables: { place: formInfo } }); // ! temporarily commented out
+      // setTimeout(() => {
+      //   // setLoading(false);
+      //   setIsSubmitted(true);
+      // }, 5000);
+      CREATE_PLACE_START_TIME = new Date();
+      const result = await createPlace({ variables: { place: formInfo } })
+        .then(() => {
+          console.log('result THEN');
+        })
+        .catch((err) => {
+          console.log('result ERROR', err);
+        })
+        .finally(() => {
+          console.log('result FINALLY');
+        }); // // ! temporarily commented out
       console.log('🎉🎉 result', JSON.stringify(result, null, 2));
       // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
     } catch (err) {
@@ -249,44 +281,45 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   };
 
   const onPressRightButton = () => {
+    // if (isSubmitted) {
+    //   onClose(); // * close form modal
+    //   return;
+    // }
     // * if on last step, submit form
     if (isLastStep) {
-      const formData = {
-        ...place,
-        coordinates: { latitude: place.coordinates.latitude, longitude: place.coordinates.longitude },
-        floors,
-      };
+      const formData = { ...place, floors };
       console.log('🎉 formData 🎉', JSON.stringify(formData, null, 2));
       // const placeInput = {
-      //   name: 'New test place',
+      //   name: 'Place #4 2/22 (hard code)',
+      //   areaName: null,
       //   generalCategory: 'shopping',
-      //   specificCategory: 'shopping_mall',
+      //   specificCategory: 'bodega',
       //   coordinates: {
-      //     latitude: 43.44545,
-      //     longitude: 58.84895,
+      //     latitude: 40.746418,
+      //     longitude: -73.98018,
       //   },
       //   imageUrls: [],
       //   items: [],
       //   floors: [
       //     {
       //       floorCode: 'floor_1',
-      //       order: 1,
+      //       order: 0,
       //       locations: [
       //         {
-      //           description: 'new description',
-      //           imageUrls: [],
+      //           description: 'AAA',
+      //           imageUrls: ['https://via.placeholder.com/130/008000/?text=1'],
       //           restrooms: [
       //             {
       //               gender: 'male',
       //               type: 'shared',
-      //               imageUrls: [],
+      //               imageUrls: ['https://via.placeholder.com/130/ffd600/?text=restroompic'],
+      //               urinal: {
+      //                 standardCount: 1,
+      //                 hasTroughUrinal: true,
+      //               },
       //               toilet: {
       //                 standardCount: 1,
-      //                 accessibleCount: 2,
-      //               },
-      //               urinal: {
-      //                 standardCount: 3,
-      //                 hasTroughUrinal: true,
+      //                 accessibleCount: 1,
       //               },
       //             },
       //           ],
@@ -295,7 +328,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       //     },
       //   ],
       // };
-      submitForm(formData); // submitForm(placeInput);
+      // submitForm(placeInput);
+      submitForm(formData); // submitForm(placeInput);  // ! temporarily commented out
     }
     // * else, proceed to next step
     else {
@@ -350,6 +384,13 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // };
 
   const renderForm = () => {
+    // if (isSubmitted) {
+    //   return (
+    //     <View style={styles.thank_you_screen}>
+    //       <Text>Thank you for your submission! :)</Text>
+    //     </View>
+    //   );
+    // }
     return isPublicRestroom ? (
       <PublicRestroomForm
         currentStepIndex={currentStepIndex}
@@ -390,6 +431,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       // headerTitleText={getHeaderTitles()}
       headerTitleText={formHeaderTitles[currentStepIndex]}
       headerRightButtonIcon={'clear'}
+      // headerTitleText={isSubmitted ? 'Thank You' : formHeaderTitles[currentStepIndex]}
+      // headerRightButtonIcon={isSubmitted ? undefined : 'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onPressClose}
     >
@@ -406,18 +449,40 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           <TwoButtons
             leftButtonText={'Back'}
             rightButtonText={isLastStep ? 'Submit' : 'Next'}
-            isLeftButtonHidden={isFirstStep}
+            // rightButtonText={isSubmitted ? 'Close' : isLastStep ? 'Submit' : 'Next'}
             isRightButtonDisabled={isButtonDisabled()}
             onPressLeftButton={onPressLeftButton}
             onPressRightButton={isButtonDisabled() ? onPressRightButtonDisabled : onPressRightButton}
           />
         )}
       </>
+
+      <Modal animationType={'fade'} visible={loading} transparent>
+        <View style={styles.loading_modal_content}>
+          <ActivityIndicator />
+        </View>
+      </Modal>
     </FullscreenModal>
   );
 };
 
 const styles = StyleSheet.create({
+  thank_you_screen: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: 'red',
+    borderWidth: 5,
+  },
+  loading_modal_content: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.PRIMARY,
+    // borderColor: 'red',
+    // borderWidth: 20,
+    // opacity: 0.5,
+  },
   progress_bar_wrapper: {},
   progress_bar: {
     height: 4,

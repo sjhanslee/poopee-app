@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Heading, IconButton } from '@atoms';
-import { TwoButtons } from '@molecules';
+import { BottomButton, TwoButtons } from '@molecules';
 import { FeatureItemList, FullscreenModal } from '@organisms';
-import { BOTTOM_INSET, defaultStyles } from '@constants';
+import { Filters, Gender } from '@types';
+import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
 // todo: wip
 
@@ -15,12 +16,41 @@ const TEMP_FEATURES = [
 ];
 
 interface FilterModalProps {
+  initialFilters: Filters;
   isVisible: boolean;
+  onApply: () => void;
   onClose: () => void;
 }
 
-const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
-  console.log('⭐️ FilterModal:');
+const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModalProps) => {
+  const [filters, setFilters] = useState<Filters>(initialFilters);
+  // const [filters, setFilters] = useState({
+  //   genders: initialGenders,
+  // });
+
+  console.log(
+    '⭐️ FilterModal:',
+    'INIT_FILTERS',
+    JSON.stringify(initialFilters, null, 2),
+    'FILTERS',
+    JSON.stringify(filters, null, 2),
+  );
+
+  const updateGenders = (selectedGender: Gender) => {
+    console.log('FilterModal updateGenders:', selectedGender);
+    setFilters((prevFilters) => {
+      const updatedFilters = { ...prevFilters };
+      const isDeselecting = prevFilters.genders.includes(selectedGender);
+      console.log('FilterModal isDeselecting:', isDeselecting);
+      if (isDeselecting) {
+        updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
+      } else {
+        updatedFilters.genders.push(selectedGender);
+      }
+      console.log('updatedFilters AFTER:', JSON.stringify(updatedFilters, null, 2));
+      return updatedFilters;
+    });
+  };
 
   return (
     <FullscreenModal
@@ -33,11 +63,39 @@ const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
       onPressRightHeaderButton={onClose}
       hasMarginTop
     >
-      <ScrollView style={{ borderColor: 'black', borderWidth: 5 }}>
-        <Heading text={'Show'} />
-        <View style={styles.show_buttons_wrapper}>
+      <ScrollView
+        contentContainerStyle={styles.vertical_scrollable_content_wrapper}
+        style={styles.vertical_scrollable_wrapper}
+      >
+        <Heading text={'Genders'} />
+        <View style={styles.three_buttons_wrapper}>
+          <Button
+            text={'male'}
+            buttonSizeType={'small'}
+            backgroundColor={filters.genders.includes('male') ? colors.SECONDARY : colors.RED}
+            // isSelected={filters.genders.includes('male')}
+            onPress={() => updateGenders('male')}
+          />
+          <Button
+            text={'female'}
+            buttonSizeType={'small'}
+            backgroundColor={filters.genders.includes('female') ? colors.SECONDARY : colors.RED}
+            // isSelected={filters.genders.includes('female')}
+            onPress={() => updateGenders('female')}
+            buttonStyle={styles.three_buttons_middle_button}
+          />
+          <Button
+            text={'unisex'}
+            buttonSizeType={'small'}
+            backgroundColor={filters.genders.includes('unisex') ? colors.SECONDARY : colors.RED}
+            // isSelected={filters.genders.includes('unisex')}
+            onPress={() => updateGenders('unisex')}
+          />
+        </View>
+        {/* <Heading text={'Show'} />
+        <View style={styles.three_buttons_wrapper}>
           <Button text={'All'} buttonSizeType={'small'} />
-          <Button text={'Open'} buttonSizeType={'small'} buttonStyle={styles.open_button} />
+          <Button text={'Open'} buttonSizeType={'small'} buttonStyle={styles.three_buttons_middle_button} />
           <Button text={'Opens soon'} buttonSizeType={'small'} />
         </View>
         <Heading text={'Categories'} />
@@ -56,9 +114,9 @@ const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
           <Button text={'subway_station'} buttonSizeType={'small'} buttonStyle={styles.button} />
           <Button text={'other'} buttonSizeType={'small'} buttonStyle={styles.button} />
         </View>
-        <Button text={'See more'} iconRight={'chevron_right'} buttonStyle={styles.button_see_more} />
+        <Button text={'See more'} iconRight={'chevron_right'} buttonStyle={styles.button_see_more} /> */}
         {/* <Heading text={'Features'} /> */}
-        <FeatureItemList labelText={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
+        {/* <FeatureItemList labelText={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
         <Heading text={'Rating'} />
         <View style={{ flexDirection: 'row', justifyContent: 'center', borderColor: 'blue', borderWidth: 5 }}>
           <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
@@ -68,10 +126,14 @@ const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
           <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
         </View>
         <Heading text={'Budget'} />
-        <Heading text={'Distance'} />
+        <Heading text={'Distance'} /> */}
       </ScrollView>
-      <Button text={'Apply'} buttonShapeType={'rounded_corners'} buttonStyle={styles.apply_button} />
-      {/* <Button text={'Apply'} buttonShapeType={'rectangle'} buttonStyle={styles.apply_button} /> */}
+      <BottomButton
+        text={'Apply'}
+        //
+        isDisabled={false}
+        onPress={onApply}
+      />
       {/* <TwoButtons
         leftButtonText={'Reset'}
         rightButtonText={'Apply'}
@@ -85,14 +147,23 @@ const FilterModal = ({ isVisible, onClose }: FilterModalProps) => {
 };
 
 const styles = StyleSheet.create({
+  vertical_scrollable_wrapper: {
+    borderColor: 'red',
+    borderWidth: 5,
+  },
+  vertical_scrollable_content_wrapper: {
+    paddingVertical: 24,
+    borderColor: 'blue',
+    borderWidth: 5,
+  },
   // ! naming
-  show_buttons_wrapper: {
+  three_buttons_wrapper: {
     flexDirection: 'row',
     justifyContent: 'center',
     borderColor: 'red',
     borderWidth: 1,
   },
-  open_button: {
+  three_buttons_middle_button: {
     marginHorizontal: 16,
   },
   category_buttons_wrapper: {
@@ -107,15 +178,6 @@ const styles = StyleSheet.create({
   },
   button_see_more: {
     alignSelf: 'flex-end',
-  },
-  apply_button: {
-    // paddingBottom: BOTTOM_INSET, // BOTTOM_INSET + 16
-    position: 'absolute',
-    bottom: BOTTOM_INSET,
-    right: 0,
-    left: 0,
-    marginHorizontal: 16,
-    ...defaultStyles.shadow_dark,
   },
 });
 

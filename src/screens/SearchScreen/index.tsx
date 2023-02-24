@@ -8,9 +8,9 @@ import Header from './Header';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import routes from '@routes';
-import { Coordinates, Region } from '@types';
+import { Coordinates, Filters, Region } from '@types';
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
-import { colors, defaultStyles, fontColors } from '@constants';
+import { colors, defaultStyles, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors } from '@constants';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 
 // * DONE
@@ -42,6 +42,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
   // * if using GET_PLACES_WITHIN
   const [searchRegion, setSearchRegion] = useState<Region | null>(null); // 0.011902, 0.08368
+  const [filters, setFilters] = useState<Filters>({
+    genders: ['male', 'female', 'unisex'],
+    // openStatuses: ['open', 'closed', 'opens_soon'],
+    // categories: ['public', 'coffee_shop'],
+    // minRating: 4,
+    // budget: [0, 10], // todo: find out how to incorporate currencies with this
+    // maxDistance: 400, // todo: find out how to incorporate measuring unit system with this
+  });
   const [isAnimatingToUserCoordinates, setIsAnimatingToUserCoordinates] = useState<boolean>(false);
 
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
@@ -87,12 +95,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   //   },
   // });
   const [getPlaces, { loading, error, data }] = useLazyQuery(GET_PLACES_WITHIN, {
-    variables: { rectangle: searchRegion }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
+    variables: { rectangle: searchRegion, genders: filters.genders }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
     // notifyOnNetworkStatusChange: true,
     fetchPolicy: 'cache-first', //'cache-first' is default
+    // defaultOptions: {},
     onCompleted: () => {
       console.log(
         '⭐️ GET_PLACES_WITHIN onCompleted:',
+        JSON.stringify(searchRegion, null, 2),
         // data.getPlacesWithin.length,
         // JSON.stringify(data.getPlacesWithin, null, 2),
         'length',
@@ -109,14 +119,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   });
 
   // * fetch-related useEffect
-  useEffect(() => {
-    console.log('🔍 SearchScreen fetch-related useEffect:');
-    if (searchRegion) {
-      console.log('🔍 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
-      FETCH_START_TIME = new Date();
-      getPlaces();
-    }
-  }, [searchRegion]);
+  // useEffect(() => {
+  //   console.log('🔍 SearchScreen fetch-related useEffect:');
+  //   if (searchRegion) {
+  //     console.log('🔍🔍🔍 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
+  //     FETCH_START_TIME = new Date();
+  //     getPlaces();
+  //   }
+  // }, [searchRegion]);
   // }, [searchRegion?.latitude, searchRegion?.longitude, searchRegion?.latitudeDelta, searchRegion?.longitudeDelta]);
 
   // * Header-related useEffect
@@ -164,11 +174,17 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     if (typeof result !== 'string') {
       console.log('🔥🔥🔥 getUserCoordinatesAndSetSearchRegion update states:');
       setUserCoordinates(result);
-      setSearchRegion({
-        ...result,
-        latitudeDelta: 0.0051902,
-        longitudeDelta: 0.0058368,
-      });
+      // ! delete if not needed (setSearchRegion should only be in onRegionChangeComplete?)
+      if (searchRegion === null) {
+        console.log('1️⃣1️⃣1️⃣ searchRegion is null: update region:');
+        setSearchRegion({
+          ...result,
+          latitudeDelta: 0.00519,
+          longitudeDelta: 0.005837,
+          // latitudeDelta: 0.0051902,
+          // longitudeDelta: 0.0058368,
+        });
+      }
       setIsAnimatingToUserCoordinates(true);
     } else {
       console.log('🔥🔥🔥❌❌❌ getUserCoordinatesAndSetSearchRegion error:', result);
@@ -307,17 +323,41 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   };
 
   // todo: change isDifferentRegion logic (choose between 6 or 7 decimals. only compare either latitudeDelta or longitudeDelta (whichever is larger/being used?)) -> currently being rendered an extra time
-  const onRegionChangeComplete = (region) => {
-    console.log('🔍✅ ✅ ✅ SearchScreen onRegionChangeComplete:', JSON.stringify(region, null, 2));
+  const onRegionChangeComplete = (region, details) => {
+    if (searchRegion === null) {
+      console.log('🔍✅ ✅ ✅ SearchScreen onRegionChangeComplete: searchRegion is null: RETURN');
+      return;
+    }
     const latitude = roundDecimalNumber(region.latitude);
     const longitude = roundDecimalNumber(region.longitude);
     const latitudeDelta = roundDecimalNumber(region.latitudeDelta);
     const longitudeDelta = roundDecimalNumber(region.longitudeDelta);
-    const isDifferentRegion =
-      latitude !== searchRegion?.latitude ||
-      longitude !== searchRegion?.longitude ||
-      latitudeDelta !== searchRegion?.latitudeDelta ||
-      longitudeDelta !== searchRegion?.longitudeDelta;
+    console.log(
+      '🔍✅ ✅ ✅ SearchScreen onRegionChangeComplete:',
+      JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
+    );
+    console.log('🔍✅ ✅ ✅ SearchScreen onRegionChangeComplete:', JSON.stringify(details, null, 2));
+    console.log('🔍✅ ✅ ✅ SearchScreen onRegionChangeComplete:', details?.isGesture);
+    const isDifferentLatitude = latitude !== searchRegion?.latitude;
+    console.log('isDifferentLatitude:', isDifferentLatitude);
+    const isDifferentLongitude = longitude !== searchRegion?.longitude;
+    console.log('isDifferentLongitude:', isDifferentLongitude);
+    const latitudeDeltaDividedByHeight = latitudeDelta / (DEVICE_HEIGHT - 88);
+    console.log('DEVICE_HEIGHT:', DEVICE_HEIGHT);
+    console.log('latitudeDeltaDividedByHeight:', latitudeDeltaDividedByHeight);
+    const longitudeDeltaDividedByWidth = longitudeDelta / DEVICE_WIDTH;
+    console.log('DEVICE_WIDTH:', DEVICE_WIDTH);
+    console.log('longitudeDeltaDividedByWidth:', longitudeDeltaDividedByWidth);
+    const isUsingLongitudeDelta = longitudeDeltaDividedByWidth > latitudeDeltaDividedByHeight;
+    console.log('isUsingLongitudeDelta:', isUsingLongitudeDelta);
+    const isDifferentDelta = isUsingLongitudeDelta
+      ? longitudeDelta !== searchRegion?.longitudeDelta
+      : latitudeDelta !== searchRegion?.latitudeDelta;
+    console.log('isDifferentDelta:', isDifferentDelta);
+    // const isDifferentDelta =
+    //   latitudeDelta !== searchRegion?.latitudeDelta || longitudeDelta !== searchRegion?.longitudeDelta;
+    const isDifferentRegion = isDifferentLatitude || isDifferentLongitude || isDifferentDelta;
+    console.log('isDifferentRegion:', isDifferentRegion);
     if (isDifferentRegion) {
       console.log(
         '😈 DIFF REGION',
@@ -327,6 +367,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       );
       setSearchRegion({ latitude, longitude, latitudeDelta, longitudeDelta });
     }
+  };
+
+  // todo
+  const onApplyFilters = () => {
+    console.log('🔍 SearchScreen onApplyFilters:');
+    // set
   };
 
   return (
@@ -367,7 +413,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
       <IconButton icon={'add'} onPress={onPressAddPlaceButton} buttonStyle={styles.button_add_place} />
 
-      {showFilterModal && <FilterModal isVisible={showFilterModal} onClose={toggleFilterModalVisibility} />}
+      {showFilterModal && (
+        <FilterModal
+          initialFilters={filters}
+          isVisible={showFilterModal}
+          onApply={onApplyFilters}
+          onClose={toggleFilterModalVisibility}
+        />
+      )}
       {showFormModal && (
         <FormModal
           isPublicRestroom={formPlaceType === 'public_restroom'}
