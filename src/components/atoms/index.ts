@@ -1,3 +1,4 @@
+export { default as ActionBox } from './ActionBox';
 export { default as Badge } from './Badge';
 export { default as Button } from './Button';
 export { default as Divider } from './Divider';
