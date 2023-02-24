@@ -1,7 +1,8 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Icon from '../Icon';
 import Text from '../Text';
-import { colors, defaultStyles, fontColors, icons } from '@constants';
+import { colors, defaultStyles } from '@constants';
 
 // todo: find out why memo doesn't seem to work here (e.g. on MapContent -> when pressing 'Add a new place')
 // todo: delete ButtonContent file if overkill just to prevent re-rendering (어차피 리렌더링 됨 ㅋ)
@@ -18,10 +19,10 @@ interface ButtonProps {
   // text color (probs in textStyle)
   isDisabled?: boolean;
   hideColorChange?: boolean;
-  // onPressIn?: any; // ! delete
-  // onPressOut?: any; // ! delete
   onPress?: any;
   onLongPress?: any;
+  //
+  theme?: 'primary' | 'secondary' | 'light_yellow' | 'white' | 'transparent';
   buttonStyle?: any;
   textStyle?: any;
 }
@@ -30,15 +31,15 @@ const AppButton = ({
   text,
   iconLeft,
   iconRight,
-  buttonType = 'contained',
-  buttonShapeType = 'rounded',
-  buttonSizeType = 'medium',
+  buttonType = 'contained', // todo: rename to variant
+  buttonShapeType = 'rounded', // todo: rename to shape
+  buttonSizeType = 'medium', // todo: rename to size
   isDisabled = false,
   hideColorChange = false,
-  // onPressIn, // ! delete
-  // onPressOut, // ! delete
   onPress,
   onLongPress,
+  //
+  theme = 'primary',
   buttonStyle,
   textStyle,
 }: ButtonProps) => {
@@ -47,94 +48,114 @@ const AppButton = ({
   return (
     <Pressable
       // hitSlop={{ top: 0, right: 0, bottom: 0, left: 0 }}
-      disabled={isDisabled}
-      // onPressIn={onPressIn} // ! delete
-      // onPressOut={onPressOut} // ! delete
+      // disabled={isDisabled} // ! commented out
       onPress={onPress}
       onLongPress={onLongPress}
       style={({ pressed }) => {
-        console.log('AppButton pressed:', pressed);
         return [
           styles.default_button,
-          styles[`button_${buttonSizeType}`],
           styles[buttonType],
-          styles[`button_${buttonShapeType}`],
-          !hideColorChange && pressed && styles[`${buttonType}_pressed`],
-          isDisabled && { backgroundColor: colors.GRAY_LINE_1 }, // todo: need more code for various types of buttons
+          styles[buttonSizeType],
+          styles[buttonShapeType],
+          styles[`${theme}_button`],
+          // isDisabled && { backgroundColor: colors.GRAY_LINE_1 }, // todo: need more code for various types of buttons
           buttonStyle,
         ];
       }}
     >
-      {/* <ButtonContent
-        text={text}
-        iconLeft={iconLeft}
-        iconRight={iconRight}
-        buttonShapeType={buttonShapeType}
-        textStyle={[isDisabled && { color: fontColors.LIGHT_GRAY }, textStyle]}
-      /> */}
-      {iconLeft && <Image source={icons[iconLeft]} style={styles.icon_left} />}
-      <Text
-        type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
-        numberOfLines={1}
-        excludeFontPadding // for some reason this solves the problem of android text being below center
-        style={[styles.button_text, textStyle]}
-      >
-        {text}
-      </Text>
-      {iconRight && <Image source={icons[iconRight]} style={styles.icon_right} />}
+      {({ pressed }) => {
+        const showColorChange = !hideColorChange && !isDisabled && pressed;
+        return (
+          <>
+            <View
+              style={[
+                styles.button_overlay_wrapper,
+                styles[buttonSizeType],
+                styles[buttonShapeType],
+                showColorChange && styles.button_overlay,
+                isDisabled && { backgroundColor: colors.GRAY_LINE_1 }, // todo: need more code for various types of buttons
+              ]}
+            />
+            {iconLeft && <Icon icon={iconLeft} iconStyle={[styles.icon_left, styles[`${theme}_icon`]]} />}
+            <Text
+              type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
+              numberOfLines={1}
+              excludeFontPadding // for some reason this solves the problem of android text being below center
+              style={[
+                styles.default_text,
+                //
+                styles[`${theme}_text`],
+                textStyle,
+              ]}
+            >
+              {text}
+            </Text>
+            {iconRight && <Icon icon={iconRight} iconStyle={[styles.icon_right, styles[`${theme}_icon`]]} />}
+          </>
+        );
+      }}
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
+  // * default
   default_button: {
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    borderColor: 'transparent', // * need this to make height the same for all button types
+    justifyContent: 'center',
+    borderColor: 'transparent', // ! bad code * need this to make height the same for all button types
     borderWidth: 1,
   },
 
-  // * button types
+  // * button types // ! rename to button variants?
   contained: {
     backgroundColor: colors.PRIMARY,
-  },
-  contained_pressed: {
-    backgroundColor: colors.LIGHT_GRAY, // ! temp color
   },
   outlined: {
     borderColor: colors.SECONDARY,
     borderWidth: 1,
   },
-  outlined_pressed: {
-    backgroundColor: colors.GREEN, // ! temp color
-  },
   text: {
     //
   },
-  text_pressed: {
-    backgroundColor: colors.WHITE, // ! temp color
+
+  // * button colors/themes
+  primary_button: {
+    backgroundColor: colors.PRIMARY,
+  },
+  secondary_button: {
+    backgroundColor: colors.SECONDARY,
+  },
+  light_yellow_button: {
+    backgroundColor: colors.LIGHT_YELLOW,
+  },
+  white_button: {
+    backgroundColor: colors.WHITE,
+  },
+  transparent_button: {
+    backgroundColor: 'transparent',
   },
 
-  // * button shape types
-  button_rounded: {
-    borderRadius: 30, // button height is 38 so 19 is enough but wrote 30 just in case
-  },
-  button_rounded_corners: {
-    borderRadius: 8,
-  },
-  button_rectangle: {
-    paddingVertical: 16,
-  },
-
-  // * button size types
-  button_small: {
+  // * button sizes
+  small: {
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
-  button_medium: {
+  medium: {
     paddingVertical: 8,
     paddingHorizontal: 16,
+  },
+
+  // * button shapes
+  rounded: {
+    borderRadius: 30, // button height is 38 so 19 is enough but wrote 30 just in case
+  },
+  rounded_corners: {
+    borderRadius: 8,
+  },
+  rectangle: {
+    paddingVertical: 16, // ! bad code
   },
 
   // ! delete floating button type (just add shadow stuff to buttonStyle when using in MapContent)
@@ -142,23 +163,75 @@ const styles = StyleSheet.create({
     ...defaultStyles.shadow_light,
   },
 
+  // *** button overlay
+  button_overlay_wrapper: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    // backgroundColor: 'blue',
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+  button_overlay: {
+    backgroundColor: 'black',
+    opacity: 0.12,
+    // backgroundColor: 'green',
+    // opacity: 0.3,
+    // borderColor: 'red',
+    // borderWidth: 5,
+  },
+
   // todo: delete 'text' style
-  button_text: {
+  // * default text & icons
+  default_text: {
     // includeFontPadding: false, // for some reason this solves the problem of android text being below center
     borderColor: 'green', // ! delete
     borderWidth: 1, // ! delete
+    // color: 'red', // ! delete
   },
   icon_left: {
-    height: 24,
-    width: 24,
     marginRight: 8,
-    backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.GRAY_LINE_1, // ! temp
   },
   icon_right: {
-    height: 24,
-    width: 24,
     marginLeft: 8,
-    backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.GRAY_LINE_1, // ! temp
+  },
+
+  // * text colors/themes
+  primary_text: {
+    color: colors.SECONDARY,
+  },
+  secondary_text: {
+    color: colors.PRIMARY,
+  },
+  light_yellow_text: {
+    color: colors.SECONDARY,
+  },
+  white_text: {
+    color: colors.SECONDARY,
+  },
+  transparent_text: {
+    color: colors.SECONDARY,
+  },
+
+  // * icon colors/themes
+  primary_icon: {
+    tintColor: colors.SECONDARY,
+  },
+  secondary_icon: {
+    tintColor: colors.PRIMARY,
+  },
+  light_yellow_icon: {
+    tintColor: colors.RED, // ! temp
+  },
+  white_icon: {
+    tintColor: colors.RED, // ! temp
+  },
+  transparent_icon: {
+    tintColor: colors.RED, // ! temp
   },
 });
 

@@ -1,28 +1,37 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, IconButton } from '@atoms';
+import { Filters, Gender } from '@types';
 import { colors, defaultStyles, fontColors, STATUS_BAR_HEIGHT } from '@constants';
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?
 // todo: change header to position: 'absolute' if toggling problem still arises (when toggling from 'list' to 'map', the header is briefly seen with position: 'relative' in MapContent)
 
-const TEMP_COMMON_FILTERS = [
+const TEMP_COMMON_FILTERS: any = [
   { id: 1, name: 'open', onPress: () => console.log('Open pressed') },
   // { id: 2, name: 'opens_soon', onPress: () => console.log('Opens soon pressed') },
   { id: 3, name: 'free', onPress: () => console.log('Under $5') },
   { id: 4, name: 'accessible', onPress: () => console.log('Text 1') },
-  { id: 5, name: 'men', onPress: () => console.log('Text 2') },
-  { id: 6, name: 'women', onPress: () => console.log('Text 3') },
-  { id: 7, name: 'unisex', onPress: () => console.log('Text 3') },
 ];
 
+const TEMP_GENDERS: Gender[] = ['male', 'female', 'unisex'];
+
 interface HeaderProps {
+  initialFilters: Filters;
   isMapTab: boolean;
   toggleCurrentTab: () => void;
   toggleFilterModalVisibility: () => void;
+  onApplyGender: (gender: Gender) => void;
 }
 
-const Header = ({ isMapTab, toggleCurrentTab, toggleFilterModalVisibility }: HeaderProps) => {
+const Header = ({
+  initialFilters,
+  isMapTab,
+  toggleCurrentTab,
+  toggleFilterModalVisibility,
+  onApplyGender,
+}: HeaderProps) => {
+  console.log('Header initialFilters:', JSON.stringify(initialFilters, null, 2));
   return (
     <View style={[styles.default_header_wrapper, isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper]}>
       <IconButton
@@ -36,16 +45,44 @@ const Header = ({ isMapTab, toggleCurrentTab, toggleFilterModalVisibility }: Hea
         contentContainerStyle={styles.horizontal_scrollable_common_filter_buttons_content_wrapper}
         style={styles.horizontal_scrollable_common_filter_buttons_wrapper}
       >
-        {TEMP_COMMON_FILTERS.map((filter) => {
+        {/* <Button
+          text={'open_only'}
+          buttonType={'outlined'}
+          buttonSizeType={'small'}
+          // buttonType={'floating'}
+          // theme={(initialFilters.openStatuses.length === 1 && initialFilters.openStatuses.includes('open')) ? 'secondary' : 'light_yellow'}
+          // onPress={() => onApplyOpenStatus(['open'])}
+          buttonStyle={styles.common_filter_button}
+        />
+        <Button
+          text={'free'}
+          buttonType={'outlined'}
+          buttonSizeType={'small'}
+          // buttonType={'floating'}
+          // theme={(initialFilters.budget[0] === 0 && initialFilters.budget[1] === 0) ? 'secondary' : 'light_yellow'}
+          // onPress={() => onApplyBudget([0, 0])} // !
+          buttonStyle={styles.common_filter_button}
+        />
+        <Button
+          text={'accessible'}
+          buttonType={'outlined'}
+          buttonSizeType={'small'}
+          // buttonType={'floating'}
+          // theme={(initialFilters.features.length === 1 && initialFilters.features[0] === 'accessible') ? 'secondary' : 'light_yellow'}
+          // onPress={() => onApplyFeature('accessible')}
+          buttonStyle={styles.common_filter_button}
+        /> */}
+        {TEMP_GENDERS.map((gender) => {
           return (
             <Button
-              key={filter.id}
-              text={filter.name}
+              key={gender}
+              text={gender}
               buttonType={'outlined'}
               buttonSizeType={'small'}
               // buttonType={'floating'}
-              onPress={filter.onPress}
-              textStyle={styles.common_filter_button_text}
+              theme={initialFilters.genders.includes(gender) ? 'secondary' : 'light_yellow'}
+              onPress={() => onApplyGender(gender)}
+              // onPress={filter.onPress}
               buttonStyle={styles.common_filter_button}
             />
           );
@@ -91,9 +128,6 @@ const styles = StyleSheet.create({
   common_filter_button: {
     marginHorizontal: 4,
     // backgroundColor: colors.BACKGROUND,
-  },
-  common_filter_button_text: {
-    color: fontColors.SECONDARY,
   },
   button_floating: {
     ...defaultStyles.shadow_dark,

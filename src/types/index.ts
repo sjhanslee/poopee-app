@@ -1,4 +1,4 @@
-import { Gender } from './place';
+import { Gender, RestroomFeature } from './place';
 
 export * from './country';
 export * from './place';
@@ -6,6 +6,7 @@ export * from './place';
 export type OpenStatus = 'open' | 'closed' | 'opens_soon'; // 'closes_soon', 'temporarily_closed', 'permanently_closed'
 export type Filters = {
   genders: Gender[];
+  // features: RestroomFeature[];
   // openStatuses: OpenStatus[];
   // categories: string[]; // ! add categories type
   // minRating: number;

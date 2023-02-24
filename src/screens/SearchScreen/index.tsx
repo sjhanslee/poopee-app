@@ -8,7 +8,7 @@ import Header from './Header';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import routes from '@routes';
-import { Coordinates, Filters, Region } from '@types';
+import { Coordinates, Filters, Gender, Region } from '@types';
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
 import { colors, defaultStyles, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors } from '@constants';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
@@ -64,16 +64,18 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   console.log(
     '🔍1️⃣ SearchScreen:',
-    'userCoords',
-    JSON.stringify(userCoordinates, null, 2),
-    'searchRegion',
-    JSON.stringify(searchRegion, null, 2),
-    'isAnimating',
-    isAnimatingToUserCoordinates,
-    'showFormModal',
-    showFormModal,
-    'formPlaceType',
-    formPlaceType,
+    // 'userCoords',
+    // JSON.stringify(userCoordinates, null, 2),
+    // 'searchRegion',
+    // JSON.stringify(searchRegion, null, 2),
+    // 'isAnimating',
+    // isAnimatingToUserCoordinates,
+    // 'showFormModal',
+    // showFormModal,
+    // 'formPlaceType',
+    // formPlaceType,
+    // 'filters',
+    JSON.stringify(filters, null, 2),
   );
 
   // const { loading, error, data } = useQuery(GET_PLACES_NEARBY, {
@@ -119,14 +121,17 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   });
 
   // * fetch-related useEffect
-  // useEffect(() => {
-  //   console.log('🔍 SearchScreen fetch-related useEffect:');
-  //   if (searchRegion) {
-  //     console.log('🔍🔍🔍 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
-  //     FETCH_START_TIME = new Date();
-  //     getPlaces();
-  //   }
-  // }, [searchRegion]);
+  useEffect(() => {
+    console.log('🔍 SearchScreen fetch-related useEffect:');
+    if (searchRegion) {
+      console.log(
+        '🔍🔍🔍💦💦💦💦💦💦💦💦💦💦💦💦💦 SearchScreen fetch-related useEffect getPlaces:',
+        JSON.stringify(searchRegion, null, 2),
+      );
+      FETCH_START_TIME = new Date();
+      // getPlaces();
+    }
+  }, [searchRegion, filters]);
   // }, [searchRegion?.latitude, searchRegion?.longitude, searchRegion?.latitudeDelta, searchRegion?.longitudeDelta]);
 
   // * Header-related useEffect
@@ -136,13 +141,15 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       headerTransparent: isMapTab, // ! delete if unstable
       header: () => (
         <Header
+          initialFilters={filters}
           isMapTab={isMapTab}
           toggleCurrentTab={toggleCurrentTab}
           toggleFilterModalVisibility={toggleFilterModalVisibility}
+          onApplyGender={onApplyGender}
         />
       ),
     });
-  }, [navigation, isMapTab]);
+  }, [navigation, filters, isMapTab]);
 
   // * Location permission on mount
   useEffect(() => {
@@ -370,9 +377,26 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   };
 
   // todo
-  const onApplyFilters = () => {
-    console.log('🔍 SearchScreen onApplyFilters:');
-    // set
+  const onApplyFilters = (updatedFilters: Filters) => {
+    console.log('🔍 SearchScreen onApplyFilters: updatedFilters', JSON.stringify(updatedFilters, null, 2));
+    setFilters(updatedFilters); // * update filters state
+    toggleFilterModalVisibility(); // * close filter modal
+  };
+
+  // * for Header
+  const onApplyGender = (selectedGender: Gender) => {
+    setFilters((prevFilters) => {
+      const updatedFilters = { ...prevFilters };
+      const isDeselecting = prevFilters.genders.includes(selectedGender);
+      console.log('onApplyGender isDeselecting:', isDeselecting);
+      if (isDeselecting) {
+        updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
+      } else {
+        updatedFilters.genders.push(selectedGender);
+      }
+      console.log('onApplyGender updatedFilters AFTER:', JSON.stringify(updatedFilters, null, 2));
+      return updatedFilters;
+    });
   };
 
   return (

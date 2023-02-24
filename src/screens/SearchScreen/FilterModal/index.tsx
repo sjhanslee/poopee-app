@@ -18,7 +18,7 @@ const TEMP_FEATURES = [
 interface FilterModalProps {
   initialFilters: Filters;
   isVisible: boolean;
-  onApply: () => void;
+  onApply: (filters: Filters) => void;
   onClose: () => void;
 }
 
@@ -47,9 +47,13 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
       } else {
         updatedFilters.genders.push(selectedGender);
       }
-      console.log('updatedFilters AFTER:', JSON.stringify(updatedFilters, null, 2));
+      console.log('FilterModal updatedFilters AFTER:', JSON.stringify(updatedFilters, null, 2));
       return updatedFilters;
     });
+  };
+
+  const onPressGenderButton = (selectedGender: Gender) => {
+    updateGenders(selectedGender);
   };
 
   return (
@@ -71,25 +75,25 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         <View style={styles.three_buttons_wrapper}>
           <Button
             text={'male'}
+            buttonType={'outlined'}
             buttonSizeType={'small'}
-            backgroundColor={filters.genders.includes('male') ? colors.SECONDARY : colors.RED}
-            // isSelected={filters.genders.includes('male')}
-            onPress={() => updateGenders('male')}
+            theme={filters.genders.includes('male') ? 'secondary' : 'white'}
+            onPress={() => onPressGenderButton('male')}
           />
           <Button
             text={'female'}
+            buttonType={'outlined'}
             buttonSizeType={'small'}
-            backgroundColor={filters.genders.includes('female') ? colors.SECONDARY : colors.RED}
-            // isSelected={filters.genders.includes('female')}
-            onPress={() => updateGenders('female')}
+            theme={filters.genders.includes('female') ? 'secondary' : 'white'}
+            onPress={() => onPressGenderButton('female')}
             buttonStyle={styles.three_buttons_middle_button}
           />
           <Button
             text={'unisex'}
+            buttonType={'outlined'}
             buttonSizeType={'small'}
-            backgroundColor={filters.genders.includes('unisex') ? colors.SECONDARY : colors.RED}
-            // isSelected={filters.genders.includes('unisex')}
-            onPress={() => updateGenders('unisex')}
+            theme={filters.genders.includes('unisex') ? 'secondary' : 'white'}
+            onPress={() => onPressGenderButton('unisex')}
           />
         </View>
         {/* <Heading text={'Show'} />
@@ -132,7 +136,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         text={'Apply'}
         //
         isDisabled={false}
-        onPress={onApply}
+        onPress={() => onApply(filters)}
       />
       {/* <TwoButtons
         leftButtonText={'Reset'}
