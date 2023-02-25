@@ -58,14 +58,12 @@ const MapCard = ({ place }: MapCardProps) => {
               key={`${gender}_${feature}`}
               icon={`gender_${iconName}`}
               buttonType={'text'}
+              theme={'white'}
+              isFloating
               // isDisabled={currentImageIndex === 0}
               onPress={() => onPressRestroomFeature(gender, feature)}
               iconStyle={{
                 tintColor: gender === 'male' ? colors.BLUE : gender === 'female' ? colors.DANGER : colors.PURPLE,
-              }}
-              buttonStyle={{
-                backgroundColor: colors.WHITE,
-                ...defaultStyles.shadow_dark,
               }}
             />
           );

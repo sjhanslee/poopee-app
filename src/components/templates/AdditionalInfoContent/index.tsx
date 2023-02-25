@@ -175,8 +175,9 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   vertical_scrollable_content_wrapper: {
-    paddingTop: 24,
-    paddingBottom: BOTTOM_INSET + 50 + 24, // 50 is rough estimate of button height
+    paddingVertical: 24,
+    // paddingTop: 24, // ! delete if TwoButtons is not "position: 'absolute'"
+    // paddingBottom: BOTTOM_INSET + 50 + 24, // 50 is rough estimate of button height // ! delete if TwoButtons is not "position: 'absolute'"
   },
 
   price_list_description_text: {

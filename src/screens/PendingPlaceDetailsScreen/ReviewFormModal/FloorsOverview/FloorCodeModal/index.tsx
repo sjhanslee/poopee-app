@@ -33,6 +33,7 @@ const FloorCodeModal = ({ initialFloorCode = '', isVisible, onClose, onDone }: F
       <Button
         text={'Done'}
         buttonShapeType={'rounded_corners'}
+        isFloating
         isDisabled={!floorCode}
         onPress={() => onDone(floorCode)}
         buttonStyle={styles.done_button}
@@ -45,7 +46,6 @@ const styles = StyleSheet.create({
   done_button: {
     marginHorizontal: 16,
     marginBottom: 24,
-    ...defaultStyles.shadow_dark,
   },
 });
 

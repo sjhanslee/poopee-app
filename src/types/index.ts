@@ -13,3 +13,6 @@ export type Filters = {
   // budget: [number, number];
   // maxDistance: number;
 };
+
+export type ButtonType = 'contained' | 'outlined' | 'text';
+export type ButtonTheme = 'primary' | 'secondary' | 'light_yellow' | 'light_gray' | 'dark_gray' | 'white'; // | 'transparent';

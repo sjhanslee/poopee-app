@@ -19,25 +19,15 @@ type RestroomModalProps = {
 };
 
 const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onDone }: RestroomModalProps) => {
-  const [restroom, setRestroom] = useState(
-    initialRestroom.type === 'shared'
-      ? {
-          imageUrls: [...initialRestroom.imageUrls],
-          // general: { ...initialRestroom.general },
-          urinal: { ...initialRestroom.urinal },
-          toilet: { ...initialRestroom.toilet },
-          // sink: { ...initialRestroom.sink },
-        }
-      : {
-          imageUrls: [...initialRestroom.imageUrls],
-          // general: { ... initialRestroom.general },
-          roomCount: initialRestroom.roomCount,
-          urinal: { ...initialRestroom.urinal },
-          toilet: { ...initialRestroom.toilet },
-          // sink: { ... initialRestroom.sink },
-        },
-  );
-  // console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
+  const [restroom, setRestroom] = useState({
+    imageUrls: [...initialRestroom.imageUrls],
+    // general: { ... initialRestroom.general },
+    roomCount: initialRestroom.roomCount,
+    urinal: { ...initialRestroom.urinal },
+    toilet: { ...initialRestroom.toilet },
+    // sink: { ... initialRestroom.sink },
+  });
+  console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
 
   const gender = initialRestroom.gender;
   const restroomType = initialRestroom.type;

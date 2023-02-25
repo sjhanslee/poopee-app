@@ -268,8 +268,8 @@ const LocationModal = ({
     onClose(); // * close location modal & set selectedLocationIndex back to -1
   };
 
+  // * if disabled button is pressed
   const onPressDoneDisabled = () => {
-    // * if disabled button is pressed
     !location.imageUrls[0] && setShowLocationPhotoErrorMessage(true); // TODO:
     !isAdminMode && !location.floorCode && setShowFloorCodeErrorMessage(true);
     !location.description && setShowLocationDescriptionErrorMessage(true);
@@ -336,11 +336,9 @@ const LocationModal = ({
               />
               <Button
                 text={'N/A'}
+                theme={location.floorCode === 'single_floor' ? 'primary' : 'light_gray'}
                 onPress={() => onPressFloorButton('single_floor')} // 'single_floor', 10
-                buttonStyle={[
-                  styles.floor_button_wrapper,
-                  { backgroundColor: location.floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                ]}
+                buttonStyle={styles.floor_button_wrapper}
               />
               {TEMP_COMMON_FLOORS.map((floor) => {
                 const { id, tempEngShortName } = floor;
@@ -349,11 +347,9 @@ const LocationModal = ({
                   <Button
                     key={id}
                     text={tempEngShortName}
+                    theme={isSelectedFloor ? 'primary' : 'light_gray'}
                     onPress={() => onPressFloorButton(id)} // (id, order)
-                    buttonStyle={[
-                      styles.floor_button_wrapper,
-                      { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                    ]}
+                    buttonStyle={styles.floor_button_wrapper}
                   />
                 );
               })}
@@ -427,10 +423,11 @@ const LocationModal = ({
       </ScrollView>
       <BottomButton
         text={isAdminMode ? 'Done' : 'Save'}
-        // isDisabled={isButtonDisabled}
+        isDisabled={isButtonDisabled}
+        showErrorMessageOnPress
         onPress={isButtonDisabled ? onPressDoneDisabled : onPressDone}
-        textStyle={isButtonDisabled && styles.done_button_text_disabled}
-        buttonStyle={isButtonDisabled && styles.done_button_disabled}
+        // textStyle={isButtonDisabled && styles.done_button_text_disabled} // ! delete
+        // buttonStyle={isButtonDisabled && styles.done_button_disabled} // ! delete
       />
 
       <>
@@ -507,12 +504,13 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
 
-  done_button_disabled: {
-    backgroundColor: colors.GRAY_LINE_1,
-  },
-  done_button_text_disabled: {
-    color: fontColors.LIGHT_GRAY,
-  },
+  // ! delete
+  // done_button_disabled: {
+  //   backgroundColor: colors.GRAY_LINE_1,
+  // },
+  // done_button_text_disabled: {
+  //   color: fontColors.LIGHT_GRAY,
+  // },
 });
 
 export default LocationModal;

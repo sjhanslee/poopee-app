@@ -330,16 +330,17 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
               {isMovingMarker && (
                 <Button
                   text={'Cancel'}
-                  // iconRight={'gray_square'}
-                  // buttonShapeType={'rounded_corners'}
+                  // iconRight={'clear'}
+                  theme={'light_gray'}
+                  isFloating
                   onPress={onPressCancel}
                   buttonStyle={styles.cancel_button}
                 />
               )}
               <Button
                 text={isMovingMarker ? 'Done' : 'Move marker'}
-                // iconRight={'gray_square'}
-                // buttonShapeType={'rounded_corners'}
+                // iconRight={'rating_satisfied'}
+                isFloating
                 onPress={isMovingMarker ? onPressDone : onPressMoveMarker}
                 buttonStyle={styles.move_marker_button}
               />
@@ -348,6 +349,8 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
 
           <IconButton
             icon={userCoordinates ? 'location' : 'location_disabled'}
+            theme={'white'}
+            isFloating
             onPress={onPressLocationButton}
             iconStyle={{ tintColor: userCoordinates ? colors.DARK_GRAY : colors.DANGER }}
             buttonStyle={styles.user_location_button}
@@ -355,6 +358,7 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
           {initialPlaceCoordinates && showBackToDroppedMarkerButton && (
             <IconButton
               icon={'marker'}
+              isFloating
               onPress={onPressBackToDroppedMarker}
               buttonStyle={styles.back_to_dropped_marker_button}
             />
@@ -369,6 +373,7 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
           <Button
             text={'Next'}
             iconRight={'chevron_right'}
+            isFloating
             isDisabled={(!initialPlaceCoordinates && !focusedCoordinates) || isMovingMarker}
             // buttonShapeType={'rounded_corners'}
             onPress={onPressNext}
@@ -385,7 +390,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'green',
+    // backgroundColor: 'green',
   },
 
   map: {
@@ -404,12 +409,10 @@ const styles = StyleSheet.create({
   },
   cancel_button: {
     marginRight: 16,
-    ...defaultStyles.shadow_dark,
     // borderColor: 'purple',
     // borderWidth: 5,
   },
   move_marker_button: {
-    ...defaultStyles.shadow_dark,
     // borderColor: 'green',
     // borderWidth: 5,
   },
@@ -421,14 +424,12 @@ const styles = StyleSheet.create({
     // right:
     // borderColor: 'red',
     // borderWidth: 5,
-    backgroundColor: colors.WHITE,
-    ...defaultStyles.shadow_dark,
+    // backgroundColor: colors.RED,
   },
   back_to_dropped_marker_button: {
     position: 'absolute',
     top: 150,
     right: 8,
-    ...defaultStyles.shadow_dark,
   },
 
   blue_map_marker_image: {
@@ -446,7 +447,6 @@ const styles = StyleSheet.create({
     bottom: BOTTOM_INSET + 30, // ! temp value
     // borderColor: 'red',
     // borderWidth: 1,
-    ...defaultStyles.shadow_dark,
   },
 });
 

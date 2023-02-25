@@ -207,6 +207,7 @@ const MapContent = ({
 
       <IconButton
         icon={userCoordinates ? 'location' : 'location_disabled'}
+        isFloating
         onPress={onPressLocationButton}
         iconStyle={{ tintColor: userCoordinates ? colors.DARK_GRAY : colors.DANGER }}
         buttonStyle={styles.user_location_button}
@@ -251,7 +252,6 @@ const styles = StyleSheet.create({
     // borderColor: 'red',
     // borderWidth: 5,
     backgroundColor: colors.WHITE,
-    ...defaultStyles.shadow_dark,
   },
   map_card_wrapper: {
     position: 'absolute',

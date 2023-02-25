@@ -130,7 +130,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         JSON.stringify(searchRegion, null, 2),
       );
       FETCH_START_TIME = new Date();
-      getPlaces();
+      // getPlaces();
     }
   }, [searchRegion, filters]);
   // }, [searchRegion?.latitude, searchRegion?.longitude, searchRegion?.latitudeDelta, searchRegion?.longitudeDelta]);
@@ -438,7 +438,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         onPressPlaceCard={onPressPlaceCard}
       />
 
-      <IconButton icon={'add'} onPress={onPressAddPlaceButton} buttonStyle={styles.button_add_place} />
+      <IconButton
+        icon={'add'} //
+        isFloating
+        onPress={onPressAddPlaceButton}
+        buttonStyle={styles.button_add_place}
+      />
 
       {showFilterModal && (
         <FilterModal
@@ -512,7 +517,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 8,
     bottom: 8,
-    ...defaultStyles.shadow_dark,
   },
 });
 

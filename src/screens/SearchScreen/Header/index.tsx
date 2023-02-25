@@ -35,11 +35,7 @@ const Header = ({
 
   return (
     <View style={[styles.default_header_wrapper, isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper]}>
-      <IconButton
-        icon={isMapTab ? 'list' : 'map'}
-        onPress={toggleCurrentTab}
-        buttonStyle={isMapTab && styles.button_floating}
-      />
+      <IconButton icon={isMapTab ? 'list' : 'map'} isFloating={isMapTab} onPress={toggleCurrentTab} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -75,22 +71,18 @@ const Header = ({
         /> */}
         <Button
           text={'male'}
-          buttonType={'outlined'}
           buttonSizeType={'small'}
-          // buttonType={'floating'}
-          theme={initialFilters.genders.includes('male') ? 'secondary' : 'light_yellow'}
+          theme={initialFilters.genders.includes('male') ? 'secondary' : 'white'}
+          isFloating={isMapTab}
           onPress={() => onApplyGender('male')}
-          // onPress={filter.onPress}
           buttonStyle={styles.common_filter_button}
         />
         <Button
           text={'female'}
-          buttonType={'outlined'}
           buttonSizeType={'small'}
-          // buttonType={'floating'}
-          theme={initialFilters.genders.includes('female') ? 'secondary' : 'light_yellow'}
+          theme={initialFilters.genders.includes('female') ? 'secondary' : 'white'}
+          isFloating={isMapTab}
           onPress={() => onApplyGender('female')}
-          // onPress={filter.onPress}
           buttonStyle={styles.common_filter_button}
         />
         {/* {TEMP_GENDERS.map((gender) => {
@@ -109,11 +101,7 @@ const Header = ({
           );
         })} */}
       </ScrollView>
-      <IconButton
-        icon={'filter'}
-        onPress={toggleFilterModalVisibility}
-        buttonStyle={isMapTab && styles.button_floating}
-      />
+      <IconButton icon={'filter'} isFloating={isMapTab} onPress={toggleFilterModalVisibility} />
     </View>
   );
 };
@@ -149,9 +137,6 @@ const styles = StyleSheet.create({
   common_filter_button: {
     marginHorizontal: 4,
     // backgroundColor: colors.BACKGROUND,
-  },
-  button_floating: {
-    ...defaultStyles.shadow_dark,
   },
 });
 

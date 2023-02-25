@@ -290,6 +290,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
 
       <Button
         text={'Add a new location'}
+        isFloating
         onPress={onPressAddALocation}
         buttonStyle={styles.add_a_new_location_button}
       />
@@ -381,7 +382,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: BOTTOM_INSET + 51 + 12 + 24, // * bottom inset + button height + marginTop (12) + 24
     alignSelf: 'center',
-    ...defaultStyles.shadow_dark,
   },
 });
 

@@ -221,13 +221,11 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
                   >
                     <Button
                       text={floorCode}
+                      theme={isSelectedFloor ? 'primary' : 'light_gray'}
                       isDisabled={isActive}
                       onPress={() => onPressFloorButton(floorCode)}
                       onLongPress={drag}
-                      buttonStyle={[
-                        styles.floor_button_wrapper,
-                        { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                      ]}
+                      buttonStyle={styles.floor_button_wrapper}
                     />
                   </ScaleDecorator>
                 );
@@ -278,6 +276,7 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
         text={'Add a new location'}
         iconLeft={'add'}
         // buttonType={'outlined'}
+        isFloating
         onPress={onPressAddANewLocation}
         buttonStyle={styles.add_a_floor_button}
       />
@@ -330,8 +329,9 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   vertical_scrollable_locations_content_wrapper: {
-    paddingBottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON + 42 + 24, // 42 is height of 'add new location' button
-    // borderColor: 'blue',
+    paddingBottom: DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON + 42 + 24, // 42 is height of 'add new location' button, 24 is distance between last LocationItem and 'add new location' button
+    // paddingBottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON + 42 + 24, // 42 is height of 'add new location' button // ! delete if TwoButtons is not "position: 'absolute'"
+    // borderColor: 'orange',
     // borderWidth: 5,
   },
 
@@ -339,14 +339,19 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingBottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON,
+    paddingBottom: DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON + 42, // 42 is height of 'add new location' button
+    // paddingBottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON, // ! delete if TwoButtons is not "position: 'absolute'"
+    // borderColor: 'purple',
+    // borderWidth: 5,
   },
 
   add_a_floor_button: {
     position: 'absolute',
     alignSelf: 'center',
-    bottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON,
-    ...defaultStyles.shadow_dark,
+    bottom: DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON,
+    // bottom: BOTTOM_INSET + TWO_BUTTONS_HEIGHT + DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON, // ! delete if TwoButtons is not "position: 'absolute'"
+    // borderColor: 'black',
+    // borderWidth: 5,
   },
 });
 

@@ -1,19 +1,23 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet } from 'react-native';
-import { colors, icons } from '@constants';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Icon from '../Icon';
+import { ButtonTheme, ButtonType } from '@types';
+import { colors, defaultStyles } from '@constants';
 
 interface IconButtonProps {
   icon: string;
-  buttonType?: 'contained' | 'outlined' | 'text' | 'floating'; // ! delete floating?
-  buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle';
-  isDisabled?: boolean;
+  buttonType?: ButtonType; // todo: rename to variant
+  buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle'; // todo: rename to shape
+  theme?: ButtonTheme;
   hideColorChange?: boolean;
-  // onPressIn?: any; // ! delete
-  // onPressOut?: any; // ! delete
+  isFloating?: boolean;
+  isDisabled?: boolean;
+  showErrorMessageOnPress?: boolean; // for buttons with 'isDisabled: true' that need to show error message when pressed
+  hitSlop?: { top: number; right: number; bottom: number; left: number };
   onPress?: any;
   onLongPress?: any;
-  iconSize?: number;
-  iconStyle?: any;
+  iconSize?: number; // ! bad code
+  iconStyle?: any; // ! delete if not used
   buttonStyle?: any;
 }
 
@@ -21,10 +25,12 @@ const IconButton = ({
   icon,
   buttonType = 'contained',
   buttonShapeType = 'rounded',
-  isDisabled = false,
+  theme = buttonType === 'contained' ? 'primary' : buttonType === 'outlined' ? 'secondary' : 'dark_gray',
   hideColorChange = false,
-  // onPressIn, // ! delete
-  // onPressOut, // ! delete
+  isFloating = false,
+  isDisabled = false,
+  showErrorMessageOnPress = false, // ! naming
+  hitSlop = { top: 0, right: 0, bottom: 0, left: 0 },
   onPress,
   onLongPress,
   iconSize = 24, // ! delete iconSize if not needed
@@ -35,68 +41,155 @@ const IconButton = ({
 
   return (
     <Pressable
-      disabled={isDisabled}
-      // onPressIn={onPressIn} // ! delete
-      // onPressOut={onPressOut} // ! delete
+      hitSlop={hitSlop}
+      disabled={isDisabled && !showErrorMessageOnPress} // ! commented out
       onPress={onPress}
       onLongPress={onLongPress}
       style={({ pressed }) => {
-        console.log('IconButton pressed:', pressed);
         return [
           styles.default_button,
-          styles[`button_${buttonShapeType}`],
           styles[buttonType],
-          !hideColorChange && pressed && styles[`${buttonType}_pressed`],
-          isDisabled && { opacity: 0.3 }, // todo: need more code for various types of buttons
+          styles[buttonShapeType],
+          styles[`${buttonType}_button_${theme}`],
+          isFloating && styles.floating,
+          isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
           buttonStyle,
         ];
       }}
     >
-      <Image source={icons[icon]} style={[styles.icon, { height: iconSize, width: iconSize }, iconStyle]} />
-      {/* <View style={styles.icon} /> */}
+      {({ pressed }) => {
+        const showColorChange = !hideColorChange && !isDisabled && pressed;
+        return (
+          <>
+            <View
+              style={[styles.default_button_overlay, styles[buttonShapeType], showColorChange && styles.button_overlay]}
+            />
+            <Icon
+              icon={icon}
+              iconStyle={[
+                styles.default_icon,
+                { height: iconSize, width: iconSize },
+                // styles[`${theme}_icon`],
+                // buttonType === 'text' && styles.dark_gray_icon,
+                styles[`${buttonType}_button_icon_${theme}`],
+                isDisabled && styles.disabled_icon,
+                iconStyle,
+              ]}
+            />
+          </>
+        );
+      }}
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
+  // * default
   default_button: {
     padding: 12,
   },
 
-  // * button shape types
-  button_rounded: {
-    borderRadius: 24,
-  },
-  button_rounded_corners: {
-    borderRadius: 8,
-  },
-  button_rectangle: {
-    //
-  },
-
   // * button types
   contained: {
-    backgroundColor: colors.PRIMARY,
-  },
-  contained_pressed: {
-    backgroundColor: colors.LIGHT_GRAY, // ! temp color
+    // backgroundColor: colors.PRIMARY,
   },
   outlined: {
     padding: 11, // * need this since "borderWidth: 1" takes up length as well
-    borderColor: colors.SECONDARY,
     borderWidth: 1,
   },
   text: {
     //
   },
 
-  icon: {
+  // * button shape types
+  rounded: {
+    borderRadius: 24,
+  },
+  rounded_corners: {
+    borderRadius: 8,
+  },
+  rectangle: {
+    //
+  },
+  // ✅
+  // * contained button colors/themes
+  contained_button_primary: { backgroundColor: colors.PRIMARY }, // ✅
+  contained_button_secondary: { backgroundColor: colors.SECONDARY }, // ✅
+  contained_button_light_yellow: { backgroundColor: colors.LIGHT_YELLOW }, // ✅
+  contained_button_light_gray: { backgroundColor: colors.GRAY_LINE_1 }, // ✅
+  contained_button_dark_gray: { backgroundColor: colors.DARK_GRAY }, // ✅ // ! not being used atm
+  contained_button_white: { backgroundColor: colors.WHITE }, // ✅
+
+  contained_button_icon_primary: { tintColor: colors.SECONDARY }, // ✅
+  contained_button_icon_secondary: { tintColor: colors.PRIMARY }, // ✅
+  contained_button_icon_light_yellow: { tintColor: colors.SECONDARY }, // ✅
+  contained_button_icon_light_gray: { tintColor: colors.DARK_GRAY }, // ✅
+  contained_button_icon_dark_gray: { tintColor: colors.WHITE }, // ✅
+  contained_button_icon_white: { tintColor: colors.DARK_GRAY }, // ✅
+
+  // * outlined button colors/themes
+  outlined_button_primary: { borderColor: colors.PRIMARY }, // ✅ // ! not being used atm
+  outlined_button_secondary: { borderColor: colors.SECONDARY }, // ✅ // ! not being used atm
+  outlined_button_light_yellow: { borderColor: colors.LIGHT_YELLOW }, // ✅ // ! not being used atm
+  outlined_button_light_gray: { borderColor: colors.LIGHT_GRAY }, // ✅ // ! not being used atm
+  outlined_button_dark_gray: { borderColor: colors.DARK_GRAY }, // ✅ // ! not being used atm
+  outlined_button_white: { borderColor: colors.WHITE }, // ✅ // ! not being used atm
+
+  outlined_button_icon_primary: { tintColor: colors.PRIMARY }, // ✅
+  outlined_button_icon_secondary: { tintColor: colors.SECONDARY }, // ✅
+  outlined_button_icon_light_yellow: { tintColor: colors.LIGHT_YELLOW }, // ✅
+  outlined_button_icon_light_gray: { tintColor: colors.LIGHT_GRAY }, // ✅
+  outlined_button_icon_dark_gray: { tintColor: colors.DARK_GRAY }, // ✅
+  outlined_button_icon_white: { tintColor: colors.WHITE }, // ✅
+
+  // * text button colors/themes
+  text_button_primary: {}, // ✅ // ! not being used atm
+  text_button_secondary: {}, // ✅ // ! not being used atm
+  text_button_light_yellow: {}, // ✅ // ! not being used atm
+  text_button_light_gray: {}, // ✅ // ! not being used atm
+  text_button_dark_gray: {}, // ✅
+  text_button_white: {}, // ✅ // ! not being used atm
+
+  text_button_icon_primary: { tintColor: colors.PRIMARY }, // ✅
+  text_button_icon_secondary: { tintColor: colors.SECONDARY }, // ✅
+  text_button_icon_light_yellow: { tintColor: colors.LIGHT_YELLOW }, // ✅
+  text_button_icon_light_gray: { tintColor: colors.LIGHT_GRAY }, // ✅
+  text_button_icon_dark_gray: { tintColor: colors.DARK_GRAY }, // ✅
+  text_button_icon_white: { tintColor: colors.WHITE }, // ✅
+
+  // * DISABLED
+  disabled_contained_button: {
+    backgroundColor: colors.GRAY_LINE_1,
+  },
+  disabled_icon: {
+    // tintColor: colors.MEDIUM_GRAY,
+    tintColor: colors.LIGHT_GRAY,
+  },
+
+  // *** button overlay
+  default_button_overlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  button_overlay: {
+    backgroundColor: colors.BLACK,
+    opacity: 0.12,
+  },
+
+  // * default icons
+  default_icon: {
     // height: 24,
     // width: 24,
-    tintColor: colors.SECONDARY,
     borderColor: 'red', // ! delete
     borderWidth: 1, // ! delete
-    // backgroundColor: colors.GRAY_LINE_1,
+    // backgroundColor: colors.GRAY_LINE_1, // ! delete
+  },
+
+  floating: {
+    ...defaultStyles.shadow_dark,
   },
 });
 

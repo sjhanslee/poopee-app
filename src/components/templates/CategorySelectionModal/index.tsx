@@ -1,166 +1,70 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Icon, Label } from '@atoms';
+import { Icon, Label } from '@atoms';
+import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
-import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
+import { colors, TEMP_GENERAL_CATEGORIES } from '@constants';
 
 // todo: add popup modal with TextInput allowing user to type in specific category if 'other' is pressed
 
-const TEMP_GENERAL_CATEGORIES = [
-  {
-    name: 'public',
-    icon: 'gray_square',
-    specificCategories: [
-      { name: 'community_center' },
-      { name: 'public_library' },
-      // { name: 'public_restroom' },
-      { name: 'other' },
-    ],
-  },
-  {
-    name: 'food_and_drink',
-    icon: 'gray_square',
-    specificCategories: [
-      { name: 'bakery' },
-      { name: 'food_court' },
-      { name: 'food_hall' },
-      { name: 'restaurant' },
-      { name: 'coffee_shop' },
-      { name: 'juice_shop' },
-      { name: 'bar' },
-      { name: 'pub' },
-      { name: 'other' },
-    ],
-  },
-  {
-    name: 'shopping',
-    icon: 'gray_square',
-    specificCategories: [
-      { name: 'bookstore' },
-      { name: 'candy_store' },
-      { name: 'clothing_store' },
-      { name: 'convenience_store' },
-      { name: 'bodega' },
-      { name: 'department_store' },
-      { name: 'drugstore' },
-      { name: 'electronics_store' },
-      { name: 'grocery_store' },
-      { name: 'home_decor_store' },
-      { name: 'home_improvement_store' },
-      { name: 'outdoor_retailer' },
-      { name: 'shoe_store' },
-      { name: 'shopping_mall' },
-      { name: 'sporting_goods_store' },
-      { name: 'toy_store' },
-      { name: 'other' },
-    ],
-  },
-  {
-    name: 'transportation',
-    icon: 'gray_square',
-    specificCategories: [
-      { name: 'bus_terminal' },
-      { name: 'parking_garage' },
-      { name: 'subway_station' },
-      { name: 'train_station' },
-      { name: 'other' },
-    ],
-  },
-  {
-    name: 'arts_and_entertainment',
-    icon: 'gray_square',
-    specificCategories: [
-      { name: 'art_center' },
-      { name: 'movie_theater' },
-      { name: 'museum' },
-      { name: 'theater' },
-      { name: 'other' },
-    ],
-  },
-  {
-    name: 'other',
-    icon: 'gray_square',
-    specificCategories: [
-      { name: 'commercial_building' },
-      { name: 'educational_building' },
-      { name: 'hotel' },
-      { name: 'landmark' },
-      { name: 'marketplace' },
-      { name: 'other' },
-    ],
-  },
-];
-
 type CategorySelectionModalProps = {
-  currentGeneralCategory: string;
-  currentSpecificCategory: string;
+  initialGeneralCategory: string; // todo: create PlaceGeneralCategory type
+  initialSpecificCategory: string; // todo: create PlaceSpecificCategory type
   isVisible: boolean;
-  toggleVisibility: () => void;
-  setPlace: any;
-  setShowCategoryErrorMessage: (value: boolean) => void;
+  onCancel: () => void;
+  onDone: (generalCategory: string, specificCategory: string) => void;
 };
 
 const CategorySelectionModal = ({
-  currentGeneralCategory,
-  currentSpecificCategory,
+  initialGeneralCategory,
+  initialSpecificCategory,
   isVisible,
-  toggleVisibility,
-  setPlace,
-  setShowCategoryErrorMessage,
+  onCancel,
+  onDone,
 }: CategorySelectionModalProps) => {
-  const [selectedGeneralCategory, setSelectedGeneralCategory] = useState<string>(currentGeneralCategory); // ! not sure if good practice
-  const [selectedSpecificCategory, setSelectedSpecificCategory] = useState<string>(currentSpecificCategory); // ! not sure if good practice
+  const [category, setCategory] = useState({
+    general: initialGeneralCategory,
+    specific: initialSpecificCategory,
+  });
+  console.log(
+    'INIT_GEN',
+    initialGeneralCategory,
+    'INIT_SPE',
+    initialSpecificCategory,
+    'category:',
+    JSON.stringify(category, null, 2),
+  );
 
-  // useEffect(() => {
-  //   return () => console.log('UNMOUNT');
-  // }, []);
+  useEffect(() => {
+    return () => console.log('UNMOUNT');
+  }, []);
 
   const onPressGeneralCategoryItem = (categoryName: string) => {
-    // * deselect general category
-    if (selectedGeneralCategory === categoryName) {
-      setSelectedGeneralCategory('');
+    // * deselect general category (and specific category)
+    if (category.general === categoryName) {
+      setCategory({ general: '', specific: '' });
     }
     // * select general category
     else {
-      setSelectedGeneralCategory(categoryName);
-    }
-    // * deselect specific category if there is one
-    if (selectedSpecificCategory) {
-      console.log('YES 🔥');
-      setSelectedSpecificCategory('');
+      setCategory({ general: categoryName, specific: '' });
     }
   };
 
+  // todo: refactor
   const onPressSpecificCategoryItem = (categoryName: string) => {
     // * deselect specific category
-    if (selectedSpecificCategory === categoryName) {
-      setSelectedSpecificCategory('');
+    if (category.specific === categoryName) {
+      setCategory((prevCategory) => ({ ...prevCategory, specific: '' }));
     }
     // * select specific category
     else {
-      setSelectedSpecificCategory(categoryName);
+      setCategory((prevCategory) => ({ ...prevCategory, specific: categoryName }));
     }
-  };
-
-  const onPressClose = () => {
-    // todo: fix error message check logic
-    if (!currentGeneralCategory && !currentSpecificCategory) {
-      setShowCategoryErrorMessage(true);
-    }
-    toggleVisibility();
   };
 
   const onPressDone = () => {
     console.log('onPressDone:');
-    if (currentGeneralCategory !== selectedGeneralCategory) {
-      setPlace((prevInfo) => ({ ...prevInfo, generalCategory: selectedGeneralCategory }));
-    }
-    if (currentSpecificCategory !== selectedSpecificCategory) {
-      setPlace((prevInfo) => ({ ...prevInfo, specificCategory: selectedSpecificCategory }));
-    }
-    // todo: fix error message check logic
-    setShowCategoryErrorMessage(!selectedGeneralCategory && !selectedSpecificCategory); // ! delete -> not being called anyways
-    toggleVisibility();
+    onDone(category.general, category.specific);
   };
 
   return (
@@ -168,13 +72,13 @@ const CategorySelectionModal = ({
       headerTitleText={'Place category'}
       isVisible={isVisible}
       headerRightButtonIcon={'clear'}
-      onPressRightHeaderButton={onPressClose}
+      onPressRightHeaderButton={onCancel}
       hasMarginTop
     >
       <ScrollView contentContainerStyle={styles.vertical_scrollable_category_items_content_wrapper}>
         {TEMP_GENERAL_CATEGORIES.map((generalCategory, index) => {
           const { name, icon, specificCategories } = generalCategory;
-          const isSelectedGeneralCategory = selectedGeneralCategory === name;
+          const isSelectedGeneralCategory = category.general === name;
           return (
             <View key={name}>
               <Pressable
@@ -201,7 +105,7 @@ const CategorySelectionModal = ({
               {isSelectedGeneralCategory && (
                 <View style={styles.specific_categories_wrapper}>
                   {specificCategories.map((specificCategory) => {
-                    const isSelectedSpecificCategory = selectedSpecificCategory === specificCategory.name;
+                    const isSelectedSpecificCategory = category.specific === specificCategory.name;
                     return (
                       <Pressable
                         key={specificCategory.name}
@@ -225,12 +129,11 @@ const CategorySelectionModal = ({
           );
         })}
       </ScrollView>
-      <Button
+      <BottomButton
         text={'Done'}
-        buttonShapeType={'rounded_corners'}
-        isDisabled={!selectedGeneralCategory && !selectedSpecificCategory}
+        isDisabled={!category.general && !category.specific}
+        // showErrorMessageOnPress={}
         onPress={onPressDone}
-        buttonStyle={styles.done_button_wrapper}
       />
     </FullscreenModal>
   );
@@ -238,8 +141,7 @@ const CategorySelectionModal = ({
 
 const styles = StyleSheet.create({
   vertical_scrollable_category_items_content_wrapper: {
-    paddingTop: 24,
-    paddingBottom: BOTTOM_INSET + 51 + 24, // 51 is height of bottom button
+    paddingVertical: 24,
   },
   general_category_button_wrapper: {
     flexDirection: 'row',
@@ -285,14 +187,6 @@ const styles = StyleSheet.create({
     // justifyContent: 'center',
     height: 44.3, // height of two lines of text, will have to change if font changes
     marginLeft: 16,
-  },
-  done_button_wrapper: {
-    position: 'absolute',
-    right: 0,
-    bottom: BOTTOM_INSET,
-    left: 0,
-    marginHorizontal: 16,
-    ...defaultStyles.shadow_dark,
   },
 });
 

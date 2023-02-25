@@ -18,3 +18,90 @@ export const TEMP_COMMON_FLOORS = [
   { id: 'floor_3', tempEngShortName: '3F' },
   { id: 'floor_4', tempEngShortName: '4F' },
 ];
+
+export const TEMP_GENDERS: Gender[] = ['male', 'female', 'unisex'];
+
+export const TEMP_GENERAL_CATEGORIES = [
+  {
+    name: 'public',
+    icon: 'gray_square',
+    specificCategories: [
+      { name: 'community_center' },
+      { name: 'public_library' },
+      // { name: 'public_restroom' },
+      { name: 'other' },
+    ],
+  },
+  {
+    name: 'food_and_drink',
+    icon: 'gray_square',
+    specificCategories: [
+      { name: 'bakery' },
+      { name: 'food_court' },
+      { name: 'food_hall' },
+      { name: 'restaurant' },
+      { name: 'coffee_shop' },
+      { name: 'juice_shop' },
+      { name: 'bar' },
+      { name: 'pub' },
+      { name: 'other' },
+    ],
+  },
+  {
+    name: 'shopping',
+    icon: 'gray_square',
+    specificCategories: [
+      { name: 'bookstore' },
+      { name: 'candy_store' },
+      { name: 'clothing_store' },
+      { name: 'convenience_store' },
+      { name: 'bodega' },
+      { name: 'department_store' },
+      { name: 'drugstore' },
+      { name: 'electronics_store' },
+      { name: 'grocery_store' },
+      { name: 'home_decor_store' },
+      { name: 'home_improvement_store' },
+      { name: 'outdoor_retailer' },
+      { name: 'shoe_store' },
+      { name: 'shopping_mall' },
+      { name: 'sporting_goods_store' },
+      { name: 'toy_store' },
+      { name: 'other' },
+    ],
+  },
+  {
+    name: 'transportation',
+    icon: 'gray_square',
+    specificCategories: [
+      { name: 'bus_terminal' },
+      { name: 'parking_garage' },
+      { name: 'subway_station' },
+      { name: 'train_station' },
+      { name: 'other' },
+    ],
+  },
+  {
+    name: 'arts_and_entertainment',
+    icon: 'gray_square',
+    specificCategories: [
+      { name: 'art_center' },
+      { name: 'movie_theater' },
+      { name: 'museum' },
+      { name: 'theater' },
+      { name: 'other' },
+    ],
+  },
+  {
+    name: 'other',
+    icon: 'gray_square',
+    specificCategories: [
+      { name: 'commercial_building' },
+      { name: 'educational_building' },
+      { name: 'hotel' },
+      { name: 'landmark' },
+      { name: 'marketplace' },
+      { name: 'other' },
+    ],
+  },
+];

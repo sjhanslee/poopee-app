@@ -27,8 +27,29 @@ const PlaceMainInfo = ({
 }: PlaceMainInfoProps) => {
   const [showCategorySelectionModal, setShowCategorySelectionModal] = useState<boolean>(false);
 
+  // * CATEGORY SELECTION MODAL
   const toggleCategorySelectionModalVisibility = () => {
     setShowCategorySelectionModal((prevState) => !prevState);
+  };
+
+  const onPressCancelCategorySelectionModal = () => {
+    console.log('onPressCancelCategorySelectionModal:');
+    const emptyCategoryFields = !place.generalCategory && !place.specificCategory;
+    if (emptyCategoryFields) {
+      setShowCategoryErrorMessage(true); // ! delete
+    }
+    toggleCategorySelectionModalVisibility(); // * close CategorySelectionModal
+  };
+
+  const onPressDoneCategorySelectionModal = (generalCategory: string, specificCategory: string) => {
+    console.log('onPressDoneCategorySelectionModal:', generalCategory, '&', specificCategory);
+    const isDifferentCategory =
+      place.generalCategory !== generalCategory || place.specificCategory !== specificCategory;
+    console.log('isDifferentCategory:', isDifferentCategory);
+    if (isDifferentCategory) {
+      setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
+    }
+    toggleCategorySelectionModalVisibility(); // * close CategorySelectionModal
   };
 
   // * use this code if user can only add one image
@@ -97,8 +118,10 @@ const PlaceMainInfo = ({
               place.specificCategory || place.generalCategory || 'Select a category'
               // 'Select a category  Select a category Select a category select'
             }
-            buttonType={'text'}
+            iconLeft={'chevron_up'}
             iconRight={'chevron_down'}
+            buttonType={'text'}
+            hideColorChange
             onPress={toggleCategorySelectionModalVisibility}
             buttonStyle={styles.select_category_button}
             textStyle={styles.selected_category_text}
@@ -111,12 +134,11 @@ const PlaceMainInfo = ({
 
       {showCategorySelectionModal && (
         <CategorySelectionModal
-          currentGeneralCategory={place.generalCategory}
-          currentSpecificCategory={place.specificCategory}
+          initialGeneralCategory={place.generalCategory}
+          initialSpecificCategory={place.specificCategory}
           isVisible={showCategorySelectionModal}
-          toggleVisibility={toggleCategorySelectionModalVisibility}
-          setPlace={setPlace}
-          setShowCategoryErrorMessage={setShowCategoryErrorMessage}
+          onCancel={onPressCancelCategorySelectionModal}
+          onDone={onPressDoneCategorySelectionModal}
         />
       )}
 
@@ -150,8 +172,9 @@ const styles = StyleSheet.create({
     //
   },
   vertical_scrollable_content_wrapper: {
-    paddingTop: 24,
-    paddingBottom: BOTTOM_INSET + 50 + 24, // 50 is rough estimate of button height
+    paddingVertical: 24,
+    // paddingTop: 24, // ! delete if TwoButtons is not "position: 'absolute'"
+    // paddingBottom: BOTTOM_INSET + 50 + 24, // 50 is rough estimate of button height // ! delete if TwoButtons is not "position: 'absolute'"
   },
 
   category_selection_and_error_message_wrapper: {

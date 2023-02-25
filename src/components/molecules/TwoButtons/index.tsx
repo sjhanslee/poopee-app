@@ -26,7 +26,9 @@ const TwoButtons = ({
       {leftButtonText.length > 0 && (
         <Button
           text={leftButtonText}
+          buttonType={'text'}
           buttonShapeType={'rounded_corners'}
+          theme={'dark_gray'}
           // isDisabled={}
           onPress={onPressLeftButton}
           // textStyle={}
@@ -36,50 +38,46 @@ const TwoButtons = ({
       <Button
         text={rightButtonText}
         buttonShapeType={'rounded_corners'}
-        // isDisabled={isRightButtonDisabled}
+        isDisabled={isRightButtonDisabled}
+        showErrorMessageOnPress
         onPress={onPressRightButton}
-        buttonStyle={[styles.button_right, isRightButtonDisabled && styles.disabled_button_right]}
-        textStyle={isRightButtonDisabled && styles.disabled_button_text_right}
+        buttonStyle={styles.button_right}
       />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  buttons_wrapper: {
-    position: 'absolute',
-    bottom: BOTTOM_INSET,
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    ...defaultStyles.shadow_dark,
-  },
   // buttons_wrapper: {
-  //   // position: 'absolute',
-  //   // bottom: 0,
+  //   position: 'absolute',
+  //   bottom: BOTTOM_INSET,
   //   flexDirection: 'row',
-  //   paddingTop: 16, // ! 8?
-  //   paddingBottom: BOTTOM_INSET,
   //   paddingHorizontal: 16,
-  //   // backgroundColor: colors.BACKGROUND,
-  //   borderTopColor: colors.GRAY_LINE_1,
-  //   borderTopWidth: 1,
-  //   borderColor: 'orange',
-  //   borderWidth: 1,
-  //   // ...defaultStyles.shadow_light,
+  //   borderColor: 'red',
+  //   borderWidth: 5,
   // },
+  buttons_wrapper: {
+    // position: 'absolute',
+    // bottom: 0,
+    flexDirection: 'row',
+    paddingTop: 12, // or 8, 16 (should be the same value as BottomButton marginTop)
+    paddingHorizontal: 16,
+    paddingBottom: BOTTOM_INSET,
+    backgroundColor: colors.BACKGROUND, // ! delete -> unnecessary
+    // borderTopColor: colors.GRAY_LINE_1,
+    // borderTopWidth: 1,
+    // borderColor: 'orange',
+    // borderWidth: 5,
+    ...defaultStyles.shadow_light,
+  },
   button_left: {
     flex: 1,
     marginRight: 16,
-    backgroundColor: colors.GRAY_LINE_1,
+    // backgroundColor: colors.GRAY_LINE_1,
   },
   button_right: {
     flex: 1,
-  },
-  disabled_button_right: {
-    backgroundColor: colors.GRAY_LINE_1,
-  },
-  disabled_button_text_right: {
-    color: fontColors.LIGHT_GRAY,
+    // ...defaultStyles.shadow_dark,
   },
 });
 

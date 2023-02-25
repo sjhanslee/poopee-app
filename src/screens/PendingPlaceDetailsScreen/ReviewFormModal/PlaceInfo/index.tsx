@@ -65,6 +65,26 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
     setShowCategorySelectionModal((prevState) => !prevState);
   };
 
+  const onPressCancelCategorySelectionModal = () => {
+    console.log('onPressCancelCategorySelectionModal:');
+    const emptyCategoryFields = !place.generalCategory && !place.specificCategory;
+    if (emptyCategoryFields) {
+      setShowCategoryErrorMessage(true); // ! delete
+    }
+    toggleCategorySelectionModalVisibility(); // * close CategorySelectionModal
+  };
+
+  const onPressDoneCategorySelectionModal = (generalCategory: string, specificCategory: string) => {
+    console.log('onPressDoneCategorySelectionModal:', generalCategory, '&', specificCategory);
+    const isDifferentCategory =
+      place.generalCategory !== generalCategory || place.specificCategory !== specificCategory;
+    console.log('isDifferentCategory:', isDifferentCategory);
+    if (isDifferentCategory) {
+      setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
+    }
+    toggleCategorySelectionModalVisibility(); // * close CategorySelectionModal
+  };
+
   // * PLACE IMAGES
   const onAddImages = (imageUrls: string[]) => {
     setPlace((prevInfo) => {
@@ -173,8 +193,10 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
                 place.specificCategory || place.generalCategory || 'Select a category'
                 // 'Select a category  Select a category Select a category select'
               }
-              buttonType={'text'}
+              iconLeft={'chevron_down'}
               iconRight={'chevron_down'}
+              buttonType={'text'}
+              hideColorChange
               onPress={toggleCategorySelectionModalVisibility}
               buttonStyle={styles.select_category_button}
               textStyle={styles.selected_category_text}
@@ -190,12 +212,11 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
 
         {showCategorySelectionModal && (
           <CategorySelectionModal
-            currentGeneralCategory={place.generalCategory}
-            currentSpecificCategory={place.specificCategory}
+            initialGeneralCategory={place.generalCategory}
+            initialSpecificCategory={place.specificCategory}
             isVisible={showCategorySelectionModal}
-            toggleVisibility={toggleCategorySelectionModalVisibility}
-            setPlace={setPlace}
-            setShowCategoryErrorMessage={setShowCategoryErrorMessage}
+            onCancel={onPressCancelCategorySelectionModal}
+            onDone={onPressDoneCategorySelectionModal}
           />
         )}
 

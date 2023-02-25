@@ -186,6 +186,7 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
       <Button
         text={selectedItemIndex === -1 ? 'Add' : 'Modify'}
         buttonShapeType={'rounded_corners'}
+        isFloating={!isButtonDisabled()}
         onPress={isButtonDisabled() ? onPressAddOrModifyDisabled : onPressAddOrModify}
         textStyle={isButtonDisabled() && styles.done_button_text_disabled}
         buttonStyle={[styles.done_button, isButtonDisabled() && styles.done_button_disabled]}
@@ -208,7 +209,6 @@ const styles = StyleSheet.create({
   done_button: {
     marginHorizontal: 16,
     marginBottom: 24,
-    ...defaultStyles.shadow_dark,
   },
   done_button_disabled: {
     backgroundColor: colors.GRAY_LINE_1,

@@ -72,12 +72,10 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
                 <Button
                   key={filter}
                   text={filter}
+                  theme={filters.includes(filter) ? 'secondary' : 'white'}
+                  isFloating
                   onPress={() => {
                     setFilters((prevFilters) => [...prevFilters, filter]);
-                  }}
-                  buttonStyle={{
-                    backgroundColor: filters.includes(filter) ? colors.SECONDARY : colors.WHITE,
-                    ...defaultStyles.shadow_dark,
                   }}
                 />
               );

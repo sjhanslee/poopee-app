@@ -81,7 +81,12 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
       place={{ ...placeBasicInfo, ...data.place }}
     >
       <View style={styles.review_place_button_wrapper}>
-        <Button text={'Review Place'} onPress={onPressReviewPlace} buttonStyle={styles.review_place_button} />
+        <Button
+          text={'Review Place'}
+          isFloating
+          onPress={onPressReviewPlace}
+          buttonStyle={styles.review_place_button}
+        />
       </View>
       <>
         {showFormModal && (
@@ -103,7 +108,6 @@ const styles = StyleSheet.create({
     // position: 'absolute',
     // right: 16,
     // bottom: 16,
-    ...defaultStyles.shadow_dark,
   },
   review_place_button_wrapper: {
     position: 'absolute',

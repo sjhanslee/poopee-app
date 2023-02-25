@@ -61,6 +61,7 @@ const RestroomItem = ({
             text={`${hasInfo ? 'Edit' : 'Add'} info`}
             iconRight={'chevron_right'}
             buttonType={'text'}
+            hideColorChange
             onPress={onPressAddEditInfo}
             buttonStyle={styles.add_info_button}
           />
