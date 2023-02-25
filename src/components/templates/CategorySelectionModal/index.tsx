@@ -39,27 +39,17 @@ const CategorySelectionModal = ({
     return () => console.log('UNMOUNT');
   }, []);
 
-  const onPressGeneralCategoryItem = (categoryName: string) => {
-    // * deselect general category (and specific category)
-    if (category.general === categoryName) {
-      setCategory({ general: '', specific: '' });
-    }
-    // * select general category
-    else {
-      setCategory({ general: categoryName, specific: '' });
-    }
+  const onPressGeneralCategoryItem = (selectedGeneralCategory: string) => {
+    const isDeselecting = category.general === selectedGeneralCategory;
+    console.log('onPressGeneralCategoryItem: isDeselecting', isDeselecting);
+    setCategory({ general: isDeselecting ? '' : selectedGeneralCategory, specific: '' }); // * always deselecting specific category
   };
 
   // todo: refactor
-  const onPressSpecificCategoryItem = (categoryName: string) => {
-    // * deselect specific category
-    if (category.specific === categoryName) {
-      setCategory((prevCategory) => ({ ...prevCategory, specific: '' }));
-    }
-    // * select specific category
-    else {
-      setCategory((prevCategory) => ({ ...prevCategory, specific: categoryName }));
-    }
+  const onPressSpecificCategoryItem = (selectedSpecificCategory: string) => {
+    const isDeselecting = category.specific === selectedSpecificCategory;
+    console.log('onPressSpecificCategoryItem: isDeselecting', isDeselecting);
+    setCategory((prevCategory) => ({ ...prevCategory, specific: isDeselecting ? '' : selectedSpecificCategory }));
   };
 
   const onPressDone = () => {

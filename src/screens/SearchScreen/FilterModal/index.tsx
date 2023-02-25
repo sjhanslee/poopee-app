@@ -118,13 +118,13 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        <Heading text={'Genders'} />
+        <Heading text={'Genders'} style={styles.heading_wrapper} />
         <View style={styles.buttons_wrapper}>
           <Button
             text={'all'}
-            buttonType={'outlined'}
             buttonSizeType={'small'}
             theme={allGendersSelected ? 'secondary' : 'white'}
+            isFloating
             onPress={() => onPressGenderButton('all')}
             buttonStyle={styles.button}
           />
@@ -133,9 +133,9 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
               <Button
                 key={gender}
                 text={gender}
-                buttonType={'outlined'}
                 buttonSizeType={'small'}
                 theme={!allGendersSelected && filters.genders.includes(gender) ? 'secondary' : 'white'}
+                isFloating
                 onPress={() => onPressGenderButton(gender)}
                 buttonStyle={styles.button}
               />
@@ -198,12 +198,18 @@ const styles = StyleSheet.create({
     // borderColor: 'blue',
     // borderWidth: 5,
   },
+  heading_wrapper: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    // borderColor: 'blue',
+    // borderWidth: 5,
+  },
   // ! naming
   buttons_wrapper: {
     flexDirection: 'row',
     justifyContent: 'center',
-    borderColor: 'red',
-    borderWidth: 1,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   button: {
     marginHorizontal: 8,

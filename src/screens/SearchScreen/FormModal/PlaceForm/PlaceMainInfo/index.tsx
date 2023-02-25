@@ -118,7 +118,6 @@ const PlaceMainInfo = ({
               place.specificCategory || place.generalCategory || 'Select a category'
               // 'Select a category  Select a category Select a category select'
             }
-            iconLeft={'chevron_up'}
             iconRight={'chevron_down'}
             buttonType={'text'}
             hideColorChange

@@ -193,7 +193,6 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
                 place.specificCategory || place.generalCategory || 'Select a category'
                 // 'Select a category  Select a category Select a category select'
               }
-              iconLeft={'chevron_down'}
               iconRight={'chevron_down'}
               buttonType={'text'}
               hideColorChange
