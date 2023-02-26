@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, StyleSheet, View } from 'react-native';
 import { Text } from '@atoms';
 import { FullscreenModal } from '@organisms';
-import { AdditionalInfoContent, CoordinatesInfoContent } from '@templates';
+import { AdditionalInfoContent, CoordinatesInfoContent, LoadingModal } from '@templates';
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
 import { Coordinates, CurrencyCode } from '@types';
@@ -35,6 +35,8 @@ type ReviewFormModalProps = {
   onClose: () => void;
 };
 
+let UPDATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
+
 const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: ReviewFormModalProps) => {
   // console.log('ReviewFormModal placeId:', placeId);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
@@ -49,7 +51,19 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   const isFirstStep = currentStepIndex === 0;
   const hasSuccessfullySubmittedForm = currentStepIndex === HEADER_TITLES.length - 1;
 
-  const [updatePlace, { data, error }] = useMutation(UPDATE_PLACE);
+  const [updatePlace, { data, error, loading }] = useMutation(UPDATE_PLACE, {
+    onCompleted: () => {
+      console.log('⭐️✅⭐️✅ UPDATE_PLACE onCompleted ⭐️✅⭐️✅');
+      const UPDATE_PLACE_END_TIME = new Date();
+      const UPDATE_PLACE_SECONDS = (UPDATE_PLACE_END_TIME.getTime() - UPDATE_PLACE_START_TIME.getTime()) / 1000;
+      console.log('UPDATE_PLACE *********', UPDATE_PLACE_SECONDS, 'SECONDS *********');
+      // setIsSubmitted(true);
+      Alert.alert('Thank you!', 'The submission has been approved.', [
+        { text: 'Close', onPress: onClose }, // * close review form modal
+      ]);
+    },
+  });
+  // const [loading, setLoading] = useState(false); // ! delete
 
   const goToPreviousStep = () => {
     setCurrentStepIndex((prevStep) => prevStep - 1);
@@ -64,16 +78,17 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     const reviewedPlace = { ...place, reviewState: 'approved', publishState: 'published' };
     console.log('reviewedPlace:', JSON.stringify(reviewedPlace, null, 2));
     try {
-      setIsSubmitting(true);
-      setTimeout(() => {
-        const result = {}; // ! temp
-        console.log('🎉🎉 result after 3 seconds', JSON.stringify(result, null, 2));
-        setIsSubmitting(false);
-        return result;
-      }, 3000);
-      // const result = await updatePlace({ variables: { updatePlaceId: placeId, place: place } }); // ! temporarily commented out
-      // console.log('🎉🎉 result', JSON.stringify(result, null, 2));
-      // console.log('data', JSON.stringify(data, null, 2)); // ! logs undefined
+      // setLoading(true);
+      // setTimeout(() => {
+      //   const result = {}; // ! temp
+      //   console.log('🎉🎉 result after 3 seconds', JSON.stringify(result, null, 2));
+      //   setLoading(false);
+      //   return result;
+      // }, 3000);
+      UPDATE_PLACE_START_TIME = new Date();
+      const result = await updatePlace({ variables: { updatePlaceId: placeId, place: reviewedPlace } }); // ! temporarily commented out
+      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
+      console.log('data', JSON.stringify(data, null, 2)); // ! delete (logs undefined)
     } catch (err) {
       console.log('❌❌❌ error', JSON.stringify(error, null, 2));
       console.log('❌❌ error', JSON.stringify(err, null, 2));
@@ -178,6 +193,12 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
       </View>
 
       {renderCurrentStepScreen()}
+
+      <LoadingModal
+        isVisible={loading}
+        // backgroundColor={'red'}
+        opacity={0.5}
+      />
     </FullscreenModal>
   );
 };

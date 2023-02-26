@@ -15,7 +15,8 @@ export const UPDATE_PLACE = gql`
         latitude
         longitude
       }
-
+      reviewState
+      publishState
       imageUrls
       floors {
         _id

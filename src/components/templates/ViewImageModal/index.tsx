@@ -44,6 +44,9 @@ const ViewImageModal = ({ imageUrl, isVisible, onClose }: ViewImageModalProps) =
       onClose={onClose}
     >
       <>{isLoading && <ActivityIndicator style={styles.loading_indicator} />}</>
+      {/* {imageDimension.width < 1000 && imageDimension.height < 1000 && (
+        <Text style={styles.warning_text}>TOO SMALL</Text>
+      )} */}
       <Image
         source={{ uri: imageUrl }}
         defaultSource={TempLoadingImage}
@@ -67,6 +70,9 @@ const styles = StyleSheet.create({
     left: 0,
     zIndex: 1,
   },
+  // warning_text: {
+  //   color: fontColors.RED,
+  // },
   image: {
     // width: DEVICE_WIDTH,
   },

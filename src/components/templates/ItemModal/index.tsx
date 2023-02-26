@@ -187,6 +187,8 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
         text={selectedItemIndex === -1 ? 'Add' : 'Modify'}
         buttonShapeType={'rounded_corners'}
         isFloating={!isButtonDisabled()}
+        isDisabled={isButtonDisabled()}
+        showErrorMessageOnPress
         onPress={isButtonDisabled() ? onPressAddOrModifyDisabled : onPressAddOrModify}
         textStyle={isButtonDisabled() && styles.done_button_text_disabled}
         buttonStyle={[styles.done_button, isButtonDisabled() && styles.done_button_disabled]}

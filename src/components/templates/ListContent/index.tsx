@@ -11,6 +11,7 @@ interface ListContentProps {
   userCoordinates: Coordinates | null;
   cardType: 'search_list' | 'submissions_list';
   isVisible: boolean;
+  // loading: boolean;
   ListHeaderComponent?:
     | React.ComponentType<any>
     | React.ReactElement<any, string | React.JSXElementConstructor<any>>
@@ -24,9 +25,11 @@ const ListContent = ({
   userCoordinates,
   cardType,
   isVisible,
+  // loading,
   ListHeaderComponent,
   onPressPlaceCard,
 }: ListContentProps) => {
+  // console.log('ListContent places.length:', places.length);
   return (
     <FlatList
       // keyExtractor={(item) => item.id.toString()}

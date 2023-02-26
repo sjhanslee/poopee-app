@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Alert, ImageBackground, Pressable, StyleSheet } from 'react-native';
 import { openSettings } from 'react-native-permissions';
 import Icon from '../Icon';
-import { ViewImageModal } from '@templates';
+import { LoadingModal, ViewImageModal } from '@templates';
 import { colors } from '@constants';
 import { choosePhotoFromLibrary, getPermissions, takePhoto, uploadImage } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
@@ -33,6 +33,7 @@ const ImageInput = ({
   onReplaceImage,
   onLongPress,
 }: ImageInputProps) => {
+  const [loading, setLoading] = useState(false);
   const [showViewImageModal, setShowViewImageModal] = useState(false);
 
   const toggleViewImageModalVisibility = () => {
@@ -100,6 +101,7 @@ const ImageInput = ({
           option === 'camera' ? await takePhoto() : await choosePhotoFromLibrary(maxNumberOfSelectableImages);
         // TODO: add error handling code
         if (imageFiles) {
+          setLoading(true);
           const START_TIME = new Date();
           const resultImageUrls = await Promise.all(
             imageFiles.map(async (imageFile, index) => {
@@ -109,10 +111,14 @@ const ImageInput = ({
               const uploadedImageUrl = await uploadImage(imageFile);
               return uploadedImageUrl;
             }),
-          ).catch((error) => {
-            // console.log('Promise.all error', error);
-            return false;
-          });
+          )
+            .catch((error) => {
+              // console.log('Promise.all error', error);
+              return false;
+            })
+            .finally(() => {
+              setLoading(false);
+            });
           const END_TIME = new Date();
           const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
           console.log('===========', SECONDS, 'SECONDS ===========');
@@ -191,6 +197,7 @@ const ImageInput = ({
       {imageUrl && showViewImageModal && (
         <ViewImageModal imageUrl={imageUrl} isVisible={showViewImageModal} onClose={toggleViewImageModalVisibility} />
       )}
+      {loading && <LoadingModal isVisible={loading} opacity={0.5} />}
     </>
   );
 };

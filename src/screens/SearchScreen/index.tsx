@@ -130,7 +130,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         JSON.stringify(searchRegion, null, 2),
       );
       FETCH_START_TIME = new Date();
-      // getPlaces();
+      getPlaces();
     }
   }, [searchRegion, filters]);
   // }, [searchRegion?.latitude, searchRegion?.longitude, searchRegion?.latitudeDelta, searchRegion?.longitudeDelta]);
@@ -429,6 +429,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         places={places}
         userCoordinates={userCoordinates}
         cardType={'search_list'}
+        // loading={loading}
         isVisible={!isMapTab}
         ListHeaderComponent={() => (
           <View style={styles.list_header_wrapper}>

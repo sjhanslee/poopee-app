@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Modal, StyleSheet, View } from 'react-native'
 import { Text } from '@atoms';
 import { TwoButtons } from '@molecules';
 import { FullscreenModal } from '@organisms';
+import { LoadingModal } from '@templates';
 import PlaceForm from './PlaceForm';
 import PublicRestroomForm from './PublicRestroomForm';
 import { colors, DEVICE_WIDTH } from '@constants';
@@ -76,8 +77,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     },
   });
 
-  // const [isSubmitted, setIsSubmitted] = useState(false);
-  // const [loading, setLoading] = useState(false);
+  // const [isSubmitted, setIsSubmitted] = useState(false); // ! delete if not used
+  // const [loading, setLoading] = useState(false); // ! delete
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [place, setPlace] = useState({
     name: '', // Macys Herald Square
@@ -269,7 +270,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           console.log('result FINALLY');
         }); // // ! temporarily commented out
       console.log('🎉🎉 result', JSON.stringify(result, null, 2));
-      // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2));
+      // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2)); // ! delete (logs undefined)
     } catch (err) {
       console.log('❌❌❌ error', JSON.stringify(error, null, 2));
       console.log('❌❌ error', JSON.stringify(err, null, 2));
@@ -353,6 +354,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         }
         return;
       case 2: // todo for PlaceForm, not PublicRestroomForm
+        console.log('LocationsInfo Disabled but showing error message button pressed');
         return;
       case 3:
         return;
@@ -457,37 +459,25 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         )}
       </>
 
-      <Modal animationType={'fade'} visible={loading} transparent>
-        <View style={styles.loading_modal_content}>
-          <ActivityIndicator />
-        </View>
-      </Modal>
+      <LoadingModal isVisible={loading} backgroundColor={'blue'} opacity={0.5} />
     </FullscreenModal>
   );
 };
 
 const styles = StyleSheet.create({
-  thank_you_screen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderColor: 'red',
-    borderWidth: 5,
-  },
-  loading_modal_content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.PRIMARY,
-    // borderColor: 'red',
-    // borderWidth: 20,
-    // opacity: 0.5,
-  },
   progress_bar_wrapper: {},
   progress_bar: {
     height: 4,
     backgroundColor: colors.BLUE,
   },
+
+  // thank_you_screen: {
+  //   flex: 1,
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  //   borderColor: 'red',
+  //   borderWidth: 5,
+  // },
 });
 
 export default FormModal;
