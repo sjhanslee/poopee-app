@@ -183,8 +183,8 @@ const styles = StyleSheet.create({
   default_icon: {
     // height: 24,
     // width: 24,
-    borderColor: 'red', // ! delete
-    borderWidth: 1, // ! delete
+    // borderColor: 'red', // ! delete
+    // borderWidth: 1, // ! delete
     // backgroundColor: colors.GRAY_LINE_1, // ! delete
   },
 

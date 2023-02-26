@@ -248,21 +248,21 @@ const styles = StyleSheet.create({
   // * default text & icons
   default_text: {
     // includeFontPadding: false, // for some reason this solves the problem of android text being below center
-    borderColor: 'green', // ! delete
-    borderWidth: 1, // ! delete
+    // borderColor: 'green', // ! delete
+    // borderWidth: 1, // ! delete
     // color: 'red', // ! delete
   },
   default_icon_left: {
     marginRight: 8,
     // backgroundColor: colors.GRAY_LINE_1, // ! temp
-    borderColor: 'blue', // ! temp
-    borderWidth: 1, // ! temp
+    // borderColor: 'blue', // ! temp
+    // borderWidth: 1, // ! temp
   },
   default_icon_right: {
     marginLeft: 8,
     // backgroundColor: colors.GRAY_LINE_1, // ! temp
-    borderColor: 'blue', // ! temp
-    borderWidth: 1, // ! temp
+    // borderColor: 'blue', // ! temp
+    // borderWidth: 1, // ! temp
   },
 
   floating: {

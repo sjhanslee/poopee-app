@@ -105,7 +105,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
 
   return (
     <FullscreenModal
-      headerTitleText={'Filters'}
+      headerTitleText={''}
       isVisible={isVisible}
       headerLeftButtonText={'Reset'}
       // headerRightButtonIcon={'clear'}
