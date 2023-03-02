@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Modal, StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Text } from '@atoms';
 import { FullscreenModal } from '@organisms';
 import { AdditionalInfoContent, CoordinatesInfoContent, LoadingModal } from '@templates';
@@ -38,6 +39,27 @@ type ReviewFormModalProps = {
 let UPDATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: ReviewFormModalProps) => {
+  const navigation = useNavigation();
+  const [updatePlace, { data, error, loading }] = useMutation(UPDATE_PLACE, {
+    onCompleted: () => {
+      console.log('⭐️✅⭐️✅ UPDATE_PLACE onCompleted ⭐️✅⭐️✅');
+      const UPDATE_PLACE_END_TIME = new Date();
+      const UPDATE_PLACE_SECONDS = (UPDATE_PLACE_END_TIME.getTime() - UPDATE_PLACE_START_TIME.getTime()) / 1000;
+      console.log('UPDATE_PLACE *********', UPDATE_PLACE_SECONDS, 'SECONDS *********');
+      // setIsSubmitted(true);
+      Alert.alert('Thank you!', 'The submission has been approved.', [
+        {
+          text: 'Close',
+          onPress: () => {
+            onClose(); // * close review form modal
+            navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+          },
+        },
+      ]);
+    },
+  });
+  // const [loading, setLoading] = useState(false); // ! delete
+
   // console.log('ReviewFormModal placeId:', placeId);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [place, setPlace] = useState({ ...submittedPlace });
@@ -50,20 +72,6 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
 
   const isFirstStep = currentStepIndex === 0;
   const hasSuccessfullySubmittedForm = currentStepIndex === HEADER_TITLES.length - 1;
-
-  const [updatePlace, { data, error, loading }] = useMutation(UPDATE_PLACE, {
-    onCompleted: () => {
-      console.log('⭐️✅⭐️✅ UPDATE_PLACE onCompleted ⭐️✅⭐️✅');
-      const UPDATE_PLACE_END_TIME = new Date();
-      const UPDATE_PLACE_SECONDS = (UPDATE_PLACE_END_TIME.getTime() - UPDATE_PLACE_START_TIME.getTime()) / 1000;
-      console.log('UPDATE_PLACE *********', UPDATE_PLACE_SECONDS, 'SECONDS *********');
-      // setIsSubmitted(true);
-      Alert.alert('Thank you!', 'The submission has been approved.', [
-        { text: 'Close', onPress: onClose }, // * close review form modal
-      ]);
-    },
-  });
-  // const [loading, setLoading] = useState(false); // ! delete
 
   const goToPreviousStep = () => {
     setCurrentStepIndex((prevStep) => prevStep - 1);
@@ -95,13 +103,13 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     }
   };
 
-  const onSubmitReviewedForm = async () => {
-    const result = await submitReviewedForm();
-    console.log('result:', result);
-    if (result) {
-      goToNextStep(); // * go to 'submitted/thank you' screen
-    }
-  };
+  // const onSubmitReviewedForm = async () => {
+  //   const result = await submitReviewedForm();
+  //   console.log('result:', result);
+  //   if (result) {
+  //     goToNextStep(); // * go to 'submitted/thank you' screen
+  //   }
+  // };
 
   const onPressBack = () => {
     goToPreviousStep();

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
-import { useLazyQuery, useQuery } from '@apollo/client';
+import { NetworkStatus, useLazyQuery, useQuery } from '@apollo/client';
 import { Heading, IconButton, Text } from '@atoms';
 import { Screen } from '@organisms';
 import { ListContent, MapContent } from '@templates';
@@ -32,6 +32,9 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   const [currentTab, setCurrentTab] = useState<'list' | 'map'>('list');
   const [pendingPlaces, setPendingPlaces] = useState([]);
 
+  const [refreshing, setRefreshing] = useState(false);
+  console.log('SubmissionsScreen refreshing:', refreshing);
+
   const appStateRef = useRef(AppState.currentState);
 
   console.log(
@@ -59,7 +62,9 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   //     console.log('⭐️ GET_PENDING_PLACES onError', error);
   //   },
   // });
-  const { loading, error, data, refetch } = useQuery(GET_PENDING_PLACES, {
+  const { loading, error, data, refetch, networkStatus } = useQuery(GET_PENDING_PLACES, {
+    // fetchPolicy: 'no-cache',
+    notifyOnNetworkStatusChange: true,
     onCompleted: () => {
       console.log(
         '⭐️ GET_PENDING_PLACES onCompleted',
@@ -180,8 +185,24 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   };
   const onPressPlaceCard = (place: any) => goToPendingPlaceDetailsScreen(place);
 
+  const onPullToRefresh = () => {
+    console.log('SUBMISSIONS SCREEN onPullToRefresh', refreshing);
+    setRefreshing(true);
+    // console.log('1');
+    refetch().then(() => {
+      // console.log('1.5');
+      setRefreshing(false);
+    });
+  };
+
+  // console.log('networkStatus:', networkStatus, networkStatus === NetworkStatus.refetch);
+  // if (networkStatus === NetworkStatus.refetch) return <Text>Refetching!</Text>;
+  // if (loading) return null;
+  // if (error) return `Error! ${error}`;
+
   return (
     <Screen style={styles.screen_wrapper}>
+      {networkStatus === NetworkStatus.refetch && <Text>Refetching!</Text>}
       {loading && (
         <View pointerEvents={'none'} style={styles.loading_indicator_wrapper}>
           <ActivityIndicator style={styles.loading_indicator} />
@@ -189,7 +210,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       )}
       {error && (
         <View pointerEvents={'none'} style={styles.error_text_wrapper}>
-          <Heading text={'ERROR LOADING'} style={styles.error_text} />
+          <Heading text={`Error! ${error}`} style={styles.error_text} />
         </View>
       )}
 
@@ -208,12 +229,14 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
         userCoordinates={adminCoordinates}
         cardType={'submissions_list'}
         isVisible={currentTab === 'list'}
+        refreshing={refreshing}
         ListHeaderComponent={() => (
           <View style={styles.list_header_wrapper}>
             <Text type={'label'}>{pendingPlaces.length} pending submissions</Text>
           </View>
         )}
         onPressPlaceCard={onPressPlaceCard}
+        onRefresh={onPullToRefresh}
       />
     </Screen>
   );

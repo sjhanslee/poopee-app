@@ -23,7 +23,8 @@ interface FilterModalProps {
 const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModalProps) => {
   const [filters, setFilters] = useState<Filters>(initialFilters);
 
-  const allGendersSelected: boolean = TEMP_GENDERS.every((gender) => filters.genders.includes(gender));
+  // const allGendersSelected: boolean = TEMP_GENDERS.every((gender) => filters.genders.includes(gender));; // ! temp commented out
+  const allGendersSelected: boolean = filters.genders.length === 0; // ! testing
 
   console.log(
     '⭐️ FilterModal:',
@@ -35,34 +36,31 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
 
   // * GENDERS
   const addAllGenders = () => {
-    setFilters((prevFilters) => ({ ...prevFilters, genders: ['male', 'female', 'unisex'] }));
+    // setFilters((prevFilters) => ({ ...prevFilters, genders: ['male', 'female', 'unisex'] })); // ! temp commented out
+    setFilters((prevFilters) => ({ ...prevFilters, genders: [] })); // ! testing
   };
 
   const updateGenders = (selectedGender: Gender) => {
+    // console.log('updateGenders: LINE_1');
     setFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
-      // * if all genders have been selected (i.e. 'all' is highlighted) previous to press, deselect all genders except selectedGender
-      if (allGendersSelected) {
-        updatedFilters.genders = [selectedGender];
-        return updatedFilters;
-      }
-      // * else, if one or two genders have been selected previous to press
       const isDeselecting = prevFilters.genders.includes(selectedGender);
+      // console.log('updateGenders isDeselecting:', isDeselecting);
       // * deselecting
       if (isDeselecting) {
-        const isLastSelectedGender = prevFilters.genders.length === 1;
-        // * if only selected gender prior to press, set selected genders back to 'all'
-        if (isLastSelectedGender) {
-          updatedFilters.genders = ['male', 'female', 'unisex'];
-        }
-        // * deselect
-        else {
-          updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
-        }
+        updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
+        return updatedFilters;
       }
       // * selecting
-      else {
-        updatedFilters.genders.push(selectedGender);
+      // * if two genders have already been selected, set filters back to empty array
+      const twoPreviouslySelectedGenders = filters.genders.length === 2;
+      // console.log('updateGenders twoPreviouslySelectedGenders:', twoPreviouslySelectedGenders);
+      if (twoPreviouslySelectedGenders) {
+        updatedFilters.genders = [];
+      } else {
+        const updatedGenders = [...updatedFilters.genders, selectedGender];
+        updatedFilters.genders = updatedGenders;
+        // updatedFilters.genders.push(selectedGender);
       }
       return updatedFilters;
     });
@@ -73,7 +71,8 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     if (selectedGender === 'all') {
       // * if all genders have already been selected prior to pressing 'all', return
       if (allGendersSelected) return;
-      // * add all genders to filters.genders state
+      // // * add all genders to filters.genders state // ! temp commented out
+      // * add all genders to filters.genders state (update filters.genders state to empty array) // ! testing
       addAllGenders();
     }
     // * 'male', 'female', or 'unisex' is pressed
@@ -85,7 +84,8 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   // * RESET
   const resetFilters = () => {
     setFilters({
-      genders: ['male', 'female', 'unisex'],
+      // genders: ['male', 'female', 'unisex'],
+      genders: [],
       // features: ['standard', 'accessible'],
       // openStatuses: ['open', 'closed', 'opens_soon'],
       // categories: ['public', 'coffee_shop'],

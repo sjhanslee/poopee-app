@@ -43,10 +43,20 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * if using GET_PLACES_WITHIN
   const [searchRegion, setSearchRegion] = useState<Region | null>(null); // 0.011902, 0.08368
   const [filters, setFilters] = useState<Filters>({
-    genders: ['male', 'female', 'unisex'],
-    // features: ['standard', 'accessible'],
+    genders: [],
+    // genders: ['male', 'female', 'unisex'],
+    restroomType: [],
+    restroomFeature: [],
+    // restroomFeature: ['standard', 'accessible'],
+    categories: { generalCategory: 'public', specificCategory: 'public_restroom' }, // ! temp
+    generalCategories: [
+      {
+        categoryCode: 'public',
+        specificCategories: [{ categoryCode: 'public_restroom' }],
+      },
+    ],
+    // categories: [{ generalCategory: 'public', specificCategory: 'public_restroom' }], // ! temp commented out
     // openStatuses: ['open', 'closed', 'opens_soon'],
-    // categories: ['public', 'coffee_shop'],
     // minRating: 4,
     // budget: [0, 10], // todo: find out how to incorporate currencies with this
     // maxDistance: 400, // todo: find out how to incorporate measuring unit system with this
@@ -79,47 +89,58 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     JSON.stringify(filters, null, 2),
   );
 
-  // const { loading, error, data } = useQuery(GET_PLACES_NEARBY, {
-  //   variables: { coordinates: TEMP_USER_COORDINATES },
-  //   onCompleted: () => setPlaces(data.getPlacesNearby),
-  //   onError: () => console.log('onError', error),
-  // });
-  // const { loading, error, data, refetch } = useQuery(GET_PLACES_WITHIN, {
-  //   variables: { rectangle: searchRegion }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
-  //   notifyOnNetworkStatusChange: true,
-  //   // skip: true,
+  const [getPlaces, { loading, error, data }] = useLazyQuery(GET_PLACES_NEARBY, {
+    variables: {
+      coordinates: { latitude: searchRegion?.latitude, longitude: searchRegion?.longitude },
+      genders: filters.genders,
+      restroomType: filters.restroomType,
+      restroomFeature: filters.restroomFeature,
+      categories: filters.categories,
+    },
+    // notifyOnNetworkStatusChange: true,
+    fetchPolicy: 'cache-first', //'cache-first' is default
+    // defaultOptions: {},
+    onCompleted: () => {
+      console.log(
+        '⭐️ GET_PLACES_NEARBY onCompleted:',
+        JSON.stringify(searchRegion, null, 2),
+        // data.getPlacesNearby.length,
+        // JSON.stringify(data.getPlacesNearby, null, 2),
+        'length',
+        data.getPlacesNearby.length,
+      );
+      const FETCH_END_TIME = new Date();
+      const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
+      console.log('GET_PLACES_NEARBY *********', FETCH_SECONDS, 'SECONDS *********');
+      setPlaces(data.getPlacesNearby);
+    },
+    onError: () => {
+      console.log('GET_PLACES_NEARBY onError', error);
+    },
+  });
+  // const [getPlaces, { loading, error, data }] = useLazyQuery(GET_PLACES_WITHIN, {
+  //   variables: { rectangle: searchRegion, genders: filters.genders }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
+  //   // notifyOnNetworkStatusChange: true,
+  //   fetchPolicy: 'cache-first', //'cache-first' is default
+  //   // defaultOptions: {},
   //   onCompleted: () => {
-  //     // console.log('onCompleted length:', data.getPlacesWithin.length);
-  //     console.log('⭐️ GET_PLACES_WITHIN onCompleted:', JSON.stringify(data.getPlacesWithin, null, 2));
+  //     console.log(
+  //       '⭐️ GET_PLACES_WITHIN onCompleted:',
+  //       JSON.stringify(searchRegion, null, 2),
+  //       // data.getPlacesWithin.length,
+  //       // JSON.stringify(data.getPlacesWithin, null, 2),
+  //       'length',
+  //       data.getPlacesWithin.length,
+  //     );
+  //     const FETCH_END_TIME = new Date();
+  //     const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
+  //     console.log('GET_PLACES_WITHIN *********', FETCH_SECONDS, 'SECONDS *********');
   //     setPlaces(data.getPlacesWithin);
   //   },
   //   onError: () => {
   //     console.log('GET_PLACES_WITHIN onError', error);
   //   },
   // });
-  const [getPlaces, { loading, error, data }] = useLazyQuery(GET_PLACES_WITHIN, {
-    variables: { rectangle: searchRegion, genders: filters.genders }, // '/search/nearby?lat=40.75318&lon=-73.98225&state=all&placeType=all&gender=all&feature=all&minPrice=0&maxPrice=0&currency=USD&maxDistance=100&unit=metric&minCleanlinessLevel=2&minRating=4',
-    // notifyOnNetworkStatusChange: true,
-    fetchPolicy: 'cache-first', //'cache-first' is default
-    // defaultOptions: {},
-    onCompleted: () => {
-      console.log(
-        '⭐️ GET_PLACES_WITHIN onCompleted:',
-        JSON.stringify(searchRegion, null, 2),
-        // data.getPlacesWithin.length,
-        // JSON.stringify(data.getPlacesWithin, null, 2),
-        'length',
-        data.getPlacesWithin.length,
-      );
-      const FETCH_END_TIME = new Date();
-      const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
-      console.log('GET_PLACES_WITHIN *********', FETCH_SECONDS, 'SECONDS *********');
-      setPlaces(data.getPlacesWithin);
-    },
-    onError: () => {
-      console.log('GET_PLACES_WITHIN onError', error);
-    },
-  });
 
   // * fetch-related useEffect
   useEffect(() => {
@@ -139,7 +160,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   useEffect(() => {
     console.log('🔍 SearchScreen Header-related useEffect:');
     navigation.setOptions({
-      headerTransparent: isMapTab, // ! delete if unstable
+      // headerTransparent: isMapTab, // ! delete if unstable
       header: () => (
         <Header
           initialFilters={filters}
@@ -263,8 +284,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       } else {
         setUserCoordinates(null);
       }
-    } catch (error) {
-      console.log('SearchScreen onLoadScreen error:', error);
+    } catch (err) {
+      console.log('SearchScreen onLoadScreen err:', err);
     }
   };
 
@@ -289,8 +310,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       } else {
         setUserCoordinates(null);
       }
-    } catch (error) {
-      console.log('SearchScreen onReturnFromBackground error:', error);
+    } catch (err) {
+      console.log('SearchScreen onReturnFromBackground err:', err);
     }
   };
 
@@ -388,15 +409,15 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     setFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
       const isDeselecting = prevFilters.genders.includes(selectedGender);
+      console.log('onApplyGender isDeselecting:', isDeselecting);
+      // * deselecting
       if (isDeselecting) {
-        const isLastSelectedGender = prevFilters.genders.length === 1;
-        if (isLastSelectedGender) {
-          updatedFilters.genders = ['male', 'female', 'unisex'];
-        } else {
-          updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
-        }
-      } else {
-        updatedFilters.genders.push(selectedGender);
+        updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
+      }
+      // * selecting
+      else {
+        const updatedGenders = [...updatedFilters.genders, selectedGender];
+        updatedFilters.genders = updatedGenders;
       }
       return updatedFilters;
     });

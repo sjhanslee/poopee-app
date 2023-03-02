@@ -142,7 +142,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
               return (
                 <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
                   <ImageBackground
-                    source={{ uri: url }}
+                    source={url ? { uri: url } : TempDefaultImage}
                     defaultSource={TempLoadingImage}
                     resizeMode={'cover'}
                     imageStyle={styles.scrollable_image}

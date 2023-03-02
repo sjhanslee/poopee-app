@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, IconButton } from '@atoms';
 import { Filters, Gender } from '@types';
-import { colors, defaultStyles, fontColors, STATUS_BAR_HEIGHT, TEMP_GENDERS } from '@constants';
+import { colors, defaultStyles, STATUS_BAR_HEIGHT, TEMP_GENDERS } from '@constants';
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?
 // todo: change header to position: 'absolute' if toggling problem still arises (when toggling from 'list' to 'map', the header is briefly seen with position: 'relative' in MapContent)
@@ -35,7 +35,7 @@ const Header = ({
 
   return (
     <View style={[styles.default_header_wrapper, isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper]}>
-      <IconButton icon={isMapTab ? 'list' : 'map'} isFloating={isMapTab} onPress={toggleCurrentTab} />
+      <IconButton icon={isMapTab ? 'list' : 'map'} onPress={toggleCurrentTab} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -73,7 +73,7 @@ const Header = ({
           text={'male'}
           buttonSizeType={'small'}
           theme={initialFilters.genders.includes('male') ? 'secondary' : 'white'}
-          isFloating={isMapTab}
+          isFloating
           onPress={() => onApplyGender('male')}
           buttonStyle={styles.common_filter_button}
         />
@@ -81,7 +81,7 @@ const Header = ({
           text={'female'}
           buttonSizeType={'small'}
           theme={initialFilters.genders.includes('female') ? 'secondary' : 'white'}
-          isFloating={isMapTab}
+          isFloating
           onPress={() => onApplyGender('female')}
           buttonStyle={styles.common_filter_button}
         />
@@ -101,7 +101,7 @@ const Header = ({
           );
         })} */}
       </ScrollView>
-      <IconButton icon={'filter'} isFloating={isMapTab} onPress={toggleFilterModalVisibility} />
+      <IconButton icon={'filter'} onPress={toggleFilterModalVisibility} />
     </View>
   );
 };
@@ -112,6 +112,8 @@ const styles = StyleSheet.create({
     paddingTop: STATUS_BAR_HEIGHT,
     paddingHorizontal: 8,
     paddingBottom: 8,
+    backgroundColor: colors.PRIMARY,
+    ...defaultStyles.shadow_dark,
     // backgroundColor: 'orange',
   },
   map_header_wrapper: {

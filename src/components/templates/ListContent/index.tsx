@@ -11,6 +11,7 @@ interface ListContentProps {
   userCoordinates: Coordinates | null;
   cardType: 'search_list' | 'submissions_list';
   isVisible: boolean;
+  refreshing?: boolean;
   // loading: boolean;
   ListHeaderComponent?:
     | React.ComponentType<any>
@@ -18,6 +19,7 @@ interface ListContentProps {
     | null
     | undefined;
   onPressPlaceCard: any;
+  onRefresh?: () => void;
 }
 
 const ListContent = ({
@@ -25,9 +27,11 @@ const ListContent = ({
   userCoordinates,
   cardType,
   isVisible,
+  refreshing = false,
   // loading,
   ListHeaderComponent,
   onPressPlaceCard,
+  onRefresh,
 }: ListContentProps) => {
   // console.log('ListContent places.length:', places.length);
   return (
@@ -52,6 +56,9 @@ const ListContent = ({
         </View>
       )}
       ItemSeparatorComponent={() => <Divider isTransparent thicknessLevel={'thick'} />}
+      // refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />} // ! delete
+      refreshing={refreshing}
+      onRefresh={onRefresh}
       contentContainerStyle={styles.vertical_scrollable_list_content_wrapper}
       style={[styles.vertical_scrollable_list_wrapper, { display: isVisible ? 'flex' : 'none' }]}
     />
