@@ -3,15 +3,19 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Heading } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
-import { Filters, Gender } from '@types';
-import { TEMP_GENDERS } from '@constants';
+import { ButtonFilterCategory, Filters, Gender, RestroomFeature, RestroomType } from '@types';
+import { TEMP_GENDERS, TEMP_RESTROOM_FEATURES, TEMP_RESTROOM_TYPES } from '@constants';
 
-const TEMP_FEATURES = [
-  { id: 1, name: 'accessible_toilet', icon: 'add' },
-  { id: 2, name: 'baby_changing_station', icon: 'add' },
-  { id: 3, name: 'private_room', icon: 'add' },
-  { id: 4, name: 'bidet', icon: 'add' },
-];
+// todo: add place categories-related code
+// todo: Heading + 'Any' Button + Buttons components are repetitive; create reusable component (organism)
+// todo: apply flexWrap to buttons wrapper or add horizontal ScrollView
+
+// const TEMP_FEATURES = [
+//   { id: 1, name: 'accessible_toilet', icon: 'add' },
+//   { id: 2, name: 'baby_changing_station', icon: 'add' },
+//   { id: 3, name: 'private_room', icon: 'add' },
+//   { id: 4, name: 'bidet', icon: 'add' },
+// ];
 
 interface FilterModalProps {
   initialFilters: Filters;
@@ -23,70 +27,82 @@ interface FilterModalProps {
 const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModalProps) => {
   const [filters, setFilters] = useState<Filters>(initialFilters);
 
-  // const allGendersSelected: boolean = TEMP_GENDERS.every((gender) => filters.genders.includes(gender));; // ! temp commented out
-  const allGendersSelected: boolean = filters.genders.length === 0; // ! testing
+  const showingAnyGender: boolean = filters.genders.length === 0;
+  const showingAnyRestroomType: boolean = filters.restroomType.length === 0;
+  const showingAnyRestroomFeature: boolean = filters.restroomFeature.length === 0;
 
-  console.log(
-    '⭐️ FilterModal:',
-    'INIT_FILTERS',
-    JSON.stringify(initialFilters, null, 2),
-    'FILTERS',
-    JSON.stringify(filters, null, 2),
-  );
+  // console.log(
+  //   '⭐️ FilterModal:',
+  //   'INIT_FILTERS',
+  //   JSON.stringify(initialFilters, null, 2),
+  //   'FILTERS',
+  //   JSON.stringify(filters, null, 2),
+  // );
 
-  // * GENDERS
-  const addAllGenders = () => {
-    // setFilters((prevFilters) => ({ ...prevFilters, genders: ['male', 'female', 'unisex'] })); // ! temp commented out
-    setFilters((prevFilters) => ({ ...prevFilters, genders: [] })); // ! testing
+  // * BUTTON FILTERS (genders, restroomType, restroomFeature)
+  const resetButtonFilterCategory = (filterCategory: ButtonFilterCategory) => {
+    setFilters((prevFilters) => ({ ...prevFilters, [filterCategory]: [] }));
   };
 
-  const updateGenders = (selectedGender: Gender) => {
-    // console.log('updateGenders: LINE_1');
+  const updateButtonFilterCategory = (
+    filterCategory: ButtonFilterCategory,
+    selectedButton: Gender | RestroomType | RestroomFeature,
+  ) => {
+    // console.log('updateButtonFilterCategory:', filterCategory, selectedButton);
     setFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
-      const isDeselecting = prevFilters.genders.includes(selectedGender);
-      // console.log('updateGenders isDeselecting:', isDeselecting);
+      const prevFilterCategory: (Gender | RestroomType | RestroomFeature)[] = prevFilters[filterCategory];
+      const isDeselecting = prevFilterCategory.includes(selectedButton);
       // * deselecting
       if (isDeselecting) {
-        updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
-        return updatedFilters;
+        updatedFilters[filterCategory] = prevFilters[filterCategory].filter((el) => el !== selectedButton);
       }
       // * selecting
-      // * if two genders have already been selected, set filters back to empty array
-      const twoPreviouslySelectedGenders = filters.genders.length === 2;
-      // console.log('updateGenders twoPreviouslySelectedGenders:', twoPreviouslySelectedGenders);
-      if (twoPreviouslySelectedGenders) {
-        updatedFilters.genders = [];
-      } else {
-        const updatedGenders = [...updatedFilters.genders, selectedGender];
-        updatedFilters.genders = updatedGenders;
-        // updatedFilters.genders.push(selectedGender);
+      else {
+        const updatedFilterCategory = [...updatedFilters[filterCategory], selectedButton];
+        updatedFilters[filterCategory] = updatedFilterCategory;
       }
       return updatedFilters;
     });
   };
 
-  const onPressGenderButton = (selectedGender: Gender | 'all') => {
-    // * 'all' is pressed
-    if (selectedGender === 'all') {
-      // * if all genders have already been selected prior to pressing 'all', return
-      if (allGendersSelected) return;
-      // // * add all genders to filters.genders state // ! temp commented out
-      // * add all genders to filters.genders state (update filters.genders state to empty array) // ! testing
-      addAllGenders();
+  const onPressFilterButton = (
+    filterCategory: ButtonFilterCategory,
+    selectedButton: 'any' | Gender | RestroomType | RestroomFeature,
+  ) => {
+    // * 'any' is pressed
+    if (selectedButton === 'any') {
+      // * if the 'any' button has already been selected prior to pressing 'any', return
+      switch (filterCategory) {
+        case 'genders':
+          if (showingAnyGender) return;
+          break;
+        case 'restroomType':
+          if (showingAnyRestroomType) return;
+          break;
+        case 'restroomFeature':
+          if (showingAnyRestroomFeature) return;
+          break;
+        default: // do nothing
+          break;
+      }
+      // * reset filterCategory state to empty array
+      resetButtonFilterCategory(filterCategory);
     }
-    // * 'male', 'female', or 'unisex' is pressed
+    // * Gender | RestroomType | RestroomFeature is pressed
     else {
-      updateGenders(selectedGender);
+      updateButtonFilterCategory(filterCategory, selectedButton);
     }
   };
 
   // * RESET
   const resetFilters = () => {
     setFilters({
-      // genders: ['male', 'female', 'unisex'],
       genders: [],
-      // features: ['standard', 'accessible'],
+      restroomType: [],
+      restroomFeature: [],
+      categories: { generalCategory: [], specificCategory: [] }, // ! temp
+      // generalCategories: [], // ! uncomment when ready
       // openStatuses: ['open', 'closed', 'opens_soon'],
       // categories: ['public', 'coffee_shop'],
       // minRating: 4,
@@ -121,22 +137,77 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         <Heading text={'Genders'} style={styles.heading_wrapper} />
         <View style={styles.buttons_wrapper}>
           <Button
-            text={'all'}
+            text={'any'}
             buttonSizeType={'small'}
-            theme={allGendersSelected ? 'secondary' : 'white'}
+            theme={showingAnyGender ? 'secondary' : 'white'}
             isFloating
-            onPress={() => onPressGenderButton('all')}
+            onPress={() => onPressFilterButton('genders', 'any')}
             buttonStyle={styles.button}
           />
-          {TEMP_GENDERS.map((gender) => {
+          {TEMP_GENDERS.map((tempGender) => {
+            const { gender, icon } = tempGender;
             return (
               <Button
                 key={gender}
                 text={gender}
+                iconLeft={icon}
                 buttonSizeType={'small'}
-                theme={!allGendersSelected && filters.genders.includes(gender) ? 'secondary' : 'white'}
+                theme={!showingAnyGender && filters.genders.includes(gender) ? 'secondary' : 'white'}
+                showDefaultIconColor
                 isFloating
-                onPress={() => onPressGenderButton(gender)}
+                onPress={() => onPressFilterButton('genders', gender)}
+                buttonStyle={styles.button}
+              />
+            );
+          })}
+        </View>
+
+        <Heading text={'Restroom Types'} style={styles.heading_wrapper} />
+        <View style={styles.buttons_wrapper}>
+          <Button
+            text={'any'}
+            buttonSizeType={'small'}
+            theme={showingAnyRestroomType ? 'secondary' : 'white'}
+            isFloating
+            onPress={() => onPressFilterButton('restroomType', 'any')}
+            buttonStyle={styles.button}
+          />
+          {TEMP_RESTROOM_TYPES.map((restroomType) => {
+            return (
+              <Button
+                key={restroomType}
+                text={restroomType}
+                buttonSizeType={'small'}
+                theme={!showingAnyRestroomType && filters.restroomType.includes(restroomType) ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onPressFilterButton('restroomType', restroomType)}
+                buttonStyle={styles.button}
+              />
+            );
+          })}
+        </View>
+
+        <Heading text={'Restroom Features'} style={styles.heading_wrapper} />
+        <View style={styles.buttons_wrapper}>
+          <Button
+            text={'any'}
+            buttonSizeType={'small'}
+            theme={showingAnyRestroomFeature ? 'secondary' : 'white'}
+            isFloating
+            onPress={() => onPressFilterButton('restroomFeature', 'any')}
+            buttonStyle={styles.button}
+          />
+          {TEMP_RESTROOM_FEATURES.map((restroomFeature) => {
+            const { feature, icon } = restroomFeature;
+            return (
+              <Button
+                key={feature}
+                text={feature}
+                iconLeft={icon}
+                buttonSizeType={'small'}
+                theme={!showingAnyRestroomFeature && filters.restroomFeature.includes(feature) ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onPressFilterButton('restroomFeature', feature)}
                 buttonStyle={styles.button}
               />
             );
@@ -145,12 +216,16 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         {/* <Heading text={'Show'} />
         <View style={styles.buttons_wrapper}>
           <Button text={'All'} buttonSizeType={'small'} />
-          <Button text={'Open'} buttonSizeType={'small'} buttonStyle={styles.three_buttons_middle_button} />
+          <Button
+            text={'Open'}
+            buttonSizeType={'small'}
+            // buttonStyle={styles.three_buttons_middle_button}
+          />
           <Button text={'Opens soon'} buttonSizeType={'small'} />
         </View>
         <Heading text={'Categories'} />
         <View style={styles.category_buttons_wrapper}>
-          <Button text={'all'} buttonSizeType={'small'} buttonStyle={styles.button} />
+          <Button text={'any'} buttonSizeType={'small'} buttonStyle={styles.button} />
           <Button text={'public'} buttonSizeType={'small'} buttonStyle={styles.button} />
           <Button text={'coffee_shop'} buttonSizeType={'small'} buttonStyle={styles.button} />
           <Button text={'bar'} buttonSizeType={'small'} buttonStyle={styles.button} />
@@ -165,7 +240,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
           <Button text={'other'} buttonSizeType={'small'} buttonStyle={styles.button} />
         </View>
         <Button text={'See more'} iconRight={'chevron_right'} buttonStyle={styles.button_see_more} /> */}
-        {/* <Heading text={'Features'} /> */}
+        {/* <Heading text={'Features'} />
         {/* <FeatureItemList labelText={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
         <Heading text={'Rating'} />
         <View style={{ flexDirection: 'row', justifyContent: 'center', borderColor: 'blue', borderWidth: 5 }}>
@@ -194,39 +269,46 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   vertical_scrollable_content_wrapper: {
-    paddingVertical: 24,
+    // paddingVertical: 24,
+    paddingBottom: 24,
     // borderColor: 'blue',
     // borderWidth: 5,
   },
   heading_wrapper: {
+    marginTop: 24,
     marginHorizontal: 16,
     marginBottom: 12,
     // borderColor: 'blue',
-    // borderWidth: 5,
+    // borderWidth: 1,
   },
   // ! naming
   buttons_wrapper: {
     flexDirection: 'row',
     justifyContent: 'center',
+    // flexWrap: 'wrap',
+    // paddingHorizontal: 16,
     // borderColor: 'red',
     // borderWidth: 1,
   },
   button: {
     marginHorizontal: 8,
+    // marginBottom: 12,
+    // borderColor: 'green',
+    // borderWidth: 1,
   },
-  category_buttons_wrapper: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginHorizontal: 16,
-    borderColor: 'green',
-    borderWidth: 5,
-  },
-  // button: {
-  //   marginBottom: 8,
+  // category_buttons_wrapper: {
+  //   flexDirection: 'row',
+  //   flexWrap: 'wrap',
+  //   marginHorizontal: 16,
+  //   borderColor: 'green',
+  //   borderWidth: 5,
   // },
-  button_see_more: {
-    alignSelf: 'flex-end',
-  },
+  // // button: {
+  // //   marginBottom: 8,
+  // // },
+  // button_see_more: {
+  //   alignSelf: 'flex-end',
+  // },
 });
 
 export default FilterModal;

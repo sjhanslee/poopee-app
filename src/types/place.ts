@@ -289,3 +289,6 @@ export type RestroomType = 'private' | 'shared';
 //     timestamps: true,
 //   },
 // );
+
+export type CategoriesInput = { generalCategory: string[]; specificCategory: string[] }; // ! delete
+export type GeneralCategory = { categoryCode: string; specificCategories: string[] }; // ! use when ready

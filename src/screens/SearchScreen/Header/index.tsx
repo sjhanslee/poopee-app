@@ -1,41 +1,36 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, IconButton } from '@atoms';
-import { Filters, Gender } from '@types';
-import { colors, defaultStyles, STATUS_BAR_HEIGHT, TEMP_GENDERS } from '@constants';
+import { ButtonFilterCategory, Filters, Gender, RestroomFeature, RestroomType } from '@types';
+import { colors, defaultStyles, STATUS_BAR_HEIGHT } from '@constants';
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?
 // todo: change header to position: 'absolute' if toggling problem still arises (when toggling from 'list' to 'map', the header is briefly seen with position: 'relative' in MapContent)
 
-const TEMP_COMMON_FILTERS: any = [
-  { id: 1, name: 'open', onPress: () => console.log('Open pressed') },
-  // { id: 2, name: 'opens_soon', onPress: () => console.log('Opens soon pressed') },
-  { id: 3, name: 'free', onPress: () => console.log('Under $5') },
-  { id: 4, name: 'accessible', onPress: () => console.log('Text 1') },
-];
+// const TEMP_COMMON_FILTERS: any = [
+//   { id: 1, name: 'open', onPress: () => console.log('Open pressed') },
+//   // { id: 2, name: 'opens_soon', onPress: () => console.log('Opens soon pressed') },
+//   { id: 3, name: 'free', onPress: () => console.log('Under $5') },
+//   { id: 4, name: 'accessible', onPress: () => console.log('Text 1') },
+// ];
 
 interface HeaderProps {
   initialFilters: Filters;
   isMapTab: boolean;
-  toggleCurrentTab: () => void;
-  toggleFilterModalVisibility: () => void;
-  onApplyGender: (gender: Gender) => void;
+  onPressTabButton: () => void;
+  onApplyFilter: (
+    filterCategory: ButtonFilterCategory,
+    selectedButton: Gender | RestroomType | RestroomFeature,
+  ) => void;
+  onPressFiltersButton: () => void;
 }
 
-const Header = ({
-  initialFilters,
-  isMapTab,
-  toggleCurrentTab,
-  toggleFilterModalVisibility,
-  onApplyGender,
-}: HeaderProps) => {
-  console.log('Header initialFilters:', JSON.stringify(initialFilters, null, 2));
-
-  // const allGendersSelected: boolean = TEMP_GENDERS.every((gender) => initialFilters.genders.includes(gender));
+const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButton, onApplyFilter }: HeaderProps) => {
+  // console.log('Header initialFilters:', JSON.stringify(initialFilters, null, 2));
 
   return (
     <View style={[styles.default_header_wrapper, isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper]}>
-      <IconButton icon={isMapTab ? 'list' : 'map'} onPress={toggleCurrentTab} />
+      <IconButton icon={isMapTab ? 'list' : 'map'} onPress={onPressTabButton} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -48,7 +43,7 @@ const Header = ({
           buttonSizeType={'small'}
           // buttonType={'floating'}
           // theme={(initialFilters.openStatuses.length === 1 && initialFilters.openStatuses.includes('open')) ? 'secondary' : 'light_yellow'}
-          // onPress={() => onApplyOpenStatus(['open'])}
+          // onPress={() => onApplyFilter('openStatuses', ['open'])}
           buttonStyle={styles.common_filter_button}
         />
         <Button
@@ -59,49 +54,69 @@ const Header = ({
           // theme={(initialFilters.budget[0] === 0 && initialFilters.budget[1] === 0) ? 'secondary' : 'light_yellow'}
           // onPress={() => onApplyBudget([0, 0])} // !
           buttonStyle={styles.common_filter_button}
-        />
-        <Button
-          text={'accessible'}
-          buttonType={'outlined'}
-          buttonSizeType={'small'}
-          // buttonType={'floating'}
-          // theme={(initialFilters.features.length === 1 && initialFilters.features[0] === 'accessible') ? 'secondary' : 'light_yellow'}
-          // onPress={() => onApplyFeature('accessible')}
-          buttonStyle={styles.common_filter_button}
         /> */}
-        <Button
-          text={'male'}
-          buttonSizeType={'small'}
-          theme={initialFilters.genders.includes('male') ? 'secondary' : 'white'}
-          isFloating
-          onPress={() => onApplyGender('male')}
-          buttonStyle={styles.common_filter_button}
-        />
-        <Button
-          text={'female'}
-          buttonSizeType={'small'}
-          theme={initialFilters.genders.includes('female') ? 'secondary' : 'white'}
-          isFloating
-          onPress={() => onApplyGender('female')}
-          buttonStyle={styles.common_filter_button}
-        />
-        {/* {TEMP_GENDERS.map((gender) => {
+        {/* {TEMP_GENDERS.map((tempGender) => {
+          const { gender, icon } = tempGender;
           return (
             <Button
               key={gender}
               text={gender}
-              buttonType={'outlined'}
+              iconLeft={icon}
               buttonSizeType={'small'}
-              // buttonType={'floating'}
-              theme={initialFilters.genders.includes(gender) ? 'secondary' : 'light_yellow'}
-              onPress={() => onApplyGender(gender)}
-              // onPress={filter.onPress}
+              theme={initialFilters.genders.includes(gender) ? 'secondary' : 'white'}
+              showDefaultIconColor
+              isFloating
+              onPress={() => onApplyFilter('genders', gender)}
               buttonStyle={styles.common_filter_button}
             />
           );
         })} */}
+        <Button
+          text={'M'}
+          iconLeft={'gender_male'}
+          buttonSizeType={'small'}
+          theme={initialFilters.genders.includes('male') ? 'secondary' : 'white'}
+          showDefaultIconColor
+          isFloating
+          onPress={() => onApplyFilter('genders', 'male')}
+          buttonStyle={styles.common_filter_button}
+        />
+        <Button
+          text={'W'}
+          iconLeft={'gender_female'}
+          buttonSizeType={'small'}
+          theme={initialFilters.genders.includes('female') ? 'secondary' : 'white'}
+          showDefaultIconColor
+          isFloating
+          onPress={() => onApplyFilter('genders', 'female')}
+          buttonStyle={styles.common_filter_button}
+        />
+        {/* {TEMP_RESTROOM_FEATURES.map((restroomFeature) => {
+            const { feature, icon } = restroomFeature;
+            return (
+              <Button
+                key={feature}
+                text={feature}
+                iconLeft={icon}
+                buttonSizeType={'small'}
+                theme={initialFilters.restroomFeature.includes(feature) ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onApplyFilter('restroomFeature', feature)}
+                buttonStyle={styles.common_filter_button}
+              />
+            );
+          })} */}
+        <Button
+          text={'accessible'}
+          iconLeft={'toilet_accessible'}
+          buttonSizeType={'small'}
+          theme={initialFilters.restroomFeature.includes('accessible') ? 'secondary' : 'white'}
+          isFloating
+          onPress={() => onApplyFilter('restroomFeature', 'accessible')}
+          buttonStyle={styles.common_filter_button}
+        />
       </ScrollView>
-      <IconButton icon={'filter'} onPress={toggleFilterModalVisibility} />
+      <IconButton icon={'filter'} onPress={onPressFiltersButton} />
     </View>
   );
 };

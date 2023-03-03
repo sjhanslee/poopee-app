@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
-import Geolocation from 'react-native-geolocation-service';
-import { useLazyQuery, useQuery } from '@apollo/client';
+// import Geolocation from 'react-native-geolocation-service';
+import { useLazyQuery } from '@apollo/client';
 import { Heading, IconButton, Text } from '@atoms';
 import { ListContent, MapContent } from '@templates';
 import Header from './Header';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
 import routes from '@routes';
-import { Coordinates, Filters, Gender, Region } from '@types';
+import { ButtonFilterCategory, Coordinates, Filters, Gender, Region, RestroomFeature, RestroomType } from '@types';
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
 import { colors, defaultStyles, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors } from '@constants';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
@@ -19,14 +19,14 @@ import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // // open_status needs to update when toggling currentTab (not sure about this actually) -> it shouldn't actually (marked this todo as done)
 // // see if you can get things to work without needing both isLocationDisabled and isAnimationEnabled (delete one ideally)
 // * MAIN
-// todo: when current location is far from New York (initial coordinates), screen focuses on current location right away but animateToCurrentLocation seems to not be completed so can't touch screen for 2000ms (setTimeout time)
 // todo: work on FilterModal
+// todo: when current location is far from New York (initial coordinates), screen focuses on current location right away but animateToCurrentLocation seems to not be completed so can't touch screen for 2000ms (setTimeout time)
 // * AFTER MVP
 // todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
 // todo: fix error: Failed prop type: Invalid props.style key `elevation` supplied to `Image`
 // todo: turn ListCard into a Bottom Sheet component (with or without third-party library)
-// todo (after MVP): create template for SearchScreen/SubmissionsScreen common layout
-// todo (after MVP): add Geolocation.watchPosition logic
+// todo: create template for SearchScreen/SubmissionsScreen common layout
+// todo: add Geolocation.watchPosition logic
 
 let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data
 
@@ -43,19 +43,16 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * if using GET_PLACES_WITHIN
   const [searchRegion, setSearchRegion] = useState<Region | null>(null); // 0.011902, 0.08368
   const [filters, setFilters] = useState<Filters>({
-    genders: [],
-    // genders: ['male', 'female', 'unisex'],
-    restroomType: [],
-    restroomFeature: [],
-    // restroomFeature: ['standard', 'accessible'],
-    categories: { generalCategory: 'public', specificCategory: 'public_restroom' }, // ! temp
-    generalCategories: [
-      {
-        categoryCode: 'public',
-        specificCategories: [{ categoryCode: 'public_restroom' }],
-      },
-    ],
-    // categories: [{ generalCategory: 'public', specificCategory: 'public_restroom' }], // ! temp commented out
+    genders: [], // 'male', 'female', 'unisex'
+    restroomType: [], // 'shared', 'private'
+    restroomFeature: [], // 'standard', 'accessible'
+    categories: { generalCategory: [], specificCategory: [] }, // ! temp
+    // generalCategories: [
+    //   {
+    //     categoryCode: 'public',
+    //     specificCategories: ['public_restroom'],
+    //   },
+    // ], // ! uncomment when ready
     // openStatuses: ['open', 'closed', 'opens_soon'],
     // minRating: 4,
     // budget: [0, 10], // todo: find out how to incorporate currencies with this
@@ -165,9 +162,9 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         <Header
           initialFilters={filters}
           isMapTab={isMapTab}
-          toggleCurrentTab={toggleCurrentTab}
-          toggleFilterModalVisibility={toggleFilterModalVisibility}
-          onApplyGender={onApplyGender}
+          onPressTabButton={toggleCurrentTab}
+          onApplyFilter={onApplyHeaderFilter}
+          onPressFiltersButton={toggleFilterModalVisibility}
         />
       ),
     });
@@ -404,20 +401,24 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     toggleFilterModalVisibility(); // * close filter modal
   };
 
-  // * for Header
-  const onApplyGender = (selectedGender: Gender) => {
+  // * for Header filter buttons // ! rename to onApplyFilter
+  const onApplyHeaderFilter = (
+    filterCategory: ButtonFilterCategory,
+    selectedButton: Gender | RestroomType | RestroomFeature,
+  ) => {
     setFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
-      const isDeselecting = prevFilters.genders.includes(selectedGender);
-      console.log('onApplyGender isDeselecting:', isDeselecting);
+      const prevFilterCategory: (Gender | RestroomType | RestroomFeature)[] = prevFilters[filterCategory];
+      const isDeselecting = prevFilterCategory.includes(selectedButton);
+      // console.log('onApplyHeaderFilter isDeselecting:', isDeselecting);
       // * deselecting
       if (isDeselecting) {
-        updatedFilters.genders = prevFilters.genders.filter((gender) => gender !== selectedGender);
+        updatedFilters[filterCategory] = prevFilters[filterCategory].filter((el) => el !== selectedButton);
       }
       // * selecting
       else {
-        const updatedGenders = [...updatedFilters.genders, selectedGender];
-        updatedFilters.genders = updatedGenders;
+        const updatedFilterCategory = [...updatedFilters[filterCategory], selectedButton];
+        updatedFilters[filterCategory] = updatedFilterCategory;
       }
       return updatedFilters;
     });
@@ -496,12 +497,14 @@ const styles = StyleSheet.create({
 
   loading_indicator_wrapper: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
+    top: 16,
+    right: 16,
+    // top: 0,
+    // right: 0,
+    // bottom: 0,
+    // left: 0,
+    // justifyContent: 'center',
+    // alignItems: 'center',
     zIndex: 1,
     // borderColor: 'red',
     // borderWidth: 5,

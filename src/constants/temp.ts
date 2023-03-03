@@ -1,4 +1,4 @@
-import { Gender, RestroomType } from '@types';
+import { Gender, RestroomFeature, RestroomType } from '@types';
 
 export const TEMP_RESTROOMS: { gender: Gender; type: RestroomType }[] = [
   { gender: 'male', type: 'shared' },
@@ -19,7 +19,16 @@ export const TEMP_COMMON_FLOORS = [
   { id: 'floor_4', tempEngShortName: '4F' },
 ];
 
-export const TEMP_GENDERS: Gender[] = ['male', 'female', 'unisex'];
+export const TEMP_GENDERS: { gender: Gender; icon: string }[] = [
+  { gender: 'male', icon: 'gender_male' },
+  { gender: 'female', icon: 'gender_female' },
+  { gender: 'unisex', icon: 'gender_unisex' },
+];
+export const TEMP_RESTROOM_TYPES: RestroomType[] = ['shared', 'private'];
+export const TEMP_RESTROOM_FEATURES: { feature: RestroomFeature; icon: string }[] = [
+  { feature: 'standard', icon: 'toilet_standard' },
+  { feature: 'accessible', icon: 'toilet_accessible' },
+];
 
 export const TEMP_GENERAL_CATEGORIES = [
   {
