@@ -6,7 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
 // import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppNavigator } from './navigation';
-import { BASE_URL } from '@constants';
+import { BASE_URL } from '@env';
 
 // todo: move GestureHandlerRootView inwards (only wrapping AppNavigator) if that's how it's supposed to be
 

@@ -1,6 +1,6 @@
 import { CameraOptions, ImageLibraryOptions, launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { ReactNativeFile } from 'apollo-upload-client';
-import { BASE_URL } from '@constants';
+import { BASE_URL } from '@env';
 
 const IMAGE_MAX_WIDTH = 1000;
 const IMAGE_MAX_HEIGHT = 1000;

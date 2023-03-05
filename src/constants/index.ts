@@ -6,5 +6,3 @@ export { default as defaultStyles } from './styles';
 export * from './temp';
 export * from './tempGlobalStates';
 export * from './times';
-
-export const BASE_URL = 'https://poopee-server.onrender.com';

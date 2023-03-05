@@ -129,6 +129,28 @@ def reactNativeArchitectures() {
     return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
 }
 
+// FIND OUT HOW TO HIDE GOOGLE MAPS API KEY FOR ANDROID - 3/5/2023
+// METHOD 1 (DOESN'T WORK):
+// Properties properties = new Properties()
+// properties.load(project.rootProject.file('local.properties').newDataInputStream())
+// def GOOGLE_MAPS_API_KEY = properties.getProperty('GOOGLE_MAPS_API_KEY') // ! delete
+
+// METHOD 2 (DOESN'T WORK)
+// def GOOGLE_MAPS_API_KEY = System.getenv("GOOGLE_MAPS_API_KEY") // ! delete, doesn't work
+
+// METHOD 3 (DOESN'T WORK):
+// def localProperties = new Properties()
+// localProperties.load(new FileInputStream(rootProject.file("local.properties")))
+// def GOOGLE_MAPS_API_KEY = localProperties.getProperty('GOOGLE_MAPS_API_KEY')
+// if (GOOGLE_MAPS_API_KEY == null) {
+//    GOOGLE_MAPS_API_KEY = System.getenv("GOOGLE_MAPS_API_KEY")
+// }
+
+// METHOD 4 (seems to work) show hidden Google Maps API key
+Properties properties = new Properties()
+properties.load(project.rootProject.file('local.properties').newDataInputStream())
+def googleMapsApiKey = properties.getProperty('google_maps_api_key')
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -141,6 +163,15 @@ android {
         versionCode 1
         versionName "1.0"
         buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
+
+        // Added for passing Google Maps API key as an environment variable when using react-native-maps - 3/4/2023
+        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "$process.env.GOOGLE_MAPS_API_KEY"] // ! doesn't work (build always fails)
+        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "${process.env.GOOGLE_MAPS_API_KEY}"] // ! doesn't work (build always fails)
+        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "$System.env.GOOGLE_MAPS_API_KEY"] // ! doesn't work (map 무한로딩)
+        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "${System.env.GOOGLE_MAPS_API_KEY}"] // ! doesn't work (map 무한로딩)
+        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "${properties.getProperty('GOOGLE_MAPS_API_KEY')}"] // ! doesn't work (build always fails)
+        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: GOOGLE_MAPS_API_KEY] // ! doesn't work (map 무한로딩)
+        manifestPlaceholders = [googleMapsApiKey: googleMapsApiKey]
 
         if (isNewArchitectureEnabled()) {
             // We configure the NDK build only if you decide to opt-in for the New Architecture.

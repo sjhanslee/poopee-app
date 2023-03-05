@@ -12,6 +12,11 @@ import { ButtonFilterCategory, Coordinates, Filters, Gender, Region, RestroomFea
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
 import { colors, defaultStyles, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors } from '@constants';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
+// import { usePermissions } from '@hooks';
+import { BASE_URL, TEMP_LOG_ON_BUILD } from '@env';
+// import {} from  '@env'
+console.log('BASE_URL:', BASE_URL);
+console.log('TEMP_LOG_ON_BUILD:', TEMP_LOG_ON_BUILD);
 
 // * DONE
 // // fetch data again when moving map or pressing 'search here' button (MapContent only?) - completed 2/17/2023
@@ -35,6 +40,7 @@ interface SearchScreenProps {
 }
 
 const SearchScreen = ({ navigation }: SearchScreenProps) => {
+  // const { getPermissions2 } = usePermissions({ permissionType: 'location' });
   // const [isLoading, setIsLoading] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
   // * if using GET_PLACES_NEARBY
@@ -275,6 +281,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     try {
       console.log('🔍🔥 SearchScreen onLoadScreen LINE_1:');
       const hasPermission = await getPermissions('location');
+      // const hasPermission = await getPermissions2();
       console.log('🔍🔥 SearchScreen onLoadScreen: hasPermission', hasPermission);
       if (hasPermission) {
         getUserCoordinatesAndSetSearchRegion();
@@ -290,6 +297,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     try {
       console.log('🔍💦 SearchScreen onReturnFromBackground LINE_1:');
       const hasPermission = await getPermissions('location');
+      // const hasPermission = await getPermissions2();
       console.log('🔍💦 SearchScreen onReturnFromBackground: hasPermission', hasPermission);
       setIsAnimatingToUserCoordinates(false); // * setIsAnimatingToUserCoordinates might have to be called before setUserCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
