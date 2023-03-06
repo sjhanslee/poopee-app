@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { gestureHandlerRootHOC } from 'react-native-gesture-handler'; // * needed for android
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button, Text } from '@atoms';
 import { LocationItem } from '@molecules';
@@ -18,7 +19,7 @@ type LocationsInfoProps = {
   setFloors: any;
 };
 
-const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
+const LocationsInfo = gestureHandlerRootHOC(({ floors, setFloors }: LocationsInfoProps) => {
   const [selectedFloorCode, setSelectedFloorCode] = useState('');
   const [selectedLocationIndex, setSelectedLocationIndex] = useState<number>(-1);
   const [showLocationModal, setShowLocationModal] = useState(false);
@@ -294,7 +295,7 @@ const LocationsInfo = ({ floors, setFloors }: LocationsInfoProps) => {
       )}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   locations_info_wrapper: {

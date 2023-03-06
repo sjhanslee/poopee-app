@@ -7,7 +7,7 @@ import { BOTTOM_INSET } from '@constants';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: refactor hasBottomButton & onPressSubmit-related code
-// todo: uncomment DraggableFlatlist-related code if you find a suitable key value
+// todo: uncomment DraggableFlatlist-related code if you find a suitable key value (make sure to add gestureHandlerRootHOC for android as well)
 
 type AdditionalInfoContentProps = {
   items: any;

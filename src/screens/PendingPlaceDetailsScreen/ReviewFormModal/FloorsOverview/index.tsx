@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
+import { gestureHandlerRootHOC } from 'react-native-gesture-handler'; // * needed for android
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button, Label } from '@atoms';
 import { BottomButton, FloorItem } from '@molecules';
@@ -7,16 +8,13 @@ import FloorCodeModal from './FloorCodeModal';
 import FloorModal from './FloorModal';
 import { getFloorRestroomFeatures } from '@utils';
 
-// todo: add floor name changing overlay modal
-// todo: add function to delete a floor from place.floors
-
 type FloorsOverviewProps = {
   floors: any;
   setPlace: any;
   onPressNext: () => void;
 };
 
-const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) => {
+const FloorsOverview = gestureHandlerRootHOC(({ floors, setPlace, onPressNext }: FloorsOverviewProps) => {
   // console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
   const [selectedFloorCode, setSelectedFloorCode] = useState('');
   const [showFloorCodeModal, setShowFloorCodeModal] = useState(false);
@@ -208,7 +206,7 @@ const FloorsOverview = ({ floors, setPlace, onPressNext }: FloorsOverviewProps) 
       )}
     </>
   );
-};
+});
 
 const styles = StyleSheet.create({
   vertical_scrollable_draggable_floor_items_wrapper: {
