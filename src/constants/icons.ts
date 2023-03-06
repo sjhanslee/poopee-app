@@ -38,6 +38,10 @@ import GraySquareIcon from '@icons/temp/gray_square.png';
 import LocationIcon from '@icons/temp/location.png';
 import LocationDisabledIcon from '@icons/temp/location_disabled.png';
 import MarkerIcon from '@icons/temp/marker.png';
+import TempSquareIcon from '@icons/temp/temp_square.png';
+import CheckIcon from '@icons/temp/check.png';
+import CheckBoxBlankIcon from '@icons/temp/check_box_blank.png';
+import CheckBoxFilledIcon from '@icons/temp/check_box_filled.png';
 
 export default {
   add: AddIcon, // +
@@ -78,4 +82,10 @@ export default {
   location: LocationIcon,
   location_disabled: LocationDisabledIcon,
   marker: MarkerIcon,
+
+  // import black (#000) icons from now on - 3/6/2023
+  temp_square: TempSquareIcon,
+  check: CheckIcon,
+  check_box_blank: CheckBoxBlankIcon,
+  check_box_filled: CheckBoxFilledIcon,
 };

@@ -33,7 +33,7 @@ export const TEMP_RESTROOM_FEATURES: { feature: RestroomFeature; icon: string }[
 export const TEMP_GENERAL_CATEGORIES = [
   {
     name: 'public',
-    icon: 'gray_square',
+    icon: 'temp_square',
     specificCategories: [
       { name: 'community_center' },
       { name: 'public_library' },
@@ -43,7 +43,7 @@ export const TEMP_GENERAL_CATEGORIES = [
   },
   {
     name: 'food_and_drink',
-    icon: 'gray_square',
+    icon: 'temp_square',
     specificCategories: [
       { name: 'bakery' },
       { name: 'food_court' },
@@ -58,7 +58,7 @@ export const TEMP_GENERAL_CATEGORIES = [
   },
   {
     name: 'shopping',
-    icon: 'gray_square',
+    icon: 'temp_square',
     specificCategories: [
       { name: 'bookstore' },
       { name: 'candy_store' },
@@ -81,7 +81,7 @@ export const TEMP_GENERAL_CATEGORIES = [
   },
   {
     name: 'transportation',
-    icon: 'gray_square',
+    icon: 'temp_square',
     specificCategories: [
       { name: 'bus_terminal' },
       { name: 'parking_garage' },
@@ -92,7 +92,7 @@ export const TEMP_GENERAL_CATEGORIES = [
   },
   {
     name: 'arts_and_entertainment',
-    icon: 'gray_square',
+    icon: 'temp_square',
     specificCategories: [
       { name: 'art_center' },
       { name: 'movie_theater' },
@@ -103,7 +103,7 @@ export const TEMP_GENERAL_CATEGORIES = [
   },
   {
     name: 'other',
-    icon: 'gray_square',
+    icon: 'temp_square',
     specificCategories: [
       { name: 'commercial_building' },
       { name: 'educational_building' },
