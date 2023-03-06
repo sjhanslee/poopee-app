@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Icon, Label } from '@atoms';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { colors, TEMP_GENERAL_CATEGORIES } from '@constants';
@@ -71,47 +71,52 @@ const CategorySelectionModal = ({
           const isSelectedGeneralCategory = category.general === name;
           return (
             <View key={name}>
-              <Pressable
+              <Button
+                text={name}
+                iconLeft={icon}
+                iconRight={isSelectedGeneralCategory ? 'check' : undefined}
+                buttonShapeType={'rectangle'}
+                theme={isSelectedGeneralCategory ? 'secondary' : 'light_yellow'}
+                // showDefaultIconColor // todo: uncomment line after finding right icons for each general category
                 onPress={() => onPressGeneralCategoryItem(name)}
-                style={[
-                  styles.general_category_button_wrapper,
-                  {
-                    backgroundColor: isSelectedGeneralCategory ? colors.PRIMARY : null,
-                    borderTopWidth: index === 0 ? 5 : 0,
-                    borderBottomWidth: 5,
-                    // borderBottomWidth: index === 5 ? 0 : 5,
-                  }, // ! null causes warning
-                ]}
-              >
-                <Icon
-                  icon={icon}
-                  iconStyle={[
-                    styles.general_category_icon,
-                    { tintColor: isSelectedGeneralCategory ? colors.SECONDARY : null }, // ! null
-                  ]}
-                />
-                <Label text={name} textType={'label_large'} wrapperStyle={styles.general_category_label_text_wrapper} />
-              </Pressable>
+                textStyle={styles.general_category_text}
+                buttonStyle={[styles.general_category_button_wrapper, { borderTopWidth: index === 0 ? 5 : 0 }]}
+              />
               {isSelectedGeneralCategory && (
                 <View style={styles.specific_categories_wrapper}>
                   {specificCategories.map((specificCategory) => {
                     const isSelectedSpecificCategory = category.specific === specificCategory.name;
                     return (
-                      <Pressable
+                      <Button
                         key={specificCategory.name}
+                        text={specificCategory.name}
+                        iconLeft={isSelectedSpecificCategory ? 'check_box_filled' : 'check_box_blank'} // todo: replace with green checkmark icon
+                        buttonShapeType={'rectangle'}
+                        buttonSizeType={'small'}
+                        theme={isSelectedSpecificCategory ? 'secondary' : 'light_yellow'}
+                        // showDefaultIconColor
+                        numberOfLines={2}
                         onPress={() => onPressSpecificCategoryItem(specificCategory.name)}
-                        style={styles.specific_category_button_wrapper}
-                      >
-                        <Icon
-                          icon={'gray_square'}
-                          iconStyle={{ tintColor: isSelectedSpecificCategory ? colors.DANGER : null }} // ! null
-                        />
-                        <Label
-                          text={specificCategory.name}
-                          wrapperStyle={styles.specific_category_label_text_wrapper}
-                        />
-                      </Pressable>
+                        textStyle={styles.specific_category_text}
+                        buttonStyle={styles.specific_category_button_wrapper}
+                      />
                     );
+                    // return ( // ! delete
+                    //   <Pressable
+                    //     key={specificCategory.name}
+                    //     onPress={() => onPressSpecificCategoryItem(specificCategory.name)}
+                    //     style={styles.specific_category_button_wrapper_1}
+                    //   >
+                    //     <Icon
+                    //       icon={'gray_square'}
+                    //       iconStyle={{ tintColor: isSelectedSpecificCategory ? colors.DANGER : null }} // ! null
+                    //     />
+                    //     <Label
+                    //       text={specificCategory.name}
+                    //       wrapperStyle={styles.specific_category_label_text_wrapper}
+                    //     />
+                    //   </Pressable>
+                    // );
                   })}
                 </View>
               )}
@@ -133,50 +138,63 @@ const styles = StyleSheet.create({
   vertical_scrollable_category_items_content_wrapper: {
     paddingVertical: 24,
   },
+
   general_category_button_wrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
+    justifyContent: 'flex-start',
     borderColor: colors.GRAY_LINE_1,
-    // borderTopWidth: 5,
-    // borderBottomWidth: 5,
-    // borderBottomWidth: index === 5 ? 0 : 5,
+    borderBottomWidth: 5,
   },
-  general_category_icon: {
-    marginRight: 16,
-    // borderColor: 'green',
+  general_category_text: {
+    marginHorizontal: 8,
+    // borderColor: 'purple',
     // borderWidth: 1,
   },
-  general_category_label_text_wrapper: {
-    flex: 1,
-    // borderColor: 'red',
-    // borderWidth: 1,
-  },
+
   specific_categories_wrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     // borderColor: 'orange',
-    // borderWidth: 1,
+    // borderWidth: 5,
     borderBottomColor: colors.GRAY_LINE_1,
     borderBottomWidth: 5,
   },
+
+  // ! delete
+  // specific_category_button_wrapper_1: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   width: '50%',
+  //   paddingVertical: 9,
+  //   paddingHorizontal: 16,
+  //   borderColor: colors.RED,
+  //   // // borderColor: colors.GRAY_LINE_1,
+  //   borderWidth: 1,
+  // },
+  // specific_category_icon: {},
+  // specific_category_label_text_wrapper: {
+  //   flex: 1,
+  //   alignItems: 'center',
+  //   // justifyContent: 'center',
+  //   height: 44.3, // height of two lines of text, will have to change if font changes
+  //   marginLeft: 16,
+  //   borderColor: 'blue',
+  //   borderWidth: 1,
+  // },
+
   specific_category_button_wrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'flex-start',
     width: '50%',
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    // borderColor: colors.RED,
-    // // borderColor: colors.GRAY_LINE_1,
+    height: 62, // height of two lines of text (44.3) + paddingVertical (8 * 2 = 16), will have to change if font changes
+    // height: 60.3, // height of two lines of text (44.3) + paddingVertical (8 * 2 = 16), will have to change if font changes
+    paddingVertical: 8,
+    // borderColor: 'green',
     // borderWidth: 1,
   },
-  specific_category_icon: {},
-  specific_category_label_text_wrapper: {
+  specific_category_text: {
     flex: 1,
-    alignItems: 'center',
-    // justifyContent: 'center',
-    height: 44.3, // height of two lines of text, will have to change if font changes
-    marginLeft: 16,
+    textAlign: 'left',
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
 });
 
