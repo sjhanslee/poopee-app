@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Label, Text } from '@atoms';
 import { BottomButton, ImageInputList, TextField } from '@molecules';
-import { CategorySelectionModal } from '@templates';
-import { colors, fontColors } from '@constants';
+import { PlaceCategoriesModal } from '@templates';
+import { CategoriesInput } from '@types';
+import { colors, fontColors, TEMP_GENERAL_CATEGORIES } from '@constants';
 // import TempDefaultImage from '@images/gray_rectangle.png';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
@@ -71,18 +72,18 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
     if (emptyCategoryFields) {
       setShowCategoryErrorMessage(true); // ! delete
     }
-    toggleCategorySelectionModalVisibility(); // * close CategorySelectionModal
+    toggleCategorySelectionModalVisibility(); // * close CategoriesModal
   };
 
-  const onPressDoneCategorySelectionModal = (generalCategory: string, specificCategory: string) => {
-    console.log('onPressDoneCategorySelectionModal:', generalCategory, '&', specificCategory);
+  const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
+    const generalCategory = selectedCategories[0].generalCategory;
+    const specificCategory = selectedCategories[0].specificCategories[0];
     const isDifferentCategory =
       place.generalCategory !== generalCategory || place.specificCategory !== specificCategory;
-    console.log('isDifferentCategory:', isDifferentCategory);
     if (isDifferentCategory) {
       setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
     }
-    toggleCategorySelectionModalVisibility(); // * close CategorySelectionModal
+    toggleCategorySelectionModalVisibility(); // * close CategoriesModal
   };
 
   // * PLACE IMAGES
@@ -210,12 +211,15 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
         </View>
 
         {showCategorySelectionModal && (
-          <CategorySelectionModal
-            initialGeneralCategory={place.generalCategory}
-            initialSpecificCategory={place.specificCategory}
-            isVisible={showCategorySelectionModal}
-            onCancel={onPressCancelCategorySelectionModal}
-            onDone={onPressDoneCategorySelectionModal}
+          <PlaceCategoriesModal
+            allCategories={TEMP_GENERAL_CATEGORIES}
+            initialSelectedCategories={[
+              { generalCategory: place.generalCategory, specificCategories: [place.specificCategory] },
+            ]}
+            type={'add_place'}
+            visible={showCategorySelectionModal}
+            onClose={onPressCancelCategorySelectionModal}
+            onDone={onPressDoneCategoriesModal}
           />
         )}
 

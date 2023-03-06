@@ -37,8 +37,8 @@ export const TEMP_GENERAL_CATEGORIES = [
     specificCategories: [
       { name: 'community_center' },
       { name: 'public_library' },
-      // { name: 'public_restroom' },
-      { name: 'other' },
+      { name: 'public_restroom' },
+      // { name: 'other' },
     ],
   },
   {
@@ -53,7 +53,7 @@ export const TEMP_GENERAL_CATEGORIES = [
       { name: 'juice_shop' },
       { name: 'bar' },
       { name: 'pub' },
-      { name: 'other' },
+      // { name: 'other' },
     ],
   },
   {
@@ -76,7 +76,7 @@ export const TEMP_GENERAL_CATEGORIES = [
       { name: 'shopping_mall' },
       { name: 'sporting_goods_store' },
       { name: 'toy_store' },
-      { name: 'other' },
+      // { name: 'other' },
     ],
   },
   {
@@ -87,7 +87,7 @@ export const TEMP_GENERAL_CATEGORIES = [
       { name: 'parking_garage' },
       { name: 'subway_station' },
       { name: 'train_station' },
-      { name: 'other' },
+      // { name: 'other' },
     ],
   },
   {
@@ -98,7 +98,7 @@ export const TEMP_GENERAL_CATEGORIES = [
       { name: 'movie_theater' },
       { name: 'museum' },
       { name: 'theater' },
-      { name: 'other' },
+      // { name: 'other' },
     ],
   },
   {
@@ -110,7 +110,7 @@ export const TEMP_GENERAL_CATEGORIES = [
       { name: 'hotel' },
       { name: 'landmark' },
       { name: 'marketplace' },
-      { name: 'other' },
+      // { name: 'other' },
     ],
   },
 ];

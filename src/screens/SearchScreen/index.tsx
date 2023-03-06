@@ -52,11 +52,13 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     genders: [], // 'male', 'female', 'unisex'
     restroomType: [], // 'shared', 'private'
     restroomFeature: [], // 'standard', 'accessible'
-    categories: { generalCategory: [], specificCategory: [] }, // ! temp
-    // generalCategories: [
+    // categories: { generalCategory: [], specificCategory: [] }, // ! temp
+    categories: [],
+    // categories: [
     //   {
-    //     categoryCode: 'public',
-    //     specificCategories: ['public_restroom'],
+    //     generalCategory: 'public',
+    //     specificCategories: [],
+    //     // specificCategories: ['public_restroom'],
     //   },
     // ], // ! uncomment when ready
     // openStatuses: ['open', 'closed', 'opens_soon'],
@@ -154,7 +156,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         JSON.stringify(searchRegion, null, 2),
       );
       FETCH_START_TIME = new Date();
-      getPlaces();
+      // getPlaces();
     }
   }, [searchRegion, filters]);
   // }, [searchRegion?.latitude, searchRegion?.longitude, searchRegion?.latitudeDelta, searchRegion?.longitudeDelta]);

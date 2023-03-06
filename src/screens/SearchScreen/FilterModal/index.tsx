@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Heading } from '@atoms';
+import { Button, Heading, Text } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
-import { ButtonFilterCategory, Filters, Gender, RestroomFeature, RestroomType } from '@types';
-import { TEMP_GENDERS, TEMP_RESTROOM_FEATURES, TEMP_RESTROOM_TYPES } from '@constants';
+import { PlaceCategoriesModal } from '@templates';
+import { ButtonFilterCategory, CategoriesInput, Filters, Gender, RestroomFeature, RestroomType } from '@types';
+import { colors, TEMP_GENDERS, TEMP_GENERAL_CATEGORIES, TEMP_RESTROOM_FEATURES, TEMP_RESTROOM_TYPES } from '@constants';
+import { useToggle } from '@hooks';
 
-// todo: add place categories-related code
 // todo: Heading + 'Any' Button + Buttons components are repetitive; create reusable component (organism)
 // todo: apply flexWrap to buttons wrapper or add horizontal ScrollView
 
@@ -25,19 +26,21 @@ interface FilterModalProps {
 }
 
 const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModalProps) => {
+  const [showCategoriesModal, toggleCategoriesModal] = useToggle();
+
   const [filters, setFilters] = useState<Filters>(initialFilters);
 
   const showingAnyGender: boolean = filters.genders.length === 0;
   const showingAnyRestroomType: boolean = filters.restroomType.length === 0;
   const showingAnyRestroomFeature: boolean = filters.restroomFeature.length === 0;
 
-  // console.log(
-  //   '⭐️ FilterModal:',
-  //   'INIT_FILTERS',
-  //   JSON.stringify(initialFilters, null, 2),
-  //   'FILTERS',
-  //   JSON.stringify(filters, null, 2),
-  // );
+  console.log(
+    '⭐️ FilterModal:',
+    'INIT_FILTERS',
+    JSON.stringify(initialFilters, null, 2),
+    'FILTERS',
+    JSON.stringify(filters, null, 2),
+  );
 
   // * BUTTON FILTERS (genders, restroomType, restroomFeature)
   const resetButtonFilterCategory = (filterCategory: ButtonFilterCategory) => {
@@ -95,14 +98,28 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     }
   };
 
+  // * CATEGORIES
+  const onPressSeeMoreButton = () => {
+    console.log('onPressSeeMoreButton:');
+    toggleCategoriesModal(); // * show categories modal
+  };
+
+  const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
+    console.log('onPressDoneCategoriesModal:', JSON.stringify(selectedCategories, null, 2));
+    setFilters((prevFilters) => {
+      return { ...prevFilters, categories: selectedCategories };
+    });
+    toggleCategoriesModal(); // * close categories modal
+  };
+
   // * RESET
   const resetFilters = () => {
     setFilters({
       genders: [],
       restroomType: [],
       restroomFeature: [],
-      categories: { generalCategory: [], specificCategory: [] }, // ! temp
-      // generalCategories: [], // ! uncomment when ready
+      // categories: { generalCategory: [], specificCategory: [] }, // ! temp
+      categories: [], // ! uncomment when ready
       // openStatuses: ['open', 'closed', 'opens_soon'],
       // categories: ['public', 'coffee_shop'],
       // minRating: 4,
@@ -130,6 +147,19 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
       onPressRightHeaderButton={onClose}
       hasMarginTop
     >
+      <>
+        {showCategoriesModal && (
+          <PlaceCategoriesModal
+            allCategories={TEMP_GENERAL_CATEGORIES}
+            initialSelectedCategories={filters.categories}
+            type={'filter'}
+            visible={showCategoriesModal}
+            onClose={toggleCategoriesModal}
+            onDone={onPressDoneCategoriesModal}
+          />
+        )}
+      </>
+
       <ScrollView
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
@@ -212,6 +242,18 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
               />
             );
           })}
+        </View>
+
+        <Heading text={'Categories'} style={styles.heading_wrapper} />
+        <View style={styles.buttons_wrapper}>
+          <Button
+            text={'see more'}
+            buttonSizeType={'small'}
+            // theme={showingAnyRestroomFeature ? 'secondary' : 'white'}
+            isFloating
+            onPress={onPressSeeMoreButton}
+            buttonStyle={styles.button}
+          />
         </View>
         {/* <Heading text={'Show'} />
         <View style={styles.buttons_wrapper}>

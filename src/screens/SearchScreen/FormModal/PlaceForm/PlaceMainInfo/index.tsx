@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Label, Text } from '@atoms';
 import { TextField, ImageInputList } from '@molecules';
-import { CategorySelectionModal } from '@templates';
-import { BOTTOM_INSET, fontColors } from '@constants';
+import { PlaceCategoriesModal } from '@templates';
+import { CategoriesInput } from '@types';
+import { BOTTOM_INSET, fontColors, TEMP_GENERAL_CATEGORIES } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
 // todo: work on onPressImage (change image or delete image)
@@ -38,18 +39,18 @@ const PlaceMainInfo = ({
     if (emptyCategoryFields) {
       setShowCategoryErrorMessage(true); // ! delete
     }
-    toggleCategorySelectionModalVisibility(); // * close CategorySelectionModal
+    toggleCategorySelectionModalVisibility(); // * close CategoriesModal
   };
 
-  const onPressDoneCategorySelectionModal = (generalCategory: string, specificCategory: string) => {
-    console.log('onPressDoneCategorySelectionModal:', generalCategory, '&', specificCategory);
+  const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
+    const generalCategory = selectedCategories[0].generalCategory;
+    const specificCategory = selectedCategories[0].specificCategories[0];
     const isDifferentCategory =
       place.generalCategory !== generalCategory || place.specificCategory !== specificCategory;
-    console.log('isDifferentCategory:', isDifferentCategory);
     if (isDifferentCategory) {
       setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
     }
-    toggleCategorySelectionModalVisibility(); // * close CategorySelectionModal
+    toggleCategorySelectionModalVisibility(); // * close CategoriesModal
   };
 
   // * use this code if user can only add one image
@@ -132,12 +133,29 @@ const PlaceMainInfo = ({
       </View>
 
       {showCategorySelectionModal && (
-        <CategorySelectionModal
-          initialGeneralCategory={place.generalCategory}
-          initialSpecificCategory={place.specificCategory}
-          isVisible={showCategorySelectionModal}
-          onCancel={onPressCancelCategorySelectionModal}
-          onDone={onPressDoneCategorySelectionModal}
+        <PlaceCategoriesModal
+          // todo: refactor
+          allCategories={TEMP_GENERAL_CATEGORIES.map((category) => {
+            const isPublic = category.name === 'public';
+            return {
+              ...category,
+              specificCategories: isPublic
+                ? [
+                    ...category.specificCategories.filter(
+                      (specificCategory) => specificCategory.name !== 'public_restroom',
+                    ),
+                    { name: 'other' },
+                  ]
+                : [...category.specificCategories, { name: 'other' }],
+            };
+          })}
+          initialSelectedCategories={[
+            { generalCategory: place.generalCategory, specificCategories: [place.specificCategory] },
+          ]}
+          type={'add_place'}
+          visible={showCategorySelectionModal}
+          onClose={onPressCancelCategorySelectionModal}
+          onDone={onPressDoneCategoriesModal}
         />
       )}
 

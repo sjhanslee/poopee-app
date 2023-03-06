@@ -290,5 +290,14 @@ export type RestroomType = 'private' | 'shared';
 //   },
 // );
 
-export type CategoriesInput = { generalCategory: string[]; specificCategory: string[] }; // ! delete
-export type GeneralCategory = { categoryCode: string; specificCategories: string[] }; // ! use when ready
+// export type CategoriesInput = { generalCategory: string[]; specificCategory: string[] }; // ! delete
+export interface CategoriesInput {
+  generalCategory: string;
+  specificCategories: string[];
+} // ! use when ready
+
+export interface Category {
+  name: string;
+  icon: string;
+  specificCategories: { name: string }[];
+}
