@@ -152,7 +152,12 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
       default: // CommonSpecificCategory
         // * index = general category index
         const index = filters.categories.findIndex((c) => c.generalCategory === generalCategory);
-        isSelecting = !filters.categories.some((c) => c.specificCategories.includes(selectedCategory));
+        // todo: refactor
+        isSelecting = !filters.categories.some(
+          (c) =>
+            c.specificCategories.includes(selectedCategory) ||
+            (c.generalCategory === generalCategory && c.specificCategories.length === 0),
+        );
         if (isSelecting) {
           // * selecting
           setFilters((prevFilters) => {
@@ -181,14 +186,38 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             });
           } else {
             // * there are two or more specific categories left -> delete specific category from specific categories array
-            setFilters((prevFilters) => {
-              const updatedFilters = { ...prevFilters };
-              const updatedSpecificCategories = prevFilters.categories[index].specificCategories.filter(
-                (speCat) => speCat !== selectedCategory,
-              );
-              updatedFilters.categories[index].specificCategories = updatedSpecificCategories;
-              return updatedFilters;
-            });
+            // todo: refactor (or delete if statement (but keep else statement content) if the 12 common category buttons in FiltersModal won't be needed)
+            if (filters.categories[index].specificCategories.length === 0) {
+              console.log('NJFDLJNFljsdnjlfnsdljfnljdnf');
+              setFilters((prevFilters) => {
+                const updatedFilters = { ...prevFilters };
+                const updatedSpecificCategories: string[] = [];
+                const generalCategoryIndex = TEMP_GENERAL_CATEGORIES.findIndex(
+                  (category) => category.name === generalCategory,
+                );
+                TEMP_GENERAL_CATEGORIES[generalCategoryIndex].specificCategories.forEach((speCat) => {
+                  const isNotSelectedCategory = speCat.name !== selectedCategory;
+                  if (isNotSelectedCategory) {
+                    updatedSpecificCategories.push(speCat.name);
+                  }
+                });
+                console.log('updatedSpecificCategories:', JSON.stringify(updatedSpecificCategories, null, 2));
+                updatedFilters.categories[index] = {
+                  ...prevFilters.categories[index],
+                  specificCategories: updatedSpecificCategories,
+                };
+                return updatedFilters;
+              });
+            } else {
+              setFilters((prevFilters) => {
+                const updatedFilters = { ...prevFilters };
+                const updatedSpecificCategories = prevFilters.categories[index].specificCategories.filter(
+                  (speCat) => speCat !== selectedCategory,
+                );
+                updatedFilters.categories[index].specificCategories = updatedSpecificCategories;
+                return updatedFilters;
+              });
+            }
           }
         }
         break;
@@ -260,11 +289,11 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         <View style={styles.buttons_wrapper}>
           <Button
             text={'any'}
+            buttonShapeType={'rectangle'}
             buttonSizeType={'small'}
             theme={showingAnyGender ? 'secondary' : 'white'}
             isFloating
             onPress={() => onPressFilterButton('genders', 'any')}
-            buttonStyle={styles.button}
           />
           {TEMP_GENDERS.map((tempGender) => {
             const { gender, icon } = tempGender;
@@ -273,12 +302,12 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
                 key={gender}
                 text={gender}
                 iconLeft={icon}
+                buttonShapeType={'rectangle'}
                 buttonSizeType={'small'}
                 theme={!showingAnyGender && filters.genders.includes(gender) ? 'secondary' : 'white'}
                 showDefaultIconColor
                 isFloating
                 onPress={() => onPressFilterButton('genders', gender)}
-                buttonStyle={styles.button}
               />
             );
           })}
@@ -288,22 +317,22 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         <View style={styles.buttons_wrapper}>
           <Button
             text={'any'}
+            buttonShapeType={'rectangle'}
             buttonSizeType={'small'}
             theme={showingAnyRestroomType ? 'secondary' : 'white'}
             isFloating
             onPress={() => onPressFilterButton('restroomType', 'any')}
-            buttonStyle={styles.button}
           />
           {TEMP_RESTROOM_TYPES.map((restroomType) => {
             return (
               <Button
                 key={restroomType}
                 text={restroomType}
+                buttonShapeType={'rectangle'}
                 buttonSizeType={'small'}
                 theme={!showingAnyRestroomType && filters.restroomType.includes(restroomType) ? 'secondary' : 'white'}
                 isFloating
                 onPress={() => onPressFilterButton('restroomType', restroomType)}
-                buttonStyle={styles.button}
               />
             );
           })}
@@ -313,11 +342,11 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         <View style={styles.buttons_wrapper}>
           <Button
             text={'any'}
+            buttonShapeType={'rectangle'}
             buttonSizeType={'small'}
             theme={showingAnyRestroomFeature ? 'secondary' : 'white'}
             isFloating
             onPress={() => onPressFilterButton('restroomFeature', 'any')}
-            buttonStyle={styles.button}
           />
           {TEMP_RESTROOM_FEATURES.map((restroomFeature) => {
             const { feature, icon } = restroomFeature;
@@ -326,17 +355,17 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
                 key={feature}
                 text={feature}
                 iconLeft={icon}
+                buttonShapeType={'rectangle'}
                 buttonSizeType={'small'}
                 theme={!showingAnyRestroomFeature && filters.restroomFeature.includes(feature) ? 'secondary' : 'white'}
                 isFloating
                 onPress={() => onPressFilterButton('restroomFeature', feature)}
-                buttonStyle={styles.button}
               />
             );
           })}
         </View>
 
-        <Heading text={'Categories'} style={styles.heading_wrapper} />
+        {/* <Heading text={'Categories'} style={styles.heading_wrapper} />
         <View style={styles.buttons_wrapper}>
           <Button
             text={'see more'}
@@ -344,9 +373,9 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             // theme={showingAnyRestroomFeature ? 'secondary' : 'white'}
             isFloating
             onPress={onPressSeeMoreButton}
-            buttonStyle={styles.button}
+            buttonStyle={styles.rounded_button}
           />
-        </View>
+        </View> */}
 
         <Heading text={'Categories'} style={styles.heading_wrapper} />
         <View style={styles.category_buttons_wrapper}>
@@ -356,7 +385,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             theme={showingAnyCategory ? 'secondary' : 'white'}
             isFloating
             onPress={() => onPressCategory('any')}
-            buttonStyle={styles.button}
+            buttonStyle={styles.rounded_button}
           />
           <Button
             text={'public'}
@@ -364,11 +393,15 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             theme={isPublicSelected ? 'secondary' : 'white'}
             isFloating
             onPress={() => onPressCategory('public')}
-            buttonStyle={styles.button}
+            buttonStyle={styles.rounded_button}
           />
           {TEMP_COMMON_CATEGORIES.map((commonCategory) => {
             const { generalCategory, specificCategory } = commonCategory;
-            const isSelected = filters.categories.some((c) => c.specificCategories.includes(specificCategory));
+            const isSelected = filters.categories.some(
+              (c) =>
+                c.specificCategories.includes(specificCategory) ||
+                (c.generalCategory === generalCategory && c.specificCategories.length === 0),
+            );
             return (
               <Button
                 key={specificCategory}
@@ -377,7 +410,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
                 theme={isSelected ? 'secondary' : 'white'}
                 isFloating
                 onPress={() => onPressCategory(specificCategory, generalCategory)}
-                buttonStyle={styles.button}
+                buttonStyle={styles.rounded_button}
               />
             );
           })}
@@ -450,9 +483,9 @@ const styles = StyleSheet.create({
     // borderColor: 'red',
     // borderWidth: 1,
   },
-  button: {
+  rounded_button: {
     marginHorizontal: 8,
-    // marginBottom: 12,
+    marginBottom: 12,
     // borderColor: 'green',
     // borderWidth: 1,
   },
@@ -461,7 +494,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     marginHorizontal: 16,
     borderColor: 'green',
-    borderWidth: 5,
+    borderWidth: 1,
   },
   // button: {
   //   marginBottom: 8,

@@ -218,6 +218,7 @@ const PlaceCategoriesModal = ({
                 iconLeft={icon}
                 iconRight={isGeneralCategorySelected ? 'check' : undefined}
                 buttonShapeType={'rectangle'}
+                buttonSizeType={'large'}
                 // theme={'white'}
                 theme={isGeneralCategorySelected ? 'secondary' : 'white'} // ! delete
                 // showDefaultIconColor // todo: uncomment line after finding right icons for each general category

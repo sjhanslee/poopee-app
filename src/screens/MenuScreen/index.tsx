@@ -42,6 +42,7 @@ const MenuScreen = ({ navigation }: MenuScreenProps) => {
               text={screenCode}
               iconLeft={icon}
               buttonShapeType={'rectangle'}
+              buttonSizeType={'large'}
               theme={'white'}
               // showDefaultIconColor // todo: uncomment line after finding right icons for each general category
               onPress={() => onPressMenuItem(screenCode)}

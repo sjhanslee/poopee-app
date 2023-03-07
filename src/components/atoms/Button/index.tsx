@@ -15,7 +15,7 @@ interface ButtonProps {
   iconRight?: string;
   buttonType?: ButtonType;
   buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle';
-  buttonSizeType?: 'small' | 'medium';
+  buttonSizeType?: 'small' | 'medium' | 'large';
   // need different levels of paddingVertical (6, 8, 16) and paddingHorizontal (12, 16)
   // backgroundColor (probs in buttonStyle)
   // text color (probs in textStyle)
@@ -65,8 +65,8 @@ const AppButton = ({
         const showColorChange = !hideColorChange && !isDisabled && pressed;
         return [
           styles.default_button,
-          styles[buttonSizeType],
           styles[buttonShapeType],
+          styles[buttonSizeType], // // (no longer applicable) buttonSizeType needs to be before buttonShapeType because of 'rectangle' -> refactor code to prevent this (get rid of 'paddingVertical: 16' prop in rectangle)
           styles[`${buttonType}_button_${theme}`],
           isFloating && styles.floating,
           isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
@@ -147,6 +147,10 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
+  large: {
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+  },
 
   // * button shapes
   rounded: {
@@ -156,7 +160,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   rectangle: {
-    paddingVertical: 16, // ! bad code
+    // paddingVertical: 16, // ! bad code
   },
 
   // * contained button colors/themes
