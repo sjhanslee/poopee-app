@@ -35,9 +35,9 @@ const TabBarItem = ({
       style={styles.pressable_wrapper}
     >
       <Icon
-        icon={'gray_square'}
+        icon={'temp_square'}
         iconStyle={[styles.label_icon, { tintColor: isFocused ? colors.SECONDARY : colors.WHITE }]}
-        // icon={isFocused ? 'gray_square' : 'add'}
+        // icon={isFocused ? 'temp_square' : 'add'}
         // iconStyle={styles.label_icon}
       />
       <Text style={styles.label_text}>{labelText}</Text>

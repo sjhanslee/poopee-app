@@ -64,7 +64,7 @@ const FloorItem = ({
 
         {locationCount > 0 && (
           <View style={styles.location_icon_and_count_wrapper}>
-            <Icon icon={'gray_square'} iconStyle={styles.location_icon} />
+            <Icon icon={'temp_square'} iconStyle={styles.location_icon} />
             {/* <Label text={locationCount.toString()} /> */}
             <Text>{locationCount}</Text>
           </View>

@@ -49,7 +49,7 @@ const RestroomItem = ({
   return (
     <>
       <Pressable onPress={onPress} style={styles.restroom_item_wrapper}>
-        <Icon icon={'gray_square'} iconStyle={{ tintColor: isSelected ? 'red' : null }} />
+        <Icon icon={isSelected ? 'check_box_filled' : 'check_box_empty'} iconStyle={styles.check_box_icon} />
         <Icon icon={`gender_${gender}`} iconStyle={styles.gender_icon} />
         <Text style={styles.gender_and_type_text}>{`${
           gender === 'male' ? "Men's" : gender === 'female' ? "Women's" : 'Unisex'
@@ -71,14 +71,14 @@ const RestroomItem = ({
         <View style={styles.added_info_wrapper}>
           {hasImages && (
             <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'gray_square'} iconStyle={styles.feature_icon} />
+              <Icon icon={'temp_square'} iconStyle={styles.feature_icon} />
               {/* <Text>{imageCount} images</Text> */}
               {imageCount > 0 && <Text style={styles.count_text}>{imageCount}</Text>}
             </View>
           )}
           {hasRoom && (
             <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'gray_square'} iconStyle={styles.feature_icon} />
+              <Icon icon={'temp_square'} iconStyle={styles.feature_icon} />
               {/* <Text>{roomCount} rooms</Text> */}
               {roomCount > 0 && <Text style={styles.count_text}>{roomCount}</Text>}
             </View>
@@ -122,6 +122,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     // borderBottomColor: colors.GRAY_LINE_1,
     // borderBottomWidth: 1,
+  },
+  check_box_icon: {
+    tintColor: colors.DARK_GRAY,
   },
   gender_icon: {
     marginHorizontal: 8,

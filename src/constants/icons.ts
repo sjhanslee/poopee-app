@@ -34,13 +34,13 @@ import ToiletAccessibleIcon from '@icons/temp/toilet_accessible.png';
 import ToiletSquatIcon from '@icons/temp/toilet_squat.png';
 import UrinalStandardIcon from '@icons/temp/urinal_standard.png';
 import UrinalTroughIcon from '@icons/temp/urinal_trough.png';
-import GraySquareIcon from '@icons/temp/gray_square.png';
+import GraySquareIcon from '@icons/temp/gray_square.png'; // ! delete
 import LocationIcon from '@icons/temp/location.png';
 import LocationDisabledIcon from '@icons/temp/location_disabled.png';
 import MarkerIcon from '@icons/temp/marker.png';
 import TempSquareIcon from '@icons/temp/temp_square.png';
 import CheckIcon from '@icons/temp/check.png';
-import CheckBoxBlankIcon from '@icons/temp/check_box_blank.png';
+import CheckBoxEmptyIcon from '@icons/temp/check_box_empty.png';
 import CheckBoxFilledIcon from '@icons/temp/check_box_filled.png';
 
 export default {
@@ -78,7 +78,7 @@ export default {
   toilet_squat: ToiletSquatIcon,
   urinal_standard: UrinalStandardIcon,
   urinal_trough: UrinalTroughIcon,
-  gray_square: GraySquareIcon,
+  gray_square: GraySquareIcon, // ! delete
   location: LocationIcon,
   location_disabled: LocationDisabledIcon,
   marker: MarkerIcon,
@@ -86,6 +86,6 @@ export default {
   // import black (#000) icons from now on - 3/6/2023
   temp_square: TempSquareIcon,
   check: CheckIcon,
-  check_box_blank: CheckBoxBlankIcon,
+  check_box_empty: CheckBoxEmptyIcon,
   check_box_filled: CheckBoxFilledIcon,
 };

@@ -243,7 +243,7 @@ const PlaceCategoriesModal = ({
                       <Button
                         key={specificCategory.name}
                         text={specificCategory.name}
-                        iconLeft={isSpecificCategorySelected ? 'check_box_filled' : 'check_box_blank'} // todo: replace with green checkmark icon
+                        iconLeft={isSpecificCategorySelected ? 'check_box_filled' : 'check_box_empty'} // todo: replace with green checkmark icon
                         buttonShapeType={'rectangle'}
                         buttonSizeType={'small'}
                         theme={'light_yellow'}
