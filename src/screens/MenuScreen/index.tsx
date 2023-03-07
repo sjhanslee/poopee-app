@@ -1,9 +1,9 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, ScrollView, StyleSheet } from 'react-native';
 import { Button } from '@atoms';
 import { Screen } from '@organisms';
 import routes from '@routes';
-import { colors } from '@constants';
+import { colors, TEMP_MENU_SCREEN_ITEMS } from '@constants';
 
 type MenuScreenProps = {
   navigation: any;
@@ -14,24 +14,42 @@ const MenuScreen = ({ navigation }: MenuScreenProps) => {
     navigation.navigate(routes.SUBMISSIONS_STACK);
   };
 
-  const onPressReviewSubmissions = () => {
-    goToSubmissionsStack();
+  const onPressMenuItem = (screenCode: string) => {
+    console.log('onPressMenuItem:', screenCode);
+    switch (screenCode) {
+      case 'submissions_review':
+        goToSubmissionsStack();
+        break;
+      case 'settings':
+        Alert.alert('Go to settings (not implemented yet)');
+        break;
+      default: // do nothing
+        break;
+    }
   };
 
   return (
     <Screen style={styles.screen_wrapper}>
-      <Text>MenuScreen</Text>
       <ScrollView
-      // contentContainerStyle={{ borderColor: 'blue', borderWidth: 5 }}
-      // style={{ borderColor: 'red', borderWidth: 5 }}
+        contentContainerStyle={styles.vertical_scrollable_content_wrapper}
+        style={styles.vertical_scrollable_wrapper}
       >
-        <Button
-          text={'Submissions Review'}
-          iconLeft={'gray_square'}
-          buttonShapeType={'rectangle'}
-          onPress={onPressReviewSubmissions}
-          buttonStyle={{ justifyContent: 'flex-start', backgroundColor: colors.GRAY_LINE_1 }}
-        />
+        {TEMP_MENU_SCREEN_ITEMS.map((item, index) => {
+          const { screenCode, icon } = item;
+          return (
+            <Button
+              key={screenCode}
+              text={screenCode}
+              iconLeft={icon}
+              buttonShapeType={'rectangle'}
+              theme={'white'}
+              // showDefaultIconColor // todo: uncomment line after finding right icons for each general category
+              onPress={() => onPressMenuItem(screenCode)}
+              textStyle={styles.general_category_text}
+              buttonStyle={[styles.general_category_button_wrapper, { borderTopWidth: index === 0 ? 1 : 0 }]}
+            />
+          );
+        })}
       </ScrollView>
     </Screen>
   );
@@ -39,6 +57,22 @@ const MenuScreen = ({ navigation }: MenuScreenProps) => {
 
 const styles = StyleSheet.create({
   screen_wrapper: {},
+
+  vertical_scrollable_wrapper: {},
+  vertical_scrollable_content_wrapper: {
+    paddingVertical: 24,
+  },
+
+  general_category_button_wrapper: {
+    justifyContent: 'flex-start',
+    borderColor: colors.GRAY_LINE_1,
+    borderBottomWidth: 1,
+  },
+  general_category_text: {
+    marginHorizontal: 8,
+    // borderColor: 'purple',
+    // borderWidth: 1,
+  },
 });
 
 export default MenuScreen;
