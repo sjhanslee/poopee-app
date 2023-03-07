@@ -5,6 +5,7 @@ import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatli
 import { Button, Text } from '@atoms';
 import { LocationItem } from '@molecules';
 import { LocationModal } from '@templates';
+import { useToggle } from '@hooks';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
 // TODO: work on component
@@ -20,9 +21,10 @@ type LocationsInfoProps = {
 };
 
 const LocationsInfo = gestureHandlerRootHOC(({ floors, setFloors }: LocationsInfoProps) => {
+  const [showLocationModal, toggleLocationModal] = useToggle();
+
   const [selectedFloorCode, setSelectedFloorCode] = useState('');
   const [selectedLocationIndex, setSelectedLocationIndex] = useState<number>(-1);
-  const [showLocationModal, setShowLocationModal] = useState(false);
 
   const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
   const selectedFloorLocations = selectedFloorIndex === -1 ? [] : floors[selectedFloorIndex].locations;
@@ -31,7 +33,7 @@ const LocationsInfo = gestureHandlerRootHOC(({ floors, setFloors }: LocationsInf
 
   // * if there's no added location yet, automatically show LocationModal
   useEffect(() => {
-    !hasAddedLocation && setTimeout(() => setShowLocationModal(true), 300);
+    !hasAddedLocation && setTimeout(() => toggleLocationModal(), 300);
   }, []);
 
   // * if there are already floors/locations added, set the first floor in floors array as the selected floor
@@ -54,7 +56,7 @@ const LocationsInfo = gestureHandlerRootHOC(({ floors, setFloors }: LocationsInf
   // * LOCATIONS-RELATED
   const onPressLocationItem = (locationIndex: number) => {
     setSelectedLocationIndex(locationIndex); // * set selectedLocationIndex
-    toggleLocationModalVisibility(); // * show location modal
+    toggleLocationModal(); // * show location modal
   };
 
   const deleteLocation = (locationIndex: number) => {
@@ -103,17 +105,13 @@ const LocationsInfo = gestureHandlerRootHOC(({ floors, setFloors }: LocationsInf
   };
 
   // * LOCATION MODAL-RELATED
-  const toggleLocationModalVisibility = () => {
-    setShowLocationModal((prevState) => !prevState);
-  };
-
   const onPressCloseLocationModal = () => {
-    toggleLocationModalVisibility(); // * hide location modal
+    toggleLocationModal(); // * hide location modal
     setSelectedLocationIndex(-1); // * initialize selectedLocationIndex
   };
 
   const onPressAddANewLocation = () => {
-    toggleLocationModalVisibility(); // * show location modal
+    toggleLocationModal(); // * show location modal
   };
 
   const addNewLocation = (location: any) => {

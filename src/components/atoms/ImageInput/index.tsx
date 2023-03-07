@@ -4,6 +4,7 @@ import { openSettings } from 'react-native-permissions';
 import Icon from '../Icon';
 import { LoadingModal, ViewImageModal } from '@templates';
 import { colors } from '@constants';
+import { useToggle } from '@hooks';
 import { choosePhotoFromLibrary, getPermissions, takePhoto, uploadImage } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 
@@ -33,12 +34,10 @@ const ImageInput = ({
   onReplaceImage,
   onLongPress,
 }: ImageInputProps) => {
-  const [loading, setLoading] = useState(false);
-  const [showViewImageModal, setShowViewImageModal] = useState(false);
+  const [showViewImageModal, toggleViewImageModal] = useToggle();
 
-  const toggleViewImageModalVisibility = () => {
-    setShowViewImageModal((prevState) => !prevState);
-  };
+  const [loading, setLoading] = useState(false);
+  // console.log('loading:', loading);
 
   // * ADDING
   const alertAddingPhotoOption = (action: 'add' | 'replace') => {
@@ -69,7 +68,7 @@ const ImageInput = ({
         // { text: 'Delete', onPress: () => onChangeImage('delete'), style: 'destructive' }, // style works only on iOS
         { text: 'Replace', onPress: () => alertAddingPhotoOption('replace'), style: 'default' }, // style works only on iOS
         // { text: 'Replace', onPress: () => onChangeImage('replace'), style: 'default' }, // style works only on iOS
-        { text: 'View Image', onPress: toggleViewImageModalVisibility, style: 'default' }, // style works only on iOS
+        { text: 'View Image', onPress: toggleViewImageModal, style: 'default' }, // style works only on iOS
         { text: 'Cancel', style: 'cancel' }, // style works only on iOS
       ],
       {
@@ -113,10 +112,11 @@ const ImageInput = ({
             }),
           )
             .catch((error) => {
-              // console.log('Promise.all error', error);
+              console.log('ImageInput onPressOption Promise.all error', error);
               return false;
             })
             .finally(() => {
+              console.log('ImageInput onPressOption Promise.all finally');
               setLoading(false);
             });
           const END_TIME = new Date();
@@ -195,7 +195,7 @@ const ImageInput = ({
         )}
       </Pressable>
       {imageUrl && showViewImageModal && (
-        <ViewImageModal imageUrl={imageUrl} isVisible={showViewImageModal} onClose={toggleViewImageModalVisibility} />
+        <ViewImageModal imageUrl={imageUrl} isVisible={showViewImageModal} onClose={toggleViewImageModal} />
       )}
       {loading && <LoadingModal isVisible={loading} opacity={0.5} />}
     </>

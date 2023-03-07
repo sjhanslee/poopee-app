@@ -5,6 +5,7 @@ import { BottomButton, RestroomItem, TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { RestroomModal } from '@templates';
 import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constants';
+import { useToggle } from '@hooks';
 
 // todo: fix modal within a modal warning sign (red underline)
 
@@ -25,6 +26,9 @@ const LocationModal = ({
   onClose,
   onDone,
 }: LocationModalProps) => {
+  const [showFloorTextField, toggleFloorTextField] = useToggle();
+  const [showRestroomModal, toggleRestroomModal] = useToggle();
+
   const [location, setLocation] = useState({
     floorCode: '',
     // floorOrder: 0, // ! not sure if I should use this
@@ -36,8 +40,6 @@ const LocationModal = ({
   // console.log('🏳️‍🌈 LocationModal restrooms:', JSON.stringify(restrooms, null, 2));
 
   const [selectedRestroomIndex, setSelectedRestroomIndex] = useState(-1);
-  const [showFloorTextField, setShowFloorTextField] = useState(false);
-  const [showRestroomModal, setShowRestroomModal] = useState(false);
   const [showLocationPhotoErrorMessage, setShowLocationPhotoErrorMessage] = useState(false);
   const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState(false);
   const [showLocationDescriptionErrorMessage, setShowLocationDescriptionErrorMessage] = useState(false);
@@ -101,17 +103,13 @@ const LocationModal = ({
   };
 
   // * LOCATION FLOOR
-  const toggleFloorTextFieldVisibility = () => {
-    setShowFloorTextField((prevState) => !prevState);
-  };
-
   const onBlurFloorTextField = () => {
     setShowFloorCodeErrorMessage(!location.floorCode.length);
   };
 
   const onPressTypeFloor = () => {
     setLocation((prevInfo) => ({ ...prevInfo, floorCode: '' })); // ! not sure why I did this // updatedInfo.floorOrder = showFloorTextField ? 0 : 10;
-    toggleFloorTextFieldVisibility(); // * toggle floor text field visibility
+    toggleFloorTextField(); // * toggle floor text field visibility
   };
 
   // const onPressFloorButton = (floorCode: string, order: number) => {
@@ -122,7 +120,7 @@ const LocationModal = ({
       return { ...prevInfo, floorCode: isSelectedFloor ? '' : floorCode }; // floorOrder: isSelectedFloor ? 0 : order;
     });
     setShowFloorCodeErrorMessage(isSelectedFloor); // * show floor code error message if floor is deselected
-    showFloorTextField && toggleFloorTextFieldVisibility(); // * hide floor text field if currently shown
+    showFloorTextField && toggleFloorTextField(); // * hide floor text field if currently shown
   };
 
   // * LOCATION DESCRIPTION
@@ -202,16 +200,12 @@ const LocationModal = ({
 
   const onPressAddEditRestroomInfo = (restroomIndex: number) => {
     setSelectedRestroomIndex(restroomIndex); // * set selectedRestroomIndex
-    toggleRestroomModalVisibility(); // * show restroom modal
+    toggleRestroomModal(); // * show restroom modal
   };
 
   // * CLOSE RESTROOM MODAL
-  const toggleRestroomModalVisibility = () => {
-    setShowRestroomModal((prevState) => !prevState);
-  };
-
   const onPressCloseRestroomModal = () => {
-    toggleRestroomModalVisibility(); // * hide restroom modal
+    toggleRestroomModal(); // * hide restroom modal
   };
 
   // * SAVE RESTROOM INFO IN RESTROOM MODAL

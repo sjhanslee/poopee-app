@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Button, Text } from '@atoms';
 import { Screen } from '@organisms';
 import { PlaceDetailsContent } from '@templates';
 import ReviewFormModal from './ReviewFormModal';
 import { defaultStyles } from '@constants';
+import { useToggle } from '@hooks';
 
 import { useQuery } from '@apollo/client';
 import { GET_PENDING_PLACE } from '@gql';
@@ -14,7 +15,7 @@ type PendingPlaceDetailsScreenProps = {
 };
 
 const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) => {
-  const [showFormModal, setShowFormModal] = useState(false);
+  const [showFormModal, toggleFormModal] = useToggle();
 
   // const { placeId, placeName } = route.params;
   const { placeBasicInfo } = route.params;
@@ -47,12 +48,8 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
     },
   });
 
-  const toggleFormModalVisibility = () => {
-    setShowFormModal((prevState) => !prevState);
-  };
-
   const onPressReviewPlace = () => {
-    toggleFormModalVisibility(); // * show FormModal
+    toggleFormModal(); // * show FormModal
   };
 
   if (loading) {
@@ -95,7 +92,7 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
             placeId={_id}
             submittedPlace={cleansedPendingPlace} // data.place
             isVisible={showFormModal}
-            onClose={toggleFormModalVisibility}
+            onClose={toggleFormModal}
           />
         )}
       </>

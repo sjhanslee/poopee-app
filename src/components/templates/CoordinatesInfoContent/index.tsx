@@ -5,6 +5,7 @@ import MapView, { Marker } from 'react-native-maps';
 import { Button, IconButton } from '@atoms';
 import { Coordinates } from '@types';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
+import { useToggle } from '@hooks';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 import BlueMapMarkerImage from '@images/map_marker.png';
 
@@ -28,10 +29,11 @@ type CoordinatesInfoContentProps = {
 };
 
 const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextStep }: CoordinatesInfoContentProps) => {
+  const [isMovingMarker, toggleMovingMarkerState] = useToggle(); // ! rename to isEditMode?
+
   const [focusedCoordinates, setFocusedCoordinates] = useState<Coordinates | null>(initialPlaceCoordinates);
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
-  const [isMovingMarker, setIsMovingMarker] = useState(false); // ! rename to isEditMode?
   const [showBackToDroppedMarkerButton, setShowBackToDroppedMarkerButton] = useState(false);
 
   console.log(
@@ -203,9 +205,6 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
   };
 
   // * MOVE MARKER LOGIC
-  const toggleMovingMarkerState = () => {
-    setIsMovingMarker((prevState) => !prevState);
-  };
   const onPressMoveMarker = () => {
     toggleMovingMarkerState(); // * set isMovingMarker state to true
   };

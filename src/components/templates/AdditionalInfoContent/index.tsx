@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import ItemModal from '../ItemModal';
 import { Label, Text } from '@atoms';
 import { BottomButton, ItemInput } from '@molecules';
-import ItemModal from '../ItemModal';
-import { BOTTOM_INSET } from '@constants';
+import { useToggle } from '@hooks';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: refactor hasBottomButton & onPressSubmit-related code
@@ -24,15 +24,12 @@ const AdditionalInfoContent = ({
   isSubmitting = false, // ! delete if not used
   onPressSubmit = undefined,
 }: AdditionalInfoContentProps) => {
+  const [showItemModal, toggleItemModal] = useToggle();
+
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
-  const [showItemModal, setShowItemModal] = useState(false);
   // console.log('AdditionalInfoContent items:', JSON.stringify(items, null, 2));
 
   const draggableItemsRef = useRef(null);
-
-  const toggleItemModalVisibility = () => {
-    setShowItemModal((prevState) => !prevState);
-  };
 
   const scrollToEnd = () => {
     draggableItemsRef?.current?.scrollToEnd();
@@ -41,13 +38,13 @@ const AdditionalInfoContent = ({
   // * add new item
   const onPressNewItem = () => {
     // console.log('AdditionalInfoContent onPress NEW item');
-    toggleItemModalVisibility();
+    toggleItemModal(); // * open item modal
   };
 
   // * edit item
   const onPressItem = (item: any, index: number) => {
     // console.log('AdditionalInfoContent onPress item', JSON.stringify(item, null, 2));
-    toggleItemModalVisibility();
+    toggleItemModal(); // * open item modal
     setSelectedItemIndex(index);
   };
 
@@ -71,7 +68,7 @@ const AdditionalInfoContent = ({
 
   const onPressItemModalClose = () => {
     if (selectedItemIndex !== -1) setSelectedItemIndex(-1);
-    toggleItemModalVisibility();
+    toggleItemModal(); // * close item modal
   };
 
   return (

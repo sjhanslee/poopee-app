@@ -4,6 +4,7 @@ import { Button, Label, Text } from '@atoms';
 import { BottomButton, ImageInputList, TextField } from '@molecules';
 import { PlaceCategoriesModal } from '@templates';
 import { CategoriesInput } from '@types';
+import { useToggle } from '@hooks';
 import { colors, fontColors, TEMP_GENERAL_CATEGORIES } from '@constants';
 // import TempDefaultImage from '@images/gray_rectangle.png';
 
@@ -23,9 +24,10 @@ interface PlaceInfoProps {
 }
 
 const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: PlaceInfoProps) => {
+  const [showCategoriesModal, toggleCategoriesModal] = useToggle();
+
   const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
   const [showCategoryErrorMessage, setShowCategoryErrorMessage] = useState(false);
-  const [showCategorySelectionModal, setShowCategorySelectionModal] = useState<boolean>(false);
   const [submittedImagesDimensions, setSubmittedImagesDimensions] = useState([]); // [{ width: 0, height: 0 }, { width: 0, height: 0 }]
   // console.log('PlaceInfo submittedImagesDimensions:', JSON.stringify(submittedImagesDimensions, null, 2));
 
@@ -61,18 +63,13 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
     setShowNameErrorMessage(!place.name);
   };
 
-  // * CATEGORY SELECTION MODAL
-  const toggleCategorySelectionModalVisibility = () => {
-    setShowCategorySelectionModal((prevState) => !prevState);
-  };
-
-  const onPressCancelCategorySelectionModal = () => {
-    console.log('onPressCancelCategorySelectionModal:');
+  // * PLACE CATEGORIES MODAL
+  const onPressCancelCategoriesModal = () => {
     const emptyCategoryFields = !place.generalCategory && !place.specificCategory;
     if (emptyCategoryFields) {
       setShowCategoryErrorMessage(true); // ! delete
     }
-    toggleCategorySelectionModalVisibility(); // * close PlaceCategoriesModal
+    toggleCategoriesModal(); // * close PlaceCategoriesModal
   };
 
   const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
@@ -83,7 +80,7 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
     if (isDifferentCategory) {
       setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
     }
-    toggleCategorySelectionModalVisibility(); // * close PlaceCategoriesModal
+    toggleCategoriesModal(); // * close PlaceCategoriesModal
   };
 
   // * PLACE IMAGES
@@ -197,7 +194,7 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
               iconRight={'chevron_down'}
               buttonType={'text'}
               hideColorChange
-              onPress={toggleCategorySelectionModalVisibility}
+              onPress={toggleCategoriesModal}
               buttonStyle={styles.select_category_button}
               textStyle={styles.selected_category_text}
             />
@@ -210,15 +207,15 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
           )}
         </View>
 
-        {showCategorySelectionModal && (
+        {showCategoriesModal && (
           <PlaceCategoriesModal
             allCategories={TEMP_GENERAL_CATEGORIES}
             initialSelectedCategories={[
               { generalCategory: place.generalCategory, specificCategories: [place.specificCategory] },
             ]}
             type={'add_place'}
-            visible={showCategorySelectionModal}
-            onClose={onPressCancelCategorySelectionModal}
+            visible={showCategoriesModal}
+            onClose={onPressCancelCategoriesModal}
             onDone={onPressDoneCategoriesModal}
           />
         )}

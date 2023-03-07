@@ -4,6 +4,7 @@ import { Button, Label, Text } from '@atoms';
 import { TextField, ImageInputList } from '@molecules';
 import { PlaceCategoriesModal } from '@templates';
 import { CategoriesInput } from '@types';
+import { useToggle } from '@hooks';
 import { BOTTOM_INSET, fontColors, TEMP_GENERAL_CATEGORIES } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
@@ -26,19 +27,15 @@ const PlaceMainInfo = ({
   showCategoryErrorMessage,
   setShowCategoryErrorMessage,
 }: PlaceMainInfoProps) => {
-  const [showCategorySelectionModal, setShowCategorySelectionModal] = useState<boolean>(false);
+  const [showCategoriesModal, toggleCategoriesModal] = useToggle();
 
   // * PLACE CATEGORIES MODAL
-  const toggleCategorySelectionModalVisibility = () => {
-    setShowCategorySelectionModal((prevState) => !prevState);
-  };
-
-  const onPressCancelCategorySelectionModal = () => {
+  const onPressCancelCategoriesModal = () => {
     const emptyCategoryFields = !place.generalCategory && !place.specificCategory;
     if (emptyCategoryFields) {
       setShowCategoryErrorMessage(true); // ! delete
     }
-    toggleCategorySelectionModalVisibility(); // * close PlaceCategoriesModal
+    toggleCategoriesModal(); // * close PlaceCategoriesModal
   };
 
   const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
@@ -50,7 +47,7 @@ const PlaceMainInfo = ({
       setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
       showCategoryErrorMessage && setShowCategoryErrorMessage(false); // ! delete
     }
-    toggleCategorySelectionModalVisibility(); // * close PlaceCategoriesModal
+    toggleCategoriesModal(); // * close PlaceCategoriesModal
   };
 
   // * use this code if user can only add one image
@@ -122,7 +119,7 @@ const PlaceMainInfo = ({
             iconRight={'chevron_down'}
             buttonType={'text'}
             hideColorChange
-            onPress={toggleCategorySelectionModalVisibility}
+            onPress={toggleCategoriesModal}
             buttonStyle={styles.select_category_button}
             textStyle={styles.selected_category_text}
           />
@@ -132,7 +129,7 @@ const PlaceMainInfo = ({
         )}
       </View>
 
-      {showCategorySelectionModal && (
+      {showCategoriesModal && (
         <PlaceCategoriesModal
           // todo: refactor
           allCategories={TEMP_GENERAL_CATEGORIES.map((category) => {
@@ -153,8 +150,8 @@ const PlaceMainInfo = ({
             { generalCategory: place.generalCategory, specificCategories: [place.specificCategory] },
           ]}
           type={'add_place'}
-          visible={showCategorySelectionModal}
-          onClose={onPressCancelCategorySelectionModal}
+          visible={showCategoriesModal}
+          onClose={onPressCancelCategoriesModal}
           onDone={onPressDoneCategoriesModal}
         />
       )}

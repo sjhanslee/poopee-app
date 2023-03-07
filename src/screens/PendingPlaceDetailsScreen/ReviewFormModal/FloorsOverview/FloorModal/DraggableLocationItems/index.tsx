@@ -12,7 +12,7 @@ interface DraggableLocationItemsProps {
   isNewFloor: boolean;
   setFloorCode: any; // ! replace with on___ function instead
   showFloorCodeErrorMessage: boolean;
-  showFloorTextFields: boolean;
+  showFloorTextField: boolean;
   onPressTypeFloor: () => void;
   onPressFloorButton: (selectedFloorCode: string) => void;
   onPressLocationItem: (locationImageUrl: string) => void;
@@ -28,7 +28,7 @@ const DraggableLocationItems = gestureHandlerRootHOC(
     isNewFloor,
     setFloorCode,
     showFloorCodeErrorMessage,
-    showFloorTextFields,
+    showFloorTextField,
     onPressTypeFloor,
     onPressFloorButton,
     onPressLocationItem,
@@ -51,7 +51,7 @@ const DraggableLocationItems = gestureHandlerRootHOC(
                   isRedText={showFloorCodeErrorMessage}
                   wrapperStyle={styles.floors_section_label}
                 />
-                {showFloorCodeErrorMessage && !showFloorTextFields && (
+                {showFloorCodeErrorMessage && !showFloorTextField && (
                   <Text style={styles.error_message}>Please select floor</Text>
                 )}
                 <Text style={styles.floors_section_description_text}>
@@ -63,14 +63,14 @@ const DraggableLocationItems = gestureHandlerRootHOC(
                   contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
                   style={[
                     styles.horizontal_scrollable_floor_buttons_wrapper,
-                    { marginBottom: showFloorTextFields ? 0 : 12 },
+                    { marginBottom: showFloorTextField ? 0 : 12 },
                   ]}
                 >
                   <Button
                     text={'Type floor'}
                     buttonType={'outlined'}
                     onPress={onPressTypeFloor}
-                    buttonStyle={{ backgroundColor: showFloorTextFields ? colors.PRIMARY : null }}
+                    buttonStyle={{ backgroundColor: showFloorTextField ? colors.PRIMARY : null }}
                   />
                   <Button
                     text={'N/A'}
@@ -96,7 +96,7 @@ const DraggableLocationItems = gestureHandlerRootHOC(
                     );
                   })}
                 </ScrollView>
-                {showFloorTextFields && (
+                {showFloorTextField && (
                   <TextField
                     labelText={'Floor code'}
                     placeholder={'3F, LL, etc.'}

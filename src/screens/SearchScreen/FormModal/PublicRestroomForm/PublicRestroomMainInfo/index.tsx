@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { ImageInput, Label, Text } from '@atoms';
 import { RestroomItem, TextField } from '@molecules';
 import { RestroomModal } from '@templates';
+import { useToggle } from '@hooks';
 import { BOTTOM_INSET, fontColors, TEMP_RESTROOMS } from '@constants';
 
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
@@ -33,14 +34,11 @@ const PublicRestroomMainInfo = ({
   showRestroomsErrorMessage,
   setShowRestroomsErrorMessage,
 }: PublicRestroomMainInfoProps) => {
+  const [showRestroomModal, toggleRestroomModal] = useToggle();
+
   const [selectedRestroomIndex, setSelectedRestroomIndex] = useState(-1);
-  const [showRestroomModal, setShowRestroomModal] = useState(false);
 
   const restrooms = floors[0].locations[0].restrooms;
-
-  const toggleRestroomModalVisibility = () => {
-    setShowRestroomModal((prevState) => !prevState);
-  };
 
   const addImage = (imageUrl: string) => {
     setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
@@ -150,11 +148,11 @@ const PublicRestroomMainInfo = ({
 
   const onPressAddEditRestroomInfo = (restroomIndex: number) => {
     setSelectedRestroomIndex(restroomIndex); // * set selectedRestroomIndex
-    toggleRestroomModalVisibility(); // * show restroom modal
+    toggleRestroomModal(); // * show restroom modal
   };
 
   const onPressCloseRestroomModal = () => {
-    toggleRestroomModalVisibility(); // * hide restroom modal
+    toggleRestroomModal(); // * hide restroom modal
   };
 
   // * save info added in restroom modal

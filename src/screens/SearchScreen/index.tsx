@@ -12,6 +12,7 @@ import { ButtonFilterCategory, Coordinates, Filters, Gender, Region, RestroomFea
 import { GET_PLACES_NEARBY, GET_PLACES_WITHIN } from '@gql';
 import { colors, defaultStyles, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors } from '@constants';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
+import { useToggle } from '@hooks';
 // import { usePermissions } from '@hooks';
 import { BASE_URL, TEMP_LOG_ON_BUILD } from '@env';
 // import {} from  '@env'
@@ -40,6 +41,9 @@ interface SearchScreenProps {
 }
 
 const SearchScreen = ({ navigation }: SearchScreenProps) => {
+  const [showFormModal, toggleFormModal] = useToggle();
+  const [showFilterModal, toggleFilterModal] = useToggle();
+
   // const { getPermissions2 } = usePermissions({ permissionType: 'location' });
   // const [isLoading, setIsLoading] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
@@ -71,8 +75,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
   const [places, setPlaces] = useState([]);
   const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'place' | ''>('');
-  const [showFormModal, setShowFormModal] = useState(false);
-  const [showFilterModal, setShowFilterModal] = useState(false);
 
   const appStateRef = useRef(AppState.currentState);
 
@@ -172,7 +174,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
           isMapTab={isMapTab}
           onPressTabButton={toggleCurrentTab}
           onApplyFilter={onApplyHeaderFilter}
-          onPressFiltersButton={toggleFilterModalVisibility}
+          onPressFiltersButton={toggleFilterModal}
         />
       ),
     });
@@ -327,10 +329,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * PLACE CARD
   const goToPlaceDetailsScreen = (place: any) => navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place });
   const onPressPlaceCard = (place: any) => goToPlaceDetailsScreen(place);
-  // * FILTER MODAL
-  const toggleFilterModalVisibility = () => setShowFilterModal((prevState) => !prevState);
   // * FORM MODAL
-  const toggleFormModalVisibility = () => setShowFormModal((prevState) => !prevState);
   const onPressAddPlaceButton = () => {
     Alert.alert(
       'What type of place is it?', // ! temp text (Is it a public restroom?)
@@ -349,12 +348,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * when PUBLIC RESTROOM or PLACE is selected after pressing 'Add place button'
   const onPressPlaceType = (placeType: 'public_restroom' | 'place') => {
     // todo: find out why these two state updates are happening separately
-    setFormPlaceType(placeType); // * set formPlaceType (this has to fire before toggleFormModalVisibility)
-    toggleFormModalVisibility(); // * show form modal
+    setFormPlaceType(placeType); // * set formPlaceType (this has to fire before toggleFormModal)
+    toggleFormModal(); // * show form modal
   };
   const onPressCloseFormModal = () => {
     // todo: find out why these two state updates are happening separately
-    toggleFormModalVisibility(); // * close form modal (this has to fire before setFormPlaceType)
+    toggleFormModal(); // * close form modal (this has to fire before setFormPlaceType)
     setFormPlaceType(''); // * initialize formPlaceType (not needed technically)
   };
 
@@ -408,7 +407,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // todo
   const onApplyFilters = (updatedFilters: Filters) => {
     setFilters(updatedFilters); // * update filters state
-    toggleFilterModalVisibility(); // * close filter modal
+    toggleFilterModal(); // * close filter modal
   };
 
   // * for Header filter buttons // ! rename to onApplyFilter
@@ -483,7 +482,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
           initialFilters={filters}
           isVisible={showFilterModal}
           onApply={onApplyFilters}
-          onClose={toggleFilterModalVisibility}
+          onClose={toggleFilterModal}
         />
       )}
       {showFormModal && (

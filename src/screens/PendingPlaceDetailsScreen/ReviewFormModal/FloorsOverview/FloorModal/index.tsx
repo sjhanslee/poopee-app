@@ -5,6 +5,7 @@ import { Button } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { LocationModal } from '@templates';
+import { useToggle } from '@hooks';
 import { BOTTOM_INSET, fontColors } from '@constants';
 
 // todo (after MVP): create an organism with content from ListHeaderComponent (it's also used in LocationModal)
@@ -29,15 +30,16 @@ type FloorModalProps = {
 };
 
 const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, onClose, onDone }: FloorModalProps) => {
+  const [showFloorTextField, toggleFloorTextField] = useToggle();
+  const [showLocationModal, toggleLocationModal] = useToggle();
+
   // * floor-related states
   const [floorCode, setFloorCode] = useState(initialFloorCode); // ! needed for new floors only? aka this is a new floor modal
   const [locations, setLocations] = useState<any[]>(initialLocations);
-  const [showFloorTextFields, setShowFloorTextFields] = useState(false); // !
   const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState(false); // !
 
   // * location-related states
   const [selectedLocationIndex, setSelectedLocationIndex] = useState<number>(-1);
-  const [showLocationModal, setShowLocationModal] = useState(false);
 
   // console.log('FloorModal floorCode:', floorCode);
   // console.log('🌸 FloorModal locations:', JSON.stringify(locations, null, 2));
@@ -46,12 +48,8 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
   const isNewFloor = !initialFloorCode;
 
   // * FLOORS-RELATED
-  const toggleFloorTextFieldsVisibility = () => {
-    setShowFloorTextFields((prevState) => !prevState);
-  };
-
   const onPressTypeFloor = () => {
-    toggleFloorTextFieldsVisibility(); // * show floor text fields
+    toggleFloorTextField(); // * show floor text field
   };
 
   const onPressFloorButton = (selectedFloorCode: string) => {
@@ -63,15 +61,11 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
   };
 
   // * LOCATIONS-RELATED
-  const toggleLocationModalVisibility = () => {
-    setShowLocationModal((prevState) => !prevState);
-  };
-
   // ! not sure if better to just use location index instead of imageUrl as parameter
   const onPressLocationItem = (locationImageUrl: string) => {
     const locationIndex = locations.findIndex((location) => location.imageUrls[0] === locationImageUrl);
     setSelectedLocationIndex(locationIndex);
-    toggleLocationModalVisibility(); // * show location modal
+    toggleLocationModal(); // * show location modal
   };
 
   const deleteLocationItem = (locationImageUrl: string) => {
@@ -93,11 +87,11 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
 
   // * LOCATION MODAL-RELATED
   const onPressAddALocation = () => {
-    toggleLocationModalVisibility(); // * show location modal
+    toggleLocationModal(); // * show location modal
   };
 
   const onPressCloseLocationModal = () => {
-    toggleLocationModalVisibility(); // * hide location modal
+    toggleLocationModal(); // * hide location modal
     setSelectedLocationIndex(-1); // * initialize selectedLocationIndex
   };
 
@@ -173,7 +167,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
         isNewFloor={isNewFloor}
         setFloorCode={setFloorCode} // ! replace with on___ function instead
         showFloorCodeErrorMessage={showFloorCodeErrorMessage}
-        showFloorTextFields={showFloorTextFields}
+        showFloorTextField={showFloorTextField}
         onPressTypeFloor={onPressTypeFloor}
         onPressFloorButton={onPressFloorButton}
         onBlurFloorCodeTextField={onBlurFloorCodeTextField}

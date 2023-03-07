@@ -6,6 +6,7 @@ import { Button, Label } from '@atoms';
 import { BottomButton, FloorItem } from '@molecules';
 import FloorCodeModal from './FloorCodeModal';
 import FloorModal from './FloorModal';
+import { useToggle } from '@hooks';
 import { getFloorRestroomFeatures } from '@utils';
 
 type FloorsOverviewProps = {
@@ -16,19 +17,12 @@ type FloorsOverviewProps = {
 
 const FloorsOverview = gestureHandlerRootHOC(({ floors, setPlace, onPressNext }: FloorsOverviewProps) => {
   // console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
+  const [showFloorCodeModal, toggleFloorCodeModal] = useToggle();
+  const [showFloorModal, toggleFloorModal] = useToggle();
+
   const [selectedFloorCode, setSelectedFloorCode] = useState('');
-  const [showFloorCodeModal, setShowFloorCodeModal] = useState(false);
-  const [showFloorModal, setShowFloorModal] = useState(false);
 
   const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
-
-  const toggleFloorCodeModalVisibility = () => {
-    setShowFloorCodeModal((prevState) => !prevState);
-  };
-
-  const toggleFloorModalVisibility = () => {
-    setShowFloorModal((prevState) => !prevState);
-  };
 
   const onDragEndFloorItem = (updatedFloorsData) => {
     setPlace((prevInfo) => {
@@ -44,18 +38,18 @@ const FloorsOverview = gestureHandlerRootHOC(({ floors, setPlace, onPressNext }:
   // * when floor item is pressed
   const onPressFloorItem = (floorCode: string) => {
     setSelectedFloorCode(floorCode); // * set selectedFloorCode
-    toggleFloorModalVisibility(); // * show floor modal
+    toggleFloorModal(); // * show floor modal
   };
 
   // * when 'Add a floor' button is pressed
   const onPressAddAFloorButton = () => {
-    toggleFloorModalVisibility(); // * show floor modal
+    toggleFloorModal(); // * show floor modal
   };
 
   // * FLOOR MODAL
   const onCloseFloorModal = () => {
     setSelectedFloorCode(''); // * initialize selectedFloorCode
-    toggleFloorModalVisibility(); // * hide floor modal
+    toggleFloorModal(); // * hide floor modal
   };
 
   const addNewFloor = (floorCode: string, locations: any[]) => {
@@ -114,12 +108,12 @@ const FloorsOverview = gestureHandlerRootHOC(({ floors, setPlace, onPressNext }:
   // * FLOOR CODE MODAL
   const onPressFloorCode = (floorCode: string) => {
     setSelectedFloorCode(floorCode); // * set selectedFloorCode
-    toggleFloorCodeModalVisibility(); // * show FloorCodeModal
+    toggleFloorCodeModal(); // * show FloorCodeModal
   };
 
   const onCloseFloorCodeModal = () => {
     setSelectedFloorCode(''); // * initialize selectedFloorCode
-    toggleFloorCodeModalVisibility(); // * hide FloorCodeModal
+    toggleFloorCodeModal(); // * hide FloorCodeModal
   };
 
   const editFloorCode = (updatedFloorCode: string) => {
