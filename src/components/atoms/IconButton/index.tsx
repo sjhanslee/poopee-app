@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Icon from '../Icon';
 import { ButtonTheme, ButtonType } from '@types';
-import { colors, defaultStyles } from '@constants';
+import { colors, defaultStyles, isAndroid } from '@constants';
 
 interface IconButtonProps {
   icon: string;
@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
   // * default
   default_button: {
     padding: 12,
+    overflow: isAndroid ? 'hidden' : 'visible', // * needed for android (overlay is square/sticking out without it)
   },
 
   // * button types

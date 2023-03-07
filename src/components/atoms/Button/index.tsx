@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Icon from '../Icon';
 import Text from '../Text';
 import { ButtonTheme, ButtonType } from '@types';
-import { colors, defaultStyles, fontColors } from '@constants';
+import { colors, defaultStyles, fontColors, isAndroid, isIos } from '@constants';
 
 // todo: find out why memo doesn't seem to work here (e.g. on MapContent -> when pressing 'Add a new place')
 // todo: delete ButtonContent file if overkill just to prevent re-rendering (어차피 리렌더링 됨 ㅋ)
@@ -20,9 +20,11 @@ interface ButtonProps {
   // backgroundColor (probs in buttonStyle)
   // text color (probs in textStyle)
   theme?: ButtonTheme;
+  showDefaultIconColor?: boolean;
   hideColorChange?: boolean;
   isFloating?: boolean;
   isDisabled?: boolean;
+  numberOfLines?: number;
   showErrorMessageOnPress?: boolean; // for buttons with 'isDisabled: true' that need to show error message when pressed
   hitSlop?: { top: number; right: number; bottom: number; left: number };
   onPress?: any;
@@ -39,9 +41,11 @@ const AppButton = ({
   buttonShapeType = 'rounded', // todo: rename to shape
   buttonSizeType = 'medium', // todo: rename to size
   theme = buttonType === 'contained' ? 'primary' : buttonType === 'outlined' ? 'secondary' : 'dark_gray',
+  showDefaultIconColor = false,
   hideColorChange = false,
   isFloating = false,
   isDisabled = false,
+  numberOfLines = 1,
   showErrorMessageOnPress = false, // ! naming
   hitSlop = { top: 0, right: 0, bottom: 0, left: 0 },
   onPress,
@@ -49,7 +53,7 @@ const AppButton = ({
   textStyle,
   buttonStyle,
 }: ButtonProps) => {
-  console.log('⭐️ Button:', `${theme}_${buttonType}`, '|', text);
+  // console.log('⭐️ Button:', `${theme}_${buttonType}`, '|', text);
 
   return (
     <Pressable
@@ -85,16 +89,17 @@ const AppButton = ({
             {iconLeft && (
               <Icon
                 icon={iconLeft}
+                iconSize={buttonSizeType === 'small' ? 20 : 24} // todo: refactor
                 iconStyle={[
                   styles.default_icon_left,
-                  styles[`${buttonType}_button_icon_${theme}`],
+                  !showDefaultIconColor && styles[`${buttonType}_button_icon_${theme}`],
                   isDisabled && styles.disabled_icon,
                 ]}
               />
             )}
             <Text
-              type={buttonShapeType === 'rounded' ? 'button' : 'button_large'}
-              numberOfLines={1}
+              type={buttonShapeType === 'rounded' || buttonSizeType === 'small' ? 'button' : 'button_large'} // todo: refactor
+              numberOfLines={numberOfLines}
               excludeFontPadding // for some reason this solves the problem of android text being below center
               style={[
                 styles.default_text,
@@ -110,7 +115,7 @@ const AppButton = ({
                 icon={iconRight}
                 iconStyle={[
                   styles.default_icon_right,
-                  styles[`${buttonType}_button_icon_${theme}`],
+                  !showDefaultIconColor && styles[`${buttonType}_button_icon_${theme}`],
                   isDisabled && styles.disabled_icon,
                 ]}
               />
@@ -130,6 +135,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderColor: 'transparent', // ! bad code * need this to make height the same for all button types
     borderWidth: 1,
+    overflow: isAndroid ? 'hidden' : 'visible', // * needed for android (overlay is rectangle/sticking out without it)
   },
 
   // * button sizes
@@ -250,6 +256,7 @@ const styles = StyleSheet.create({
     // includeFontPadding: false, // for some reason this solves the problem of android text being below center
     // borderColor: 'green', // ! delete
     // borderWidth: 1, // ! delete
+    // backgroundColor: 'green',
     // color: 'red', // ! delete
   },
   default_icon_left: {
@@ -265,9 +272,7 @@ const styles = StyleSheet.create({
     // borderWidth: 1, // ! temp
   },
 
-  floating: {
-    ...defaultStyles.shadow_dark,
-  },
+  floating: isAndroid ? { ...defaultStyles.shadow_light } : { ...defaultStyles.shadow_dark },
 });
 
 // export default memo(AppButton);
