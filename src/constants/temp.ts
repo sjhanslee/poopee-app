@@ -19,15 +19,18 @@ export const TEMP_COMMON_FLOORS = [
   { id: 'floor_4', tempEngShortName: '4F' },
 ];
 
-export const TEMP_GENDERS: { gender: Gender; icon: string }[] = [
-  { gender: 'male', icon: 'gender_male' },
-  { gender: 'female', icon: 'gender_female' },
-  { gender: 'unisex', icon: 'gender_unisex' },
+export const TEMP_GENDERS: { code: Gender; icon: string }[] = [
+  { code: 'male', icon: 'gender_male' },
+  { code: 'female', icon: 'gender_female' },
+  { code: 'unisex', icon: 'gender_unisex' },
 ];
-export const TEMP_RESTROOM_TYPES: RestroomType[] = ['shared', 'private'];
-export const TEMP_RESTROOM_FEATURES: { feature: RestroomFeature; icon: string }[] = [
-  { feature: 'standard', icon: 'toilet_standard' },
-  { feature: 'accessible', icon: 'toilet_accessible' },
+export const TEMP_RESTROOM_TYPES: { code: RestroomType; icon: string }[] = [
+  { code: 'shared', icon: 'temp_square' },
+  { code: 'private', icon: 'temp_square' },
+];
+export const TEMP_RESTROOM_FEATURES: { code: RestroomFeature; icon: string }[] = [
+  { code: 'standard', icon: 'toilet_standard' },
+  { code: 'accessible', icon: 'toilet_accessible' },
 ];
 
 export const TEMP_GENERAL_CATEGORIES = [

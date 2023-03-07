@@ -1,0 +1,77 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Button, Heading } from '@atoms';
+import { ButtonFilterCategory, Gender, RestroomFeature, RestroomType } from '@types';
+
+// todo (after implementing useTranslations): change camelCase Heading text to snake_case ("<Heading text={filterCategory}")
+
+interface FilterItemListProps {
+  filterCategory: ButtonFilterCategory;
+  allFilters: any[]; // * entire filter list
+  initialFilters: any[]; // * currently selected filters
+  showingAny: boolean;
+  onPressItem: (
+    filterCategory: ButtonFilterCategory,
+    selectedButton: 'any' | Gender | RestroomType | RestroomFeature,
+  ) => void;
+}
+
+const FilterItemList = ({
+  filterCategory,
+  allFilters,
+  initialFilters,
+  showingAny,
+  onPressItem,
+}: FilterItemListProps) => {
+  return (
+    <>
+      <Heading text={filterCategory} style={styles.heading_wrapper} />
+      <View style={styles.buttons_wrapper}>
+        <Button
+          text={'any'}
+          buttonShapeType={'rectangle'}
+          buttonSizeType={'small'}
+          theme={showingAny ? 'secondary' : 'white'}
+          isFloating
+          onPress={() => onPressItem(filterCategory, 'any')}
+        />
+        {allFilters.map((filter) => {
+          const { code, icon } = filter;
+          return (
+            <Button
+              key={code}
+              text={code}
+              iconLeft={icon}
+              buttonShapeType={'rectangle'}
+              buttonSizeType={'small'}
+              theme={!showingAny && initialFilters.includes(code) ? 'secondary' : 'white'}
+              showDefaultIconColor={filterCategory === 'genders'}
+              isFloating
+              onPress={() => onPressItem(filterCategory, code)}
+            />
+          );
+        })}
+      </View>
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  heading_wrapper: {
+    marginTop: 24,
+    marginHorizontal: 16,
+    marginBottom: 12,
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+  buttons_wrapper: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    // flexWrap: 'wrap',
+    // paddingHorizontal: 16,
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+});
+
+export default FilterItemList;

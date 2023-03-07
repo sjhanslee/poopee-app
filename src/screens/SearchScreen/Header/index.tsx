@@ -55,18 +55,18 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           // onPress={() => onApplyBudget([0, 0])} // !
           buttonStyle={styles.common_filter_button}
         /> */}
-        {/* {TEMP_GENDERS.map((tempGender) => {
-          const { gender, icon } = tempGender;
+        {/* {TEMP_GENDERS.map((gender) => {
+          const { code, icon } = gender;
           return (
             <Button
-              key={gender}
-              text={gender}
+              key={code}
+              text={code}
               iconLeft={icon}
               buttonSizeType={'small'}
-              theme={initialFilters.genders.includes(gender) ? 'secondary' : 'white'}
+              theme={initialFilters.genders.includes(code) ? 'secondary' : 'white'}
               showDefaultIconColor
               isFloating
-              onPress={() => onApplyFilter('genders', gender)}
+              onPress={() => onApplyFilter('genders', code)}
               buttonStyle={styles.common_filter_button}
             />
           );
@@ -92,16 +92,16 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           buttonStyle={styles.common_filter_button}
         />
         {/* {TEMP_RESTROOM_FEATURES.map((restroomFeature) => {
-            const { feature, icon } = restroomFeature;
+            const { code, icon } = restroomFeature;
             return (
               <Button
-                key={feature}
-                text={feature}
+                key={code}
+                text={code}
                 iconLeft={icon}
                 buttonSizeType={'small'}
-                theme={initialFilters.restroomFeature.includes(feature) ? 'secondary' : 'white'}
+                theme={initialFilters.restroomFeature.includes(code) ? 'secondary' : 'white'}
                 isFloating
-                onPress={() => onApplyFilter('restroomFeature', feature)}
+                onPress={() => onApplyFilter('restroomFeature', code)}
                 buttonStyle={styles.common_filter_button}
               />
             );

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Heading, Text } from '@atoms';
 import { BottomButton } from '@molecules';
-import { FullscreenModal } from '@organisms';
+import { FilterItemList, FullscreenModal } from '@organisms';
 import { PlaceCategoriesModal } from '@templates';
 import {
   ButtonFilterCategory,
@@ -49,7 +49,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   const showingAnyRestroomType: boolean = filters.restroomType.length === 0;
   const showingAnyRestroomFeature: boolean = filters.restroomFeature.length === 0;
   const showingAnyCategory: boolean = filters.categories.length === 0;
-  const isPublicSelected = filters.categories.some((category) => category.generalCategory === 'public');
+  const isPublicSelected = filters.categories.some((category) => category.generalCategory === 'public'); // todo: refactor line (if specificCategories is between [] and [...all], this should be false (ex. if 'public_restroom' is the only specificCategory selected, this should be false) )
 
   console.log(
     '⭐️ FilterModal:',
@@ -285,85 +285,29 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        <Heading text={'Genders'} style={styles.heading_wrapper} />
-        <View style={styles.buttons_wrapper}>
-          <Button
-            text={'any'}
-            buttonShapeType={'rectangle'}
-            buttonSizeType={'small'}
-            theme={showingAnyGender ? 'secondary' : 'white'}
-            isFloating
-            onPress={() => onPressFilterButton('genders', 'any')}
-          />
-          {TEMP_GENDERS.map((tempGender) => {
-            const { gender, icon } = tempGender;
-            return (
-              <Button
-                key={gender}
-                text={gender}
-                iconLeft={icon}
-                buttonShapeType={'rectangle'}
-                buttonSizeType={'small'}
-                theme={!showingAnyGender && filters.genders.includes(gender) ? 'secondary' : 'white'}
-                showDefaultIconColor
-                isFloating
-                onPress={() => onPressFilterButton('genders', gender)}
-              />
-            );
-          })}
-        </View>
+        <FilterItemList
+          filterCategory={'genders'}
+          allFilters={TEMP_GENDERS}
+          initialFilters={filters.genders}
+          showingAny={showingAnyGender}
+          onPressItem={onPressFilterButton}
+        />
 
-        <Heading text={'Restroom Types'} style={styles.heading_wrapper} />
-        <View style={styles.buttons_wrapper}>
-          <Button
-            text={'any'}
-            buttonShapeType={'rectangle'}
-            buttonSizeType={'small'}
-            theme={showingAnyRestroomType ? 'secondary' : 'white'}
-            isFloating
-            onPress={() => onPressFilterButton('restroomType', 'any')}
-          />
-          {TEMP_RESTROOM_TYPES.map((restroomType) => {
-            return (
-              <Button
-                key={restroomType}
-                text={restroomType}
-                buttonShapeType={'rectangle'}
-                buttonSizeType={'small'}
-                theme={!showingAnyRestroomType && filters.restroomType.includes(restroomType) ? 'secondary' : 'white'}
-                isFloating
-                onPress={() => onPressFilterButton('restroomType', restroomType)}
-              />
-            );
-          })}
-        </View>
+        <FilterItemList
+          filterCategory={'restroomType'}
+          allFilters={TEMP_RESTROOM_TYPES}
+          initialFilters={filters.restroomType}
+          showingAny={showingAnyRestroomType}
+          onPressItem={onPressFilterButton}
+        />
 
-        <Heading text={'Restroom Features'} style={styles.heading_wrapper} />
-        <View style={styles.buttons_wrapper}>
-          <Button
-            text={'any'}
-            buttonShapeType={'rectangle'}
-            buttonSizeType={'small'}
-            theme={showingAnyRestroomFeature ? 'secondary' : 'white'}
-            isFloating
-            onPress={() => onPressFilterButton('restroomFeature', 'any')}
-          />
-          {TEMP_RESTROOM_FEATURES.map((restroomFeature) => {
-            const { feature, icon } = restroomFeature;
-            return (
-              <Button
-                key={feature}
-                text={feature}
-                iconLeft={icon}
-                buttonShapeType={'rectangle'}
-                buttonSizeType={'small'}
-                theme={!showingAnyRestroomFeature && filters.restroomFeature.includes(feature) ? 'secondary' : 'white'}
-                isFloating
-                onPress={() => onPressFilterButton('restroomFeature', feature)}
-              />
-            );
-          })}
-        </View>
+        <FilterItemList
+          filterCategory={'restroomFeature'}
+          allFilters={TEMP_RESTROOM_FEATURES}
+          initialFilters={filters.restroomFeature}
+          showingAny={showingAnyRestroomFeature}
+          onPressItem={onPressFilterButton}
+        />
 
         {/* <Heading text={'Categories'} style={styles.heading_wrapper} />
         <View style={styles.buttons_wrapper}>
@@ -474,7 +418,7 @@ const styles = StyleSheet.create({
     // borderColor: 'blue',
     // borderWidth: 1,
   },
-  // ! naming
+  // ! naming // ! delete if unused
   buttons_wrapper: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -492,9 +436,9 @@ const styles = StyleSheet.create({
   category_buttons_wrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginHorizontal: 16,
-    borderColor: 'green',
-    borderWidth: 1,
+    marginHorizontal: 8,
+    // borderColor: 'green',
+    // borderWidth: 1,
   },
   // button: {
   //   marginBottom: 8,
