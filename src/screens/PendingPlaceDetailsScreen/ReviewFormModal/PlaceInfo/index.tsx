@@ -72,7 +72,7 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
     if (emptyCategoryFields) {
       setShowCategoryErrorMessage(true); // ! delete
     }
-    toggleCategorySelectionModalVisibility(); // * close CategoriesModal
+    toggleCategorySelectionModalVisibility(); // * close PlaceCategoriesModal
   };
 
   const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
@@ -83,7 +83,7 @@ const PlaceInfo = ({ submittedPlaceFullName, place, setPlace, onPressNext }: Pla
     if (isDifferentCategory) {
       setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
     }
-    toggleCategorySelectionModalVisibility(); // * close CategoriesModal
+    toggleCategorySelectionModalVisibility(); // * close PlaceCategoriesModal
   };
 
   // * PLACE IMAGES

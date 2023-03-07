@@ -4,8 +4,23 @@ import { Button, Heading, Text } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { PlaceCategoriesModal } from '@templates';
-import { ButtonFilterCategory, CategoriesInput, Filters, Gender, RestroomFeature, RestroomType } from '@types';
-import { colors, TEMP_GENDERS, TEMP_GENERAL_CATEGORIES, TEMP_RESTROOM_FEATURES, TEMP_RESTROOM_TYPES } from '@constants';
+import {
+  ButtonFilterCategory,
+  CategoriesInput,
+  CommonSpecificCategory,
+  Filters,
+  Gender,
+  RestroomFeature,
+  RestroomType,
+} from '@types';
+import {
+  colors,
+  TEMP_COMMON_CATEGORIES,
+  TEMP_GENDERS,
+  TEMP_GENERAL_CATEGORIES,
+  TEMP_RESTROOM_FEATURES,
+  TEMP_RESTROOM_TYPES,
+} from '@constants';
 import { useToggle } from '@hooks';
 
 // todo: Heading + 'Any' Button + Buttons components are repetitive; create reusable component (organism)
@@ -33,6 +48,8 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   const showingAnyGender: boolean = filters.genders.length === 0;
   const showingAnyRestroomType: boolean = filters.restroomType.length === 0;
   const showingAnyRestroomFeature: boolean = filters.restroomFeature.length === 0;
+  const showingAnyCategory: boolean = filters.categories.length === 0;
+  const isPublicSelected = filters.categories.some((category) => category.generalCategory === 'public');
 
   console.log(
     '⭐️ FilterModal:',
@@ -58,7 +75,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
       const isDeselecting = prevFilterCategory.includes(selectedButton);
       // * deselecting
       if (isDeselecting) {
-        updatedFilters[filterCategory] = prevFilters[filterCategory].filter((el) => el !== selectedButton);
+        updatedFilters[filterCategory] = prevFilters[filterCategory].filter((button) => button !== selectedButton);
       }
       // * selecting
       else {
@@ -99,6 +116,85 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   };
 
   // * CATEGORIES
+  const onPressCategory = (
+    selectedCategory: 'any' | 'public' | CommonSpecificCategory,
+    generalCategory?: string, // * only for CommonSpecificCategory
+  ) => {
+    console.log('onPressCategory:', selectedCategory, generalCategory);
+    let isSelecting: boolean;
+    switch (selectedCategory) {
+      case 'any':
+        isSelecting = !showingAnyCategory;
+        if (isSelecting) {
+          // * selecting
+          setFilters((prevFilters) => {
+            return { ...prevFilters, categories: [] };
+          });
+        }
+        break;
+      case 'public':
+        isSelecting = !isPublicSelected;
+        if (isSelecting) {
+          // * selecting
+          setFilters((prevFilters) => {
+            return {
+              ...prevFilters,
+              categories: [...prevFilters.categories, { generalCategory: 'public', specificCategories: [] }],
+            };
+          });
+        } else {
+          // * deselecting
+          setFilters((prevFilters) => {
+            return { ...prevFilters, categories: prevFilters.categories.filter((c) => c.generalCategory !== 'public') };
+          });
+        }
+        break;
+      default: // CommonSpecificCategory
+        // * index = general category index
+        const index = filters.categories.findIndex((c) => c.generalCategory === generalCategory);
+        isSelecting = !filters.categories.some((c) => c.specificCategories.includes(selectedCategory));
+        if (isSelecting) {
+          // * selecting
+          setFilters((prevFilters) => {
+            const updatedFilters = { ...prevFilters };
+            if (index !== -1) {
+              // * general category has already been selected
+              const updatedSpecificCategories = [...prevFilters.categories[index].specificCategories, selectedCategory];
+              updatedFilters.categories[index].specificCategories = updatedSpecificCategories;
+            } else {
+              // * general category has not been selected
+              updatedFilters.categories = [
+                ...prevFilters.categories,
+                { generalCategory, specificCategories: [selectedCategory] },
+              ];
+            }
+            return updatedFilters;
+          });
+        } else {
+          // * deselecting
+          const isOnlySelectedSpecificCategory = filters.categories[index].specificCategories.length === 1;
+          if (isOnlySelectedSpecificCategory) {
+            // * is the last selected specific category left -> delete general category object
+            setFilters((prevFilters) => {
+              const updatedCategories = prevFilters.categories.filter((c) => c.generalCategory !== generalCategory);
+              return { ...prevFilters, categories: updatedCategories };
+            });
+          } else {
+            // * there are two or more specific categories left -> delete specific category from specific categories array
+            setFilters((prevFilters) => {
+              const updatedFilters = { ...prevFilters };
+              const updatedSpecificCategories = prevFilters.categories[index].specificCategories.filter(
+                (speCat) => speCat !== selectedCategory,
+              );
+              updatedFilters.categories[index].specificCategories = updatedSpecificCategories;
+              return updatedFilters;
+            });
+          }
+        }
+        break;
+    }
+  };
+
   const onPressSeeMoreButton = () => {
     console.log('onPressSeeMoreButton:');
     toggleCategoriesModal(); // * show categories modal
@@ -130,10 +226,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
 
   const onReset = () => {
     resetFilters();
-    // Alert.alert('Reset filters', 'You sure?', [
-    //   { text: 'Reset', onPress: resetFilters },
-    //   { text: 'Cancel', style: 'cancel' },
-    // ]);
   };
 
   return (
@@ -255,6 +347,49 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             buttonStyle={styles.button}
           />
         </View>
+
+        <Heading text={'Categories'} style={styles.heading_wrapper} />
+        <View style={styles.category_buttons_wrapper}>
+          <Button
+            text={'any'}
+            buttonSizeType={'small'}
+            theme={showingAnyCategory ? 'secondary' : 'white'}
+            isFloating
+            onPress={() => onPressCategory('any')}
+            buttonStyle={styles.button}
+          />
+          <Button
+            text={'public'}
+            buttonSizeType={'small'}
+            theme={isPublicSelected ? 'secondary' : 'white'}
+            isFloating
+            onPress={() => onPressCategory('public')}
+            buttonStyle={styles.button}
+          />
+          {TEMP_COMMON_CATEGORIES.map((commonCategory) => {
+            const { generalCategory, specificCategory } = commonCategory;
+            const isSelected = filters.categories.some((c) => c.specificCategories.includes(specificCategory));
+            return (
+              <Button
+                key={specificCategory}
+                text={specificCategory}
+                buttonSizeType={'small'}
+                theme={isSelected ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onPressCategory(specificCategory, generalCategory)}
+                buttonStyle={styles.button}
+              />
+            );
+          })}
+        </View>
+        <Button
+          text={'See more'}
+          iconRight={'chevron_right'}
+          buttonType={'text'}
+          onPress={onPressSeeMoreButton}
+          buttonStyle={styles.button_see_more}
+        />
+
         {/* <Heading text={'Show'} />
         <View style={styles.buttons_wrapper}>
           <Button text={'All'} buttonSizeType={'small'} />
@@ -264,24 +399,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             // buttonStyle={styles.three_buttons_middle_button}
           />
           <Button text={'Opens soon'} buttonSizeType={'small'} />
-        </View>
-        <Heading text={'Categories'} />
-        <View style={styles.category_buttons_wrapper}>
-          <Button text={'any'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'public'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'coffee_shop'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'bar'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'restaurant'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'food_court'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'shopping_mall'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'department_store'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'grocery_store'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'bookstore'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'hotel'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'subway_station'} buttonSizeType={'small'} buttonStyle={styles.button} />
-          <Button text={'other'} buttonSizeType={'small'} buttonStyle={styles.button} />
-        </View>
-        <Button text={'See more'} iconRight={'chevron_right'} buttonStyle={styles.button_see_more} /> */}
+        </View> */}
         {/* <Heading text={'Features'} />
         {/* <FeatureItemList labelText={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
         <Heading text={'Rating'} />
@@ -338,19 +456,19 @@ const styles = StyleSheet.create({
     // borderColor: 'green',
     // borderWidth: 1,
   },
-  // category_buttons_wrapper: {
-  //   flexDirection: 'row',
-  //   flexWrap: 'wrap',
-  //   marginHorizontal: 16,
-  //   borderColor: 'green',
-  //   borderWidth: 5,
+  category_buttons_wrapper: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: 16,
+    borderColor: 'green',
+    borderWidth: 5,
+  },
+  // button: {
+  //   marginBottom: 8,
   // },
-  // // button: {
-  // //   marginBottom: 8,
-  // // },
-  // button_see_more: {
-  //   alignSelf: 'flex-end',
-  // },
+  button_see_more: {
+    alignSelf: 'flex-end',
+  },
 });
 
 export default FilterModal;

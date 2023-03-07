@@ -28,18 +28,17 @@ const PlaceMainInfo = ({
 }: PlaceMainInfoProps) => {
   const [showCategorySelectionModal, setShowCategorySelectionModal] = useState<boolean>(false);
 
-  // * CATEGORY SELECTION MODAL
+  // * PLACE CATEGORIES MODAL
   const toggleCategorySelectionModalVisibility = () => {
     setShowCategorySelectionModal((prevState) => !prevState);
   };
 
   const onPressCancelCategorySelectionModal = () => {
-    console.log('onPressCancelCategorySelectionModal:');
     const emptyCategoryFields = !place.generalCategory && !place.specificCategory;
     if (emptyCategoryFields) {
       setShowCategoryErrorMessage(true); // ! delete
     }
-    toggleCategorySelectionModalVisibility(); // * close CategoriesModal
+    toggleCategorySelectionModalVisibility(); // * close PlaceCategoriesModal
   };
 
   const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
@@ -49,8 +48,9 @@ const PlaceMainInfo = ({
       place.generalCategory !== generalCategory || place.specificCategory !== specificCategory;
     if (isDifferentCategory) {
       setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
+      showCategoryErrorMessage && setShowCategoryErrorMessage(false); // ! delete
     }
-    toggleCategorySelectionModalVisibility(); // * close CategoriesModal
+    toggleCategorySelectionModalVisibility(); // * close PlaceCategoriesModal
   };
 
   // * use this code if user can only add one image

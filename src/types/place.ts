@@ -301,3 +301,14 @@ export interface Category {
   icon: string;
   specificCategories: { name: string }[];
 }
+export type CommonSpecificCategory =
+  | 'coffee_shop'
+  | 'bar'
+  | 'restaurant'
+  | 'food_court'
+  | 'shopping_mall'
+  | 'department_store'
+  | 'grocery_store'
+  | 'bookstore'
+  | 'hotel'
+  | 'subway_station';

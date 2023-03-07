@@ -1,4 +1,4 @@
-import { Gender, RestroomFeature, RestroomType } from '@types';
+import { CommonSpecificCategory, Gender, RestroomFeature, RestroomType } from '@types';
 
 export const TEMP_RESTROOMS: { gender: Gender; type: RestroomType }[] = [
   { gender: 'male', type: 'shared' },
@@ -113,4 +113,23 @@ export const TEMP_GENERAL_CATEGORIES = [
       // { name: 'other' },
     ],
   },
+];
+
+// * need generalCategory info as well
+export const TEMP_COMMON_CATEGORIES: { generalCategory: string; specificCategory: CommonSpecificCategory }[] = [
+  { generalCategory: 'food_and_drink', specificCategory: 'coffee_shop' },
+  { generalCategory: 'food_and_drink', specificCategory: 'bar' },
+  { generalCategory: 'food_and_drink', specificCategory: 'restaurant' },
+  { generalCategory: 'food_and_drink', specificCategory: 'food_court' },
+  { generalCategory: 'shopping', specificCategory: 'shopping_mall' },
+  { generalCategory: 'shopping', specificCategory: 'department_store' },
+  { generalCategory: 'shopping', specificCategory: 'grocery_store' },
+  { generalCategory: 'shopping', specificCategory: 'bookstore' },
+  { generalCategory: 'other', specificCategory: 'hotel' },
+  { generalCategory: 'transportation', specificCategory: 'subway_station' },
+];
+
+export const TEMP_MENU_SCREEN_ITEMS = [
+  { screenCode: 'submissions_review', icon: 'temp_square' },
+  { screenCode: 'settings', icon: 'temp_square' },
 ];
