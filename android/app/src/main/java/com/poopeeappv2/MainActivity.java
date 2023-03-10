@@ -1,9 +1,10 @@
 package com.poopeeappv2;
 
+import android.os.Bundle; // added for react-native-screens, 4/25/2022
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;
 import com.facebook.react.ReactRootView;
-import android.os.Bundle; // for react-native-screens
+import com.poopeeappv2.modules.SplashScreen.SplashScreenModule; // added for splash screen, 3/8/2023
 
 public class MainActivity extends ReactActivity {
 
@@ -33,6 +34,10 @@ public class MainActivity extends ReactActivity {
    */
   @Override
   protected void onCreate(Bundle savedInstanceState) {
+    setTheme(R.style.AppTheme); // added for splash screen, 3/8/2023
+
+    SplashScreenModule.show(this); // added for splash screen (between splash screen and JavaScript loading), 3/8/2023
+
     super.onCreate(null);
   }
 

@@ -41,8 +41,9 @@
   bridge.surfacePresenter = _bridgeAdapter.surfacePresenter;
 #endif
 
-  UIView *rootView = RCTAppSetupDefaultRootView(bridge, @"PoopeeAppV2", nil);
-
+  // Replacing UIView with RCTRootView due to 'loadingView'-related error, 3/8/2023
+  RCTRootView *rootView = RCTAppSetupDefaultRootView(bridge, @"PoopeeAppV2", nil);
+  
   if (@available(iOS 13.0, *)) {
     rootView.backgroundColor = [UIColor systemBackgroundColor];
   } else {
@@ -54,6 +55,12 @@
   rootViewController.view = rootView;
   self.window.rootViewController = rootViewController;
   [self.window makeKeyAndVisible];
+  
+  // Place code after "[self.window makeKeyAndVisible]" and before "return YES" to prevent white flash after splash screen, 3/8/2023
+  UIStoryboard *sb = [UIStoryboard storyboardWithName:@"LaunchScreen" bundle:nil];
+  UIViewController *vc = [sb instantiateInitialViewController];
+  rootView.loadingView = vc.view;
+  
   return YES;
 }
 
