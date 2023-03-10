@@ -34,9 +34,11 @@ const FilterItemList = ({
           theme={showingAny ? 'secondary' : 'white'}
           isFloating
           onPress={() => onPressItem(filterCategory, 'any')}
+          buttonStyle={styles.any_button}
         />
-        {allFilters.map((filter) => {
+        {allFilters.map((filter, index, array) => {
           const { code, icon } = filter;
+          const isLastFilter = index === array.length - 1;
           return (
             <Button
               key={code}
@@ -48,6 +50,7 @@ const FilterItemList = ({
               showDefaultIconColor={filterCategory === 'genders'}
               isFloating
               onPress={() => onPressItem(filterCategory, code)}
+              buttonStyle={isLastFilter && styles.last_button}
             />
           );
         })}
@@ -71,6 +74,14 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 16,
     // borderColor: 'red',
     // borderWidth: 1,
+  },
+  any_button: {
+    borderTopLeftRadius: 30,
+    borderBottomLeftRadius: 30,
+  },
+  last_button: {
+    borderTopRightRadius: 30,
+    borderBottomRightRadius: 30,
   },
 });
 
