@@ -17,7 +17,7 @@ const OverlayModal = ({ title, isVisible, children, onClose }: OverlayModalProps
   // console.log('OverlayModal title:', title);
   return (
     <Modal
-      animationType={'fade'}
+      animationType={'none'}
       statusBarTranslucent // android only
       transparent={true}
       visible={isVisible}
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     // opacity: 0.5, // ! delete
   },
   modal_content_wrapper: {
-    // maxHeight: 100,
+    // maxHeight: DEVICE_HEIGHT - 100, // ! temp value
     marginHorizontal: 16,
     backgroundColor: colors.WHITE,
     borderRadius: 15,
@@ -75,8 +75,9 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   children_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 1,
+    // maxHeight: DEVICE_HEIGHT - 200, // ! uncomment if needed // ! temp value
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
 });
 

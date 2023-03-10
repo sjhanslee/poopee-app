@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Badge, Divider, Heading, Label } from '@atoms';
 import { ItemInput } from '@molecules';
@@ -26,6 +26,9 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
   const tempPricePoint = '$999';
 
   const onPressImage = (imageUrl: string) => {
+    if (!imageUrl) {
+      return Alert.alert('No imageUrl');
+    }
     navigation.navigate(routes.VIEW_IMAGE, { imageUrl });
   };
 
@@ -138,25 +141,25 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   top_images_wrapper: {
-    borderColor: 'red',
-    borderWidth: 5,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   horizontal_scrollable_top_images_wrapper: {
     //
-    borderColor: 'blue',
-    borderWidth: 5,
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
   top_image: {
     width: 300,
     height: 200,
-    borderColor: 'green',
-    borderWidth: 5,
+    // borderColor: 'green',
+    // borderWidth: 1,
   },
   full_width_image: {
     width: '100%',
     height: 200,
-    borderColor: 'purple',
-    borderWidth: 5,
+    // borderColor: 'purple',
+    // borderWidth: 1,
   },
 
   // * MAIN INFO

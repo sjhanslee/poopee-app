@@ -365,7 +365,7 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
 
           {(!initialPlaceCoordinates || isMovingMarker) && (
             <View pointerEvents={'none'}>
-              <Image source={BlueMapMarkerImage} style={styles.blue_map_marker_image} />
+              <Image source={BlueMapMarkerImage} style={styles.map_marker_image} />
             </View>
           )}
 
@@ -431,14 +431,14 @@ const styles = StyleSheet.create({
     right: 8,
   },
 
-  blue_map_marker_image: {
-    height: 54,
+  map_marker_image: {
     width: 36,
+    height: 54,
     bottom: 27,
-    ...defaultStyles.shadow_dark,
+    // ! delete shadow-related styles
+    // borderColor: 'transparent', // * need this for android elevation
+    // ...defaultStyles.shadow_dark,
     opacity: 0.7,
-    // borderColor: 'black',
-    // borderWidth: 1,
   },
 
   next_button: {
