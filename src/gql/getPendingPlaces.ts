@@ -13,6 +13,7 @@ export const GET_PENDING_PLACES = gql`
         longitude
       }
       reviewState
+      publishState
       imageUrls
       mainImageUrl
       restroomImages {

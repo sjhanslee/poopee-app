@@ -3,16 +3,16 @@ import { gql } from '@apollo/client';
 export const GET_PLACES_NEARBY = gql`
   query GetPlacesNearby(
     $coordinates: CoordinatesInput!
-    $genders: [String]
-    $restroomType: [String]
-    $restroomFeature: [String]
-    $categories: CategoriesInput
+    $genders: [Gender!]
+    $restroomTypes: [RestroomType!]
+    $restroomFeatures: [RestroomFeature!]
+    $categories: [CategoriesInput!]
   ) {
     getPlacesNearby(
       coordinates: $coordinates
       genders: $genders
-      restroomType: $restroomType
-      restroomFeature: $restroomFeature
+      restroomTypes: $restroomTypes
+      restroomFeatures: $restroomFeatures
       categories: $categories
     ) {
       _id

@@ -11,6 +11,7 @@ export const CREATE_PLACE = gql`
       generalCategory
       specificCategory
       reviewState
+      publishState
       imageUrls
       items {
         name

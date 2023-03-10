@@ -4,6 +4,7 @@ export const GET_PLACE = gql`
   query Place($placeId: ID!) {
     place(id: $placeId) {
       reviewState
+      publishState
       floors {
         _id
         floorCode
