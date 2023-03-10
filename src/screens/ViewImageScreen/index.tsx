@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet } from 'react-native';
+import { ActivityIndicator, Image, StatusBar, StyleSheet } from 'react-native';
 import { Screen } from '@organisms';
 import { colors, DEVICE_WIDTH } from '@constants';
 import TempLoadingImage from '@images/gray_rectangle.png';
@@ -42,6 +42,7 @@ const ViewImageScreen = ({ navigation, route }) => {
 
   return (
     <Screen isContentCentered style={styles.view_image_screen_wrapper}>
+      <StatusBar barStyle={'light-content'} />
       {isLoading && <ActivityIndicator style={styles.loading_indicator} />}
       <Image
         source={{ uri: imageUrl }}

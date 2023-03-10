@@ -40,7 +40,7 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
     // variables: { placeId },
     variables: { placeId: _id },
     onCompleted: () => {
-      // console.log('✅ PendingPlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
+      console.log('✅ PendingPlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
       // console.log('✅ PendingPlaceDetailsScreen onCompleted floors', JSON.stringify(data.place.floors, null, 2));
     },
     onError: () => {

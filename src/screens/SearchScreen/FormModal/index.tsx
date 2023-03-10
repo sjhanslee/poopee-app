@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, StyleSheet, View } from 'react-native';
-import { Text } from '@atoms';
+import { Alert, StyleSheet, View } from 'react-native';
 import { TwoButtons } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { LoadingModal } from '@templates';
@@ -290,6 +289,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     if (isLastStep) {
       const formData = { ...place, floors };
       console.log('🎉 formData 🎉', JSON.stringify(formData, null, 2));
+      // ! delete
       // const placeInput = {
       //   name: 'Place #4 2/22 (hard code)',
       //   areaName: null,
@@ -330,7 +330,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       //   ],
       // };
       // submitForm(placeInput);
-      submitForm(formData); // submitForm(placeInput);  // ! temporarily commented out
+      Alert.alert('Submit', 'Are you sure you want to submit?', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Yes', onPress: () => submitForm(formData) },
+      ]);
+      // submitForm(formData); // submitForm(placeInput);  // ! delete
     }
     // * else, proceed to next step
     else {

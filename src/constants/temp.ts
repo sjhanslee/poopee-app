@@ -135,4 +135,5 @@ export const TEMP_COMMON_CATEGORIES: { generalCategory: string; specificCategory
 export const TEMP_MENU_SCREEN_ITEMS = [
   { screenCode: 'submissions_review', icon: 'temp_square' },
   { screenCode: 'settings', icon: 'temp_square' },
+  { screenCode: 'open_image', icon: 'temp_square' },
 ];

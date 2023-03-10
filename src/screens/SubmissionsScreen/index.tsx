@@ -30,7 +30,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
 
   const [currentTab, setCurrentTab] = useState<'list' | 'map'>('list');
-  const [pendingPlaces, setPendingPlaces] = useState([]);
+  // const [pendingPlaces, setPendingPlaces] = useState([]); // ! delete (after TestFlight)
 
   const [refreshing, setRefreshing] = useState(false);
   console.log('SubmissionsScreen refreshing:', refreshing);
@@ -69,12 +69,12 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       console.log(
         '⭐️ GET_PENDING_PLACES onCompleted',
         // data.getPendingPlaces.length,
-        // JSON.stringify(data, null, 2),
+        JSON.stringify(data, null, 2),
       );
       const FETCH_END_TIME = new Date();
       const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
       console.log('GET_PENDING_PLACES *********', FETCH_SECONDS, 'SECONDS *********');
-      setPendingPlaces(data.getPendingPlaces);
+      // setPendingPlaces(data.getPendingPlaces); // ! delete (after TestFlight)
     },
     onError: () => {
       console.log('SubmissionsScreen onError', error);
@@ -214,30 +214,34 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
         </View>
       )}
 
-      <MapContent
-        places={pendingPlaces}
-        userCoordinates={adminCoordinates}
-        cardType={'submissions_map'}
-        isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
-        isVisible={currentTab === 'map'}
-        getUserCoordinates={getAdminCoordinates}
-        onPressPlaceCard={onPressPlaceCard}
-        // * no need for onRegionChangeComplete
-      />
-      <ListContent
-        places={pendingPlaces}
-        userCoordinates={adminCoordinates}
-        cardType={'submissions_list'}
-        isVisible={currentTab === 'list'}
-        refreshing={refreshing}
-        ListHeaderComponent={() => (
-          <View style={styles.list_header_wrapper}>
-            <Text type={'label'}>{pendingPlaces.length} pending submissions</Text>
-          </View>
-        )}
-        onPressPlaceCard={onPressPlaceCard}
-        onRefresh={onPullToRefresh}
-      />
+      {data && (
+        <>
+          <ListContent
+            places={data.getPendingPlaces}
+            userCoordinates={adminCoordinates}
+            cardType={'submissions_list'}
+            isVisible={currentTab === 'list'}
+            refreshing={refreshing}
+            ListHeaderComponent={() => (
+              <View style={styles.list_header_wrapper}>
+                <Text type={'label'}>{data.getPendingPlaces.length} pending submissions</Text>
+              </View>
+            )}
+            onPressPlaceCard={onPressPlaceCard}
+            onRefresh={onPullToRefresh}
+          />
+          <MapContent
+            places={data.getPendingPlaces}
+            userCoordinates={adminCoordinates}
+            cardType={'submissions_map'}
+            isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
+            isVisible={currentTab === 'map'}
+            getUserCoordinates={getAdminCoordinates}
+            onPressPlaceCard={onPressPlaceCard}
+            // * no need for onRegionChangeComplete
+          />
+        </>
+      )}
     </Screen>
   );
 };

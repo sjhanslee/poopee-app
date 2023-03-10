@@ -69,6 +69,7 @@ const PublicRestroomMainInfo = ({
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       const isPrivateRestroom = restroomType === 'private';
+      // todo: refactor
       const newRestroom = isPrivateRestroom
         ? {
             gender: gender,

@@ -99,9 +99,9 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
                 text={code}
                 iconLeft={icon}
                 buttonSizeType={'small'}
-                theme={initialFilters.restroomFeature.includes(code) ? 'secondary' : 'white'}
+                theme={initialFilters.restroomFeatures.includes(code) ? 'secondary' : 'white'}
                 isFloating
-                onPress={() => onApplyFilter('restroomFeature', code)}
+                onPress={() => onApplyFilter('restroomFeatures', code)}
                 buttonStyle={styles.common_filter_button}
               />
             );
@@ -110,9 +110,9 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           text={'accessible'}
           iconLeft={'toilet_accessible'}
           buttonSizeType={'small'}
-          theme={initialFilters.restroomFeature.includes('accessible') ? 'secondary' : 'white'}
+          theme={initialFilters.restroomFeatures.includes('accessible') ? 'secondary' : 'white'}
           isFloating
-          onPress={() => onApplyFilter('restroomFeature', 'accessible')}
+          onPress={() => onApplyFilter('restroomFeatures', 'accessible')}
           buttonStyle={styles.common_filter_button}
         />
       </ScrollView>

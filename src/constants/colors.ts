@@ -1,7 +1,7 @@
 const palettes = {
-  yellow: '#ffe666', // #ffd600 ffe14d
+  yellow: '#FFE666', // #ffd600(x, too dark) ffe14d(x, somewhat dark) ffe666(o, normal) ffe875(o, lighter) ffeb80(o, lightest)
   light_yellow: '#fdf8d6', // fff6cc fef2c2 fef6d3
-  brown: '#5d4037',
+  brown: '#5D4037',
   black: '#000',
   white: '#fff',
   light_gray: '#c1bebe', //f8f4f4 f2f2f2 eaeaea

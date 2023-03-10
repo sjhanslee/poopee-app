@@ -46,8 +46,8 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   const [filters, setFilters] = useState<Filters>(initialFilters);
 
   const showingAnyGender: boolean = filters.genders.length === 0;
-  const showingAnyRestroomType: boolean = filters.restroomType.length === 0;
-  const showingAnyRestroomFeature: boolean = filters.restroomFeature.length === 0;
+  const showingAnyRestroomType: boolean = filters.restroomTypes.length === 0;
+  const showingAnyRestroomFeature: boolean = filters.restroomFeatures.length === 0;
   const showingAnyCategory: boolean = filters.categories.length === 0;
   const isPublicSelected = filters.categories.some((category) => category.generalCategory === 'public'); // todo: refactor line (if specificCategories is between [] and [...all], this should be false (ex. if 'public_restroom' is the only specificCategory selected, this should be false) )
 
@@ -59,7 +59,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     JSON.stringify(filters, null, 2),
   );
 
-  // * BUTTON FILTERS (genders, restroomType, restroomFeature)
+  // * BUTTON FILTERS (genders, restroomTypes, restroomFeatures)
   const resetButtonFilterCategory = (filterCategory: ButtonFilterCategory) => {
     setFilters((prevFilters) => ({ ...prevFilters, [filterCategory]: [] }));
   };
@@ -97,10 +97,10 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         case 'genders':
           if (showingAnyGender) return;
           break;
-        case 'restroomType':
+        case 'restroomTypes':
           if (showingAnyRestroomType) return;
           break;
-        case 'restroomFeature':
+        case 'restroomFeatures':
           if (showingAnyRestroomFeature) return;
           break;
         default: // do nothing
@@ -241,8 +241,8 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   const resetFilters = () => {
     setFilters({
       genders: [],
-      restroomType: [],
-      restroomFeature: [],
+      restroomTypes: [],
+      restroomFeatures: [],
       // categories: { generalCategory: [], specificCategory: [] }, // ! temp
       categories: [], // ! uncomment when ready
       // openStatuses: ['open', 'closed', 'opens_soon'],
@@ -294,17 +294,17 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         />
 
         <FilterItemList
-          filterCategory={'restroomType'}
+          filterCategory={'restroomTypes'}
           allFilters={TEMP_RESTROOM_TYPES}
-          initialFilters={filters.restroomType}
+          initialFilters={filters.restroomTypes}
           showingAny={showingAnyRestroomType}
           onPressItem={onPressFilterButton}
         />
 
         <FilterItemList
-          filterCategory={'restroomFeature'}
+          filterCategory={'restroomFeatures'}
           allFilters={TEMP_RESTROOM_FEATURES}
-          initialFilters={filters.restroomFeature}
+          initialFilters={filters.restroomFeatures}
           showingAny={showingAnyRestroomFeature}
           onPressItem={onPressFilterButton}
         />

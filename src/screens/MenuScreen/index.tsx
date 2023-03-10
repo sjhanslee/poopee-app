@@ -23,6 +23,11 @@ const MenuScreen = ({ navigation }: MenuScreenProps) => {
       case 'settings':
         Alert.alert('Go to settings (not implemented yet)');
         break;
+      case 'open_image': // ! delete
+        navigation.navigate(routes.VIEW_IMAGE, {
+          imageUrl: 'https://poopee-image-bucket.s3.us-west-1.amazonaws.com/15%3A47%3A56.905Z-330225917.jpeg',
+        });
+        break;
       default: // do nothing
         break;
     }
