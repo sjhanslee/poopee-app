@@ -2,6 +2,7 @@ export { default as ActionBox } from './ActionBox';
 export { default as Badge } from './Badge';
 export { default as Button } from './Button';
 export { default as Divider } from './Divider';
+export { default as ErrorBoundary } from './ErrorBoundary';
 export { default as Heading } from './Heading';
 export { default as Icon } from './Icon';
 export { default as IconButton } from './IconButton';
