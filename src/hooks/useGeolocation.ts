@@ -4,6 +4,8 @@ import { check, openSettings, PERMISSIONS, request, RESULTS } from 'react-native
 import Geolocation from 'react-native-geolocation-service';
 import usePermissions from './usePermissions';
 import { isAndroid, isIos } from '@constants';
+import { roundDecimalNumber } from '@utils';
+import { Coordinates } from '@types';
 
 // TODO: (after MVP): work on hook
 
@@ -13,26 +15,33 @@ import { isAndroid, isIos } from '@constants';
 
 const useGeolocation = () => {
   console.log('🌏1️⃣ useGeol LINE 1:');
-  const { permissionStatus, getPermissions } = usePermissions({ permissionType: 'location' });
+  const { /*permissionStatus,*/ /*errorMessage: permissionErrorMessage,*/ /*getPermissions,*/ getPermissions2 } =
+    usePermissions({ permissionType: 'location' });
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  // const [isLoading, setIsLoading] = useState(false);
+  // const [errorMessage, setErrorMessage] = useState('');
   // const [coordinates, setCoordinates] = useState({ latitude: 0, longitude: 0 });
   // const [coordinates, setCoordinates] = useState({ latitude: null, longitude: null });
-  const [coordinates, setCoordinates] = useState({
-    latitude: 0, // Manhattan as initial coordinates
-    longitude: 0,
-    // latitude: 40.73616, // Manhattan as initial coordinates
-    // longitude: -73.991504,
-  });
+  // const [coordinates, setCoordinates] = useState({
+  //   latitude: 0, // Manhattan as initial coordinates
+  //   longitude: 0,
+  //   // latitude: 40.73616, // Manhattan as initial coordinates
+  //   // longitude: -73.991504,
+  // });
 
-  console.log('🌏2️⃣ useGeol LINE 2 permStatus:', permissionStatus, 'coordinates', JSON.stringify(coordinates, null, 2));
+  console.log(
+    '🌏2️⃣ useGeol LINE 2',
+    // 'permStatus:',
+    // permissionStatus,
+    // 'coordinates',
+    // JSON.stringify(coordinates, null, 2),
+  );
   // console.log('🌏3️⃣ useGeol coordinates:', JSON.stringify(coordinates, null, 2));
 
   useEffect(() => {
-    // console.log('🌏 useGeol MOUNT: call NOTHING');
-    console.log('🌏 useGeol MOUNT: call getGeol');
-    getGeolocation();
+    console.log('🌏 useGeol MOUNT: call NOTHING');
+    // console.log('🌏 useGeol MOUNT: call getGeol');
+    // getGeolocation();
     // * MOUNT
     // const requestPermission = async () => {
     //   console.log('requestPermission:');
@@ -95,39 +104,75 @@ const useGeolocation = () => {
     };
   }, []);
 
-  const onSuccess = ({ coords }) => {
-    const { latitude, longitude } = coords;
-    console.log('🌏📍 useGeol onSuccess coords', JSON.stringify(coords, null, 2));
-    setIsLoading(false);
-    setErrorMessage('');
-    setCoordinates({ latitude, longitude });
+  const getUserCoordinates = async () => {
+    console.log('getUserCoordinates:');
+    const START_TIME = new Date(); // ! temp
+    return new Promise((resolve, reject) => {
+      Geolocation.getCurrentPosition(
+        (position) => {
+          const { coords } = position;
+          const latitude = roundDecimalNumber(coords.latitude);
+          const longitude = roundDecimalNumber(coords.longitude);
+          const END_TIME = new Date(); // ! temp
+          const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000; // ! temp
+          console.log('getUserCoordinates ===========', SECONDS, 'SECONDS ==========='); // ! temp
+          const coordinates: Coordinates = { latitude, longitude };
+          console.log('🌏 useGeol getUserCoordinates success, coordinates:', JSON.stringify(coordinates, null, 2));
+          resolve(coordinates);
+          // console.log('AFTER RESOLVE');
+          // return roundedCoordinates;
+        },
+        (error) => {
+          console.warn('🌏❌ useGeol getUserCoordinates error', error.message); // ✅ _ times
+          // todo: add "try again" Alert if this shows up
+          reject(new Error(error.message)); // todo: find out why this rejection doesn't seem to do anything
+          // reject(error.message);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000, // ! temp value
+          maximumAge: 20000, // ! temp value
+        },
+      );
+    }).catch((error) => {
+      console.warn('🌏❌🌏❌ useGeol getUserCoordinates error', error.message);
+      return error.message; // * this catch statement was crucial to eliminate unhandled Promise rejection warning
+    });
   };
-  const onError = (error) => {
-    console.warn('🌏❌ useGeol onError error:', JSON.stringify(error, null, 2));
-    setIsLoading(false);
-    setErrorMessage(error.message);
-  };
-  const getGeolocation = async () => {
-    console.log('🌏 useGeol getGeol LINE 1 🏁 permStatus:', permissionStatus);
-    const permissionResult = await getPermissions();
-    console.log(
-      '🌏🥶 useGeol getGeol LINE 2 AWAITED getPerm,-> permStatus:',
-      permissionStatus,
-      'permResult',
-      permissionResult,
-    );
-    if (permissionResult === RESULTS.GRANTED) {
-      // if (permissionStatus === RESULTS.GRANTED) {
-      console.log('🌏 useGeol getGeol ⭐️⭐️⭐️ granted: GET CURRENT POSITION');
-      Geolocation.getCurrentPosition(onSuccess, onError, {
-        enableHighAccuracy: true,
-        timeout: 15000, // ! temp value
-        maximumAge: 5000, // ! temp value
-        // ! (not sure if maximumAge needs to be low because we don't need the coordinates as much?
-        // ! We already have to location permission which is more important)
-      });
-    }
-  };
+
+  // const onSuccess = ({ coords }) => {
+  //   const { latitude, longitude } = coords;
+  //   console.log('🌏📍 useGeol onSuccess coords', JSON.stringify(coords, null, 2));
+  //   setIsLoading(false);
+  //   setErrorMessage('');
+  //   setCoordinates({ latitude, longitude });
+  // };
+  // const onError = (error) => {
+  //   console.warn('🌏❌ useGeol onError error:', JSON.stringify(error, null, 2));
+  //   setIsLoading(false);
+  //   setErrorMessage(error.message);
+  // };
+  // const getGeolocation = async () => {
+  //   console.log('🌏 useGeol getGeol LINE 1 🏁 permStatus:', permissionStatus);
+  //   const permissionResult = await getPermissions();
+  //   console.log(
+  //     '🌏🥶 useGeol getGeol LINE 2 AWAITED getPerm,-> permStatus:',
+  //     permissionStatus,
+  //     'permResult',
+  //     permissionResult,
+  //   );
+  //   if (permissionResult === RESULTS.GRANTED) {
+  //     // if (permissionStatus === RESULTS.GRANTED) {
+  //     console.log('🌏 useGeol getGeol ⭐️⭐️⭐️ granted: GET CURRENT POSITION');
+  //     Geolocation.getCurrentPosition(onSuccess, onError, {
+  //       enableHighAccuracy: true,
+  //       timeout: 15000, // ! temp value
+  //       maximumAge: 5000, // ! temp value
+  //       // ! (not sure if maximumAge needs to be low because we don't need the coordinates as much?
+  //       // ! We already have to location permission which is more important)
+  //     });
+  //   }
+  // };
   // const getGeolocation = () => {
   //   console.log('🌏 useGeol getGeol LINE 1 🏁 permissionStatus:', permissionStatus);
   //   if (permissionStatus === RESULTS.GRANTED) {
@@ -142,7 +187,12 @@ const useGeolocation = () => {
   //   }
   // };
 
-  return { isLoading, errorMessage, coordinates, getGeolocation };
+  return {
+    // isLoading,
+    // errorMessage,
+    // coordinates,
+    // getGeolocation,
+  };
 };
 
 export default useGeolocation;
