@@ -188,7 +188,9 @@ export const getUserCoordinates = async () => {
         // reject(error.message);
       },
       {
-        enableHighAccuracy: true,
+        // enableHighAccuracy: true, // ! delete, may be the reason why it's sometimes taking 10 seconds to get location
+        accuracy: { android: 'balanced', ios: 'nearestTenMeters' },
+        // accuracy: { android: 'low', ios: 'reduced' },
         timeout: 15000, // ! temp value
         maximumAge: 20000, // ! temp value
       },
