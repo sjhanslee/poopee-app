@@ -3,29 +3,24 @@ import { StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label } from '@atoms';
 import { TextField } from '@molecules';
 import { OverlayModal } from '@organisms';
+import { ItemInput } from '@types';
+import { colors, fontColors } from '@constants';
 import { getCurrencySymbol } from '@utils';
-import { colors, defaultStyles, fontColors } from '@constants';
 
 // todo: refactor
+// todo: fix typescript error for onDone (can take either one or two params)
 // todo: error handle situation where user modifies price to ''
 
-type Item = {
-  name: string;
-  price: number;
-  currencyCode: 'USD' | 'KRW' | '';
-  imageUrls: string[];
-};
-
-type ItemModalProps = {
+interface ItemModalProps {
   selectedItem: any;
-  selectedItemIndex: number; // ! get rid of selectedItemIndex ? (double check)
-  setPlace: any;
+  itemIndex: number;
   isVisible: boolean;
   onClose: () => void;
-};
+  onDone: ((itemIndex: number, item: ItemInput) => void) | ((item: ItemInput) => void);
+}
 
-const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, onClose }: ItemModalProps) => {
-  const [item, setItem] = useState<Item>({
+const ItemModal = ({ selectedItem = {}, itemIndex, isVisible, onClose, onDone }: ItemModalProps) => {
+  const [item, setItem] = useState<ItemInput>({
     name: '',
     price: 0,
     currencyCode: 'USD', // 'USD', 'KRW' // ! should bring this value from settings or sth
@@ -33,6 +28,8 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
   });
   const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
   const [showPriceErrorMessage, setShowPriceErrorMessage] = useState(false);
+
+  const isEditing = itemIndex !== -1;
 
   // console.log('ItemModal item:', JSON.stringify(item, null, 2));
   // console.log('ItemModal selectedItemIndex:', selectedItemIndex);
@@ -46,7 +43,7 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
     // * if modifying old item, disable button if no info has changed
     // ! get rid of selectedItemIndex and just use Object.keys(selectedItem).length thing
     // if (selectedItemIndex !== null) {
-    if (selectedItemIndex !== -1) {
+    if (isEditing) {
       // console.log('selectedItem.NAME', selectedItem.name);
       // console.log('item.NAME:', item.name);
       // console.log('selectedItem.PRICE:', selectedItem.price);
@@ -63,46 +60,33 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
     }
   };
 
-  const addImage = (imageUrl: string) => {
+  // * single image
+  const onAddImages = (imageUrls: string[]) => {
     setItem((prevInfo) => {
-      return { ...prevInfo, imageUrls: [imageUrl] };
+      return { ...prevInfo, imageUrls };
     });
   };
 
-  const deleteImage = () => {
+  const onDeleteImage = () => {
     setItem((prevInfo) => {
       return { ...prevInfo, imageUrls: [] };
     });
   };
 
-  const replaceImage = (prevImageUrl: string, newImageUrl: any) => {
+  const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
     setItem((prevInfo) => {
       return { ...prevInfo, imageUrls: [newImageUrl] };
     });
   };
 
-  // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   const onPressAddOrModify = () => {
-    setPlace((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const updatedItems = [...prevInfo.items];
-      const isEditingItem = selectedItemIndex !== -1;
-      // isEditingItem ? (updatedItems[selectedItemIndex] = item) : updatedItems.push(item);
-      isEditingItem
-        ? (updatedItems[selectedItemIndex] = { ...item, price: Number(item.price) })
-        : updatedItems.push({ ...item, price: Number(item.price) });
-      updatedInfo.items = updatedItems;
-      return updatedInfo;
-    });
-
-    onClose();
-
-    setItem({
-      name: '',
-      price: 0,
-      currencyCode: 'USD', // ! should bring this value from settings or sth
-      imageUrls: [],
-    });
+    console.log('onPressAddOrModify isEditing:', isEditing);
+    if (isEditing) {
+      onDone(itemIndex, item);
+    } else {
+      onDone(item);
+    }
+    onClose(); // * close ItemModal
   };
 
   const onPressAddOrModifyDisabled = () => {
@@ -176,19 +160,20 @@ const ItemModal = ({ selectedItem = {}, selectedItemIndex, setPlace, isVisible, 
           <Label text={'Photo'} wrapperStyle={{ marginBottom: 12 }} />
           <ImageInput
             imageUrl={item.imageUrls[0]}
-            onAddImages={addImage}
-            onDeleteImage={deleteImage}
-            onReplaceImage={replaceImage}
+            onAddImages={onAddImages}
+            onDeleteImage={onDeleteImage}
+            onReplaceImage={onReplaceImage}
           />
         </View>
       </View>
 
       <Button
-        text={selectedItemIndex === -1 ? 'Add' : 'Modify'}
+        text={isEditing ? 'Modify' : 'Add'}
         buttonShapeType={'rounded_corners'}
         isFloating={!isButtonDisabled()}
         isDisabled={isButtonDisabled()}
         showErrorMessageOnPress
+        // onPress={isButtonDisabled() ? onPressAddOrModifyDisabled : onPressAddOrModify} // ! delete
         onPress={isButtonDisabled() ? onPressAddOrModifyDisabled : onPressAddOrModify}
         textStyle={isButtonDisabled() && styles.done_button_text_disabled}
         buttonStyle={[styles.done_button, isButtonDisabled() && styles.done_button_disabled]}

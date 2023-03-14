@@ -34,6 +34,7 @@ const ImageInput = ({
   onReplaceImage,
   onLongPress,
 }: ImageInputProps) => {
+  // console.log('ImageInput imageUrl:', imageUrl);
   const [showViewImageModal, toggleViewImageModal] = useToggle();
 
   const [loading, setLoading] = useState(false);
@@ -128,7 +129,8 @@ const ImageInput = ({
           if (resultImageUrls.length > 0) {
             if (action === 'add') {
               // console.log('🫁🫁🫁 ADDDDDDDDDDD');
-              onAddImages(maxNumberOfSelectableImages === 1 ? resultImageUrls[0] : resultImageUrls);
+              // onAddImages(maxNumberOfSelectableImages === 1 ? resultImageUrls[0] : resultImageUrls); // ! temporarily commented out
+              onAddImages(resultImageUrls);
             } else {
               // console.log('🫁🫁🫁 REPLACEEEEEEE');
               onReplaceImage(imageUrl, resultImageUrls[0]);

@@ -20,6 +20,8 @@ type RestroomModalProps = {
 
 const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onDone }: RestroomModalProps) => {
   const [restroom, setRestroom] = useState({
+    gender: initialRestroom.gender, // * will not change
+    type: initialRestroom.type, // * will not change
     imageUrls: [...initialRestroom.imageUrls],
     // general: { ... initialRestroom.general },
     roomCount: initialRestroom.roomCount,
@@ -29,10 +31,8 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onD
   });
   console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
 
-  const gender = initialRestroom.gender;
-  const restroomType = initialRestroom.type;
-  const isNotFemale = gender !== 'female';
-  const isSharedRestroom = restroomType === 'shared';
+  const isNotFemale = restroom.gender !== 'female';
+  const isSharedRestroom = restroom.type === 'shared';
 
   // * SHARED RESTROOM
   const onUpdateFixtureCount = (fixtureName: Fixture, fixtureType: Feature, amount: number) => {
@@ -132,7 +132,7 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onD
   };
 
   const getGenderText = () => {
-    return gender === 'male' ? "Men's" : gender === 'female' ? "Women's" : 'Unisex';
+    return restroom.gender === 'male' ? "Men's" : restroom.gender === 'female' ? "Women's" : 'Unisex';
   };
 
   const getRestroomTypeText = () => {

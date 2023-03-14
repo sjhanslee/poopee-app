@@ -1,37 +1,54 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Label, Text } from '@atoms';
 import { TextField, ImageInputList } from '@molecules';
 import { PlaceCategoriesModal } from '@templates';
 import { CategoriesInput } from '@types';
 import { useToggle } from '@hooks';
-import { BOTTOM_INSET, fontColors, TEMP_GENERAL_CATEGORIES } from '@constants';
+import { fontColors, TEMP_GENERAL_CATEGORIES } from '@constants';
 
+// todo: refactor PlaceCategoriesModal component props
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
 // todo: work on onPressImage (change image or delete image)
 
 interface PlaceMainInfoProps {
-  place: any;
-  setPlace: (prevInfo: any) => void;
+  placeName: string;
+  placeGeneralCategory: string;
+  placeSpecificCategory: string | null;
+  placeImageUrls: string[];
   showNameErrorMessage: boolean;
-  setShowNameErrorMessage: any;
   showCategoryErrorMessage: boolean;
-  setShowCategoryErrorMessage: any;
+  setShowCategoryErrorMessage: any; // !
+  onChangePlaceName: (text: string) => void;
+  onBlurPlaceNameField: () => void;
+  onUpdateCategories: (generalCategory: string, specificCategory: string | null) => void;
+  onAddImages: (imageUrls: string[]) => void;
+  onDeleteImage: (selectedImageUrl: string) => void;
+  onReplaceImage: (prevImageUrl: string, newImageUrl: string) => void;
+  onDragEndImageInput: (updatedImageUrls: string[]) => void;
 }
 
 const PlaceMainInfo = ({
-  place,
-  setPlace,
+  placeName,
+  placeGeneralCategory,
+  placeSpecificCategory,
+  placeImageUrls,
   showNameErrorMessage,
-  setShowNameErrorMessage,
   showCategoryErrorMessage,
-  setShowCategoryErrorMessage,
+  setShowCategoryErrorMessage, // !
+  onChangePlaceName,
+  onBlurPlaceNameField,
+  onUpdateCategories,
+  onAddImages,
+  onDeleteImage,
+  onReplaceImage,
+  onDragEndImageInput,
 }: PlaceMainInfoProps) => {
   const [showCategoriesModal, toggleCategoriesModal] = useToggle();
 
   // * PLACE CATEGORIES MODAL
   const onPressCancelCategoriesModal = () => {
-    const emptyCategoryFields = !place.generalCategory && !place.specificCategory;
+    const emptyCategoryFields = !placeGeneralCategory && !placeSpecificCategory;
     if (emptyCategoryFields) {
       setShowCategoryErrorMessage(true); // ! delete
     }
@@ -39,51 +56,16 @@ const PlaceMainInfo = ({
   };
 
   const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
+    console.log('selectedCategories:', JSON.stringify(selectedCategories, null, 2));
     const generalCategory = selectedCategories[0].generalCategory;
-    const specificCategory = selectedCategories[0].specificCategories[0];
-    const isDifferentCategory =
-      place.generalCategory !== generalCategory || place.specificCategory !== specificCategory;
+    console.log('generalCategory:', generalCategory);
+    const specificCategory = selectedCategories[0].specificCategories[0] || null; // ! could be undefined
+    console.log('specificCategory:', specificCategory);
+    const isDifferentCategory = placeGeneralCategory !== generalCategory || placeSpecificCategory !== specificCategory;
     if (isDifferentCategory) {
-      setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
-      showCategoryErrorMessage && setShowCategoryErrorMessage(false); // ! delete
+      onUpdateCategories(generalCategory, specificCategory);
     }
     toggleCategoriesModal(); // * close PlaceCategoriesModal
-  };
-
-  // * use this code if user can only add one image
-  // const onAddImage = (imageUrl: string) => setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
-  // const onDeleteImage = () => setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
-
-  const onAddImages = (imageUrls: string[]) => {
-    setPlace((prevInfo) => {
-      return { ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] };
-    });
-  };
-
-  const onDeleteImage = (selectedImageUrl: string) => {
-    setPlace((prevInfo) => {
-      return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
-    });
-  };
-
-  const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
-    setPlace((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const index = updatedInfo.imageUrls.indexOf(prevImageUrl);
-      updatedInfo.imageUrls[index] = newImageUrl;
-      return updatedInfo;
-    });
-  };
-
-  // todo: add logic checking if order changed
-  const onDragEndImageInput = (updatedImageUrls: string[]) => {
-    setPlace((prevInfo) => {
-      return { ...prevInfo, imageUrls: updatedImageUrls };
-    });
-  };
-
-  const onBlurNameField = () => {
-    setShowNameErrorMessage(!place.name);
   };
 
   return (
@@ -94,12 +76,12 @@ const PlaceMainInfo = ({
       <TextField
         labelText={'Place name'}
         placeholder={'New York Public Library - Bryant Park'}
-        value={place.name}
+        value={placeName}
         isRequiredField
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please enter a name for this place'}
-        onChangeText={(text: string) => setPlace((prevInfo) => ({ ...prevInfo, name: text }))}
-        onBlur={onBlurNameField}
+        onChangeText={onChangePlaceName}
+        onBlur={onBlurPlaceNameField}
         autoCapitalize={'words'}
       />
 
@@ -113,12 +95,13 @@ const PlaceMainInfo = ({
           />
           <Button
             text={
-              place.specificCategory || place.generalCategory || 'Select a category'
+              placeSpecificCategory || placeGeneralCategory || 'Select a category'
               // 'Select a category  Select a category Select a category select'
             }
             iconRight={'chevron_down'}
             buttonType={'text'}
             hideColorChange
+            hitSlop={{ top: 10, right: 0, bottom: 10, left: 120 }}
             onPress={toggleCategoriesModal}
             buttonStyle={styles.select_category_button}
             textStyle={styles.selected_category_text}
@@ -147,7 +130,10 @@ const PlaceMainInfo = ({
             };
           })}
           initialSelectedCategories={[
-            { generalCategory: place.generalCategory, specificCategories: [place.specificCategory] },
+            {
+              generalCategory: placeGeneralCategory,
+              specificCategories: placeSpecificCategory ? [placeSpecificCategory] : [],
+            },
           ]}
           type={'add_place'}
           visible={showCategoriesModal}
@@ -163,7 +149,7 @@ const PlaceMainInfo = ({
         </Text>
 
         <ImageInputList
-          imageUrls={place.imageUrls}
+          imageUrls={placeImageUrls}
           maxNumberOfSelectableImages={3}
           onAddImages={onAddImages}
           onDeleteImage={onDeleteImage}
@@ -171,7 +157,7 @@ const PlaceMainInfo = ({
           onDragEndImageInput={onDragEndImageInput}
         />
         {/* <ImageInput
-          imageUri={place.imageUrls[0]}
+          imageUri={placeImageUrls[0]}
           onAddImages={onAddImages}
           onDeleteImage={onDeleteImage}
           onReplaceImage={onReplaceImage}
@@ -187,8 +173,6 @@ const styles = StyleSheet.create({
   },
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
-    // paddingTop: 24, // ! delete if TwoButtons is not "position: 'absolute'"
-    // paddingBottom: BOTTOM_INSET + 50 + 24, // 50 is rough estimate of button height // ! delete if TwoButtons is not "position: 'absolute'"
   },
 
   category_selection_and_error_message_wrapper: {
@@ -204,11 +188,15 @@ const styles = StyleSheet.create({
   },
   select_category_button: {
     flex: 1,
-    justifyContent: 'flex-end',
+    // justifyContent: 'flex-end',
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   selected_category_text: {
     flex: 1,
     textAlign: 'right',
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
   error_message: {
     marginTop: 4,

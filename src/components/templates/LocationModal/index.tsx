@@ -4,10 +4,11 @@ import { Button, ImageInput, Label, Text } from '@atoms';
 import { BottomButton, RestroomItem, TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { RestroomModal } from '@templates';
-import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constants';
 import { useToggle } from '@hooks';
+import { LocationInput } from '@types';
+import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constants';
 
-// todo: fix modal within a modal warning sign (red underline)
+// todo: REFACTOR
 
 type LocationModalProps = {
   initialLocation: any;
@@ -15,7 +16,7 @@ type LocationModalProps = {
   isAdminMode?: boolean;
   isVisible: boolean;
   onClose: () => void;
-  onDone: (location: any) => void;
+  onDone: (floorCode: string, location: LocationInput) => void;
 };
 
 const LocationModal = ({
@@ -29,8 +30,8 @@ const LocationModal = ({
   const [showFloorTextField, toggleFloorTextField] = useToggle();
   const [showRestroomModal, toggleRestroomModal] = useToggle();
 
-  const [location, setLocation] = useState({
-    floorCode: '',
+  const [floorCode, setFloorCode] = useState('');
+  const [location, setLocation] = useState<{ description: string; imageUrls: string[] }>({
     // floorOrder: 0, // ! not sure if I should use this
     description: '',
     imageUrls: [],
@@ -48,15 +49,15 @@ const LocationModal = ({
   const isNewLocation = Object.keys(initialLocation).length === 0;
   const isPublicRestroom = initialLocation?.description === 'single_location';
   const isButtonDisabled =
-    (!isAdminMode && !location.floorCode) ||
+    (!isAdminMode && !floorCode) ||
     (!isPublicRestroom && (!location.description || !location.imageUrls.length)) ||
     !restrooms.length; // TODO:
 
   // * if previously added location, set local states (floorCode, description, imageUrls) on mount (not in submissions review mode)
   useEffect(() => {
     if (!isNewLocation) {
+      setFloorCode(initialFloorCode);
       setLocation({
-        floorCode: initialFloorCode,
         description: initialLocation.description,
         imageUrls: initialLocation.imageUrls,
       });
@@ -67,58 +68,43 @@ const LocationModal = ({
   // * if in submissions review mode, set floorCode state for new location
   useEffect(() => {
     if (isAdminMode && isNewLocation) {
-      setLocation((prevInfo) => ({ ...prevInfo, floorCode: initialFloorCode }));
+      setFloorCode(initialFloorCode);
     }
   }, []);
 
-  // * LOCATION IMAGE
-  const addImage = (imageUrl: string) => {
-    setLocation((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
-  };
-
-  const onAddImage = (imageUrl: string) => {
-    addImage(imageUrl);
+  // * LOCATION IMAGE (single image)
+  const onAddImages = (imageUrls: string[]) => {
+    setLocation((prevInfo) => ({ ...prevInfo, imageUrls }));
     showLocationPhotoErrorMessage && setShowLocationPhotoErrorMessage(false);
   };
 
   // todo: disable deleting image if image is required
-  const deleteImage = () => {
-    setLocation((prevInfo) => ({ ...prevInfo, imageUrls: [] })); // imageFile: { uri: '', type: '', name: '' }
-  };
-
-  // todo: find a way to get rid of prevImageUrl param?
-  const replaceImage = (prevImageUrl: string, newImageUrl: string) => {
-    setLocation((prevInfo) => ({ ...prevInfo, imageUrls: [newImageUrl] }));
-  };
-
   const onDeleteImage = () => {
-    deleteImage();
+    setLocation((prevInfo) => ({ ...prevInfo, imageUrls: [] })); // imageFile: { uri: '', type: '', name: '' }
     setShowLocationPhotoErrorMessage(true);
   };
 
   // todo: find a way to get rid of prevImageUrl param?
   const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
-    replaceImage(prevImageUrl, newImageUrl);
+    setLocation((prevInfo) => ({ ...prevInfo, imageUrls: [newImageUrl] }));
     showLocationPhotoErrorMessage && setShowLocationPhotoErrorMessage(false);
   };
 
   // * LOCATION FLOOR
   const onBlurFloorTextField = () => {
-    setShowFloorCodeErrorMessage(!location.floorCode.length);
+    setShowFloorCodeErrorMessage(!floorCode.length);
   };
 
   const onPressTypeFloor = () => {
-    setLocation((prevInfo) => ({ ...prevInfo, floorCode: '' })); // ! not sure why I did this // updatedInfo.floorOrder = showFloorTextField ? 0 : 10;
+    setFloorCode(''); // ! not sure why I did this // updatedInfo.floorOrder = showFloorTextField ? 0 : 10;
     toggleFloorTextField(); // * toggle floor text field visibility
   };
 
   // const onPressFloorButton = (floorCode: string, order: number) => {
-  const onPressFloorButton = (floorCode: string) => {
-    let isSelectedFloor;
-    setLocation((prevInfo) => {
-      isSelectedFloor = prevInfo.floorCode === floorCode;
-      return { ...prevInfo, floorCode: isSelectedFloor ? '' : floorCode }; // floorOrder: isSelectedFloor ? 0 : order;
-    });
+  const onPressFloorButton = (selectedFloorCode: string) => {
+    console.log('onPressFloorButton:', floorCode, selectedFloorCode);
+    const isSelectedFloor = floorCode === selectedFloorCode;
+    setFloorCode(isSelectedFloor ? '' : selectedFloorCode); // floorOrder: isSelectedFloor ? 0 : order;
     setShowFloorCodeErrorMessage(isSelectedFloor); // * show floor code error message if floor is deselected
     showFloorTextField && toggleFloorTextField(); // * hide floor text field if currently shown
   };
@@ -220,7 +206,7 @@ const LocationModal = ({
   // * CLOSE LOCATION MODAL
   const onPressClose = () => {
     let showAlert: boolean;
-    const { floorCode, description, imageUrls } = location;
+    const { description, imageUrls } = location;
     // * for a new location
     if (isNewLocation) {
       showAlert =
@@ -258,14 +244,14 @@ const LocationModal = ({
 
   const onPressDone = () => {
     const locationInfo = { ...location, restrooms };
-    onDone(locationInfo); // * update state in upper component
+    onDone(floorCode, locationInfo); // * update state in upper component
     onClose(); // * close location modal & set selectedLocationIndex back to -1
   };
 
   // * if disabled button is pressed
   const onPressDoneDisabled = () => {
     !location.imageUrls[0] && setShowLocationPhotoErrorMessage(true); // TODO:
-    !isAdminMode && !location.floorCode && setShowFloorCodeErrorMessage(true);
+    !isAdminMode && !floorCode && setShowFloorCodeErrorMessage(true);
     !location.description && setShowLocationDescriptionErrorMessage(true);
     const hasNotAddedRestroom = restrooms.length === 0;
     hasNotAddedRestroom && setShowRestroomsErrorMessage(true);
@@ -292,7 +278,7 @@ const LocationModal = ({
             <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
             <ImageInput
               imageUrl={location.imageUrls[0]}
-              onAddImages={onAddImage}
+              onAddImages={onAddImages}
               onDeleteImage={onDeleteImage}
               onReplaceImage={onReplaceImage}
             />
@@ -330,13 +316,13 @@ const LocationModal = ({
               />
               <Button
                 text={'N/A'}
-                theme={location.floorCode === 'single_floor' ? 'primary' : 'light_gray'}
+                theme={floorCode === 'single_floor' ? 'primary' : 'light_gray'}
                 onPress={() => onPressFloorButton('single_floor')} // 'single_floor', 10
                 buttonStyle={styles.floor_button_wrapper}
               />
               {TEMP_COMMON_FLOORS.map((floor) => {
                 const { id, tempEngShortName } = floor;
-                const isSelectedFloor = location.floorCode === id;
+                const isSelectedFloor = floorCode === id;
                 return (
                   <Button
                     key={id}
@@ -352,11 +338,11 @@ const LocationModal = ({
             {showFloorTextField && (
               <TextField
                 placeholder={'e.g. LL, Lower Level, etc.'}
-                value={location.floorCode}
+                value={floorCode}
                 isRequiredField
                 showErrorMessage={showFloorCodeErrorMessage}
                 errorMessage={'Please enter what floor the restroom is on'}
-                onChangeText={(text) => setLocation((prevInfo) => ({ ...prevInfo, floorCode: text }))}
+                onChangeText={setFloorCode}
                 onBlur={onBlurFloorTextField}
               />
             )}

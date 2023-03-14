@@ -4,25 +4,30 @@ import ItemModal from '../ItemModal';
 import { Label, Text } from '@atoms';
 import { BottomButton, ItemInput } from '@molecules';
 import { useToggle } from '@hooks';
+import { ItemInput as ItemInputType } from '@types';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: refactor hasBottomButton & onPressSubmit-related code
 // todo: uncomment DraggableFlatlist-related code if you find a suitable key value (make sure to add gestureHandlerRootHOC for android as well)
 
-type AdditionalInfoContentProps = {
-  items: any;
-  setPlace: any;
+interface AdditionalInfoContentProps {
+  items: ItemInputType[];
   hasBottomButton?: boolean;
   isSubmitting?: boolean; // ! delete if not used
   onPressSubmit?: () => void;
-};
+  onAddItem: (item: ItemInputType) => void;
+  onDeleteItem: (itemIndex: number) => void;
+  onEditItem: (itemIndex: number, item: ItemInputType) => void;
+}
 
 const AdditionalInfoContent = ({
   items,
-  setPlace,
   hasBottomButton = false,
   isSubmitting = false, // ! delete if not used
   onPressSubmit = undefined,
+  onAddItem,
+  onDeleteItem,
+  onEditItem,
 }: AdditionalInfoContentProps) => {
   const [showItemModal, toggleItemModal] = useToggle();
 
@@ -47,24 +52,6 @@ const AdditionalInfoContent = ({
     toggleItemModal(); // * open item modal
     setSelectedItemIndex(index);
   };
-
-  // * delete item
-  const onPressDeleteItem = (itemIndex: number) => {
-    // console.log('AdditionalInfoContent onPressDeleteItem itemIndex:', itemIndex);
-    setPlace((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const updatedItems = prevInfo.items.filter((item, index) => index !== itemIndex);
-      updatedInfo.items = updatedItems;
-      return updatedInfo;
-    });
-  };
-
-  // const onDragEndItemInput = (updatedItems) => {
-  //   console.log('onDragEndItemInput:');
-  //   setPlace((prevInfo) => {
-  //     return { ...prevInfo, items: updatedItems };
-  //   });
-  // };
 
   const onPressItemModalClose = () => {
     if (selectedItemIndex !== -1) setSelectedItemIndex(-1);
@@ -98,7 +85,7 @@ const AdditionalInfoContent = ({
                     imageUrl={itemImageUrl}
                     isViewOnly={isActive}
                     onPress={() => onPressItem(item, index)}
-                    onDelete={() => onPressDeleteItem(index)}
+                    onDelete={() => onDeleteItem(index)}
                     onLongPress={drag}
                   />
                 </View>
@@ -136,7 +123,7 @@ const AdditionalInfoContent = ({
                   currencyCode={currencyCode}
                   imageUrl={itemImageUrl}
                   onPress={() => onPressItem(item, index)}
-                  onDelete={() => onPressDeleteItem(index)}
+                  onDelete={() => onDeleteItem(index)}
                 />
               </View>
             );
@@ -147,10 +134,10 @@ const AdditionalInfoContent = ({
         {showItemModal && (
           <ItemModal
             selectedItem={items[selectedItemIndex]}
-            selectedItemIndex={selectedItemIndex} // ! get rid of selectedItemIndex ? (double check)
-            setPlace={setPlace}
+            itemIndex={selectedItemIndex}
             isVisible={showItemModal}
             onClose={onPressItemModalClose}
+            onDone={selectedItemIndex === -1 ? onAddItem : onEditItem}
           />
         )}
       </ScrollView>
@@ -173,8 +160,6 @@ const styles = StyleSheet.create({
   },
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
-    // paddingTop: 24, // ! delete if TwoButtons is not "position: 'absolute'"
-    // paddingBottom: BOTTOM_INSET + 50 + 24, // 50 is rough estimate of button height // ! delete if TwoButtons is not "position: 'absolute'"
   },
 
   price_list_description_text: {

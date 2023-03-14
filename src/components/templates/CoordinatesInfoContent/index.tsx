@@ -12,6 +12,7 @@ import BlueMapMarkerImage from '@images/map_marker.png';
 // // todo: the pointy part in Blue Marker seems to be significantly below the red pin (after one onRegionChangeComplete)
 // // ㄴ seems to not be a problem for real device (iPhone 7), perhaps only on simulator?
 // todo: REFACTOR!!! - 2/19/2023
+// todo: refactor "typeof result !== 'string'"
 // todo: try moving floating buttons and marker image inside MapView component -> toggling button's visibility state didn't work when inside MapView
 // todo: fix timer/interval-related warning that's showing occasionally (Warning: Can't perform a React state update on an unmounted component.)
 // ㄴ not sure if CoordinatesInfoContent or PlaceInfo (most likely PlaceInfo)
@@ -24,11 +25,15 @@ const ANIMATION_STANDARD_DURATION = 1000;
 
 type CoordinatesInfoContentProps = {
   initialPlaceCoordinates: Coordinates | null; // ! rename to initialPlaceCoordinates
-  setPlace: any;
+  onUpdatePlaceCoordinates: (coordinates: Coordinates) => void;
   goToNextStep: () => void;
 };
 
-const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextStep }: CoordinatesInfoContentProps) => {
+const CoordinatesInfoContent = ({
+  initialPlaceCoordinates,
+  onUpdatePlaceCoordinates,
+  goToNextStep,
+}: CoordinatesInfoContentProps) => {
   const [isMovingMarker, toggleMovingMarkerState] = useToggle(); // ! rename to isEditMode?
 
   const [focusedCoordinates, setFocusedCoordinates] = useState<Coordinates | null>(initialPlaceCoordinates);
@@ -36,38 +41,38 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
   const [isMapReady, setIsMapReady] = useState(false);
   const [showBackToDroppedMarkerButton, setShowBackToDroppedMarkerButton] = useState(false);
 
-  console.log(
-    '📌 CoordinatesInfoContent',
-    'isMovingMarker',
-    isMovingMarker,
-    'INIT_COORDS',
-    JSON.stringify(initialPlaceCoordinates, null, 2),
-    'FOCUSED_COORDS:',
-    JSON.stringify(focusedCoordinates, null, 2),
-    'USER_COORDS',
-    JSON.stringify(userCoordinates, null, 2),
-    'isMapReady',
-    isMapReady,
-  );
+  // console.log(
+  //   '📌 CoordinatesInfoContent',
+  //   'isMovingMarker',
+  //   isMovingMarker,
+  //   'INIT_COORDS',
+  //   JSON.stringify(initialPlaceCoordinates, null, 2),
+  //   'FOCUSED_COORDS:',
+  //   JSON.stringify(focusedCoordinates, null, 2),
+  //   'USER_COORDS',
+  //   JSON.stringify(userCoordinates, null, 2),
+  //   'isMapReady',
+  //   isMapReady,
+  // );
 
   const mapRef = useRef(null);
   const initialUserCoordinatesRef = useRef(false);
   const appStateRef = useRef(AppState.currentState);
 
   const onMapReady = () => {
+    setIsMapReady(true);
     // setTimeout(() => {
     //   setIsMapReady(true);
     // }, 5000);
-    setIsMapReady(true);
-    console.log(
-      '🧭🧭🧭 onMapReady:',
-      'INIT_COORDS',
-      JSON.stringify(initialPlaceCoordinates, null, 2),
-      'FOCUSED_COORDS:',
-      JSON.stringify(focusedCoordinates, null, 2),
-      'USER_COORDS',
-      JSON.stringify(userCoordinates, null, 2),
-    );
+    // console.log(
+    //   '🧭🧭🧭 onMapReady:',
+    //   'INIT_COORDS',
+    //   JSON.stringify(initialPlaceCoordinates, null, 2),
+    //   'FOCUSED_COORDS:',
+    //   JSON.stringify(focusedCoordinates, null, 2),
+    //   'USER_COORDS',
+    //   JSON.stringify(userCoordinates, null, 2),
+    // );
   };
 
   // * USER COORDINATES
@@ -79,20 +84,19 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
   useEffect(() => {
     // console.log('00000000');
     if (userCoordinates) {
-      // * if initialPlaceCoordinates exists
       if (initialPlaceCoordinates) {
-        // * skip animation the very first time (since we want the map to focus on the initialPlaceCoordinates)
+        // * if initialPlaceCoordinates exists
         if (!initialUserCoordinatesRef.current) {
-          // console.log('111111111', '!initialUserCoordinatesRef.current:', !initialUserCoordinatesRef.current);
+          // * skip animation the very first time (since we want the map to focus on the initialPlaceCoordinates)
+          // console.log('111111111');
           initialUserCoordinatesRef.current = true;
           return;
         }
         // console.log('22222222');
-      }
-      // * if initialPlaceCoordinates is null
-      else {
+      } else {
+        // * if initialPlaceCoordinates is null
         if (!initialUserCoordinatesRef.current) {
-          // console.log('33333333', '!initialUserCoordinatesRef.current:', !initialUserCoordinatesRef.current);
+          // console.log('33333333');
           initialUserCoordinatesRef.current = true;
           animateToUserCoordinates(ANIMATION_SHORT_DURATION);
           return;
@@ -106,16 +110,16 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
 
   // * AppState change event listener on mount
   useEffect(() => {
-    console.log('📌 CoordinatesInfoContent AppState-related useEffect MOUNT');
+    // console.log('📌 CoordinatesInfoContent AppState-related useEffect MOUNT');
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current === 'background' && nextAppState === 'active') {
-        console.log('🚩📌🚩 App has come to the foreground! 🚩📌🚩');
+        // console.log('🚩📌🚩 App has come to the foreground! 🚩📌🚩');
         onReturnFromBackground();
       }
       appStateRef.current = nextAppState;
     });
     return () => {
-      console.log('📌 CoordinatesInfoContent AppState useEffect UNMOUNT');
+      // console.log('📌 CoordinatesInfoContent AppState useEffect UNMOUNT');
       subscription.remove();
     };
   }, []);
@@ -123,11 +127,11 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
   // * get user coordinates and update userCoordinates state
   const updateUserCoordinates = async () => {
     const result = await getUserCoordinates();
-    console.log('getUserCoordinates result:', result);
+    // console.log('getUserCoordinates result:', result);
     if (typeof result !== 'string') {
       setUserCoordinates(result);
       if (!initialPlaceCoordinates) {
-        console.log('updateUserCoordinates updateFocusedCoordinates YAY');
+        // console.log('updateUserCoordinates updateFocusedCoordinates YAY');
         setFocusedCoordinates(result);
       }
     } else {
@@ -137,9 +141,9 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
 
   // * on mount, ask for location permission, then either call updateUserCoordinates or setUserCoordinates to null (might be unnecessary)
   const onLoadScreen = async () => {
-    console.log('📌🔥 CoordinatesInfoContent onLoadScreen:');
+    // console.log('📌🔥 CoordinatesInfoContent onLoadScreen:');
     const hasPermission = await getPermissions('location');
-    console.log('hasPermission:', hasPermission);
+    // console.log('hasPermission:', hasPermission);
     if (hasPermission) {
       updateUserCoordinates();
     } else {
@@ -149,31 +153,31 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
 
   const onReturnFromBackground = async () => {
     try {
-      console.log('📌💦 CoordinatesInfoContent onReturnFromBackground LINE_1:');
+      // console.log('📌💦 CoordinatesInfoContent onReturnFromBackground LINE_1:');
       const hasPermission = await getPermissions('location');
-      console.log('📌💦 CoordinatesInfoContent onReturnFromBackground: hasPermission', hasPermission);
+      // console.log('📌💦 CoordinatesInfoContent onReturnFromBackground: hasPermission', hasPermission);
       // setIsAnimatingToAdminCoordinates(false); // * setIsAnimatingToAdminCoordinates might have to be called before setAdminCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
         const result = await getUserCoordinates();
-        console.log('⭐️⭐️⭐️ onReturnFromBackground result:', JSON.stringify(result, null, 2));
+        // console.log('⭐️⭐️⭐️ onReturnFromBackground result:', JSON.stringify(result, null, 2));
         if (typeof result !== 'string') {
-          console.log('🔥🔥🔥 onReturnFromBackground update states:');
+          // console.log('🔥🔥🔥 onReturnFromBackground update states:');
           setUserCoordinates({ latitude: result.latitude, longitude: result.longitude });
           // setErrorMessage('');
         } else {
-          console.log('🔥🔥🔥❌❌❌ onReturnFromBackground error:', result);
+          // console.log('🔥🔥🔥❌❌❌ onReturnFromBackground error:', result);
           // setErrorMessage(result);
         }
       } else {
         setUserCoordinates(null);
       }
     } catch (error) {
-      console.log('📌 CoordinatesInfoContent onReturnFromBackground error:', error);
+      // console.log('📌 CoordinatesInfoContent onReturnFromBackground error:', error);
     }
   };
 
   const animateToUserCoordinates = (duration: number) => {
-    console.log('📌💨💘 CoordinatesInfoContent animateToUserCoordinates:', JSON.stringify(userCoordinates, null, 2));
+    // console.log('📌💨💘 CoordinatesInfoContent animateToUserCoordinates:', JSON.stringify(userCoordinates, null, 2));
     mapRef.current?.animateToRegion(
       {
         ...userCoordinates,
@@ -184,19 +188,19 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
     ); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
   };
   const alertUserToGrantPermission = () => {
-    console.log('🗺📣 MapContent alertUserToGrantPermission:');
+    // console.log('🗺📣 MapContent alertUserToGrantPermission:');
     Alert.alert(
       'Go to settings and turn on location services (temp text)',
       'Please open settings to enable location services (temp text)',
       [
         { text: 'Go to Settings', onPress: openSettings },
-        { text: 'No thanks', onPress: () => console.log('No Thanks Pressed'), style: 'cancel' },
+        { text: 'No thanks', style: 'cancel' },
       ],
     );
   };
 
   const onPressLocationButton = () => {
-    console.log('🗺🧭 onPressLocationButton old userCoords: ', JSON.stringify(userCoordinates, null, 2));
+    // console.log('🗺🧭 onPressLocationButton old userCoords: ', JSON.stringify(userCoordinates, null, 2));
     if (userCoordinates) {
       updateUserCoordinates();
     } else {
@@ -215,10 +219,10 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
     const isDifferentCoordinates =
       focusedCoordinates?.latitude !== initialPlaceCoordinates?.latitude ||
       focusedCoordinates?.longitude !== initialPlaceCoordinates?.longitude;
-    console.log('🥶 onPressDone isDifferentCoordinates:', isDifferentCoordinates);
+    // console.log('🥶 onPressDone isDifferentCoordinates:', isDifferentCoordinates);
     // * if user has moved the map after toggling isMovingMarker state, update place.coordinates
-    if (isDifferentCoordinates) {
-      setPlace((prevInfo) => ({ ...prevInfo, coordinates: focusedCoordinates })); // * update ReviewFormModal coordinates state
+    if (focusedCoordinates && isDifferentCoordinates) {
+      onUpdatePlaceCoordinates(focusedCoordinates); // * update ReviewFormModal coordinates state
     }
     toggleMovingMarkerState(); // * set isMovingMarker state back to false
     setShowBackToDroppedMarkerButton(false); // * hide back button
@@ -239,7 +243,7 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
     // * show 'back to dropped marker' button (top right)
     const hasMovedCoordinates =
       latitude !== initialPlaceCoordinates?.latitude || longitude !== initialPlaceCoordinates?.longitude;
-    console.log('🥶 onRegionChangeComplete hasMovedCoordinates:', hasMovedCoordinates);
+    // console.log('🥶 onRegionChangeComplete hasMovedCoordinates:', hasMovedCoordinates);
 
     if (hasMovedCoordinates) {
       setShowBackToDroppedMarkerButton(true);
@@ -257,22 +261,20 @@ const CoordinatesInfoContent = ({ initialPlaceCoordinates, setPlace, goToNextSte
   };
 
   const onPressNext = () => {
-    console.log(
-      'onPressNext:',
-      'INIT_COORDS',
-      JSON.stringify(initialPlaceCoordinates, null, 2),
-      'FOCUSED_COORDS:',
-      JSON.stringify(focusedCoordinates, null, 2),
-      'USER_COORDS',
-      JSON.stringify(userCoordinates, null, 2),
-    );
-    if (initialPlaceCoordinates) {
-      goToNextStep();
-    } else {
-      // * update state, then goToNextStep
-      setPlace((prevInfo) => ({ ...prevInfo, coordinates: focusedCoordinates })); // * update ReviewFormModal coordinates state
-      goToNextStep();
+    // console.log(
+    //   'onPressNext:',
+    //   'INIT_COORDS',
+    //   JSON.stringify(initialPlaceCoordinates, null, 2),
+    //   'FOCUSED_COORDS:',
+    //   JSON.stringify(focusedCoordinates, null, 2),
+    //   'USER_COORDS',
+    //   JSON.stringify(userCoordinates, null, 2),
+    // );
+    // * if place.coordinates has not been set yet & focused coordinates is not null
+    if (!initialPlaceCoordinates && focusedCoordinates) {
+      onUpdatePlaceCoordinates(focusedCoordinates); // * update ReviewFormModal coordinates state
     }
+    goToNextStep();
   };
 
   return (

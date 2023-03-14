@@ -13,17 +13,18 @@
 //   url: string;
 // }
 
-// export interface PlaceInput {
-//   name: string;
-//   areaName: string | null;
-//   generalCategory: string;
-//   specificCategory: string | null;
-//   coordinates: Coordinates;
-//   items: ItemInput[];
-//   images: GraphQLUploadImages;
-//   imageUrls?: string[];
-//   floors: FloorInput[];
-// }
+export interface PlaceInput {
+  name: string;
+  areaName: string | null;
+  generalCategory: string;
+  specificCategory: string | null;
+  coordinates: Coordinates | null; // ! not sure if I should make another type for place requiring coords
+  items: ItemInput[];
+  imageUrls: string[];
+  // imageUrls: GraphQLUploadImages;
+  // imageUrls?: string[];
+  // floors: FloorInput[];
+}
 
 export interface Region {
   latitude: number;
@@ -37,76 +38,90 @@ export interface Coordinates {
   longitude: number;
 }
 
-// export interface ItemInput {
-//   name: string;
-//   price: number;
-//   currencyCode: string;
-//   images: GraphQLUploadImages;
-//   imageUrls?: string[];
-// }
+export interface ItemInput {
+  name: string;
+  price: number;
+  currencyCode: string;
+  imageUrls: string[];
+  // images: GraphQLUploadImages;
+  // imageUrls?: string[];
+}
 
-// export interface FloorInput {
-//   floorCode: string;
-//   order: number;
-//   locations: LocationInput[];
-// }
+export interface FloorInput {
+  floorCode: string;
+  order: number;
+  locations: LocationInput[];
+}
 
-// export interface LocationInput {
-//   description: string;
-//   images: GraphQLUploadImages;
-//   imageUrls?: string[];
-//   restrooms: RestroomInput[];
-// }
+export interface LocationInput {
+  description: string;
+  imageUrls: string[];
+  // images: GraphQLUploadImages;
+  // imageUrls?: string[];
+  restrooms: RestroomInput[];
+}
 
 export interface RestroomGenderAndFeature {
   gender: Gender;
   feature: RestroomFeature;
 }
 
-// export type RestroomInput = PrivateRestroomInput | SharedRestroomInput;
+export type RestroomInput = PrivateRestroomInput | SharedRestroomInput;
 
 export type Gender = 'male' | 'female' | 'unisex';
 export type RestroomFeature = 'standard' | 'accessible';
 export type RestroomType = 'private' | 'shared';
 
-// export interface PrivateRestroomInput {
-//   gender: Gender;
-//   type: RestroomType;
-//   images: GraphQLUploadImages;
-//   imageUrls?: string[];
-//   roomCount: number;
-//   toilet: PrivateToilet;
-//   urinal?: PrivateUrinal;
-// }
+export interface PrivateRestroomInput {
+  gender: Gender;
+  type: RestroomType;
+  imageUrls: string[];
+  // images: GraphQLUploadImages;
+  // imageUrls?: string[];
+  roomCount: number;
+  toilet: PrivateToilet;
+  // urinal?: PrivateUrinal;
+  urinal: PrivateUrinal;
+}
 
-// export interface PrivateToilet {
-//   hasStandardToilet: boolean | null;
-//   hasAccessibleToilet: boolean | null;
-// }
+export interface PrivateToilet {
+  hasStandardToilet: boolean;
+  hasAccessibleToilet: boolean;
+  // hasStandardToilet: boolean | null;
+  // hasAccessibleToilet: boolean | null;
+}
 
-// export interface PrivateUrinal {
-//   hasStandardUrinal: boolean | null;
-//   hasTroughUrinal: boolean | null;
-// }
+export interface PrivateUrinal {
+  hasStandardUrinal: boolean;
+  hasTroughUrinal: boolean;
+  // hasStandardUrinal: boolean | null;
+  // hasTroughUrinal: boolean | null;
+}
 
-// export interface SharedRestroomInput {
-//   gender: Gender;
-//   type: RestroomType;
-//   images: GraphQLUploadImages;
-//   imageUrls?: string[];
-//   toilet: SharedToilet;
-//   urinal?: SharedUrinal;
-// }
+export interface SharedRestroomInput {
+  gender: Gender;
+  type: RestroomType;
+  imageUrls: string[];
+  // images: GraphQLUploadImages;
+  // imageUrls?: string[];
+  toilet: SharedToilet;
+  // urinal?: SharedUrinal;
+  urinal: SharedUrinal;
+}
 
-// export interface SharedToilet {
-//   standardCount: number | null;
-//   accessibleCount: number | null;
-// }
+export interface SharedToilet {
+  standardCount: number;
+  accessibleCount: number;
+  // standardCount: number | null;
+  // accessibleCount: number | null;
+}
 
-// export interface SharedUrinal {
-//   standardCount: number | null;
-//   hasTroughUrinal: boolean | null;
-// }
+export interface SharedUrinal {
+  standardCount: number;
+  hasTroughUrinal: boolean;
+  // standardCount: number | null;
+  // hasTroughUrinal: boolean | null;
+}
 
 // export interface IPlace {
 //   name: string;
