@@ -5,8 +5,7 @@ import { Text } from '@atoms';
 import { TwoButtons } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { AdditionalInfoContent, CoordinatesInfoContent, LoadingModal } from '@templates';
-import PlaceMainInfo from './PlaceMainInfo';
-import PublicRestroomMainInfo from './PublicRestroomMainInfo';
+import MainInfo from './MainInfo';
 import LocationsInfo from './LocationsInfo';
 import {
   Coordinates,
@@ -772,39 +771,29 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           />
         );
       case 1:
-        return isPublicRestroom ? (
-          <PublicRestroomMainInfo // todo: merge with PlaceMainInfo
-            placeName={place.name}
-            placeImageUrl={place.imageUrls[0]}
-            restrooms={floors[0]?.locations[0].restrooms} // * only pub_res
-            showNameErrorMessage={showNameErrorMessage}
-            showPlacePhotoErrorMessage={showPlacePhotoErrorMessage} // * only pub_res
-            showRestroomsErrorMessage={showRestroomsErrorMessage} // * only pub_res
-            onChangePlaceName={onChangePlaceName}
-            onBlurPlaceNameField={onBlurPlaceNameField}
-            onAddImages={onAddImages}
-            onDeleteImage={onDeleteImage}
-            onReplaceImage={onReplaceImage}
-            onAddPublicRestroom={onAddPublicRestroom} // * only pub_res
-            onRemovePublicRestroom={onRemovePublicRestroom} // * only pub_res
-            onEditPublicRestroom={onEditPublicRestroom} // * only pub_res
-          />
-        ) : (
-          <PlaceMainInfo
+        return (
+          <MainInfo
+            isPublicRestroom={isPublicRestroom}
             placeName={place.name}
             placeGeneralCategory={place.generalCategory}
             placeSpecificCategory={place.specificCategory}
             placeImageUrls={place.imageUrls}
+            restrooms={floors[0]?.locations[0].restrooms} // * PUBLIC RESTROOM
             showNameErrorMessage={showNameErrorMessage}
-            showCategoryErrorMessage={showCategoryErrorMessage} // * only normal place
+            showCategoryErrorMessage={showCategoryErrorMessage} // * STANDARD PLACE
             setShowCategoryErrorMessage={setShowCategoryErrorMessage} // !
+            showPlacePhotoErrorMessage={showPlacePhotoErrorMessage} // * PUBLIC RESTROOM
+            showRestroomsErrorMessage={showRestroomsErrorMessage} // * PUBLIC RESTROOM
             onChangePlaceName={onChangePlaceName}
             onBlurPlaceNameField={onBlurPlaceNameField}
-            onUpdateCategories={onUpdateCategories} // * only normal place
+            onUpdateCategories={onUpdateCategories} // * STANDARD PLACE
             onAddImages={onAddImages}
             onDeleteImage={onDeleteImage}
             onReplaceImage={onReplaceImage}
-            onDragEndImageInput={onDragEndImageInput} // * only normal place
+            onDragEndImageInput={onDragEndImageInput} // * STANDARD PLACE
+            onAddPublicRestroom={onAddPublicRestroom} // * PUBLIC RESTROOM
+            onRemovePublicRestroom={onRemovePublicRestroom} // * PUBLIC RESTROOM
+            onEditPublicRestroom={onEditPublicRestroom} // * PUBLIC RESTROOM
           />
         );
       case 2:
@@ -817,11 +806,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           />
         ) : (
           <LocationsInfo
-            floors={floors} // * only normal place
-            onAddLocation={onAddLocation} // * only normal place
-            onDeleteLocation={onDeleteLocation} // * only normal place
-            onEditLocation={onEditLocation} // * only normal place
-            onDragEndFloorButton={onDragEndFloorButton} // * only normal place
+            floors={floors} // * STANDARD PLACE
+            onAddLocation={onAddLocation} // * STANDARD PLACE
+            onDeleteLocation={onDeleteLocation} // * STANDARD PLACE
+            onEditLocation={onEditLocation} // * STANDARD PLACE
+            onDragEndFloorButton={onDragEndFloorButton} // * STANDARD PLACE
           />
         );
       case 3:
