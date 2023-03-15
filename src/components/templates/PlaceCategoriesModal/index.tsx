@@ -6,6 +6,7 @@ import { FullscreenModal } from '@organisms';
 import { CategoriesInput, Category } from '@types';
 import { colors } from '@constants';
 
+// todo: REFACTOR
 // todo: add popup modal with TextInput allowing user to type in specific category if 'other' is pressed
 
 interface PlaceCategoriesModalProps {
@@ -47,15 +48,14 @@ const PlaceCategoriesModal = ({
       // todo: rename 'isSelecting' -> it doesn't make sense here since part of the logic in 'deselecting' section is actually selecting (the last setSelectedCategories)
       const isSelecting = selectedCategories.every((category) => category.generalCategory !== generalCategory);
       // console.log('onPressGeneralCategory type === filter isSelecting:', isSelecting);
-      // * selecting
       if (isSelecting) {
+        // * selecting
         setSelectedCategories((prevCategories) => {
           const newCategory = { generalCategory, specificCategories: [] };
           return [...prevCategories, newCategory];
         });
-      }
-      // * deselecting
-      else {
+      } else {
+        // * deselecting
         // todo: refactor!!
         const index = selectedCategories.findIndex((category) => category.generalCategory === generalCategory);
         const index2 = allCategories.findIndex((category) => category.name === generalCategory);

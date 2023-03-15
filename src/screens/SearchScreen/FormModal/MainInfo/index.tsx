@@ -76,11 +76,8 @@ const MainInfo = ({
   };
 
   const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
-    console.log('selectedCategories:', JSON.stringify(selectedCategories, null, 2));
     const generalCategory = selectedCategories[0].generalCategory;
-    console.log('generalCategory:', generalCategory);
     const specificCategory = selectedCategories[0].specificCategories[0] || null; // ! could be undefined
-    console.log('specificCategory:', specificCategory);
     const isDifferentCategory = placeGeneralCategory !== generalCategory || placeSpecificCategory !== specificCategory;
     if (isDifferentCategory) {
       onUpdateCategories(generalCategory, specificCategory);
@@ -305,8 +302,8 @@ const MainInfo = ({
 
           {showRestroomModal && (
             <RestroomModal
-              restroomIndex={selectedRestroomIndex}
               initialRestroom={restrooms[selectedRestroomIndex]}
+              restroomIndex={selectedRestroomIndex}
               isVisible={showRestroomModal}
               onClose={onPressCloseRestroomModal}
               onDone={onEditPublicRestroom}

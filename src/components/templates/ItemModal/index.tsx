@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label } from '@atoms';
 import { TextField } from '@molecules';
@@ -12,50 +12,49 @@ import { getCurrencySymbol } from '@utils';
 // todo: error handle situation where user modifies price to ''
 
 interface ItemModalProps {
-  selectedItem: any;
+  initialItem: ItemInput | undefined;
   itemIndex: number;
   isVisible: boolean;
   onClose: () => void;
   onDone: ((itemIndex: number, item: ItemInput) => void) | ((item: ItemInput) => void);
 }
 
-const ItemModal = ({ selectedItem = {}, itemIndex, isVisible, onClose, onDone }: ItemModalProps) => {
-  const [item, setItem] = useState<ItemInput>({
+const ItemModal = ({
+  initialItem = {
     name: '',
     price: 0,
     currencyCode: 'USD', // 'USD', 'KRW' // ! should bring this value from settings or sth
     imageUrls: [], // only one image
-  });
-  const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
-  const [showPriceErrorMessage, setShowPriceErrorMessage] = useState(false);
+  },
+  itemIndex,
+  isVisible,
+  onClose,
+  onDone,
+}: ItemModalProps) => {
+  const [item, setItem] = useState<ItemInput>(initialItem);
+  const [showNameErrorMessage, setShowNameErrorMessage] = useState<boolean>(false);
+  const [showPriceErrorMessage, setShowPriceErrorMessage] = useState<boolean>(false);
 
   const isEditing = itemIndex !== -1;
 
-  // console.log('ItemModal item:', JSON.stringify(item, null, 2));
-  // console.log('ItemModal selectedItemIndex:', selectedItemIndex);
-
-  useEffect(() => {
-    if (Object.keys(selectedItem).length === 0) return;
-    setItem(selectedItem);
-  }, []);
+  // console.log('1️⃣ ItemModal INIT_ITEM:', JSON.stringify(initialItem, null, 2));
+  // console.log('2️⃣ ItemModal ITEM:', JSON.stringify(item, null, 2));
+  // console.log('ItemModal itemIndex:', itemIndex);
 
   const isButtonDisabled = () => {
-    // * if modifying old item, disable button if no info has changed
-    // ! get rid of selectedItemIndex and just use Object.keys(selectedItem).length thing
-    // if (selectedItemIndex !== null) {
     if (isEditing) {
-      // console.log('selectedItem.NAME', selectedItem.name);
+      // * if modifying old item, disable button if no info has changed
+      // console.log('initialItem.NAME', initialItem.name);
       // console.log('item.NAME:', item.name);
-      // console.log('selectedItem.PRICE:', selectedItem.price);
+      // console.log('initialItem.PRICE:', initialItem.price);
       // console.log('item.PRICE:', item.price);
       return (
-        selectedItem.name === item.name &&
-        selectedItem.price === item.price &&
-        selectedItem.imageUrls[0] === item.imageUrls[0]
+        (initialItem.name === item.name || !item.name) &&
+        (initialItem.price === item.price || !item.price || isNaN(item.price)) &&
+        initialItem.imageUrls[0] === item.imageUrls[0]
       );
-    }
-    // * if adding a new item, disable button if name or price is left blank
-    else {
+    } else {
+      // * if adding a new item, disable button if name or price is left blank
       return !item.name || !item.price || isNaN(item.price);
     }
   };
@@ -104,31 +103,14 @@ const ItemModal = ({ selectedItem = {}, itemIndex, isVisible, onClose, onDone }:
         isRequiredField
         showErrorMessage={showNameErrorMessage}
         errorMessage={'Please write the name of the good or service'}
-        onChangeText={(text: string) =>
-          setItem((prevItem) => {
-            return { ...prevItem, name: text };
-          })
-        }
+        onChangeText={(text: string) => setItem((prevItem) => ({ ...prevItem, name: text }))}
         // onBlur={onBlurNameField}
         // labelType={}
         // name={'name'}
       />
 
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          // borderColor: 'orange',
-          // borderWidth: 5,
-        }}
-      >
-        <View
-          style={{
-            flex: 1,
-            // borderColor: 'orange',
-            // borderWidth: 1,
-          }}
-        >
+      <View style={styles.price_and_photos_sections_wrapper}>
+        <View style={styles.price_section_wrapper}>
           <TextField
             labelText={'Price'}
             placeholder={'1.00'}
@@ -137,17 +119,11 @@ const ItemModal = ({ selectedItem = {}, itemIndex, isVisible, onClose, onDone }:
             isRequiredField
             showErrorMessage={showPriceErrorMessage}
             errorMessage={'Please include the price'}
-            onChangeText={(text: string) =>
-              setItem((prevItem) => {
-                return { ...prevItem, price: text }; // ! change to number, up to two decimal places
-              })
-            }
+            onChangeText={(text: string) => setItem((prevItem) => ({ ...prevItem, price: text }))} // ! change to number, up to two decimal places
             onBlur={() => {
               console.log('onBlur');
-              setItem((prevItem) => {
-                return { ...prevItem, price: prevItem.price };
-                // return { ...prevItem, price: Number(prevItem.price) };
-              });
+              setItem((prevItem) => ({ ...prevItem, price: prevItem.price }));
+              // setItem((prevItem) => ({ ...prevItem, price: Number(prevItem.price) }));
             }}
             // onBlur={onBlurNameField}
             // labelType={}
@@ -157,7 +133,7 @@ const ItemModal = ({ selectedItem = {}, itemIndex, isVisible, onClose, onDone }:
         </View>
 
         <View style={styles.photos_section_wrapper}>
-          <Label text={'Photo'} wrapperStyle={{ marginBottom: 12 }} />
+          <Label text={'Photo'} wrapperStyle={styles.photos_section_label_wrapper} />
           <ImageInput
             imageUrl={item.imageUrls[0]}
             onAddImages={onAddImages}
@@ -173,16 +149,25 @@ const ItemModal = ({ selectedItem = {}, itemIndex, isVisible, onClose, onDone }:
         isFloating={!isButtonDisabled()}
         isDisabled={isButtonDisabled()}
         showErrorMessageOnPress
-        // onPress={isButtonDisabled() ? onPressAddOrModifyDisabled : onPressAddOrModify} // ! delete
         onPress={isButtonDisabled() ? onPressAddOrModifyDisabled : onPressAddOrModify}
-        textStyle={isButtonDisabled() && styles.done_button_text_disabled}
-        buttonStyle={[styles.done_button, isButtonDisabled() && styles.done_button_disabled]}
+        buttonStyle={styles.done_button}
       />
     </OverlayModal>
   );
 };
 
 const styles = StyleSheet.create({
+  price_and_photos_sections_wrapper: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    // borderColor: 'orange',
+    // borderWidth: 5,
+  },
+  price_section_wrapper: {
+    flex: 1,
+    // borderColor: 'blue',
+    // borderWidth: 5,
+  },
   photos_section_wrapper: {
     flex: 1,
     // marginHorizontal: 16,
@@ -191,17 +176,13 @@ const styles = StyleSheet.create({
     // borderColor: 'purple',
     // borderWidth: 1,
   },
-  // photos_section_label_wrapper: {},
+  photos_section_label_wrapper: {
+    marginBottom: 12,
+  },
 
   done_button: {
     marginHorizontal: 16,
-    marginBottom: 24,
-  },
-  done_button_disabled: {
-    backgroundColor: colors.GRAY_LINE_1,
-  },
-  done_button_text_disabled: {
-    color: fontColors.LIGHT_GRAY,
+    marginBottom: 16, // 24
   },
 });
 

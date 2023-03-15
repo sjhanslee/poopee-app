@@ -1,25 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Divider, IconButton, Label, Text } from '@atoms';
 import { BottomButton, ImageInputList } from '@molecules';
 import { FullscreenModal } from '@organisms';
+import { RestroomInput } from '@types';
 import { colors } from '@constants';
+
+// todo (after MVP): get rid of TypeScript-related red underlines
 
 type Fixture = 'toilet' | 'urinal';
 type UrinalType = 'standard' | 'trough';
 type ToiletType = 'standard' | 'accessible';
-type Feature = UrinalType | ToiletType; // ! need better name to group these 3 words
+type AllRestroomFeature = UrinalType | ToiletType; // ! need better name to group these 3 words
+type CountableRestroomFeature = Exclude<AllRestroomFeature, 'trough'>;
 
 type RestroomModalProps = {
+  initialRestroom: RestroomInput;
   restroomIndex: number;
-  initialRestroom: any;
   isVisible: boolean;
   onClose: () => void;
-  onDone: (restroomIndex: number, restroom: any) => void;
+  onDone: (restroomIndex: number, restroom: RestroomInput) => void;
 };
 
-const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onDone }: RestroomModalProps) => {
-  const [restroom, setRestroom] = useState({
+const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onDone }: RestroomModalProps) => {
+  const [restroom, setRestroom] = useState<RestroomInput>({
     gender: initialRestroom.gender, // * will not change
     type: initialRestroom.type, // * will not change
     imageUrls: [...initialRestroom.imageUrls],
@@ -29,21 +33,23 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onD
     toilet: { ...initialRestroom.toilet },
     // sink: { ... initialRestroom.sink },
   });
-  console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
+  // console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
 
   const isNotFemale = restroom.gender !== 'female';
   const isSharedRestroom = restroom.type === 'shared';
 
-  // * SHARED RESTROOM
-  const onUpdateFixtureCount = (fixtureName: Fixture, fixtureType: Feature, amount: number) => {
+  // * SHARED RESTROOM (fixed setState ✅)
+  const onUpdateFixtureCount = (fixture: Fixture, feature: CountableRestroomFeature, amount: number) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      updatedInfo[fixtureName][`${fixtureType}Count`] += amount;
+      const updatedFixture = { ...prevInfo[fixture] };
+      updatedFixture[`${feature}Count`] += amount;
+      updatedInfo[fixture] = updatedFixture;
       return updatedInfo;
     });
   };
 
-  // * PRIVATE RESTROOM
+  // * PRIVATE RESTROOM (fixed setState ✅)
   const onUpdateRoomCount = (amount: number) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
@@ -52,42 +58,42 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onD
     });
   };
 
-  // * PRIVATE RESTROOM
-  const onUpdateFixtureState = (fixtureName: Fixture, fixtureType: Feature) => {
+  // * PRIVATE RESTROOM (fixed setState ✅)
+  const onUpdateFixtureState = (fixture: Fixture, feature: AllRestroomFeature) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      const capitalizedFixtureName = fixtureName.charAt(0).toUpperCase() + fixtureName.slice(1);
-      const capitalizedFixtureType = fixtureType.charAt(0).toUpperCase() + fixtureType.slice(1);
-      updatedInfo[fixtureName][`has${capitalizedFixtureType}${capitalizedFixtureName}`] =
-        !updatedInfo[fixtureName][`has${capitalizedFixtureType}${capitalizedFixtureName}`];
+      const capitalizedFixture = fixture.charAt(0).toUpperCase() + fixture.slice(1); // Toilet, Urinal
+      const capitalizedFeature = feature.charAt(0).toUpperCase() + feature.slice(1); // Standard, Accessible, Trough
+      const updatedFixture = { ...prevInfo[fixture] };
+      const hasFeatureFixture = `has${capitalizedFeature}${capitalizedFixture}`;
+      updatedFixture[hasFeatureFixture] = !updatedFixture[hasFeatureFixture];
+      updatedInfo[fixture] = updatedFixture;
       return updatedInfo;
     });
   };
 
-  // * add restroom image(s)
+  // * add restroom image(s) (fixed setState ✅)
   const onAddImages = (imageUrls: string[]) => {
     setRestroom((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      updatedInfo.imageUrls.push(...imageUrls);
-      return updatedInfo;
+      return { ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] };
     });
   };
 
-  // * delete restroom image
+  // * delete restroom image (fixed setState ✅)
   const onDeleteImage = (selectedImageUrl: string) => {
     setRestroom((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      updatedInfo.imageUrls = prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl);
-      return updatedInfo;
+      return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
     });
   };
 
-  // * replace restroom image
+  // * replace restroom image (fixed setState ✅)
   const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
     setRestroom((prevInfo) => {
       const updatedInfo = { ...prevInfo };
-      const index = updatedInfo.imageUrls.indexOf(prevImageUrl);
-      updatedInfo.imageUrls[index] = newImageUrl;
+      const imageIndex = prevInfo.imageUrls.indexOf(prevImageUrl);
+      const updatedImageUrls = [...prevInfo.imageUrls];
+      updatedImageUrls[imageIndex] = newImageUrl;
+      updatedInfo.imageUrls = updatedImageUrls;
       return updatedInfo;
     });
   };
@@ -99,7 +105,7 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onD
     });
   };
 
-  // todo: need to check if user has made any changes (only checking noInfo isn't enough)
+  // todo: need to check if user has made any changes (only checking noAddedInfo isn't enough)
   const onPressClose = () => {
     const { imageUrls, urinal, toilet } = restroom;
     const noImage = imageUrls.length === 0;
@@ -109,9 +115,9 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onD
     const noToiletInfo = isSharedRestroom
       ? toilet.standardCount === 0 && toilet.accessibleCount === 0
       : !toilet.hasStandardToilet && !toilet.hasAccessibleToilet;
-    const noInfo = noImage && noUrinalInfo && noToiletInfo;
+    const noAddedInfo = noImage && noUrinalInfo && noToiletInfo;
     // * if no info has been added, close modal
-    if (noInfo) {
+    if (noAddedInfo) {
       onClose();
       return;
     }
@@ -120,7 +126,7 @@ const RestroomModal = ({ restroomIndex, initialRestroom, isVisible, onClose, onD
       'Discard unsaved changes?',
       "If you proceed, you will lose all the changes you've made. This cannot be undone.",
       [
-        { text: 'Keep editing', onPress: () => console.log('Keep editing Pressed'), style: 'cancel' },
+        { text: 'Keep editing', style: 'cancel' },
         { text: 'Lose changes', onPress: onClose }, // * close restroom modal
       ],
     );

@@ -155,9 +155,10 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     });
   };
 
+  // (fixed setState ✅)
   const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
-    console.log('onReplaceImage: FROM', prevImageUrl); // 문제없음
-    console.log('onReplaceImage:   TO', newImageUrl); // 문제없음
+    // console.log('onReplaceImage: FROM', prevImageUrl); // 문제없음
+    // console.log('onReplaceImage:   TO', newImageUrl); // 문제없음
     setPlace((prevInfo) => {
       // const updatedInfo = { ...prevInfo };
       // const index = prevInfo.imageUrls.indexOf(prevImageUrl);
@@ -170,8 +171,6 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
       const index = prevInfo.imageUrls.indexOf(prevImageUrl);
       const updatedImageUrls = [...prevInfo.imageUrls];
       updatedImageUrls.splice(index, 1, newImageUrl); // splice(start, deleteCount, item)
-      // console.log('1️⃣ prevInfo:', JSON.stringify(prevInfo, null, 2));
-      // console.log('2️⃣ updatedInfo:', JSON.stringify({ ...prevInfo, imageUrls: updatedImageUrls }, null, 2));
       return { ...prevInfo, imageUrls: updatedImageUrls };
     });
   };

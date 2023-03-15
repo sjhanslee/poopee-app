@@ -444,14 +444,13 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     });
   };
 
+  // (fixed setState ✅)
   const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
     console.log('onReplaceImage:', prevImageUrl, newImageUrl);
     setPlace((prevInfo) => {
       const index = prevInfo.imageUrls.indexOf(prevImageUrl);
       const updatedImageUrls = [...prevInfo.imageUrls];
       updatedImageUrls.splice(index, 1, newImageUrl); // splice(start, deleteCount, item)
-      // console.log('1️⃣ prevInfo:', JSON.stringify(prevInfo, null, 2));
-      // console.log('2️⃣ updatedInfo:', JSON.stringify({ ...prevInfo, imageUrls: updatedImageUrls }, null, 2));
       return { ...prevInfo, imageUrls: updatedImageUrls };
     });
   };
@@ -464,7 +463,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     });
   };
 
-  // * selecting restroom in PublicRestroomMainInfo
+  // * selecting public restroom in MainInfo (fixed setState ✅)
   const onAddPublicRestroom = (gender: Gender, restroomType: RestroomType) => {
     console.log('onAddPublicRestroom:', gender, restroomType);
     if (showRestroomsErrorMessage) {
@@ -497,13 +496,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       const updatedRestrooms = [...prevFloors[0].locations[0].restrooms, newRestroom];
       const updatedLocations = [{ ...prevFloors[0].locations[0], restrooms: updatedRestrooms }];
       updatedFloors[0] = { ...prevFloors[0], locations: updatedLocations };
-      // console.log('1️⃣ prevFloors:', JSON.stringify(prevFloors, null, 2));
-      // console.log('2️⃣ updatedFloors:', JSON.stringify(updatedFloors, null, 2));
       return updatedFloors;
     });
   };
 
-  // * deselecting restroom in PublicRestroomMainInfo
+  // * deselecting public restroom in MainInfo (fixed setState ✅)
   const onRemovePublicRestroom = (restroomIndex: number) => {
     console.log('onRemovePublicRestroom:', restroomIndex);
     // * update floors state
@@ -513,8 +510,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       updatedRestrooms.splice(restroomIndex, 1); // splice(start, deleteCount)
       const updatedLocations = [{ ...prevFloors[0].locations[0], restrooms: updatedRestrooms }];
       updatedFloors[0] = { ...prevFloors[0], locations: updatedLocations };
-      // console.log('1️⃣ prevFloors:', JSON.stringify(prevFloors, null, 2));
-      // console.log('2️⃣ updatedFloors:', JSON.stringify(updatedFloors, null, 2));
       return updatedFloors;
     });
     const restrooms = floors[0].locations[0].restrooms;
@@ -523,7 +518,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     }
   };
 
-  // * adding restroom images, fixture counts/booleans in PublicRestroomMainInfo
+  // * adding public restroom images, fixture counts/booleans in MainInfo
+  // (fixed setState ✅)
   const onEditPublicRestroom = (restroomIndex: number, restroom: RestroomInput) => {
     // console.log('onEditPublicRestroom:', restroomIndex, JSON.stringify(restroom, null, 2));
     setFloors((prevFloors) => {
@@ -533,13 +529,12 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       const updatedLocations = [...prevFloors[0].locations];
       updatedLocations[0] = { ...prevFloors[0].locations[0], restrooms: updatedRestrooms };
       updatedFloors[0] = { ...prevFloors[0], locations: updatedLocations };
-      // console.log('1️⃣ prevFloors:', JSON.stringify(prevFloors, null, 2));
-      // console.log('2️⃣ updatedFloors:', JSON.stringify(updatedFloors, null, 2));
       return updatedFloors;
     });
   };
 
-  // * PlaceMainInfo -> LocationsInfo
+  // * LocationsInfo
+  // (fixed setState ✅)
   // todo: refactor into multiple setFloors - 3/14/2023
   const onAddLocation = (floorCode: string, location: LocationInput) => {
     console.log('onAddLocation location:', JSON.stringify(location, null, 2));
@@ -559,12 +554,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         const updatedLocations = [...prevFloors[floorIndex].locations, location];
         updatedFloors[floorIndex] = { ...prevFloors[floorIndex], locations: updatedLocations };
       }
-      // console.log('1️⃣ prevFloors:', JSON.stringify(prevFloors, null, 2));
-      // console.log('2️⃣ updatedFloors:', JSON.stringify(updatedFloors, null, 2));
       return updatedFloors;
     });
   };
   // todo: refactor into multiple setFloors - 3/14/2023
+  // (fixed setState ✅)
   const onDeleteLocation = (floorCode: string, locationIndex: number) => {
     console.log('onDeleteLocation floorCode', floorCode, 'locationIndex:', locationIndex);
     setFloors((prevFloors) => {
@@ -574,8 +568,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       if (isOnlyLocationOnFloor) {
         // * if only location on floor, delete floor object
         const newFloors = updatedFloors.filter((floor) => floor.floorCode !== floorCode);
-        // console.log('1️⃣ 1 prevFloors:', JSON.stringify(prevFloors, null, 2));
-        // console.log('2️⃣ 1 newFloors:', JSON.stringify(newFloors, null, 2));
         return newFloors;
       } else {
         // * if one of many locations on floor, delete location object
@@ -583,14 +575,13 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           (location, index) => index !== locationIndex,
         );
         updatedFloors[floorIndex] = { ...prevFloors[floorIndex], locations: updatedLocations };
-        // console.log('1️⃣ 2 prevFloors:', JSON.stringify(prevFloors, null, 2));
-        // console.log('2️⃣ 2 updatedFloors:', JSON.stringify(updatedFloors, null, 2));
         return updatedFloors;
       }
     });
   };
 
   // todo: refactor into multiple setFloors - 3/14/2023
+  // (fixed setState ✅)
   // * initialFloorCode and currentFloorCode can be the same
   // ! replaced initialFloorCode with selectedFloorCode, locationIndex with selectedLocationIndex
   const onEditLocation = (
@@ -624,8 +615,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
               const isFloorOrderHigher = floor.order > initialFloorOrder;
               isFloorOrderHigher && floor.order--;
             });
-            // console.log('1️⃣ onEditLocation prevFloors:', JSON.stringify(prevFloors, null, 2));
-            // console.log('1️⃣ onEditLocation updatedFloors:', JSON.stringify(updatedFloors, null, 2));
           } else {
             // * 1️⃣-2️⃣ is one of many locations in the initial floor ✅
             // ! replace with initialFloor if you can
@@ -635,8 +624,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
               ...prevFloors[initialFloorIndex],
               locations: updatedInitialFloorLocations,
             };
-            // console.log('2️⃣ onEditLocation prevFloors:', JSON.stringify(prevFloors, null, 2));
-            // console.log('2️⃣ onEditLocation updatedFloors:', JSON.stringify(updatedFloors, null, 2));
           }
           // * for BOTH 'only' and 'one of many' ✅
           const newFloorIndex = isOnlyLocationInInitialFloor ? prevFloors.length - 1 : prevFloors.length; // - 1 since initial floor object is being moved aka deleted first
@@ -646,8 +633,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
             locations: [location],
           }; // ! temp order (or is it?)
           updatedFloors.splice(newFloorIndex, 0, updatedFloor); // * create new floor with new location
-          // console.log('3️⃣ onEditLocation prevFloors:', JSON.stringify(prevFloors, null, 2));
-          // console.log('3️⃣ onEditLocation updatedFloors:', JSON.stringify(updatedFloors, null, 2));
         } else {
           // * 2️⃣ if changed to another existing floor ✅
           // * for BOTH 'only' and 'one of many'
@@ -657,8 +642,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
             ...prevFloors[currentFloorIndex],
             locations: updatedCurrentFloorLocations,
           };
-          // console.log('4️⃣ onEditLocation prevFloors:', JSON.stringify(prevFloors, null, 2));
-          // console.log('4️⃣ onEditLocation updatedFloors:', JSON.stringify(updatedFloors, null, 2));
           if (isOnlyLocationInInitialFloor) {
             // * 2️⃣-1️⃣ is the only location in the initial floor ✅
             updatedFloors.splice(initialFloorIndex, 1); // * remove initial floor from floors
@@ -667,8 +650,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
               const isFloorOrderHigher = floor.order > initialFloorOrder;
               isFloorOrderHigher && floor.order--;
             });
-            // console.log('5️⃣ onEditLocation prevFloors:', JSON.stringify(prevFloors, null, 2));
-            // console.log('5️⃣ onEditLocation updatedFloors:', JSON.stringify(updatedFloors, null, 2));
           } else {
             // * 2️⃣-2️⃣ is one of many locations in the initial floor
             const updatedInitialFloorLocations = [...prevFloors[initialFloorIndex].locations];
@@ -677,8 +658,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
               ...prevFloors[initialFloorIndex],
               locations: updatedInitialFloorLocations,
             };
-            // console.log('6️⃣ onEditLocation prevFloors:', JSON.stringify(prevFloors, null, 2));
-            // console.log('6️⃣ onEditLocation updatedFloors:', JSON.stringify(updatedFloors, null, 2));
           }
         }
       } else {
@@ -689,11 +668,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           ...prevFloors[currentFloorIndex],
           locations: updatedCurrentFloorLocations,
         };
-        // console.log('7️⃣ onEditLocation prevFloors:', JSON.stringify(prevFloors, null, 2));
-        // console.log('7️⃣ onEditLocation updatedFloors:', JSON.stringify(updatedFloors, null, 2));
       }
-      // console.log('1️⃣ onEditLocation prevFloors:', JSON.stringify(prevFloors, null, 2));
-      // console.log('2️⃣ onEditLocation updatedFloors:', JSON.stringify(updatedFloors, null, 2));
       return updatedFloors;
     });
   };
@@ -706,6 +681,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   };
 
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
+  // (fixed setState ✅)
   const onAddItem = (item: ItemInput) => {
     console.log('onAddItem:');
     setPlace((prevInfo) => {
@@ -713,26 +689,24 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       const updatedItems = [...prevInfo.items];
       updatedItems.push({ ...item, price: Number(item.price) });
       updatedInfo.items = updatedItems;
-      // console.log('1️⃣ onAddItem prevInfo:', JSON.stringify(prevInfo, null, 2));
-      // console.log('2️⃣ onAddItem updatedInfo:', JSON.stringify(updatedInfo, null, 2));
       return updatedInfo;
     });
   };
 
-  // * PublicRestroomMainInfo, PlaceMainInfo -> AdditionalInfoContent
+  // * AdditionalInfoContent
+  // (fixed setState ✅)
   const onDeleteItem = (itemIndex: number) => {
     console.log('onDeleteItem itemIndex:', itemIndex);
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = prevInfo.items.filter((item, index) => index !== itemIndex);
       updatedInfo.items = updatedItems;
-      // console.log('1️⃣ onDeleteItem prevInfo:', JSON.stringify(prevInfo, null, 2));
-      // console.log('2️⃣ onDeleteItem updatedInfo:', JSON.stringify(updatedInfo, null, 2));
       return updatedInfo;
     });
   };
 
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
+  // (fixed setState ✅)
   const onEditItem = (itemIndex: number, item: ItemInput) => {
     console.log('onEditItem:', itemIndex, JSON.stringify(item, null, 2));
     setPlace((prevInfo) => {
@@ -740,8 +714,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       const updatedItems = [...prevInfo.items];
       updatedItems[itemIndex] = { ...item, price: Number(item.price) };
       updatedInfo.items = updatedItems;
-      // console.log('1️⃣ onEditItem prevInfo:', JSON.stringify(prevInfo, null, 2));
-      // console.log('2️⃣ onEditItem updatedInfo:', JSON.stringify(updatedInfo, null, 2));
       return updatedInfo;
     });
   };

@@ -7,7 +7,7 @@ import { FullscreenModal } from '@organisms';
 import { LocationModal } from '@templates';
 import { useToggle } from '@hooks';
 import { LocationInput } from '@types';
-import { BOTTOM_INSET, fontColors } from '@constants';
+import { BOTTOM_INSET } from '@constants';
 
 // todo (after MVP): create an organism with content from ListHeaderComponent (it's also used in LocationModal)
 
@@ -27,7 +27,7 @@ type FloorModalProps = {
   initialFloorCode: string;
   isVisible: boolean;
   onClose: () => void;
-  onDone: (floorCode: string, locations: any[]) => void;
+  onDone: (floorCode: string, locations: LocationInput[]) => void;
 };
 
 const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, onClose, onDone }: FloorModalProps) => {
@@ -35,9 +35,9 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
   const [showLocationModal, toggleLocationModal] = useToggle();
 
   // * floor-related states
-  const [floorCode, setFloorCode] = useState(initialFloorCode); // ! needed for new floors only? aka this is a new floor modal
-  const [locations, setLocations] = useState<any[]>(initialLocations);
-  const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState(false); // !
+  const [floorCode, setFloorCode] = useState<string>(initialFloorCode); // ! needed for new floors only? aka this is a new floor modal
+  const [locations, setLocations] = useState<LocationInput[]>(initialLocations);
+  const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState<boolean>(false); // !
 
   // * location-related states
   const [selectedLocationIndex, setSelectedLocationIndex] = useState<number>(-1);
@@ -100,7 +100,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
     setSelectedLocationIndex(-1); // * initialize selectedLocationIndex
   };
 
-  const addNewLocation = (location: any) => {
+  const addNewLocation = (location: LocationInput) => {
     const { description, imageUrls, restrooms } = location; // _id, floorCode
     const newLocation = {
       description,
@@ -110,7 +110,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
     setLocations((prevLocations) => [...prevLocations, newLocation]);
   };
 
-  const editLocation = (location: any) => {
+  const editLocation = (location: LocationInput) => {
     const { description, imageUrls, restrooms } = location; // _id, floorCode
     setLocations((prevLocations) => {
       const updatedLocations = [...prevLocations];
@@ -124,8 +124,8 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
     });
   };
 
-  // todo: will have to fix params (add 'floorCode' param) - 3/14/2023
-  const onPressDoneLocationModal = (location: any) => {
+  const onPressDoneLocationModal = (currentFloorCode: string, location: LocationInput) => {
+    console.log('onPressDoneLocationModal:', JSON.stringify(location, null, 2));
     const isNewLocation = selectedLocationIndex === -1;
     if (isNewLocation) {
       addNewLocation(location); // * adding a new location
