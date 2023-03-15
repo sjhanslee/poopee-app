@@ -1,13 +1,14 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { FloorItem } from '@molecules';
+import { FloorInput } from '@types';
 import { getFloorRestroomFeatures } from '@utils';
 
 // todo: work on adding 'view floor maps' button after MVP
 
 type FloorItemListProps = {
   placeId: number;
-  floors: any[];
+  floors: FloorInput[];
   // notes: any[]; // * not in MVP
 };
 

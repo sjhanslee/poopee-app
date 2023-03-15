@@ -4,6 +4,8 @@ import { Label } from '@atoms';
 import { FeatureItem } from '@molecules';
 import { colors } from '@constants';
 
+// ! naming (FeatureItem is vague)
+
 type FeatureItemListProps = {
   labelText: string;
   labelType?: 'label' | 'label_large';

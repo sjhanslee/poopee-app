@@ -50,6 +50,7 @@ const AdditionalInfoContent = ({
   };
 
   // * edit item
+  // todo: delete item param (unused)
   const onPressItem = (item: any, index: number) => {
     // console.log('AdditionalInfoContent onPress item', JSON.stringify(item, null, 2));
     toggleItemModal(); // * open item modal

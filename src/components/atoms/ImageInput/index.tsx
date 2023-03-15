@@ -18,9 +18,9 @@ type ImageInputProps = {
   maxNumberOfSelectableImages?: number;
   isDisabled?: boolean;
   // onChangeImage: any;
-  onAddImages?: any;
-  onDeleteImage?: any;
-  onReplaceImage?: any;
+  onAddImages?: (imageUrls: string[]) => void;
+  onDeleteImage?: ((imageUrl: string) => void) | (() => void);
+  onReplaceImage?: (prevImageUrl: string, newImageUrl: string) => void;
   onLongPress?: any;
 };
 

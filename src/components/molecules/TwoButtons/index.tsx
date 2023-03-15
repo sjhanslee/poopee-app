@@ -9,8 +9,8 @@ interface TwoButtonsProps {
   leftButtonText?: string;
   rightButtonText: string;
   isRightButtonDisabled?: boolean;
-  onPressLeftButton?: any;
-  onPressRightButton?: any;
+  onPressLeftButton?: any; // () => void;
+  onPressRightButton?: any; // () => void;
 }
 
 const TwoButtons = ({

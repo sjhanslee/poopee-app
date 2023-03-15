@@ -119,7 +119,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     if (searchRegion) {
       console.log('🔍1️⃣ 💦💦💦 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
       FETCH_START_TIME = new Date();
-      getPlaces();
+      // getPlaces();
     }
   }, [searchRegion, filters, getPlaces]);
 
@@ -387,7 +387,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         updatedFilters[filterCategory] = prevFilters[filterCategory].filter((el) => el !== selectedButton);
       } else {
         // * selecting
-        const updatedFilterCategory = [...updatedFilters[filterCategory], selectedButton];
+        const updatedFilterCategory = [...updatedFilters[filterCategory], selectedButton]; // todo: change ...updatedFilters to ...prevFilters
         updatedFilters[filterCategory] = updatedFilterCategory;
       }
       return updatedFilters;

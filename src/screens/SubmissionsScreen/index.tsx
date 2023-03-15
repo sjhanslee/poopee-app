@@ -69,7 +69,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       console.log(
         '⭐️ GET_PENDING_PLACES onCompleted',
         // data.getPendingPlaces.length,
-        JSON.stringify(data, null, 2),
+        // JSON.stringify(data, null, 2),
       );
       const FETCH_END_TIME = new Date();
       const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;

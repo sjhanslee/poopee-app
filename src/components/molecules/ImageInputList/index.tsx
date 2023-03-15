@@ -11,10 +11,10 @@ import { ImageInput } from '@atoms';
 type ImageInputListProps = {
   imageUrls: string[];
   maxNumberOfSelectableImages?: number;
-  onAddImages: any;
-  onDeleteImage: any;
-  onReplaceImage: any;
-  onDragEndImageInput: any;
+  onAddImages: (imageUrls: string[]) => void;
+  onDeleteImage: (imageUrl: string) => void;
+  onReplaceImage: (prevImageUrl: string, newImageUrl: string) => void;
+  onDragEndImageInput: (updatedImageData: string[]) => void;
 };
 
 const ImageInputList = gestureHandlerRootHOC(

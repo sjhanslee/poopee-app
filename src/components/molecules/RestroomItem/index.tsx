@@ -41,6 +41,18 @@ const RestroomItem = ({
   onPress,
   onPressAddEditInfo,
 }: RestroomItemProps) => {
+  // console.log('===========================');
+  // console.log('gender:', gender, 'type', type);
+  // console.log('===========================');
+  // console.log('imageCount:', imageCount);
+  // console.log('roomCount:', roomCount);
+  // console.log('urinalStandardCount:', urinalStandardCount);
+  // console.log('hasUrinalStandard:', hasUrinalStandard);
+  // console.log('hasUrinalTrough:', hasUrinalTrough);
+  // console.log('toiletStandardCount:', toiletStandardCount);
+  // console.log('hasToiletStandard:', hasToiletStandard);
+  // console.log('toiletAccessibleCount:', toiletAccessibleCount);
+  // console.log('hasToiletAccessible:', hasToiletAccessible);
   const hasImages = imageCount > 0;
   const hasRoom = roomCount > 0;
   const hasInfo =

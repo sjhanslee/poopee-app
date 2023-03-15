@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { IconButton, Text } from '@atoms';
 import { RestroomFeatureIconList } from '@molecules';
 import { colors } from '@constants';
+import { RestroomInput } from '@types';
 import { getLocationRestroomFeatures } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempDefaultImage from '@images/poopee_button.png';
@@ -10,7 +11,7 @@ import TempDefaultImage from '@images/poopee_button.png';
 type LocationItemProps = {
   description: string;
   imageUrl: string;
-  restrooms: any;
+  restrooms: RestroomInput;
   isDisabled?: boolean;
   onPress: any;
   onPressDelete: any;

@@ -7,7 +7,7 @@ import { colors } from '@constants';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempDefaultImage from '@images/poopee_button.png';
 
-type ItemInputProps = {
+interface ItemInputProps {
   name?: string;
   price?: number;
   currencyCode?: CurrencyCode;
@@ -15,7 +15,7 @@ type ItemInputProps = {
   isViewOnly?: boolean;
   onPress?: any;
   onDelete?: any;
-};
+}
 
 const ItemInput = ({
   name = '',
@@ -50,6 +50,7 @@ const ItemInput = ({
               <IconButton
                 icon={'clear'}
                 buttonType={'text'}
+                hitSlop={{ top: 0, right: 0, bottom: 10, left: 10 }}
                 onPress={onPressDelete}
                 iconStyle={styles.edit_icon}
                 buttonStyle={styles.edit_button}

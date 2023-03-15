@@ -11,8 +11,8 @@ const HomeTabs = () => (
   <Tab.Navigator
     tabBar={(props) => <TabBar {...props} />}
     screenOptions={{ headerShown: false }}
-    initialRouteName={routes.SEARCH}
-    // initialRouteName={routes.MENU_STACK}
+    // initialRouteName={routes.SEARCH}
+    initialRouteName={routes.MENU_STACK}
   >
     <Tab.Screen
       name={routes.SEARCH}

@@ -62,14 +62,15 @@ const styles = StyleSheet.create({
   header_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 12,
-    marginRight: 4,
+    marginTop: 16, // 12
+    marginHorizontal: 16,
+    // marginRight: 4,
     marginBottom: 12,
     // borderColor: 'blue',
     // borderWidth: 1,
   },
   heading_text: {
-    marginLeft: 16,
+    // marginLeft: 16,
     fontWeight: '800',
     // borderColor: 'purple',
     // borderWidth: 1,

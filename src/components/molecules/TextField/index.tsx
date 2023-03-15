@@ -13,7 +13,7 @@ type TextFieldProps = {
   isRequiredField?: boolean;
   showErrorMessage?: boolean;
   errorMessage?: string;
-  onChangeText: any;
+  onChangeText: any; // (text: string) => void;
   onBlur?: any;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters' | undefined;
   keyboardType?: KeyboardTypeOptions;

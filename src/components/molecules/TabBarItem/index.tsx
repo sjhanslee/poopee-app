@@ -5,10 +5,10 @@ import { colors, DEVICE_WIDTH, fontColors, isNewIos } from '@constants';
 // import { colors, defaultStyles } from '../config';
 
 type TabBarItemProps = {
-  isFocused: any;
+  isFocused: boolean;
   focusedIcon: any;
   unfocusedIcon: any;
-  labelText: any;
+  labelText: string;
   options: any;
   onPress: any;
   onLongPress: any;

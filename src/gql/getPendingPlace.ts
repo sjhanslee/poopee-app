@@ -14,6 +14,12 @@ export const GET_PENDING_PLACE = gql`
         longitude
       }
       imageUrls
+      items {
+        name
+        price
+        currencyCode
+        imageUrls
+      }
       floors {
         floorCode
         order
@@ -51,12 +57,6 @@ export const GET_PENDING_PLACE = gql`
             }
           }
         }
-      }
-      items {
-        name
-        price
-        currencyCode
-        imageUrls
       }
     }
   }

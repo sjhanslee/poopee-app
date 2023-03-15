@@ -23,6 +23,8 @@ import {
 } from '@constants';
 import { useToggle } from '@hooks';
 
+// todo: REFACTOR
+// todo: rewrite setStates (updating state the incorrect way)
 // todo: Heading + 'Any' Button + Buttons components are repetitive; create reusable component (organism)
 // todo: apply flexWrap to buttons wrapper or add horizontal ScrollView
 
@@ -79,7 +81,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
       }
       // * selecting
       else {
-        const updatedFilterCategory = [...updatedFilters[filterCategory], selectedButton];
+        const updatedFilterCategory = [...updatedFilters[filterCategory], selectedButton]; // todo: change ...updatedFilters to ...prevFilters
         updatedFilters[filterCategory] = updatedFilterCategory;
       }
       return updatedFilters;
