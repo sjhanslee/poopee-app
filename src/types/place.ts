@@ -19,10 +19,10 @@ export interface PlaceInput {
   generalCategory: string;
   specificCategory: string | null;
   coordinates: Coordinates | null; // ! not sure if I should make another type for place requiring coords
-  items: ItemInput[];
   imageUrls: string[];
   // imageUrls: GraphQLUploadImages;
   // imageUrls?: string[];
+  items: ItemInput[];
   // floors: FloorInput[];
 }
 
@@ -71,6 +71,9 @@ export type RestroomInput = PrivateRestroomInput | SharedRestroomInput;
 export type Gender = 'male' | 'female' | 'unisex';
 export type RestroomFeature = 'standard' | 'accessible';
 export type RestroomType = 'private' | 'shared';
+
+export type ReviewState = 'pending' | 'approved' | 'rejected';
+export type PublishState = 'pending' | 'published' | 'unpublished';
 
 export interface PrivateRestroomInput {
   gender: Gender;

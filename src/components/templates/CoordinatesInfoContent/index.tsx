@@ -4,7 +4,7 @@ import { openSettings } from 'react-native-permissions';
 import MapView, { Marker } from 'react-native-maps';
 import { Button, IconButton } from '@atoms';
 import { Coordinates } from '@types';
-import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
+import { BOTTOM_INSET, colors } from '@constants';
 import { useToggle } from '@hooks';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 import BlueMapMarkerImage from '@images/map_marker.png';
@@ -17,7 +17,7 @@ import BlueMapMarkerImage from '@images/map_marker.png';
 // todo: fix timer/interval-related warning that's showing occasionally (Warning: Can't perform a React state update on an unmounted component.)
 // ㄴ not sure if CoordinatesInfoContent or PlaceInfo (most likely PlaceInfo)
 // todo (after MVP): after I implement watchPosition, initialPlaceCoordinates can be renamed to initialCoordinates.
-// ㄴ then I can use initialCoordinates={place.coordinates || userCoordinates} in PublicRestroomForm, PlaceForm, and ReviewFormModal
+// ㄴ then I can use initialCoordinates={place.coordinates || userCoordinates} in FormModal and ReviewFormModal
 // todo (after MVP): MoveMarker -> onPressDone doesn't update state when pressed while map is still moving/sliding (not a big deal for now)
 
 const ANIMATION_SHORT_DURATION = 100;
@@ -26,13 +26,13 @@ const ANIMATION_STANDARD_DURATION = 1000;
 type CoordinatesInfoContentProps = {
   initialPlaceCoordinates: Coordinates | null; // ! rename to initialPlaceCoordinates
   onUpdatePlaceCoordinates: (coordinates: Coordinates) => void;
-  goToNextStep: () => void;
+  onNext: () => void;
 };
 
 const CoordinatesInfoContent = ({
   initialPlaceCoordinates,
   onUpdatePlaceCoordinates,
-  goToNextStep,
+  onNext,
 }: CoordinatesInfoContentProps) => {
   const [isMovingMarker, toggleMovingMarkerState] = useToggle(); // ! rename to isEditMode?
 
@@ -274,7 +274,7 @@ const CoordinatesInfoContent = ({
     if (!initialPlaceCoordinates && focusedCoordinates) {
       onUpdatePlaceCoordinates(focusedCoordinates); // * update ReviewFormModal coordinates state
     }
-    goToNextStep();
+    onNext(); // * go to next step
   };
 
   return (
@@ -406,7 +406,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 40,
     flexDirection: 'row',
-    // ...defaultStyles.shadow_dark,
   },
   cancel_button: {
     marginRight: 16,

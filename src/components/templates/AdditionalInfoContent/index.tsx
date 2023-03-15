@@ -8,26 +8,29 @@ import { ItemInput as ItemInputType } from '@types';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: refactor hasBottomButton & onPressSubmit-related code
+// ㄴ remove them if deciding to use a single BottomButton in FormModal/ReviewFormModal component
 // todo: uncomment DraggableFlatlist-related code if you find a suitable key value (make sure to add gestureHandlerRootHOC for android as well)
 
 interface AdditionalInfoContentProps {
   items: ItemInputType[];
-  hasBottomButton?: boolean;
-  isSubmitting?: boolean; // ! delete if not used
-  onPressSubmit?: () => void;
   onAddItem: (item: ItemInputType) => void;
   onDeleteItem: (itemIndex: number) => void;
   onEditItem: (itemIndex: number, item: ItemInputType) => void;
+  //
+  hasBottomButton?: boolean; // !
+  isSubmitting?: boolean; // ! delete if not used
+  onPressSubmit?: () => void; // !
 }
 
 const AdditionalInfoContent = ({
   items,
-  hasBottomButton = false,
-  isSubmitting = false, // ! delete if not used
-  onPressSubmit = undefined,
   onAddItem,
   onDeleteItem,
   onEditItem,
+  //
+  hasBottomButton = false, // !
+  isSubmitting = false, // ! delete if not used
+  onPressSubmit = undefined, // !
 }: AdditionalInfoContentProps) => {
   const [showItemModal, toggleItemModal] = useToggle();
 
@@ -133,7 +136,7 @@ const AdditionalInfoContent = ({
 
         {showItemModal && (
           <ItemModal
-            selectedItem={items[selectedItemIndex]}
+            initialItem={items[selectedItemIndex]}
             itemIndex={selectedItemIndex}
             isVisible={showItemModal}
             onClose={onPressItemModalClose}

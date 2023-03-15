@@ -6,6 +6,7 @@ import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { LocationModal } from '@templates';
 import { useToggle } from '@hooks';
+import { LocationInput } from '@types';
 import { BOTTOM_INSET, fontColors } from '@constants';
 
 // todo (after MVP): create an organism with content from ListHeaderComponent (it's also used in LocationModal)
@@ -48,15 +49,19 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
   const isNewFloor = !initialFloorCode;
 
   // * FLOORS-RELATED
-  const onPressTypeFloor = () => {
-    toggleFloorTextField(); // * show floor text field
-  };
-
   const onPressFloorButton = (selectedFloorCode: string) => {
     setFloorCode(selectedFloorCode);
   };
 
-  const onBlurFloorCodeTextField = () => {
+  const onPressTypeFloor = () => {
+    toggleFloorTextField(); // * show floor text field
+  };
+
+  const onChangeFloorCode = (text: string) => {
+    setFloorCode(text);
+  };
+
+  const onBlurFloorCodeField = () => {
     setShowFloorCodeErrorMessage(!floorCode.length);
   };
 
@@ -81,7 +86,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
     ]);
   };
 
-  const onDragEndLocationItem = (updatedLocations: any[]) => {
+  const onDragEndLocationItem = (updatedLocations: LocationInput[]) => {
     setLocations(updatedLocations);
   };
 
@@ -119,6 +124,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
     });
   };
 
+  // todo: will have to fix params (add 'floorCode' param) - 3/14/2023
   const onPressDoneLocationModal = (location: any) => {
     const isNewLocation = selectedLocationIndex === -1;
     if (isNewLocation) {
@@ -165,12 +171,12 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
         floorCode={floorCode}
         locations={locations}
         isNewFloor={isNewFloor}
-        setFloorCode={setFloorCode} // ! replace with on___ function instead
         showFloorCodeErrorMessage={showFloorCodeErrorMessage}
         showFloorTextField={showFloorTextField}
-        onPressTypeFloor={onPressTypeFloor}
         onPressFloorButton={onPressFloorButton}
-        onBlurFloorCodeTextField={onBlurFloorCodeTextField}
+        onPressTypeFloor={onPressTypeFloor}
+        onChangeFloorCode={onChangeFloorCode}
+        onBlurFloorCodeField={onBlurFloorCodeField}
         onPressLocationItem={onPressLocationItem}
         onPressDeleteLocation={onPressDeleteLocation}
         onDragEndLocationItem={onDragEndLocationItem}

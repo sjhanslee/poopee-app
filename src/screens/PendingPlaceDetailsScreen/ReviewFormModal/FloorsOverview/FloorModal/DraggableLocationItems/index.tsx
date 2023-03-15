@@ -4,21 +4,24 @@ import { gestureHandlerRootHOC } from 'react-native-gesture-handler'; // * neede
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button, Label, Text } from '@atoms';
 import { LocationItem, TextField } from '@molecules';
+import { LocationInput } from '@types';
 import { colors, fontColors, TEMP_COMMON_FLOORS } from '@constants';
+
+// * created component in order to wrap draggable flatlist with gestureHandlerRootHOC (this component has FullscreenModal so can't do it here)
 
 interface DraggableLocationItemsProps {
   floorCode: string;
-  locations: any[];
+  locations: LocationInput[];
   isNewFloor: boolean;
-  setFloorCode: any; // ! replace with on___ function instead
   showFloorCodeErrorMessage: boolean;
   showFloorTextField: boolean;
-  onPressTypeFloor: () => void;
   onPressFloorButton: (selectedFloorCode: string) => void;
+  onPressTypeFloor: () => void;
+  onChangeFloorCode: (text: string) => void;
+  onBlurFloorCodeField: () => void;
   onPressLocationItem: (locationImageUrl: string) => void;
   onPressDeleteLocation: (locationImageUrl: string) => void;
-  onDragEndLocationItem: (updatedLocations: any[]) => void;
-  onBlurFloorCodeTextField: () => void;
+  onDragEndLocationItem: (updatedLocations: LocationInput[]) => void;
 }
 
 const DraggableLocationItems = gestureHandlerRootHOC(
@@ -26,15 +29,15 @@ const DraggableLocationItems = gestureHandlerRootHOC(
     floorCode,
     locations,
     isNewFloor,
-    setFloorCode,
     showFloorCodeErrorMessage,
     showFloorTextField,
-    onPressTypeFloor,
     onPressFloorButton,
+    onPressTypeFloor,
+    onChangeFloorCode,
+    onBlurFloorCodeField,
     onPressLocationItem,
     onPressDeleteLocation,
     onDragEndLocationItem,
-    onBlurFloorCodeTextField,
   }: DraggableLocationItemsProps) => {
     return (
       <DraggableFlatList
@@ -104,8 +107,8 @@ const DraggableLocationItems = gestureHandlerRootHOC(
                     isRequiredField
                     showErrorMessage={showFloorCodeErrorMessage}
                     errorMessage={'required'}
-                    onChangeText={setFloorCode}
-                    onBlur={onBlurFloorCodeTextField}
+                    onChangeText={onChangeFloorCode}
+                    onBlur={onBlurFloorCodeField}
                     wrapperStyle={styles.text_field_wrapper}
                   />
                 )}

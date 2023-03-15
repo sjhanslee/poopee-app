@@ -7,6 +7,7 @@ import { CategoriesInput, Gender, RestroomInput, RestroomType } from '@types';
 import { useToggle } from '@hooks';
 import { fontColors, TEMP_GENERAL_CATEGORIES, TEMP_RESTROOMS } from '@constants';
 
+// todo: merge MainInfo with PlaceInfo after deciding where to put BottomButton (in form component or in each step)
 // todo: refactor PlaceCategoriesModal component props
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information
 // todo: work on onPressImage (change image or delete image)

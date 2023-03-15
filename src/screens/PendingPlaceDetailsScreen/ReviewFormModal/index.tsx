@@ -6,7 +6,7 @@ import { FullscreenModal } from '@organisms';
 import { AdditionalInfoContent, CoordinatesInfoContent, LoadingModal } from '@templates';
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
-import { Coordinates, CurrencyCode } from '@types';
+import { Coordinates, CurrencyCode, FloorInput, ItemInput, LocationInput, PublishState, ReviewState } from '@types';
 import { colors, DEVICE_WIDTH } from '@constants';
 
 import { UPDATE_PLACE } from '@gql';
@@ -16,30 +16,30 @@ import { useMutation } from '@apollo/client';
 const HEADER_TITLES = ['Place Coordinates', 'Place Main Info', 'Floors Overview', 'Additional Info'];
 // const HEADER_TITLES = ['Place Coordinates', 'Place Main Info', 'Floors Overview', 'Additional Info', 'Thank You!'];
 
-type PendingPlace = {
-  // _id: string; // ! delete
+interface PendingPlaceInput {
   name: string;
   areaName: string | null;
   generalCategory: string; // ! modify
-  specificCategory: string; // ! modify
+  specificCategory: string | null; // ! modify
+  reviewState: ReviewState;
+  publishState: PublishState;
   coordinates: Coordinates;
-  reviewState: 'pending' | 'approved' | 'rejected';
-  publishState: 'pending' | 'published' | 'unpublished';
   imageUrls: string[];
-  floors: any[];
-  items: any[];
-};
+  items: ItemInput[];
+  floors: FloorInput[];
+}
 
-type ReviewFormModalProps = {
+interface ReviewFormModalProps {
   placeId: string;
-  submittedPlace: any;
+  submittedPlace: PendingPlaceInput;
   isVisible: boolean;
   onClose: () => void;
-};
+}
 
 let UPDATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: ReviewFormModalProps) => {
+  // console.log('ReviewFormModal submittedPlace:', JSON.stringify(submittedPlace, null, 2));
   const navigation = useNavigation();
   const [updatePlace, { data, error, loading }] = useMutation(UPDATE_PLACE, {
     onCompleted: () => {
@@ -63,24 +63,21 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
 
   // console.log('ReviewFormModal placeId:', placeId);
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
-  const [place, setPlace] = useState({ ...submittedPlace });
+  const [place, setPlace] = useState<PendingPlaceInput>({ ...submittedPlace });
   const [isSubmitting, setIsSubmitting] = useState(false);
   // console.log('place._id:', placeId);
   // console.log('⭐️ ReviewFormModal place:', JSON.stringify(place, null, 2));
 
-  // const submittedPlaceFullName = useMemo(() => submittedPlace.name, [submittedPlace]);
-  const submittedPlaceFullName = submittedPlace.name; // * need this state to compare submitted name with our edited name
+  // const submittedPlaceFullName = useMemo(() => submittedPlace.name, [submittedPlace]); // ! delete
+  // const submittedPlaceFullName = submittedPlace.name; // ! delete // * need this state to compare submitted name with our edited name
 
   const isFirstStep = currentStepIndex === 0;
   const hasSuccessfullySubmittedForm = currentStepIndex === HEADER_TITLES.length - 1;
 
-  const goToPreviousStep = () => {
-    setCurrentStepIndex((prevStep) => prevStep - 1);
-  };
-
-  const goToNextStep = () => {
-    setCurrentStepIndex((prevStep) => prevStep + 1);
-  };
+  const goToPreviousStep = () => setCurrentStepIndex((prevStep) => prevStep - 1);
+  const onPressBack = () => goToPreviousStep();
+  const goToNextStep = () => setCurrentStepIndex((prevStep) => prevStep + 1);
+  const onPressNext = () => goToNextStep();
 
   const submitReviewedForm = async () => {
     console.log('📣 submitReviewedForm called', JSON.stringify(place, null, 2));
@@ -112,14 +109,6 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   //   }
   // };
 
-  const onPressBack = () => {
-    goToPreviousStep();
-  };
-
-  const onPressNext = () => {
-    goToNextStep();
-  };
-
   // todo: save info via AsyncStorage
   const onPressClose = () => {
     Alert.alert('Leave form?', 'All info will be lost.', [
@@ -136,38 +125,196 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     ]);
   };
 
+  // * CoordinatesInfoContent
+  const onUpdatePlaceCoordinates = (coordinates: Coordinates) => {
+    console.log('ReviewFormModal onUpdatePlaceCoordinates:', JSON.stringify(coordinates, null, 2));
+    setPlace((prevInfo) => ({ ...prevInfo, coordinates }));
+  };
+
+  // * PlaceInfo
+  const onChangePlaceName = (type: 'name' | 'areaName', text: string) => {
+    console.log('onChangePlaceName:', type, text);
+    setPlace((prevInfo) => ({ ...prevInfo, [type]: text }));
+  };
+
+  const onUpdateCategories = (generalCategory: string, specificCategory: string | null) => {
+    console.log('onUpdateCategories:', generalCategory, specificCategory);
+    setPlace((prevInfo) => ({ ...prevInfo, generalCategory, specificCategory }));
+    // showCategoryErrorMessage && setShowCategoryErrorMessage(false); // ! delete
+  };
+
+  const onAddImages = (imageUrls: string[]) => {
+    console.log('onAddImages:', JSON.stringify(imageUrls, null, 2));
+    setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] }));
+    // showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
+  };
+  const onDeleteImage = (selectedImageUrl: string) => {
+    console.log('onDeleteImage:', selectedImageUrl);
+    setPlace((prevInfo) => {
+      return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
+    });
+  };
+
+  const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
+    console.log('onReplaceImage: FROM', prevImageUrl); // 문제없음
+    console.log('onReplaceImage:   TO', newImageUrl); // 문제없음
+    setPlace((prevInfo) => {
+      // const updatedInfo = { ...prevInfo };
+      // const index = prevInfo.imageUrls.indexOf(prevImageUrl);
+      // console.log('onReplaceImage index:', index); // 문제없음
+      // console.log('onReplaceImage updatedInfo.imageUrls[index]: BEFORE', updatedInfo.imageUrls[index]);
+      // updatedInfo.imageUrls[index] = newImageUrl; // TODO: find out why this isn't changing the state (updatedInfo.imageUrls[index] = newImageUrl)
+      // console.log('onReplaceImage updatedInfo.imageUrls[index]:  AFTER', updatedInfo.imageUrls[index]);
+      // return updatedInfo;
+      // * will stick with this solution for now
+      const index = prevInfo.imageUrls.indexOf(prevImageUrl);
+      const updatedImageUrls = [...prevInfo.imageUrls];
+      updatedImageUrls.splice(index, 1, newImageUrl); // splice(start, deleteCount, item)
+      // console.log('1️⃣ prevInfo:', JSON.stringify(prevInfo, null, 2));
+      // console.log('2️⃣ updatedInfo:', JSON.stringify({ ...prevInfo, imageUrls: updatedImageUrls }, null, 2));
+      return { ...prevInfo, imageUrls: updatedImageUrls };
+    });
+  };
+
+  // todo: add logic checking if order changed
+  const onDragEndImageInput = (updatedImageUrls: string[]) => {
+    console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
+    setPlace((prevInfo) => {
+      return { ...prevInfo, imageUrls: updatedImageUrls };
+    });
+  };
+
+  // * FloorsOverview
+  const onAddFloor = (floorCode: string, locations: LocationInput[]) => {
+    const newFloor = { floorCode, order: place.floors.length, locations };
+    setPlace((prevInfo) => {
+      const updatedFloors = [...prevInfo.floors, newFloor];
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  const onDeleteFloor = (floorCode: string) => {
+    setPlace((prevInfo) => {
+      const updatedFloors = prevInfo.floors
+        .filter((floor) => floor.floorCode !== floorCode)
+        .map((floor, index) => ({ ...floor, order: index }));
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  const onEditFloor = (floorIndex: number, locations: LocationInput[]) => {
+    setPlace((prevInfo) => {
+      const updatedFloors = [...prevInfo.floors];
+      const updatedFloor = { ...prevInfo.floors[floorIndex], locations };
+      updatedFloors[floorIndex] = updatedFloor;
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  const onEditFloorCode = (floorIndex: number, updatedFloorCode: string) => {
+    setPlace((prevInfo) => {
+      const updatedFloors = [...prevInfo.floors];
+      const updatedFloor = { ...prevInfo.floors[floorIndex], floorCode: updatedFloorCode };
+      updatedFloors[floorIndex] = updatedFloor;
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  const onDragEndFloorItem = (updatedFloorsData: FloorInput[]) => {
+    setPlace((prevInfo) => {
+      const updatedFloors = updatedFloorsData.map((floor, index, array) => {
+        return { ...floor, order: index };
+      });
+      return { ...prevInfo, floors: updatedFloors };
+    });
+  };
+
+  // * AdditionalInfoContent
+  // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
+  const onAddItem = (item: ItemInput) => {
+    console.log('onAddItem:');
+    setPlace((prevInfo) => {
+      const updatedInfo = { ...prevInfo };
+      const updatedItems = [...prevInfo.items];
+      updatedItems.push({ ...item, price: Number(item.price) });
+      updatedInfo.items = updatedItems;
+      return updatedInfo;
+    });
+  };
+
+  const onDeleteItem = (itemIndex: number) => {
+    console.log('onDeleteItem itemIndex:', itemIndex);
+    setPlace((prevInfo) => {
+      const updatedInfo = { ...prevInfo };
+      const updatedItems = prevInfo.items.filter((item, index) => index !== itemIndex);
+      updatedInfo.items = updatedItems;
+      return updatedInfo;
+    });
+  };
+
+  // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
+  const onEditItem = (itemIndex: number, item: ItemInput) => {
+    console.log('onEditItem:', itemIndex, JSON.stringify(item, null, 2));
+    setPlace((prevInfo) => {
+      const updatedInfo = { ...prevInfo };
+      const updatedItems = [...prevInfo.items];
+      updatedItems[itemIndex] = { ...item, price: Number(item.price) };
+      updatedInfo.items = updatedItems;
+      return updatedInfo;
+    });
+  };
+
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
       case 0:
         return (
           <CoordinatesInfoContent
             initialPlaceCoordinates={place.coordinates}
-            setPlace={setPlace}
-            goToNextStep={goToNextStep}
-            // onPressNext={onPressNext} // ! delete
+            onUpdatePlaceCoordinates={onUpdatePlaceCoordinates}
+            onNext={goToNextStep}
           />
         );
       case 1:
         return (
           <PlaceInfo
-            submittedPlaceFullName={submittedPlaceFullName}
-            place={place}
-            setPlace={setPlace}
-            onPressNext={onPressNext}
+            submittedPlaceFullName={submittedPlace.name}
+            placeName={place.name}
+            placeAreaName={place.areaName}
+            placeGeneralCategory={place.generalCategory}
+            placeSpecificCategory={place.specificCategory}
+            placeImageUrls={place.imageUrls}
+            onChangePlaceName={onChangePlaceName}
+            onUpdateCategories={onUpdateCategories}
+            onAddImages={onAddImages}
+            onDeleteImage={onDeleteImage}
+            onReplaceImage={onReplaceImage}
+            onDragEndImageInput={onDragEndImageInput}
+            onNext={onPressNext} // or goToNextStep
           />
         );
       case 2:
-        return <FloorsOverview floors={place.floors} setPlace={setPlace} onPressNext={onPressNext} />;
-      // case 3:
-      //   return <PlaceAdditionalInfo items={place.items} setPlace={setPlace} />;
+        return (
+          <FloorsOverview
+            floors={place.floors}
+            onAddFloor={onAddFloor}
+            onDeleteFloor={onDeleteFloor}
+            onEditFloor={onEditFloor}
+            onEditFloorCode={onEditFloorCode}
+            onDragEndFloorItem={onDragEndFloorItem}
+            onNext={onPressNext}
+          />
+        );
       case 3:
         return (
           <AdditionalInfoContent
             items={place.items}
-            setPlace={setPlace}
-            hasBottomButton
-            isSubmitting={isSubmitting}
-            onPressSubmit={onPressSubmit}
+            onAddItem={onAddItem}
+            onDeleteItem={onDeleteItem}
+            onEditItem={onEditItem}
+            //
+            hasBottomButton // !
+            isSubmitting={isSubmitting} // !
+            onPressSubmit={onPressSubmit} // !
           />
         );
       default: // do nothing

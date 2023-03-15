@@ -37,7 +37,8 @@ import { colors, DEVICE_WIDTH } from '@constants';
   // todo: fix import route for PublicRestroom Place-related files
   // todo: create Google Maps API key for android
   // todo: add submitted/thankyou screen (show loading animation during submission)
-
+  // todo: modify place categories
+  // todo: get rid of setState props and use handlers as props instead
 
   * MAIN
   todo: REFACTOR
@@ -45,7 +46,7 @@ import { colors, DEVICE_WIDTH } from '@constants';
   todo: refactor choosePhotoFromLibrary and uploadImage
 
   * LATER
-  todo: PlaceAdditionalInfo -> ItemInput -> price format (00.00 for USD, 0,000 for KRW, etc.)
+  todo: ItemInput -> price format (00.00 for USD, 0,000 for KRW, etc.)
   todo: should be able to save progress via AsyncStorage
   todo: refactor isSubmitted-related code (messy + all over the place)
   todo: uncomment and use isSubmitted-related code if needed (currently all commented out)
@@ -55,9 +56,7 @@ import { colors, DEVICE_WIDTH } from '@constants';
   todo (stretch): find a way to animate transition from one screen (unmount) to another (mount)
   todo: use Formik and Yup to handle form
   todo: add option to add tags to images
-  todo: modify place categories -> OverlayModal
-  todo: LocationInfo -> add OverlayModal showing all floor names in our db when user decides to select an uncommon floor -> user can select a floor
-  todo: get rid of setState props and use handlers as props instead
+  todo: LocationModal -> add OverlayModal showing all floor names in our db when user decides to select an uncommon floor -> user can select a floor
   */
 
 const PLACE_FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
@@ -227,7 +226,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // console.log('⭐️ FormModal place.generalCategory:', place.generalCategory);
   // console.log('⭐️ FormModal place.specificCategory:', place.specificCategory);
   // console.log('⭐️ FormModal place.items:', JSON.stringify(place.items, null, 2));
-  console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
+  // console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
 
   // * ⭐️ USEEFFECTS
   // * if place is public restroom, update place category and floors state on mount
@@ -424,7 +423,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
 
   const onUpdateCategories = (generalCategory: string, specificCategory: string | null) => {
     console.log('onUpdateCategories:', generalCategory, specificCategory);
-    setPlace((prevPlace) => ({ ...prevPlace, generalCategory, specificCategory }));
+    setPlace((prevInfo) => ({ ...prevInfo, generalCategory, specificCategory }));
     showCategoryErrorMessage && setShowCategoryErrorMessage(false); // ! delete
   };
 
@@ -448,10 +447,12 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
     console.log('onReplaceImage:', prevImageUrl, newImageUrl);
     setPlace((prevInfo) => {
-      const updatedInfo = { ...prevInfo };
-      const index = updatedInfo.imageUrls.indexOf(prevImageUrl);
-      updatedInfo.imageUrls[index] = newImageUrl;
-      return updatedInfo;
+      const index = prevInfo.imageUrls.indexOf(prevImageUrl);
+      const updatedImageUrls = [...prevInfo.imageUrls];
+      updatedImageUrls.splice(index, 1, newImageUrl); // splice(start, deleteCount, item)
+      // console.log('1️⃣ prevInfo:', JSON.stringify(prevInfo, null, 2));
+      // console.log('2️⃣ updatedInfo:', JSON.stringify({ ...prevInfo, imageUrls: updatedImageUrls }, null, 2));
+      return { ...prevInfo, imageUrls: updatedImageUrls };
     });
   };
 
@@ -753,7 +754,6 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // };
 
   const renderForm = () => {
-    console.log('renderForm');
     // if (isSubmitted) {
     //   return (
     //     <View style={styles.thank_you_screen}>
@@ -767,7 +767,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           <CoordinatesInfoContent
             initialPlaceCoordinates={place.coordinates}
             onUpdatePlaceCoordinates={onUpdatePlaceCoordinates}
-            goToNextStep={goToNextStep} // ! naming
+            onNext={goToNextStep} // ! naming
           />
         );
       case 1:
@@ -862,7 +862,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         )}
       </>
 
-      <LoadingModal isVisible={loading} backgroundColor={'blue'} opacity={0.5} />
+      <LoadingModal isVisible={loading} opacity={0.5} />
     </FullscreenModal>
   );
 };

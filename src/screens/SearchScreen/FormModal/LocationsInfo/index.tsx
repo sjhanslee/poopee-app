@@ -114,7 +114,7 @@ const LocationsInfo = gestureHandlerRootHOC(
                 keyExtractor={(item, index) => item.floorCode}
                 data={floors}
                 renderItem={({ item, drag, getIndex, isActive }) => {
-                  const { floorCode, order, locations } = item as FloorInput;
+                  const { floorCode, order, locations } = item;
                   const isSelectedFloor = floorCode === selectedFloorCode;
                   return (
                     <ScaleDecorator
@@ -133,7 +133,7 @@ const LocationsInfo = gestureHandlerRootHOC(
                 }}
                 // onDragBegin={() => console.log('onDragBegin')}
                 // onRelease={() => console.log('onRelease')}
-                onDragEnd={({ data }) => onDragEndFloorButton(data as FloorInput[])}
+                onDragEnd={({ data }) => onDragEndFloorButton(data)}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.horizontal_scrollable_draggable_floor_buttons_content_wrapper}
