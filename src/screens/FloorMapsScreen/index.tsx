@@ -19,10 +19,10 @@ import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
 const FIRST_FLOOR = '1F';
 
-type FloorMapsScreenProps = {
+interface FloorMapsScreenProps {
   navigation: any;
   route: any;
-};
+}
 
 const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
   const { placeId, basicFloors } = route.params;

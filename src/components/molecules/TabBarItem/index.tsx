@@ -4,7 +4,7 @@ import { Icon, Text } from '@atoms';
 import { colors, DEVICE_WIDTH, fontColors, isNewIos } from '@constants';
 // import { colors, defaultStyles } from '../config';
 
-type TabBarItemProps = {
+interface TabBarItemProps {
   isFocused: boolean;
   focusedIcon: any;
   unfocusedIcon: any;
@@ -12,7 +12,7 @@ type TabBarItemProps = {
   options: any;
   onPress: any;
   onLongPress: any;
-};
+}
 
 const TabBarItem = ({
   isFocused,

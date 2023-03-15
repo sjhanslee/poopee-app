@@ -21,12 +21,12 @@ import TempDefaultImage from '@images/poopee_button.png';
 // todo: find out why icons load slowly when not setting images as state
 // todo: add badges array prop ?
 
-type ListCardProps = {
+interface ListCardProps {
   place: any;
   userCoordinates: Coordinates | null;
   cardType: 'search_map' | 'search_list' | 'submissions_map' | 'submissions_list'; // ! delete
   onPress: any;
-};
+}
 
 const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) => {
   const {

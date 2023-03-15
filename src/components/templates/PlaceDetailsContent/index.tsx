@@ -12,11 +12,11 @@ import TempDefaultImage from '@images/poopee_button.png';
 
 // TODO: work on component
 
-type PlaceDetailsContentProps = {
+interface PlaceDetailsContentProps {
   // route: any;
   place: any;
   children?: JSX.Element | JSX.Element[];
-};
+}
 
 const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
   const navigation = useNavigation();

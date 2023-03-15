@@ -3,13 +3,13 @@ import { Alert, ImageBackground, Modal, StyleSheet, View } from 'react-native';
 import { Divider, Heading, Icon, Label, Text } from '@atoms';
 import { BOTTOM_INSET, colors, defaultStyles, fontColors } from '@constants';
 
-type RestroomLocationInfoModalProps = {
+interface RestroomLocationInfoModalProps {
   titleText: string;
   restroomLocationImageUrl: string;
   genders: any[];
   // isVisible: boolean;
   // onClose: () => void;
-};
+}
 
 const RestroomLocationInfoModal = ({
   titleText,

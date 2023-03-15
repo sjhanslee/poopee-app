@@ -8,7 +8,7 @@ import { getLocationRestroomFeatures } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempDefaultImage from '@images/poopee_button.png';
 
-type LocationItemProps = {
+interface LocationItemProps {
   description: string;
   imageUrl: string;
   restrooms: RestroomInput;
@@ -16,7 +16,7 @@ type LocationItemProps = {
   onPress: any;
   onPressDelete: any;
   onLongPress?: any;
-};
+}
 
 const LocationItem = ({
   description,

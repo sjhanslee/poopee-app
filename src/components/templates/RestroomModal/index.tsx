@@ -14,13 +14,13 @@ type ToiletType = 'standard' | 'accessible';
 type AllRestroomFeature = UrinalType | ToiletType; // ! need better name to group these 3 words
 type CountableRestroomFeature = Exclude<AllRestroomFeature, 'trough'>;
 
-type RestroomModalProps = {
+interface RestroomModalProps {
   initialRestroom: RestroomInput;
   restroomIndex: number;
   isVisible: boolean;
   onClose: () => void;
   onDone: (restroomIndex: number, restroom: RestroomInput) => void;
-};
+}
 
 const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onDone }: RestroomModalProps) => {
   const [restroom, setRestroom] = useState<RestroomInput>({

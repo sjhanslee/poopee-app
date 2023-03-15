@@ -8,14 +8,14 @@ import { ImageInput } from '@atoms';
 // todo: add option to add tags to images
 // todo: add isEditable or isViewOnly prop to differentiate between view only and edit mode
 
-type ImageInputListProps = {
+interface ImageInputListProps {
   imageUrls: string[];
   maxNumberOfSelectableImages?: number;
   onAddImages: (imageUrls: string[]) => void;
   onDeleteImage: (imageUrl: string) => void;
   onReplaceImage: (prevImageUrl: string, newImageUrl: string) => void;
   onDragEndImageInput: (updatedImageData: string[]) => void;
-};
+}
 
 const ImageInputList = gestureHandlerRootHOC(
   ({

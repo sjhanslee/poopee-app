@@ -10,9 +10,9 @@ import TempDefaultImage from '@images/poopee_button.png';
 // ! COMPONENT NOT USED AT THE MOMENT
 // todo: find out if MapCard can be implemented inside MapView Callout component
 
-type MapCardProps = {
+interface MapCardProps {
   place: any;
-};
+}
 
 const MapCard = ({ place }: MapCardProps) => {
   const { name, areaName, mainImageUrl, restroomImages, restroomFeatures } = place;

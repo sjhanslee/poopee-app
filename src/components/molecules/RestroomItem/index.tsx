@@ -6,7 +6,7 @@ import { colors } from '@constants';
 
 // todo (not important): solve CSS problem where long 'gender and type' text requires two lines when 'AddInfo' button is shown
 
-type RestroomItemProps = {
+interface RestroomItemProps {
   gender: Gender;
   type: RestroomType;
   isSelected: boolean;
@@ -22,7 +22,7 @@ type RestroomItemProps = {
   // toiletSquatCount: number;
   onPress: () => void;
   onPressAddEditInfo: () => void;
-};
+}
 
 const RestroomItem = ({
   gender,

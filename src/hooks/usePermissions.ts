@@ -26,9 +26,9 @@ const PERMISSION_TYPES: any = {
   },
 };
 
-type usePermissionsProps = {
+interface usePermissionsProps {
   permissionType: PermissionType;
-};
+}
 
 const usePermissions = ({ permissionType }: usePermissionsProps) => {
   // const [permissionStatus, setPermissionStatus] = useState('');

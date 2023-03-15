@@ -7,12 +7,12 @@ import { defaultStyles } from '@constants';
 
 // todo: add error message logic
 
-type FloorCodeModalProps = {
+interface FloorCodeModalProps {
   initialFloorCode: string;
   isVisible: boolean;
   onClose: () => void;
   onDone: (updatedFloorCode: string) => void;
-};
+}
 
 const FloorCodeModal = ({ initialFloorCode = '', isVisible, onClose, onDone }: FloorCodeModalProps) => {
   const [floorCode, setFloorCode] = useState(initialFloorCode);

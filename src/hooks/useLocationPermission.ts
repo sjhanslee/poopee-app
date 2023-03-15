@@ -5,9 +5,9 @@ import { isAndroid, isIos } from '@constants';
 // TODO: (after MVP): work on hook
 // todo: delete file if not needed
 
-type useLocationPermissionProps = {
+interface useLocationPermissionProps {
   // permission: 'ios.permission.LOCATION_WHEN_IN_USE' | 'android.permission.ACCESS_FINE_LOCATION';
-};
+}
 
 const useLocationPermission = ({}: // permission
 useLocationPermissionProps) => {

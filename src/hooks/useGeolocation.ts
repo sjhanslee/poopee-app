@@ -9,7 +9,7 @@ import { Coordinates } from '@types';
 
 // TODO: (after MVP): work on hook
 
-// type useGeolocationProps = {
+// interface useGeolocationProps {
 //   hasLocationPermission: boolean;
 // };
 

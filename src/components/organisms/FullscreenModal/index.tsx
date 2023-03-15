@@ -4,6 +4,8 @@ import Header from './Header';
 import { colors, STATUS_BAR_HEIGHT } from '@constants';
 
 // todo: find out if memo works here
+// todo: move Header content here and delete Header?
+
 interface FullscreenModalProps {
   headerTitleText: string;
   headerLeftButtonText?: string;

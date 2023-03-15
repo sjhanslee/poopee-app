@@ -10,9 +10,9 @@ import { GET_PLACE } from '@gql';
 
 // todo: work on top images flatlist
 
-type PlaceDetailsScreenProps = {
+interface PlaceDetailsScreenProps {
   //
-};
+}
 
 const PlaceDetailsScreen = ({ navigation, route }) => {
   // const { placeId, placeName } = route.params;

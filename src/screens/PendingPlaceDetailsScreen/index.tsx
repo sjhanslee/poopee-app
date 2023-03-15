@@ -10,9 +10,9 @@ import { useToggle } from '@hooks';
 import { useQuery } from '@apollo/client';
 import { GET_PENDING_PLACE } from '@gql';
 
-type PendingPlaceDetailsScreenProps = {
+interface PendingPlaceDetailsScreenProps {
   route: any;
-};
+}
 
 const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) => {
   const [showFormModal, toggleFormModal] = useToggle();

@@ -13,7 +13,7 @@ import TempLoadingImage from '@images/gray_rectangle.png';
 // todo: refactor onPressOption
 // todo: add error handling code in onPressOption (Promise.all)
 
-type ImageInputProps = {
+interface ImageInputProps {
   imageUrl?: string | undefined;
   maxNumberOfSelectableImages?: number;
   isDisabled?: boolean;
@@ -22,7 +22,7 @@ type ImageInputProps = {
   onDeleteImage?: ((imageUrl: string) => void) | (() => void);
   onReplaceImage?: (prevImageUrl: string, newImageUrl: string) => void;
   onLongPress?: any;
-};
+}
 
 const ImageInput = ({
   imageUrl = undefined,

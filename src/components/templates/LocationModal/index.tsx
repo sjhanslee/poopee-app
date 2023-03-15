@@ -11,14 +11,14 @@ import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constan
 // todo: REFACTOR
 // todo (after MVP): get rid of TypeScript-related red underlines
 
-type LocationModalProps = {
+interface LocationModalProps {
   initialLocation: LocationInput | undefined;
   initialFloorCode: string;
   isAdminMode?: boolean;
   isVisible: boolean;
   onClose: () => void;
   onDone: (floorCode: string, location: LocationInput) => void;
-};
+}
 
 const LocationModal = ({
   initialLocation = { description: '', imageUrls: [], restrooms: [] },

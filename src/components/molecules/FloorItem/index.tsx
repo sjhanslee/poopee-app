@@ -7,7 +7,7 @@ import { colors, fontColors } from '@constants';
 
 // todo: add 'reviewed' logic
 
-type FloorItemProps = {
+interface FloorItemProps {
   floorCode: string;
   order: number;
   restroomFeatures: RestroomGenderAndFeature[];
@@ -18,7 +18,7 @@ type FloorItemProps = {
   onPressFloorCode?: () => void;
   onPressDelete?: () => void;
   onLongPress?: () => void;
-};
+}
 
 const FloorItem = ({
   floorCode,

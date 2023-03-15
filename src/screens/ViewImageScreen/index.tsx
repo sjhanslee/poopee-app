@@ -9,9 +9,9 @@ import TempLoadingImage from '@images/gray_rectangle.png';
 // ㄴ for situations where the user leaves the screen before the Image.getSize function is resolved
 // todo: work on onError function
 
-type ViewImageScreenProps = {
+interface ViewImageScreenProps {
   //
-};
+}
 
 const ViewImageScreen = ({ navigation, route }) => {
   const { imageUrl } = route.params;

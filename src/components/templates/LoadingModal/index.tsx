@@ -2,11 +2,11 @@ import { colors } from '@constants';
 import React from 'react';
 import { ActivityIndicator, Modal, StyleSheet, View } from 'react-native';
 
-type LoadingModalProps = {
+interface LoadingModalProps {
   isVisible: boolean;
   backgroundColor?: string;
   opacity?: number;
-};
+}
 
 const LoadingModal = ({ isVisible, backgroundColor = colors.PRIMARY, opacity = 1 }: LoadingModalProps) => {
   return (

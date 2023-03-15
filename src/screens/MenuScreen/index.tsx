@@ -5,9 +5,9 @@ import { Screen } from '@organisms';
 import routes from '@routes';
 import { colors, TEMP_MENU_SCREEN_ITEMS } from '@constants';
 
-type MenuScreenProps = {
+interface MenuScreenProps {
   navigation: any;
-};
+}
 
 const MenuScreen = ({ navigation }: MenuScreenProps) => {
   const goToSubmissionsStack = () => {

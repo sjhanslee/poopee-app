@@ -3,11 +3,11 @@ import { Pressable, StyleSheet } from 'react-native';
 import Icon from '../Icon';
 import { colors } from '@constants';
 
-type ActionBoxProps = {
+interface ActionBoxProps {
   icon?: string;
   backgroundColor?: string;
   onPress: any;
-};
+}
 
 const ActionBox = ({ icon = 'clear', backgroundColor = colors.RED, onPress }: ActionBoxProps) => {
   return (

@@ -6,7 +6,7 @@ import { colors } from '@constants';
 
 // ! naming (FeatureItem is vague)
 
-type FeatureItemListProps = {
+interface FeatureItemListProps {
   labelText: string;
   labelType?: 'label' | 'label_large';
   allFeatures: any[];
@@ -18,7 +18,7 @@ type FeatureItemListProps = {
   category?: string; // !
   onPressItem?: any;
   style?: any;
-};
+}
 
 const FeatureItemList = ({
   labelText,

@@ -10,7 +10,7 @@ import { useToggle } from '@hooks';
 import { FloorInput, LocationInput } from '@types';
 import { getFloorRestroomFeatures } from '@utils';
 
-type FloorsOverviewProps = {
+interface FloorsOverviewProps {
   floors: FloorInput[];
   onAddFloor: (floorCode: string, locations: LocationInput[]) => void;
   onDeleteFloor: (floorCode: string) => void;
@@ -18,7 +18,7 @@ type FloorsOverviewProps = {
   onEditFloorCode: (floorIndex: number, updatedFloorCode: string) => void;
   onDragEndFloorItem: (updatedFloorsData: FloorInput[]) => void;
   onNext: () => void;
-};
+}
 
 const FloorsOverview = gestureHandlerRootHOC(
   ({

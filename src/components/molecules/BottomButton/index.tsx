@@ -3,14 +3,14 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@atoms';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
-type BottomButtonProps = {
+interface BottomButtonProps {
   text: string;
   isDisabled?: boolean;
   showErrorMessageOnPress?: boolean;
   onPress: () => void;
   textStyle?: any;
   buttonStyle?: any;
-};
+}
 
 const BottomButton = ({
   text,

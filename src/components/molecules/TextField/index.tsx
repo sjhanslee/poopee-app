@@ -3,7 +3,7 @@ import { KeyboardTypeOptions, StyleSheet, TextInput, View } from 'react-native';
 import { Label, Text } from '@atoms';
 import { colors, fontColors, fontSizes } from '@constants';
 
-type TextFieldProps = {
+interface TextFieldProps {
   // name: string;
   labelText?: string;
   labelType?: 'label' | 'label_large'; // ! delete if unnecessary
@@ -18,7 +18,7 @@ type TextFieldProps = {
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters' | undefined;
   keyboardType?: KeyboardTypeOptions;
   wrapperStyle?: any;
-};
+}
 
 const TextField = ({
   // name,

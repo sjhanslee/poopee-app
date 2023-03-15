@@ -5,7 +5,13 @@ import { colors, defaultStyles, DEVICE_BOTTOM_INSET, DEVICE_WIDTH, isNewIos } fr
 import routes from '@routes';
 import ImagePoopeeButton from '@images/poopee_button.png';
 
-const TabBar = ({ state, descriptors, navigation }) => {
+interface TabBarProps {
+  state: any;
+  descriptors: any;
+  navigation: any;
+}
+
+const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
   const isCurrentlyOnSearchScreen = state.index === 0;
   const poopeeButtonVerticalAnimation = useRef(new Animated.Value(0)).current;
   const poopeeButtonOpacityAnimation = useRef(new Animated.Value(0)).current;

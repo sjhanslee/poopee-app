@@ -6,11 +6,11 @@ import TempLoadingImage from '@images/gray_rectangle.png';
 
 // todo: clear out Image.getSize promise on unmount
 
-type ViewImageModalProps = {
+interface ViewImageModalProps {
   imageUrl: string;
   isVisible: boolean;
   onClose: () => void;
-};
+}
 
 const ViewImageModal = ({ imageUrl, isVisible, onClose }: ViewImageModalProps) => {
   const [isLoading, setIsLoading] = useState(false);

@@ -6,12 +6,12 @@ import { colors, defaultStyles } from '@constants';
 // todo: work on component
 // todo (after MVP): find out how to make animationType = 'fade' for dark background, and 'slide' for modal content
 
-type OverlayModalProps = {
+interface OverlayModalProps {
   title?: string;
   isVisible: boolean;
   children: JSX.Element | JSX.Element[];
   onClose: () => void;
-};
+}
 
 const OverlayModal = ({ title, isVisible, children, onClose }: OverlayModalProps) => {
   // console.log('OverlayModal title:', title);

@@ -22,13 +22,13 @@ import { BOTTOM_INSET } from '@constants';
   - (FUTURE) floorMapCoordinates
 */
 
-type FloorModalProps = {
+interface FloorModalProps {
   initialLocations: any[];
   initialFloorCode: string;
   isVisible: boolean;
   onClose: () => void;
   onDone: (floorCode: string, locations: LocationInput[]) => void;
-};
+}
 
 const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, onClose, onDone }: FloorModalProps) => {
   const [showFloorTextField, toggleFloorTextField] = useToggle();

@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from '@atoms';
 import { RestroomGenderAndFeature } from '@types';
 
-type RestroomFeatureIconListProps = {
+interface RestroomFeatureIconListProps {
   restroomFeatures: RestroomGenderAndFeature[];
-};
+}
 
 const RestroomFeatureIconList = ({ restroomFeatures }: RestroomFeatureIconListProps) => {
   if (restroomFeatures.length === 0) {

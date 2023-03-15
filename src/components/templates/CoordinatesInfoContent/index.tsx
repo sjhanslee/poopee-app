@@ -23,11 +23,11 @@ import BlueMapMarkerImage from '@images/map_marker.png';
 const ANIMATION_SHORT_DURATION = 100;
 const ANIMATION_STANDARD_DURATION = 1000;
 
-type CoordinatesInfoContentProps = {
+interface CoordinatesInfoContentProps {
   initialPlaceCoordinates: Coordinates | null; // ! rename to initialPlaceCoordinates
   onUpdatePlaceCoordinates: (coordinates: Coordinates) => void;
   onNext: () => void;
-};
+}
 
 const CoordinatesInfoContent = ({
   initialPlaceCoordinates,

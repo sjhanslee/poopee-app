@@ -6,11 +6,11 @@ import { getFloorRestroomFeatures } from '@utils';
 
 // todo: work on adding 'view floor maps' button after MVP
 
-type FloorItemListProps = {
+interface FloorItemListProps {
   placeId: number;
   floors: FloorInput[];
   // notes: any[]; // * not in MVP
-};
+}
 
 const FloorItemList = ({
   placeId,
