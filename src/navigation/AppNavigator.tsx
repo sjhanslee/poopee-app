@@ -1,7 +1,7 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
-import { FloorMapsScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
+import { /*FloorMapsScreen,*/ PlaceDetailsScreen, ViewImageScreen } from '@screens';
 import { Icon } from '@atoms';
 import routes from '@routes';
 import {
@@ -51,7 +51,7 @@ const AppNavigator = () => {
           };
         }}
       />
-      <Stack.Screen name={routes.FLOOR_MAPS} component={FloorMapsScreen} options={{ headerLeftLabelVisible: false }} />
+      {/* <Stack.Screen name={routes.FLOOR_MAPS} component={FloorMapsScreen} options={{ headerLeftLabelVisible: false }} /> */}
       <Stack.Screen
         name={routes.VIEW_IMAGE}
         component={ViewImageScreen}

@@ -18,9 +18,9 @@ import { getPermissions, getUserCoordinates } from '@utils';
 
 const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
 
-type SubmissionsScreenProps = {
+interface SubmissionsScreenProps {
   navigation: any;
-};
+}
 
 const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   // const [isLoading, setIsLoading] = useState(null);

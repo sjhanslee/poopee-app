@@ -8,6 +8,8 @@ import RestroomLocationInfoModal from './RestroomLocationInfoModal';
 import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS_2.json';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
+// * FloorMapsScreen is not included in MVP
+// todo: REFACTOR
 // todo: change json format from
 // todo: restroomLocations -> restroomFacilities
 // todo: to
