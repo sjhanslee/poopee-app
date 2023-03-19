@@ -11,14 +11,24 @@ import { AppNavigator } from './navigation';
 import { isAndroid } from '@constants';
 import { BASE_URL } from '@env';
 // import { version } from '../package.json';
+// import * as Sentry from '@sentry/react-native';
+
 // console.log('version:', version);
 // console.log('__DEV__', __DEV__);
-
 // const environment = process.env.NODE_ENV;
 // console.log('environment:', environment);
 
 // todo: move GestureHandlerRootView inwards (only wrapping AppNavigator) if that's how it's supposed to be
 // todo: delete StatusBar component if unnecessary
+
+// Sentry.init({
+//   dsn: 'https://ae69b5a238b645849071ffade6bc8eb9@o4504826447986688.ingest.sentry.io/4504826452180992',
+//   enableNative: false, // ! temp
+//   environment: 'development',
+//   // Set tracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
+//   // We recommend adjusting this value in production.
+//   tracesSampleRate: 1.0,
+// });
 
 const App = () => {
   const uploadLink = createUploadLink({
@@ -38,6 +48,9 @@ const App = () => {
     }
   }, []);
 
+  // throw new Error('My first Sentry error!');
+  // Sentry.nativeCrash();
+
   return (
     // <ErrorBoundary fallback={<Text>SOMETHING WENT WRONG</Text>}>
     <ApolloProvider client={client}>
@@ -55,3 +68,4 @@ const App = () => {
 };
 
 export default App;
+// export default Sentry.wrap(App);
