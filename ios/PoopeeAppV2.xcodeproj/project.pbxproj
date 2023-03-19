@@ -501,12 +501,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 0.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.sjhanslee.poopeeappv2;
 				PRODUCT_NAME = PoopeeAppV2;
 				SWIFT_OBJC_BRIDGING_HEADER = "PoopeeAppV2-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -528,12 +529,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 0.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.sjhanslee.poopeeappv2;
 				PRODUCT_NAME = PoopeeAppV2;
 				SWIFT_OBJC_BRIDGING_HEADER = "PoopeeAppV2-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
