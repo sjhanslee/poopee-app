@@ -2,6 +2,8 @@ apply plugin: "com.android.application"
 
 import com.android.build.OutputFile
 import org.apache.tools.ant.taskdefs.condition.Os
+// added line below for automating version number update, 3/11/2023
+// import groovy.json.JsonSlurper
 
 /**
  * The react.gradle file registers a task for each build variant (e.g. bundleDebugJsAndAssets
@@ -146,11 +148,27 @@ def reactNativeArchitectures() {
 //    GOOGLE_MAPS_API_KEY = System.getenv("GOOGLE_MAPS_API_KEY")
 // }
 
-// METHOD 4 (seems to work) show hidden Google Maps API key
+// * METHOD 4 (seems to work) show hidden Google Maps API key
 Properties properties = new Properties()
 properties.load(project.rootProject.file('local.properties').newDataInputStream())
 def googleMapsApiKey = properties.getProperty('google_maps_api_key')
 
+// * automating version number update (haven't tested code), 3/11/2023
+// def getNpmVersion() {
+//     def inputFile = new File("../package.json")
+//     def packageJson = new JsonSlurper().parseText(inputFile.text)
+//     return packageJson["version"]
+// }
+// /* calculated from git commits to give sequential integers */
+// def getGitVersion() {
+//     def process = "git rev-list main --first-parent --count".execute()
+//     return process.text.toInteger()
+// }
+
+// def userVer = getNpmVersion()
+// def googleVer = getGitVersion()
+
+// def (major, minor, patch) = getNpmVersion().tokenize('.')
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -160,8 +178,29 @@ android {
         applicationId "com.poopeeappv2"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 1 // ! delete
+        versionName "1.0" // ! delete
+        // versionCode googleVer // ! uncomment when ready
+        // versionName userVer // ! uncomment when ready
+        // productFlavors is from https://developer.android.com/studio/publish/versioning, uncomment when ready
+        // productFlavors {
+        //     demo {
+        //         ...
+        //         versionName "1.1-demo"
+        //     }
+        //     full {
+        //         ...
+        //     }
+        // }
+        // productFlavors {
+        //     development {
+        //         applicationIdSuffix ".development"
+        //     }
+        //     staging {
+        //         applicationIdSuffix ".staging"
+        //     }
+        //     production {}
+        // }
         buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
 
         // Added for passing Google Maps API key as an environment variable when using react-native-maps - 3/4/2023
