@@ -20,6 +20,8 @@ DerivedData
 *.hmap
 *.ipa
 *.xcuserstate
+# React Native Upgrade Helper - 3/21/2023
+ios/.xcode.env.local
 
 # Android/IntelliJ
 #
@@ -29,6 +31,10 @@ build/
 local.properties
 *.iml
 *.hprof
+# React Native Upgrade Helper - 3/21/2023
+.cxx/
+*.keystore
+!debug.keystore
 
 # node.js
 #
@@ -37,10 +43,11 @@ npm-debug.log
 yarn-error.log
 
 # BUCK
-buck-out/
-\.buckd/
-*.keystore
-!debug.keystore
+# React Native Upgrade Helper - 3/21/2023
+# buck-out/
+# \.buckd/
+# *.keystore
+# !debug.keystore
 
 # fastlane
 #
@@ -49,9 +56,14 @@ buck-out/
 # For more information about the recommended setup visit:
 # https://docs.fastlane.tools/best-practices/source-control/
 
-*/fastlane/report.xml
-*/fastlane/Preview.html
-*/fastlane/screenshots
+# React Native Upgrade Helper - 3/21/2023
+# */fastlane/report.xml
+# */fastlane/Preview.html
+# */fastlane/screenshots
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots
+**/fastlane/test_output
 
 # Bundle artifact
 *.jsbundle
@@ -60,5 +72,11 @@ buck-out/
 /ios/Pods/
 /vendor/bundle/
 
-# Google Maps API Key - 3/4/2023
+# Environment variables
 .env
+.env.staging
+.env.production
+
+# React Native Upgrade Helper - 3/21/2023
+# Temporary files created by Metro to check the health of the file watcher
+.metro-health-check*
