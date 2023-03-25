@@ -42,81 +42,83 @@ const DraggableLocationItems = gestureHandlerRootHOC(
     return (
       <DraggableFlatList
         // extraData={floorCode}
-        ListHeaderComponent={
-          <>
-            {isNewFloor && (
-              <View
-              // style={{ borderColor: 'red', borderWidth: 1 }}
-              >
-                <Label
-                  text={'Which floor?'}
-                  isRequiredField
-                  isRedText={showFloorCodeErrorMessage}
-                  wrapperStyle={styles.floors_section_label}
-                />
-                {showFloorCodeErrorMessage && !showFloorTextField && (
-                  <Text style={styles.error_message}>Please select floor</Text>
-                )}
-                <Text style={styles.floors_section_description_text}>
-                  Select 'N/A' if the place only has a single floor
-                </Text>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
-                  style={[
-                    styles.horizontal_scrollable_floor_buttons_wrapper,
-                    { marginBottom: showFloorTextField ? 0 : 12 },
-                  ]}
+        ListHeaderComponent={() => {
+          return (
+            <>
+              {isNewFloor && (
+                <View
+                // style={{ borderColor: 'red', borderWidth: 1 }}
                 >
-                  <Button
-                    text={'Type floor'}
-                    buttonType={'outlined'}
-                    onPress={onPressTypeFloor}
-                    buttonStyle={{ backgroundColor: showFloorTextField ? colors.PRIMARY : null }}
-                  />
-                  <Button
-                    text={'N/A'}
-                    onPress={() => onPressFloorButton('single_floor')}
-                    buttonStyle={[
-                      styles.floor_button_wrapper,
-                      { backgroundColor: floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                    ]}
-                  />
-                  {TEMP_COMMON_FLOORS.map((commonFloor) => {
-                    const { id, tempEngShortName } = commonFloor;
-                    const isSelectedFloor = floorCode === id;
-                    return (
-                      <Button
-                        key={id}
-                        text={tempEngShortName}
-                        onPress={() => onPressFloorButton(id)}
-                        buttonStyle={[
-                          styles.floor_button_wrapper,
-                          { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
-                        ]}
-                      />
-                    );
-                  })}
-                </ScrollView>
-                {showFloorTextField && (
-                  <TextField
-                    labelText={'Floor code'}
-                    placeholder={'3F, LL, etc.'}
-                    value={floorCode}
+                  <Label
+                    text={'Which floor?'}
                     isRequiredField
-                    showErrorMessage={showFloorCodeErrorMessage}
-                    errorMessage={'required'}
-                    onChangeText={onChangeFloorCode}
-                    onBlur={onBlurFloorCodeField}
-                    wrapperStyle={styles.text_field_wrapper}
+                    isRedText={showFloorCodeErrorMessage}
+                    wrapperStyle={styles.floors_section_label}
                   />
-                )}
-              </View>
-            )}
-            <Label text={'Locations'} wrapperStyle={styles.locations_section_label} />
-          </>
-        }
+                  {showFloorCodeErrorMessage && !showFloorTextField && (
+                    <Text style={styles.error_message}>Please select floor</Text>
+                  )}
+                  <Text style={styles.floors_section_description_text}>
+                    Select 'N/A' if the place only has a single floor
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
+                    style={[
+                      styles.horizontal_scrollable_floor_buttons_wrapper,
+                      { marginBottom: showFloorTextField ? 0 : 12 },
+                    ]}
+                  >
+                    <Button
+                      text={'Type floor'}
+                      buttonType={'outlined'}
+                      onPress={onPressTypeFloor}
+                      buttonStyle={{ backgroundColor: showFloorTextField ? colors.PRIMARY : null }}
+                    />
+                    <Button
+                      text={'N/A'}
+                      onPress={() => onPressFloorButton('single_floor')}
+                      buttonStyle={[
+                        styles.floor_button_wrapper,
+                        { backgroundColor: floorCode === 'single_floor' ? colors.PRIMARY : colors.GRAY_LINE_1 },
+                      ]}
+                    />
+                    {TEMP_COMMON_FLOORS.map((commonFloor) => {
+                      const { id, tempEngShortName } = commonFloor;
+                      const isSelectedFloor = floorCode === id;
+                      return (
+                        <Button
+                          key={id}
+                          text={tempEngShortName}
+                          onPress={() => onPressFloorButton(id)}
+                          buttonStyle={[
+                            styles.floor_button_wrapper,
+                            { backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1 },
+                          ]}
+                        />
+                      );
+                    })}
+                  </ScrollView>
+                  {showFloorTextField && (
+                    <TextField
+                      labelText={'Floor code'}
+                      placeholder={'3F, LL, etc.'}
+                      value={floorCode}
+                      isRequiredField
+                      showErrorMessage={showFloorCodeErrorMessage}
+                      errorMessage={'required'}
+                      onChangeText={onChangeFloorCode}
+                      onBlur={onBlurFloorCodeField}
+                      wrapperStyle={styles.text_field_wrapper}
+                    />
+                  )}
+                </View>
+              )}
+              <Label text={'Locations'} wrapperStyle={styles.locations_section_label} />
+            </>
+          );
+        }}
         keyExtractor={(item) => item.imageUrls[0] || item.description} // * locationImageUrl (if public_restroom, just use description, which is 'single_location')
         data={locations}
         renderItem={({ item, drag, getIndex, isActive }) => {

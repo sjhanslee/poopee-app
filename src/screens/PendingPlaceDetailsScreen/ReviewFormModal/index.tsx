@@ -41,7 +41,7 @@ let UPDATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetc
 const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: ReviewFormModalProps) => {
   // console.log('ReviewFormModal submittedPlace:', JSON.stringify(submittedPlace, null, 2));
   const navigation = useNavigation();
-  const [updatePlace, { data, error, loading }] = useMutation(UPDATE_PLACE, {
+  const [updatePlace, { loading, error, data }] = useMutation(UPDATE_PLACE, {
     onCompleted: () => {
       console.log('⭐️✅⭐️✅ UPDATE_PLACE onCompleted ⭐️✅⭐️✅');
       const UPDATE_PLACE_END_TIME = new Date();

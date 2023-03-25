@@ -11,7 +11,7 @@ import TempDefaultImage from '@images/poopee_button.png';
 interface LocationItemProps {
   description: string;
   imageUrl: string;
-  restrooms: RestroomInput;
+  restrooms: RestroomInput[];
   isDisabled?: boolean;
   onPress: any;
   onPressDelete: any;

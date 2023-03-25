@@ -71,7 +71,7 @@ interface FormModalProps {
 
 const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => {
   // * ⭐️ GRAPHQL APOLLO CLIENT HOOK
-  const [createPlace, { data, error, loading }] = useMutation(CREATE_PLACE, {
+  const [createPlace, { loading, error, data }] = useMutation(CREATE_PLACE, {
     onCompleted: () => {
       console.log('⭐️✅⭐️✅ CREATE_PLACE onCompleted ⭐️✅⭐️✅');
       const CREATE_PLACE_END_TIME = new Date();
