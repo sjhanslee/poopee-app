@@ -1,6 +1,17 @@
 apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 
+project.ext.envConfigFiles = [
+    staging: ".env.staging",
+    production: ".env.production",
+    // stagingdebug: ".env.staging"
+    // stagingrelease: ".env.staging",
+    // productiondebug: ".env.production",
+    // productionrelease: ".env.production",
+] // added for react-native-config. build cases must be in lowercase - 3/25/2023
+
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle" // added for react-native-config - 3/25/2023
+
 import com.android.build.OutputFile
 // added line below for automating version number update, 3/11/2023
 // import groovy.json.JsonSlurper
@@ -89,28 +100,6 @@ def reactNativeArchitectures() {
     return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
 }
 
-// FIND OUT HOW TO HIDE GOOGLE MAPS API KEY FOR ANDROID - 3/5/2023
-// METHOD 1 (DOESN'T WORK):
-// Properties properties = new Properties()
-// properties.load(project.rootProject.file('local.properties').newDataInputStream())
-// def GOOGLE_MAPS_API_KEY = properties.getProperty('GOOGLE_MAPS_API_KEY') // ! delete
-
-// METHOD 2 (DOESN'T WORK)
-// def GOOGLE_MAPS_API_KEY = System.getenv("GOOGLE_MAPS_API_KEY") // ! delete, doesn't work
-
-// METHOD 3 (DOESN'T WORK):
-// def localProperties = new Properties()
-// localProperties.load(new FileInputStream(rootProject.file("local.properties")))
-// def GOOGLE_MAPS_API_KEY = localProperties.getProperty('GOOGLE_MAPS_API_KEY')
-// if (GOOGLE_MAPS_API_KEY == null) {
-//    GOOGLE_MAPS_API_KEY = System.getenv("GOOGLE_MAPS_API_KEY")
-// }
-
-// * METHOD 4 (seems to work) show hidden Google Maps API key
-Properties properties = new Properties()
-properties.load(project.rootProject.file('local.properties').newDataInputStream())
-def googleMapsApiKey = properties.getProperty('google_maps_api_key')
-
 // * automating version number update (haven't tested code), 3/11/2023
 // def getNpmVersion() {
 //     def inputFile = new File("../package.json")
@@ -141,34 +130,7 @@ android {
         versionName "1.0" // ! delete
         // versionCode googleVer // ! uncomment when ready
         // versionName userVer // ! uncomment when ready
-        // productFlavors is from https://developer.android.com/studio/publish/versioning, uncomment when ready
-        // productFlavors {
-        //     demo {
-        //         ...
-        //         versionName "1.1-demo"
-        //     }
-        //     full {
-        //         ...
-        //     }
-        // }
-        // productFlavors {
-        //     development {
-        //         applicationIdSuffix ".development"
-        //     }
-        //     staging {
-        //         applicationIdSuffix ".staging"
-        //     }
-        //     production {}
-        // }
-
-        // Added for passing Google Maps API key as an environment variable when using react-native-maps - 3/4/2023
-        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "$process.env.GOOGLE_MAPS_API_KEY"] // ! doesn't work (build always fails)
-        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "${process.env.GOOGLE_MAPS_API_KEY}"] // ! doesn't work (build always fails)
-        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "$System.env.GOOGLE_MAPS_API_KEY"] // ! doesn't work (map 무한로딩)
-        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "${System.env.GOOGLE_MAPS_API_KEY}"] // ! doesn't work (map 무한로딩)
-        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: "${properties.getProperty('GOOGLE_MAPS_API_KEY')}"] // ! doesn't work (build always fails)
-        // manifestPlaceholders = [GOOGLE_MAPS_API_KEY: GOOGLE_MAPS_API_KEY] // ! doesn't work (map 무한로딩)
-        manifestPlaceholders = [googleMapsApiKey: googleMapsApiKey]
+        resValue "string", "build_config_package", "com.poopeeappv2" // added for react-native-config - 3/25/2023
     }
 
     splits {
@@ -190,6 +152,7 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            matchingFallbacks = ['debug', 'release'] // <- add this line https://dev.to/leon_arantes/react-native-multiple-environments-setup-schemaflavors-3l7p
         }
         release {
             // Caution! In production, you need to generate your own keystore file.
@@ -197,6 +160,30 @@ android {
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+        // releaseStaging {
+        //     initWith release
+        //     matchingFallbacks = ['release']
+        // }
+    }
+
+    // added for multi environments. Needs to be after 'buildTypes' - 3/25/2023
+    // see https://developer.android.com/studio/publish/versioning for more info on productFlavors
+    flavorDimensions "appType" // ! not sure what this does ("default", etc.)
+    productFlavors {
+        staging {
+            minSdkVersion rootProject.ext.minSdkVersion
+            targetSdkVersion rootProject.ext.targetSdkVersion
+            dimension "appType" // ! not sure what this does
+            applicationIdSuffix ".staging"
+            resValue "string", "app_name", "Poopee! Stg" // * display name
+        }
+        production {
+            minSdkVersion rootProject.ext.minSdkVersion
+            targetSdkVersion rootProject.ext.targetSdkVersion
+            dimension "appType" // ! not sure what this does
+            applicationIdSuffix ".production"
+            resValue "string", "app_name", "Poopee!" // * display name
         }
     }
 

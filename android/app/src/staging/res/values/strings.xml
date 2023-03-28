@@ -1,0 +1,4 @@
+<resources>
+    <!-- delete app_name as it will be defined in android/app/build.gradle instead - 3/25/2023 -->
+    <!-- <string name="app_name">AppName</string> -->
+</resources>
