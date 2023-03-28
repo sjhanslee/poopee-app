@@ -23,6 +23,7 @@ import {
 } from '@constants';
 import { useToggle } from '@hooks';
 
+// todo: only enable selecting one gender, one restroom type, one restroom feature - 3/25/2023
 // todo: REFACTOR
 // todo: rewrite setStates (updating state the incorrect way)
 // todo: Heading + 'Any' Button + Buttons components are repetitive; create reusable component (organism)

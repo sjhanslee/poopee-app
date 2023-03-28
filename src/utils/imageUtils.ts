@@ -1,6 +1,7 @@
 import { CameraOptions, ImageLibraryOptions, launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import Config from 'react-native-config';
 import { ReactNativeFile } from 'apollo-upload-client';
-import { BASE_URL } from '@env';
+// import { BASE_URL } from '@env'; // ! delete?
 
 const IMAGE_MAX_WIDTH = 1000;
 const IMAGE_MAX_HEIGHT = 1000;
@@ -96,7 +97,7 @@ export const uploadImage = async (imageFile) => {
       // data.append('image', reformattedImageFile);
       data.append('image', imageFile);
       // console.log('uploadImage data:', JSON.stringify(data, null, 2));
-      const response = await fetch(`${BASE_URL}/upload`, {
+      const response = await fetch(`${Config.BASE_URL}/upload`, {
         method: 'post',
         body: data,
         headers: {

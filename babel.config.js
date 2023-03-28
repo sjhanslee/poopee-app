@@ -48,7 +48,7 @@ module.exports = {
         // allowUndefined: true,
         // verbose: false,
       },
-    ],
+    ], // ! delete if uninstalling react-native-dotenv
     'react-native-reanimated/plugin', // * Reanimated plugin has to be listed last.
   ],
 };

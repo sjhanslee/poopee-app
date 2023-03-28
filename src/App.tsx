@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { NativeModules, StatusBar } from 'react-native';
+import Config from 'react-native-config';
 import { ApolloClient, ApolloProvider, InMemoryCache } from '@apollo/client';
 import { createUploadLink } from 'apollo-upload-client';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -9,7 +10,12 @@ import { AppNavigator } from './navigation';
 // import ErrorBoundary from './components/atoms/ErrorBoundary';
 // import { Text } from '@atoms';
 import { isAndroid } from '@constants';
-import { BASE_URL } from '@env';
+// import { BASE_URL } from '@env'; // ! delete?
+console.log('Config.IS_PRODUCTION:', Config.IS_PRODUCTION);
+console.log('Config.IS_PRODUCTION type:', typeof Config.IS_PRODUCTION);
+console.log('Config.BASE_URL:', Config.BASE_URL);
+console.log('Config.GOOGLE_MAPS_API_KEY:', Config.GOOGLE_MAPS_API_KEY);
+console.log('Config.TEMP_LOG_ON_BUILD:', Config.TEMP_LOG_ON_BUILD);
 // import { version } from '../package.json';
 // import * as Sentry from '@sentry/react-native';
 
@@ -32,7 +38,7 @@ import { BASE_URL } from '@env';
 
 const App = () => {
   const uploadLink = createUploadLink({
-    uri: `${BASE_URL}/gql`,
+    uri: `${Config.BASE_URL}/gql`,
     headers: { 'apollo-require-preflight': true },
   });
 

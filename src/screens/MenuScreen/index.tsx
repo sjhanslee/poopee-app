@@ -1,10 +1,10 @@
 import React from 'react';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
-import { Button } from '@atoms';
+import Config from 'react-native-config';
+import { Button, Heading } from '@atoms';
 import { Screen } from '@organisms';
 import routes from '@routes';
 import { colors, TEMP_MENU_SCREEN_ITEMS } from '@constants';
-
 interface MenuScreenProps {
   navigation: any;
 }
@@ -56,6 +56,10 @@ const MenuScreen = ({ navigation }: MenuScreenProps) => {
             />
           );
         })}
+        <Heading
+          text={`ENV: ${Config.IS_PRODUCTION === 'true' ? 'PRODUCTION' : 'STAGING'}`}
+          style={{ margin: 16, color: 'red' }}
+        />
       </ScrollView>
     </Screen>
   );
