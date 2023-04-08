@@ -5,7 +5,7 @@ import { CurrencyCode } from '@types';
 import { getCurrencySymbol } from '@utils';
 import { colors } from '@constants';
 import TempLoadingImage from '@images/gray_rectangle.png';
-import TempDefaultImage from '@images/poopee_button.png';
+import TempNoImage from '@images/no_image.png';
 
 interface ItemInputProps {
   name?: string;
@@ -40,7 +40,7 @@ const ItemInput = ({
       <View style={styles.square_image_wrapper}>
         {isAddedItem ? (
           <ImageBackground
-            source={imageUrl ? { uri: imageUrl } : TempDefaultImage}
+            source={imageUrl ? { uri: imageUrl } : TempNoImage}
             defaultSource={TempLoadingImage}
             resizeMode={'cover'}
             imageStyle={styles.image}

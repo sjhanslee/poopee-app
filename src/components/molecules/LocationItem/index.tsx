@@ -6,7 +6,7 @@ import { colors } from '@constants';
 import { RestroomInput } from '@types';
 import { getLocationRestroomFeatures } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
-import TempDefaultImage from '@images/poopee_button.png';
+import TempNoImage from '@images/no_image.png';
 
 interface LocationItemProps {
   description: string;
@@ -32,7 +32,7 @@ const LocationItem = ({
   return (
     <Pressable disabled={isDisabled} onPress={onPress} onLongPress={onLongPress} style={styles.location_item_wrapper}>
       <Image
-        source={imageUrl ? { uri: imageUrl } : TempDefaultImage} // location imageUrl is not required for public_restroom instances
+        source={imageUrl ? { uri: imageUrl } : TempNoImage} // location imageUrl is not required for public_restroom instances
         defaultSource={TempLoadingImage}
         style={styles.location_image}
       />

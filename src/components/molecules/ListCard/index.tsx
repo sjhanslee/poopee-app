@@ -6,7 +6,7 @@ import { Coordinates } from '@types';
 import { colors, defaultStyles, isIos } from '@constants';
 import { convertDistanceFormat, getDistance, getPlaceFullName, getPricePoint } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
-import TempDefaultImage from '@images/poopee_button.png';
+import TempNoImage from '@images/no_image.png';
 
 // todo: refactor distanceInKm, distanceText part where userCoordinates is null
 // todo (stretch): zoom in first & last images when bouncing
@@ -104,13 +104,19 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     <View pointerEvents={'none'} style={styles.floating_badges_wrapper}>
       {isSubmissionsScreen ? (
         <>
-          <Badge text={`${locationCount} locations`} isFloating wrapperStyle={styles.floating_badge} />
-          <Badge text={`${imageCount} photos`} isFloating wrapperStyle={styles.floating_badge} />
+          <Badge text={`📍${locationCount}`} isFloating wrapperStyle={styles.floating_badge} />
+          <Badge text={`📷 ${imageCount}`} isFloating wrapperStyle={styles.floating_badge} />
           <Badge text={`${itemCount} items`} isFloating wrapperStyle={styles.floating_badge} />
         </>
       ) : (
         <>
-          <Badge text={getPricePoint(cheapestItem)} isBoldText isFloating wrapperStyle={styles.floating_badge} />
+          <Badge
+            text={getPricePoint(cheapestItem)}
+            isBoldText
+            isFloating
+            // textStyle={{ color: 'green' }}
+            wrapperStyle={styles.floating_badge}
+          />
           <Badge text={specificCategory} isFloating wrapperStyle={styles.floating_badge} />
           {locationCount > 1 && (
             <Badge text={`${locationCount} locations`} isFloating wrapperStyle={styles.floating_badge} />
@@ -126,7 +132,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
         {images.length <= 1 ? (
           // todo: create atom component
           <Image
-            source={mainImageUrl ? { uri: mainImageUrl } : TempDefaultImage}
+            source={mainImageUrl ? { uri: mainImageUrl } : TempNoImage}
             // source={{ uri: mainImageUrl }}
             defaultSource={TempLoadingImage}
             resizeMode={'cover'}
@@ -142,7 +148,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
               return (
                 <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
                   <ImageBackground
-                    source={url ? { uri: url } : TempDefaultImage}
+                    source={url ? { uri: url } : TempNoImage}
                     defaultSource={TempLoadingImage}
                     resizeMode={'cover'}
                     imageStyle={styles.scrollable_image}
@@ -272,6 +278,7 @@ const styles = StyleSheet.create({
     bottom: 8,
     flexDirection: 'row',
     paddingLeft: 8,
+    opacity: 0.8,
   },
   floating_badge: {
     marginRight: 10,

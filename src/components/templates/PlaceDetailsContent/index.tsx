@@ -6,9 +6,9 @@ import { ItemInput } from '@molecules';
 import { FloorItemList } from '@organisms';
 import routes from '@routes';
 import { colors, fontColors } from '@constants';
-import { getPlaceFullName } from '@utils';
+import { getPlaceFullName, getPricePoint } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
-import TempDefaultImage from '@images/poopee_button.png';
+import TempNoImage from '@images/no_image.png';
 
 // TODO: work on component
 
@@ -22,8 +22,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
   const navigation = useNavigation();
   // console.log('🅰️🅰️🅰️ PlaceDetailsContent:', JSON.stringify(place, null, 2));
 
-  const tempCheapestItem = { price: 3.5, currencyCode: 'USD' };
-  const tempPricePoint = '$999';
+  const tempPricePoint = getPricePoint(place.cheapestItem);
 
   const onPressImage = (imageUrl: string) => {
     if (!imageUrl) {
@@ -46,7 +45,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
               renderItem={({ item }) => (
                 <Pressable onPress={() => onPressImage(item.url)}>
                   <Image
-                    source={item.url ? { uri: item.url } : TempDefaultImage}
+                    source={item.url ? { uri: item.url } : TempNoImage}
                     defaultSource={TempLoadingImage}
                     resizeMode={'cover'}
                     style={styles.top_image}
@@ -61,7 +60,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
           ) : (
             <Pressable disabled={!place.mainImageUrl} onPress={() => onPressImage(place.mainImageUrl)}>
               <Image
-                source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempDefaultImage}
+                source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempNoImage}
                 defaultSource={TempLoadingImage}
                 resizeMode={'cover'}
                 style={styles.full_width_image}
@@ -74,7 +73,11 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
           <Heading text={getPlaceFullName(place.name, place.areaName)} style={styles.title_text} />
           <View style={styles.badges_wrapper}>
             <Badge text={tempPricePoint} isFloating wrapperStyle={styles.badge} />
-            <Badge text={place.specificCategory} isFloating wrapperStyle={styles.badge} />
+            <Badge
+              text={place.specificCategory || `${place.generalCategory} (general category missing)`}
+              isFloating
+              wrapperStyle={styles.badge}
+            />
             {place.locationCount > 1 && <Badge text={`${place.locationCount} locations`} isFloating />}
           </View>
 
@@ -175,6 +178,7 @@ const styles = StyleSheet.create({
   },
   badges_wrapper: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     marginBottom: 16,
     // borderColor: 'blue',not
     // borderWidth: 1,
