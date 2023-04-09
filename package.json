@@ -1,10 +1,14 @@
 {
   "name": "PoopeeAppV2",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
+    "androidStagingDebug": "react-native run-android --mode=stagingDebug --appIdSuffix=staging",
+    "androidProductionDebug": "react-native run-android --mode=productionDebug --appIdSuffix=production",
     "ios": "react-native run-ios",
+    "iosStagingDebug": "react-native run-ios --simulator \"iPhone13\" --scheme 'PoopeeAppV2 (staging)' --mode Staging.Debug",
+    "iosProductionDebug": "react-native run-ios --simulator \"iPhone13\" --scheme 'PoopeeAppV2 (production)' --mode Production.Debug",
     "start": "react-native start",
     "test": "jest",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
@@ -20,6 +24,7 @@
     "graphql": "^16.6.0",
     "react": "18.2.0",
     "react-native": "0.71.4",
+    "react-native-config": "^1.5.0",
     "react-native-draggable-flatlist": "4.0.1",
     "react-native-geolocation-service": "^5.3.1",
     "react-native-gesture-handler": "2.9.0",

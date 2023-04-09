@@ -1,0 +1,12 @@
+//
+//  Config.xcconfig
+//  PoopeeAppV2
+//
+//  Created by Hans Lee on 2023/04/05.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://help.apple.com/xcode/#/dev745c5c974
+// added for react-native-config - 4/5/2023
+// todo: delete file if unnecessary
+#include? "tmp.xcconfig"
