@@ -5,6 +5,7 @@ import { Button, Heading } from '@atoms';
 import { Screen } from '@organisms';
 import routes from '@routes';
 import { colors, TEMP_MENU_SCREEN_ITEMS } from '@constants';
+import { version as appVersionNumber } from '../../../package.json';
 interface MenuScreenProps {
   navigation: any;
 }
@@ -58,6 +59,7 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
         })}
         {/* <Heading text={`ENV: ${Config.TEMP_LOG_ON_BUILD?.toUpperCase()}`} style={{ margin: 16, color: 'red' }} /> */}
         <Heading text={`ENV: ${Config.ENV}`} style={{ margin: 16, color: 'red' }} />
+        <Heading text={`version: ${appVersionNumber}`} style={{ marginHorizontal: 16 }} />
       </ScrollView>
     </Screen>
   );
