@@ -50,10 +50,16 @@ const PlaceInfo = ({
 }: PlaceInfoProps) => {
   const [showCategoriesModal, toggleCategoriesModal] = useToggle();
 
-  const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
-  const [showCategoryErrorMessage, setShowCategoryErrorMessage] = useState(false);
-  const [submittedImagesDimensions, setSubmittedImagesDimensions] = useState([]); // [{ width: 0, height: 0 }, { width: 0, height: 0 }]
+  // const [showNameErrorMessage, setShowNameErrorMessage] = useState(false); // ! delete state? don't think I need it (if I do delete it, logic might get complicated if I were to merge PlaceInfo and MainInfo, though - 4/8/2023)
+  // const [showCategoryErrorMessage, setShowCategoryErrorMessage] = useState(false); // ! delete state?
+  // const [showPhotosErrorMessage, setShowPhotosErrorMessage] = useState(false); // ! delete state?
+  // const [submittedImagesDimensions, setSubmittedImagesDimensions] = useState([]); // [{ width: 0, height: 0 }, { width: 0, height: 0 }]
   // console.log('PlaceInfo submittedImagesDimensions:', JSON.stringify(submittedImagesDimensions, null, 2));
+
+  // * toggling photos error message state
+  // useEffect(() => {
+  //   setShowPhotosErrorMessage(placeImageUrls.length === 0);
+  // }, [placeImageUrls.length]); // ! delete
 
   // useEffect(() => {
   //   getSubmittedImageSizes();
@@ -110,16 +116,16 @@ const PlaceInfo = ({
   // };
 
   // * PLACE NAME
-  const onBlurNameField = () => {
-    setShowNameErrorMessage(!placeName);
-  };
+  // const onBlurNameField = () => {
+  //   setShowNameErrorMessage(!placeName);
+  // }; // ! delete?
 
   // * PLACE CATEGORIES MODAL
   const onPressCancelCategoriesModal = () => {
-    const emptyCategoryFields = !placeGeneralCategory && !placeSpecificCategory;
-    if (emptyCategoryFields) {
-      setShowCategoryErrorMessage(true);
-    }
+    // const emptyCategoryFields = !placeGeneralCategory && !placeSpecificCategory; // ! delete?
+    // if (emptyCategoryFields) {
+    //   setShowCategoryErrorMessage(true);
+    // } // ! delete?
     toggleCategoriesModal(); // * close PlaceCategoriesModal
   };
 
@@ -148,10 +154,11 @@ const PlaceInfo = ({
           placeholder={'New York Public Library'}
           value={placeName}
           isRequiredField
-          showErrorMessage={showNameErrorMessage}
+          showErrorMessage={!placeName}
+          // showErrorMessage={showNameErrorMessage} // ! delete?
           errorMessage={'Please enter a name for this place'}
           onChangeText={(text: string) => onChangePlaceName('name', text)}
-          onBlur={onBlurNameField}
+          // onBlur={onBlurNameField} // ! delete?
           autoCapitalize={'words'}
         />
         <TextField
@@ -167,7 +174,8 @@ const PlaceInfo = ({
             <Label
               text={'Category'}
               isRequiredField
-              isRedText={showCategoryErrorMessage}
+              isRedText={!placeSpecificCategory}
+              // isRedText={showCategoryErrorMessage} // ! delete?
               wrapperStyle={styles.category_label_text_wrapper}
             />
             <Button
@@ -184,11 +192,11 @@ const PlaceInfo = ({
             />
           </View>
           {!placeSpecificCategory && <Text style={styles.error_message}>{'Specific category missing'}</Text>}
-          {showCategoryErrorMessage && (
+          {/* {showCategoryErrorMessage && (
             <Text style={styles.error_message}>
               {'Category input missing (this error message should never show tbh)'}
-            </Text>
-          )}
+            </Text> // ! delete?
+          )} */}
         </View>
 
         {showCategoriesModal && (
@@ -208,9 +216,17 @@ const PlaceInfo = ({
         )}
 
         <View style={styles.photos_section_wrapper}>
-          <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
+          <Label
+            text={'Photos'}
+            isRequiredField
+            isRedText={!placeImageUrls.length}
+            // isRedText={showPhotosErrorMessage} // ! delete
+            wrapperStyle={styles.photos_section_label_wrapper}
+          />
+          {!placeImageUrls.length && <Text style={styles.error_message}>{'You must add at least one main photo'}</Text>}
+          {/* {showPhotosErrorMessage && <Text style={styles.error_message}>{'You must add at least one main photo'}</Text>} // ! delete */}
           <Text style={styles.photos_section_description_text}>
-            Upload representative photos of the place (exterior, interior, etc.)
+            Upload representative photos of the place (building exterior, interior, etc.)
           </Text>
 
           <ImageInputList
@@ -259,7 +275,11 @@ const PlaceInfo = ({
           )}
         </View> */}
       </ScrollView>
-      <BottomButton text={'Next'} isDisabled={!(placeName && placeGeneralCategory)} onPress={onNext} />
+      <BottomButton
+        text={'Next'}
+        isDisabled={!(placeName && placeSpecificCategory && placeImageUrls.length)}
+        onPress={onNext}
+      />
     </>
   );
 };
