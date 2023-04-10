@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { Button, Text } from '@atoms';
 import { Screen } from '@organisms';
 import { PlaceDetailsContent } from '@templates';
@@ -44,7 +44,8 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
       // console.log('✅ PendingPlaceDetailsScreen onCompleted floors', JSON.stringify(data.place.floors, null, 2));
     },
     onError: () => {
-      console.log('PendingPlaceDetailsScreen onError:', JSON.stringify(error, null, 2));
+      // console.log('PendingPlaceDetailsScreen onError:', JSON.stringify(error, null, 2));
+      Alert.alert(`PendingPlaceDetailsScreen onError: ${error?.message}`);
     },
   });
 

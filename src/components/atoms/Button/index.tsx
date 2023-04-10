@@ -31,6 +31,7 @@ interface ButtonProps {
   onLongPress?: any;
   textStyle?: any;
   buttonStyle?: any;
+  overlayStyle?: any;
 }
 
 const AppButton = ({
@@ -52,6 +53,7 @@ const AppButton = ({
   onLongPress,
   textStyle,
   buttonStyle,
+  overlayStyle,
 }: ButtonProps) => {
   // console.log('⭐️ Button:', `${theme}_${buttonType}`, '|', text);
 
@@ -84,6 +86,7 @@ const AppButton = ({
                 styles[buttonSizeType],
                 styles[buttonShapeType],
                 showColorChange && styles.button_overlay,
+                overlayStyle,
               ]}
             />
             {iconLeft && (

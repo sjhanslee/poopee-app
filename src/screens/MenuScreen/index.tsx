@@ -9,7 +9,7 @@ interface MenuScreenProps {
   navigation: any;
 }
 
-const MenuScreen = ({ navigation }: MenuScreenProps) => {
+const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
   const goToSubmissionsStack = () => {
     navigation.navigate(routes.SUBMISSIONS_STACK);
   };
@@ -56,10 +56,8 @@ const MenuScreen = ({ navigation }: MenuScreenProps) => {
             />
           );
         })}
-        <Heading
-          text={`ENV: ${Config.IS_PRODUCTION === 'true' ? 'PRODUCTION' : 'STAGING'}`}
-          style={{ margin: 16, color: 'red' }}
-        />
+        {/* <Heading text={`ENV: ${Config.TEMP_LOG_ON_BUILD?.toUpperCase()}`} style={{ margin: 16, color: 'red' }} /> */}
+        <Heading text={`ENV: ${Config.ENV}`} style={{ margin: 16, color: 'red' }} />
       </ScrollView>
     </Screen>
   );

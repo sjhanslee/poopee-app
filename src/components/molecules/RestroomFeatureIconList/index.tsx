@@ -37,8 +37,8 @@ const styles = StyleSheet.create({
   restroom_feature_icon_list_wrapper: {
     // flex: 1, // ! delete
     flexDirection: 'row',
-    borderColor: 'blue',
-    borderWidth: 1,
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
   gender_icon: {
     // height: 20,

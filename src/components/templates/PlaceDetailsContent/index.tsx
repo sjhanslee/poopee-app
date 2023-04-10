@@ -74,7 +74,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
           <View style={styles.badges_wrapper}>
             <Badge text={tempPricePoint} isFloating wrapperStyle={styles.badge} />
             <Badge
-              text={place.specificCategory || `${place.generalCategory} (general category missing)`}
+              text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
               isFloating
               wrapperStyle={styles.badge}
             />

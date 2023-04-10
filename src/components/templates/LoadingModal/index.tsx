@@ -1,6 +1,6 @@
-import { colors } from '@constants';
 import React from 'react';
 import { ActivityIndicator, Modal, StyleSheet, View } from 'react-native';
+import { colors } from '@constants';
 
 interface LoadingModalProps {
   isVisible: boolean;

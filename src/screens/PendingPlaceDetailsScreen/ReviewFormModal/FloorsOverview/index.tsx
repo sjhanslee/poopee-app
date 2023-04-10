@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, ComponentType } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { gestureHandlerRootHOC } from 'react-native-gesture-handler'; // * needed for android
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
@@ -211,4 +211,9 @@ const styles = StyleSheet.create({
   },
 });
 
+// type HocProps = FloorsOverviewProps & {};
+
+// const WrappedFloorsOverview: ComponentType<HocProps> = FloorsOverview;
+
+// export default WrappedFloorsOverview;
 export default FloorsOverview;

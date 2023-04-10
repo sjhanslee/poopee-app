@@ -23,9 +23,23 @@ const FilterItemList = ({
   showingAny,
   onPressItem,
 }: FilterItemListProps) => {
+  // todo: replace this with useTranslation
+  const getHeading = () => {
+    switch (filterCategory) {
+      case 'genders':
+        return 'Gender';
+      case 'restroomTypes':
+        return 'Restroom Type';
+      case 'restroomFeatures':
+        return 'Restroom Feature';
+      default: // do nothing
+        return 'default text (this shouldnt show)';
+    }
+  };
+
   return (
     <>
-      <Heading text={filterCategory} style={styles.heading_wrapper} />
+      <Heading text={getHeading()} style={styles.heading_wrapper} />
       <View style={styles.buttons_wrapper}>
         <Button
           text={'any'}
@@ -35,6 +49,7 @@ const FilterItemList = ({
           isFloating
           onPress={() => onPressItem(filterCategory, 'any')}
           buttonStyle={styles.any_button}
+          overlayStyle={styles.any_button}
         />
         {allFilters.map((filter, index, array) => {
           const { code, icon } = filter;
@@ -51,6 +66,7 @@ const FilterItemList = ({
               isFloating
               onPress={() => onPressItem(filterCategory, code)}
               buttonStyle={isLastFilter && styles.last_button}
+              overlayStyle={isLastFilter && styles.last_button}
             />
           );
         })}

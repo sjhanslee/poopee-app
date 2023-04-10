@@ -1,5 +1,8 @@
 import { gql } from '@apollo/client';
 
+// ! I forgot whether if it's better to fetch minimum amount of data or it doesn't matter due to caching
+// ! (currently, only items, cheapestItem, and floors are needed here)
+
 export const GET_PENDING_PLACE = gql`
   query Place($placeId: ID!) {
     place(id: $placeId) {
@@ -15,6 +18,12 @@ export const GET_PENDING_PLACE = gql`
       }
       imageUrls
       items {
+        name
+        price
+        currencyCode
+        imageUrls
+      }
+      cheapestItem {
         name
         price
         currencyCode
