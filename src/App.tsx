@@ -5,21 +5,22 @@ import { ApolloClient, ApolloProvider, InMemoryCache } from '@apollo/client';
 import { createUploadLink } from 'apollo-upload-client';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
+import * as Sentry from '@sentry/react-native';
 // import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppNavigator } from './navigation';
 // import ErrorBoundary from './components/atoms/ErrorBoundary';
 // import { Text } from '@atoms';
 import { isAndroid } from '@constants';
 // import { BASE_URL } from '@env'; // ! delete?
-console.log('Config.IS_PRODUCTION:', Config.IS_PRODUCTION);
-console.log('Config.IS_PRODUCTION type:', typeof Config.IS_PRODUCTION);
-console.log('Config.BASE_URL:', Config.BASE_URL);
-console.log('Config.GOOGLE_MAPS_API_KEY:', Config.GOOGLE_MAPS_API_KEY);
-console.log('Config.TEMP_LOG_ON_BUILD:', Config.TEMP_LOG_ON_BUILD);
-// import { version } from '../package.json';
-// import * as Sentry from '@sentry/react-native';
+import { version as appVersionNumber } from '../package.json';
 
-// console.log('version:', version);
+// console.log('Config.IS_PRODUCTION:', Config.IS_PRODUCTION);
+// console.log('Config.ENV:', Config.ENV);
+// console.log('Config.BASE_URL:', Config.BASE_URL);
+// console.log('Config.GOOGLE_MAPS_API_KEY:', Config.GOOGLE_MAPS_API_KEY);
+// console.log('Config.SENTRY_DSN:', Config.SENTRY_DSN);
+// console.log('Config.TEMP_LOG_ON_BUILD:', Config.TEMP_LOG_ON_BUILD);
+// console.log('appVersionNumber:', appVersionNumber);
 // console.log('__DEV__', __DEV__);
 // const environment = process.env.NODE_ENV;
 // console.log('environment:', environment);
@@ -27,14 +28,16 @@ console.log('Config.TEMP_LOG_ON_BUILD:', Config.TEMP_LOG_ON_BUILD);
 // todo: move GestureHandlerRootView inwards (only wrapping AppNavigator) if that's how it's supposed to be
 // todo: delete StatusBar component if unnecessary
 
-// Sentry.init({
-//   dsn: 'https://ae69b5a238b645849071ffade6bc8eb9@o4504826447986688.ingest.sentry.io/4504826452180992',
-//   enableNative: false, // ! temp
-//   environment: 'development',
-//   // Set tracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
-//   // We recommend adjusting this value in production.
-//   tracesSampleRate: 1.0,
-// });
+Sentry.init({
+  dsn: Config.SENTRY_DSN,
+  enableNative: true,
+  environment: Config.ENV,
+  release: appVersionNumber,
+  // ! We recommend adjusting values below in production.
+  sampleRate: 1.0, // default is 1.0 which means that 100% of error events are sent
+  tracesSampleRate: 1.0, // Set tracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
+  onReady: () => console.log('😎 SENTRY READY'),
+});
 
 const App = () => {
   const uploadLink = createUploadLink({
@@ -54,7 +57,7 @@ const App = () => {
     }
   }, []);
 
-  // throw new Error('My first Sentry error!');
+  // throw new Error('My NEW first Sentry error!');
   // Sentry.nativeCrash();
 
   return (
@@ -73,5 +76,5 @@ const App = () => {
   );
 };
 
-export default App;
-// export default Sentry.wrap(App);
+// export default App;
+export default Sentry.wrap(App);
