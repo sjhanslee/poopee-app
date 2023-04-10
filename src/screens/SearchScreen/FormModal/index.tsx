@@ -93,9 +93,9 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // const [loading, setLoading] = useState(false); // ! delete
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [place, setPlace] = useState<PlaceInput>({
-    name: ' Macys Herald Square', // Macys Herald Square
+    name: '', // Macys Herald Square
     areaName: null,
-    generalCategory: 'shopping', // shopping
+    generalCategory: '', // shopping
     specificCategory: null, // department_store
     coordinates: null, // or { latitude: null, longitude: null }
     // imageUrls: ['https://via.placeholder.com/130/ffd600/?text=1', 'https://via.placeholder.com/130/ffd600/?text=2'], // ['url']
@@ -110,104 +110,104 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     ],
   });
   const [floors, setFloors] = useState<FloorInput[]>([
-    {
-      floorCode: 'floor_1',
-      order: 0,
-      locations: [
-        // {
-        //   description: 'AAA',
-        //   imageUrls: ['https://via.placeholder.com/130/008000/?text=1'],
-        //   // imageUrls: [],
-        //   restrooms: [
-        //     {
-        //       gender: 'male',
-        //       type: 'shared',
-        //       imageUrls: ['https://via.placeholder.com/130/ffd600/?text=restroompic'],
-        //       // imageUrls: [],
-        //       urinal: { standardCount: 1, hasTroughUrinal: true },
-        //       toilet: { standardCount: 1, accessibleCount: 1 },
-        //     },
-        //     {
-        //       gender: 'male',
-        //       type: 'private',
-        //       roomCount: 3,
-        //       imageUrls: [],
-        //       urinal: { hasStandardUrinal: true, hasTroughUrinal: true },
-        //       toilet: { hasStandardToilet: true, hasAccessibleToilet: true },
-        //     },
-        //     {
-        //       gender: 'female',
-        //       type: 'shared',
-        //       imageUrls: [],
-        //       urinal: { standardCount: 2, hasTroughUrinal: true },
-        //       toilet: { standardCount: 2, accessibleCount: 2 },
-        //     },
-        //   ],
-        // },
-        {
-          description: 'BBB',
-          imageUrls: ['https://via.placeholder.com/130/008000/?text=2'],
-          // imageUrls: [],
-          restrooms: [
-            {
-              gender: 'male',
-              type: 'shared',
-              imageUrls: [],
-              urinal: { standardCount: 3, hasTroughUrinal: false },
-              toilet: { standardCount: 3, accessibleCount: 3 },
-            },
-          ],
-        },
-      ],
-    },
-    {
-      floorCode: 'floor_2',
-      order: 1,
-      locations: [
-        {
-          description: 'AAA',
-          imageUrls: ['https://via.placeholder.com/130/ff0000/?text=3'],
-          // imageUrls: [],
-          restrooms: [
-            {
-              gender: 'male',
-              type: 'shared',
-              imageUrls: [],
-              urinal: { standardCount: 4, hasTroughUrinal: false },
-              toilet: { standardCount: 4, accessibleCount: 4 },
-            },
-            {
-              gender: 'unisex',
-              type: 'shared',
-              imageUrls: [],
-              urinal: { standardCount: 5, hasTroughUrinal: false },
-              toilet: { standardCount: 5, accessibleCount: 5 },
-            },
-          ],
-        },
-        {
-          description: 'BBB',
-          imageUrls: ['https://via.placeholder.com/130/ff0000/?text=4'],
-          // imageUrls: [],
-          restrooms: [
-            {
-              gender: 'male',
-              type: 'shared',
-              imageUrls: [],
-              urinal: { standardCount: 6, hasTroughUrinal: false },
-              toilet: { standardCount: 6, accessibleCount: 6 },
-            },
-            {
-              gender: 'female',
-              type: 'shared',
-              imageUrls: [],
-              urinal: { standardCount: 7, hasTroughUrinal: false },
-              toilet: { standardCount: 7, accessibleCount: 7 },
-            },
-          ],
-        },
-      ],
-    },
+    // {
+    //   floorCode: 'floor_1',
+    //   order: 0,
+    //   locations: [
+    //     // {
+    //     //   description: 'AAA',
+    //     //   imageUrls: ['https://via.placeholder.com/130/008000/?text=1'],
+    //     //   // imageUrls: [],
+    //     //   restrooms: [
+    //     //     {
+    //     //       gender: 'male',
+    //     //       type: 'shared',
+    //     //       imageUrls: ['https://via.placeholder.com/130/ffd600/?text=restroompic'],
+    //     //       // imageUrls: [],
+    //     //       urinal: { standardCount: 1, hasTroughUrinal: true },
+    //     //       toilet: { standardCount: 1, accessibleCount: 1 },
+    //     //     },
+    //     //     {
+    //     //       gender: 'male',
+    //     //       type: 'private',
+    //     //       roomCount: 3,
+    //     //       imageUrls: [],
+    //     //       urinal: { hasStandardUrinal: true, hasTroughUrinal: true },
+    //     //       toilet: { hasStandardToilet: true, hasAccessibleToilet: true },
+    //     //     },
+    //     //     {
+    //     //       gender: 'female',
+    //     //       type: 'shared',
+    //     //       imageUrls: [],
+    //     //       urinal: { standardCount: 2, hasTroughUrinal: true },
+    //     //       toilet: { standardCount: 2, accessibleCount: 2 },
+    //     //     },
+    //     //   ],
+    //     // },
+    //     {
+    //       description: 'BBB',
+    //       imageUrls: ['https://via.placeholder.com/130/008000/?text=2'],
+    //       // imageUrls: [],
+    //       restrooms: [
+    //         {
+    //           gender: 'male',
+    //           type: 'shared',
+    //           imageUrls: [],
+    //           urinal: { standardCount: 3, hasTroughUrinal: false },
+    //           toilet: { standardCount: 3, accessibleCount: 3 },
+    //         },
+    //       ],
+    //     },
+    //   ],
+    // },
+    // {
+    //   floorCode: 'floor_2',
+    //   order: 1,
+    //   locations: [
+    //     {
+    //       description: 'AAA',
+    //       imageUrls: ['https://via.placeholder.com/130/ff0000/?text=3'],
+    //       // imageUrls: [],
+    //       restrooms: [
+    //         {
+    //           gender: 'male',
+    //           type: 'shared',
+    //           imageUrls: [],
+    //           urinal: { standardCount: 4, hasTroughUrinal: false },
+    //           toilet: { standardCount: 4, accessibleCount: 4 },
+    //         },
+    //         {
+    //           gender: 'unisex',
+    //           type: 'shared',
+    //           imageUrls: [],
+    //           urinal: { standardCount: 5, hasTroughUrinal: false },
+    //           toilet: { standardCount: 5, accessibleCount: 5 },
+    //         },
+    //       ],
+    //     },
+    //     {
+    //       description: 'BBB',
+    //       imageUrls: ['https://via.placeholder.com/130/ff0000/?text=4'],
+    //       // imageUrls: [],
+    //       restrooms: [
+    //         {
+    //           gender: 'male',
+    //           type: 'shared',
+    //           imageUrls: [],
+    //           urinal: { standardCount: 6, hasTroughUrinal: false },
+    //           toilet: { standardCount: 6, accessibleCount: 6 },
+    //         },
+    //         {
+    //           gender: 'female',
+    //           type: 'shared',
+    //           imageUrls: [],
+    //           urinal: { standardCount: 7, hasTroughUrinal: false },
+    //           toilet: { standardCount: 7, accessibleCount: 7 },
+    //         },
+    //       ],
+    //     },
+    //   ],
+    // },
   ]);
   const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
   const [showCategoryErrorMessage, setShowCategoryErrorMessage] = useState(false);
