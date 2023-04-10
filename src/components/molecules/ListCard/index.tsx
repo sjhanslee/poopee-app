@@ -2,12 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import { Badge, Divider, Heading, Text } from '@atoms';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
-import { Coordinates } from '@types';
-import { colors, defaultStyles, isIos } from '@constants';
+import { Coordinates, Gender } from '@types';
+import { colors, defaultStyles, fontColors, isIos } from '@constants';
 import { convertDistanceFormat, getDistance, getPlaceFullName, getPricePoint } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempNoImage from '@images/no_image.png';
 
+// todo: REFACTOR COMPONENT
 // todo: refactor distanceInKm, distanceText part where userCoordinates is null
 // todo (stretch): zoom in first & last images when bouncing
 // todo: make currentTime a global variable
@@ -60,6 +61,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     // distance, // * newly added in 1/13/2023 -> "200m", "1.5km"
   } = place;
   // console.log('ListCard place:', JSON.stringify(place, null, 2));
+  // console.log('ListCard place.cheapestItem:', place.cheapestItem);
 
   const [images, setImages] = useState([]);
   // const images = useMemo(
@@ -90,6 +92,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   }, [distanceInKm]);
 
   const isSearchScreenListContent = cardType === 'search_list';
+  // const isScreenScreen = cardType === 'search_map' || cardType === 'search_list';
   const isSubmissionsScreen = cardType === 'submissions_map' || cardType === 'submissions_list';
   const isMapContent = cardType === 'search_map' || cardType === 'submissions_map';
 
@@ -100,31 +103,47 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     setImages(cardImages);
   }, [mainImageUrl, restroomImages]);
 
-  const renderBadges = (
+  const approvedPlaceBadges = (
     <View pointerEvents={'none'} style={styles.floating_badges_wrapper}>
-      {isSubmissionsScreen ? (
-        <>
-          <Badge text={`📍${locationCount}`} isFloating wrapperStyle={styles.floating_badge} />
-          <Badge text={`📷 ${imageCount}`} isFloating wrapperStyle={styles.floating_badge} />
-          <Badge text={`${itemCount} items`} isFloating wrapperStyle={styles.floating_badge} />
-        </>
-      ) : (
-        <>
-          <Badge
-            text={getPricePoint(cheapestItem)}
-            isBoldText
-            isFloating
-            // textStyle={{ color: 'green' }}
-            wrapperStyle={styles.floating_badge}
-          />
-          <Badge text={specificCategory} isFloating wrapperStyle={styles.floating_badge} />
-          {locationCount > 1 && (
-            <Badge text={`${locationCount} locations`} isFloating wrapperStyle={styles.floating_badge} />
-          )}
-        </>
+      <Badge
+        text={getPricePoint(cheapestItem)}
+        isBoldText
+        isFloating
+        textStyle={{ color: 'green' }}
+        wrapperStyle={[styles.badge, styles.approved_place_badge]}
+      />
+      <Badge text={specificCategory} isFloating wrapperStyle={[styles.badge, styles.approved_place_badge]} />
+      {locationCount > 1 && (
+        <Badge
+          text={`${locationCount} locations`}
+          isFloating
+          wrapperStyle={[styles.badge, styles.approved_place_badge]}
+        />
       )}
     </View>
   );
+
+  const pendingPlaceBadges = (
+    <View pointerEvents={'none'} style={styles.badges_wrapper}>
+      <Badge text={`${locationCount} locations`} wrapperStyle={[styles.badge, styles.pending_place_badge]} />
+      <Badge text={`${imageCount} photos`} wrapperStyle={[styles.badge, styles.pending_place_badge]} />
+      <Badge text={`${itemCount} items`} wrapperStyle={[styles.badge, styles.pending_place_badge]} />
+    </View>
+  );
+
+  // todo: replace with useTranslation
+  const getAbbreviatedGenderText = (gender: Gender) => {
+    switch (gender) {
+      case 'male':
+        return 'M';
+      case 'female':
+        return 'W';
+      case 'unisex':
+        return 'Unisex';
+      default: // do nothing
+        return 'this shouldnt show';
+    }
+  };
 
   return (
     <Pressable onPress={onPress} style={[isMapContent ? styles.map_card_wrapper : styles.list_card_wrapper]}>
@@ -157,9 +176,23 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                   >
                     {gender.length > 0 && (
                       <View style={styles.restroom_image_text_wrapper}>
-                        <Text>
-                          {gender} {type} restroom ({floorCode})
+                        <Text
+                          type={'label'}
+                          style={{
+                            color:
+                              gender === 'male'
+                                ? fontColors.BLUE
+                                : gender === 'female'
+                                ? fontColors.DANGER
+                                : gender === 'unisex'
+                                ? fontColors.PURPLE
+                                : fontColors.LIGHT_GRAY,
+                          }}
+                        >
+                          {getAbbreviatedGenderText(gender)}
                         </Text>
+                        {type === 'private' && <Text> {type}</Text>}
+                        {floorCode !== 'single_floor' && locationCount > 1 && <Text> ({floorCode})</Text>}
                       </View>
                     )}
                   </ImageBackground>
@@ -187,7 +220,14 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
           buttonStyle={styles.heart_icon_button}
         /> */}
 
-        {renderBadges}
+        {/* {renderBadges} */}
+        {isSubmissionsScreen ? (
+          <View style={styles.restroom_feature_icon_list_wrapper}>
+            <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
+          </View>
+        ) : (
+          approvedPlaceBadges
+        )}
       </View>
 
       <View style={styles.bottom_content_wrapper}>
@@ -205,7 +245,8 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 
         <View style={styles.restroom_feature_icons_and_distance_wrapper}>
           <View style={styles.restroom_feature_icons_wrapper}>
-            <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
+            {/* <RestroomFeatureIconList restroomFeatures={restroomFeatures} /> */}
+            {isSubmissionsScreen ? pendingPlaceBadges : <RestroomFeatureIconList restroomFeatures={restroomFeatures} />}
           </View>
           {distanceText !== null && (
             <Text type={'body'} style={styles.distance_text}>
@@ -262,10 +303,13 @@ const styles = StyleSheet.create({
     // borderWidth: 2,
   },
   restroom_image_text_wrapper: {
+    flexDirection: 'row',
     alignSelf: 'flex-start',
     paddingVertical: 2,
     paddingHorizontal: 4,
-    backgroundColor: colors.WHITE,
+    // backgroundColor: colors.WHITE,
+    backgroundColor: '#ffffffd1',
+    borderRadius: 5,
   },
   heart_icon_button: {
     position: 'absolute',
@@ -273,15 +317,31 @@ const styles = StyleSheet.create({
     right: 0,
     padding: 8,
   },
+  restroom_feature_icon_list_wrapper: {
+    position: 'absolute',
+    bottom: 0,
+    padding: 8,
+    backgroundColor: '#ffffffbd', // ! temp
+    borderTopRightRadius: 20,
+  },
   floating_badges_wrapper: {
     position: 'absolute',
     bottom: 8,
     flexDirection: 'row',
     paddingLeft: 8,
-    opacity: 0.8,
+    // opacity: 0.8,
   },
-  floating_badge: {
+  badges_wrapper: {
+    flexDirection: 'row',
+  },
+  badge: {
     marginRight: 10,
+  },
+  approved_place_badge: {
+    backgroundColor: '#ffffffd1',
+  },
+  pending_place_badge: {
+    backgroundColor: colors.GRAY_LINE_1,
   },
 
   // * BOTTOM CONTENT
@@ -314,6 +374,8 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     marginRight: 8,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   distance_text: {
     alignSelf: 'flex-end',
