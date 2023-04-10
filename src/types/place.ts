@@ -1,6 +1,8 @@
 // import { Schema } from 'mongoose';
 // import { Readable } from 'stream';
 
+import { CurrencyCode } from './country';
+
 // export type GraphQLUploadImages = {
 //   promise: Promise<{ mimetype: string; createReadStream: () => Readable }>;
 // }[];
@@ -41,7 +43,8 @@ export interface Coordinates {
 export interface ItemInput {
   name: string;
   price: number;
-  currencyCode: string;
+  currencyCode: CurrencyCode;
+  // currencyCode: string;
   imageUrls: string[];
   // images: GraphQLUploadImages;
   // imageUrls?: string[];

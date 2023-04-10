@@ -1,1 +1,1 @@
-export type CurrencyCode = 'USD' | 'KRW';
+export type CurrencyCode = 'USD' | 'KRW' | 'CAD';
