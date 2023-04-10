@@ -76,14 +76,16 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
       const updatedFilters = { ...prevFilters };
       const prevFilterCategory: (Gender | RestroomType | RestroomFeature)[] = prevFilters[filterCategory];
       const isDeselecting = prevFilterCategory.includes(selectedButton);
-      // * deselecting
       if (isDeselecting) {
+        // * deselecting
         updatedFilters[filterCategory] = prevFilters[filterCategory].filter((button) => button !== selectedButton);
-      }
-      // * selecting
-      else {
-        const updatedFilterCategory = [...updatedFilters[filterCategory], selectedButton]; // todo: change ...updatedFilters to ...prevFilters
-        updatedFilters[filterCategory] = updatedFilterCategory;
+      } else {
+        // * selecting
+        // * can choose multiple
+        // const updatedFilterCategory = [...prevFilters[filterCategory], selectedButton];
+        // updatedFilters[filterCategory] = updatedFilterCategory;
+        // * can choose one only
+        updatedFilters[filterCategory] = [selectedButton];
       }
       return updatedFilters;
     });
@@ -93,10 +95,10 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     filterCategory: ButtonFilterCategory,
     selectedButton: 'any' | Gender | RestroomType | RestroomFeature,
   ) => {
-    // * 'any' is pressed
     if (selectedButton === 'any') {
-      // * if the 'any' button has already been selected prior to pressing 'any', return
+      // * 'any' is pressed
       switch (filterCategory) {
+        // * if the 'any' button has already been selected prior to pressing 'any', return
         case 'genders':
           if (showingAnyGender) return;
           break;
@@ -111,9 +113,8 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
       }
       // * reset filterCategory state to empty array
       resetButtonFilterCategory(filterCategory);
-    }
-    // * Gender | RestroomType | RestroomFeature is pressed
-    else {
+    } else {
+      // * Gender | RestroomType | RestroomFeature is pressed
       updateButtonFilterCategory(filterCategory, selectedButton);
     }
   };
