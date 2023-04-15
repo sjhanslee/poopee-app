@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import IconCounter from '../IconCounter';
 import { Button, Icon, Text } from '@atoms';
 import { Gender, RestroomType } from '@types';
 import { colors } from '@constants';
@@ -81,43 +82,12 @@ const RestroomItem = ({
       </Pressable>
       {hasInfo && (
         <View style={styles.added_info_wrapper}>
-          {hasImages && (
-            <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'camera'} iconStyle={styles.feature_icon} />
-              {/* <Text>{imageCount} images</Text> */}
-              {imageCount > 0 && <Text style={styles.count_text}>{imageCount}</Text>}
-            </View>
-          )}
-          {hasRoom && (
-            <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'door'} iconStyle={styles.feature_icon} />
-              {/* <Text>{roomCount} rooms</Text> */}
-              {roomCount > 0 && <Text style={styles.count_text}>{roomCount}</Text>}
-            </View>
-          )}
-          {hasUrinalStandard && (
-            <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'urinal_standard'} iconStyle={styles.feature_icon} />
-              {urinalStandardCount > 0 && <Text style={styles.count_text}>{urinalStandardCount}</Text>}
-            </View>
-          )}
-          {hasUrinalTrough && (
-            <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'urinal_trough'} iconStyle={styles.feature_icon} />
-            </View>
-          )}
-          {hasToiletStandard && (
-            <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'toilet_standard'} iconStyle={styles.feature_icon} />
-              {toiletStandardCount > 0 && <Text style={styles.count_text}>{toiletStandardCount}</Text>}
-            </View>
-          )}
-          {hasToiletAccessible && (
-            <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'toilet_accessible'} iconStyle={styles.feature_icon} />
-              {toiletAccessibleCount > 0 && <Text style={styles.count_text}>{toiletAccessibleCount}</Text>}
-            </View>
-          )}
+          <IconCounter icon={'camera'} count={imageCount} isVisible={hasImages} />
+          <IconCounter icon={'door'} count={roomCount} isVisible={hasRoom} />
+          <IconCounter icon={'urinal_standard'} count={urinalStandardCount} isVisible={hasUrinalStandard} />
+          <IconCounter icon={'urinal_trough'} count={0} isVisible={hasUrinalTrough} />
+          <IconCounter icon={'toilet_standard'} count={toiletStandardCount} isVisible={hasToiletStandard} />
+          <IconCounter icon={'toilet_accessible'} count={toiletAccessibleCount} isVisible={hasToiletAccessible} />
         </View>
       )}
     </>
@@ -165,21 +135,6 @@ const styles = StyleSheet.create({
     // borderColor: 'black',
     // borderWidth: 1,
     backgroundColor: colors.WHITE,
-  },
-  feature_icon_and_count_wrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 12, // was 8
-    // borderColor: 'purple',
-    // borderWidth: 1,
-  },
-  feature_icon: {
-    // marginRight: 4,
-    // borderColor: 'green',
-    // borderWidth: 1,
-  },
-  count_text: {
-    marginLeft: 2, // was 4
   },
 });
 
