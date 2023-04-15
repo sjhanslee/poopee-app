@@ -42,6 +42,8 @@ import TempSquareIcon from '@icons/temp/temp_square.png';
 import CheckIcon from '@icons/temp/check.png';
 import CheckBoxEmptyIcon from '@icons/temp/check_box_empty.png';
 import CheckBoxFilledIcon from '@icons/temp/check_box_filled.png';
+import CameraIcon from '@icons/temp/camera.png';
+import DoorIcon from '@icons/temp/door.png';
 
 export default {
   add: AddIcon, // +
@@ -88,4 +90,6 @@ export default {
   check: CheckIcon,
   check_box_empty: CheckBoxEmptyIcon,
   check_box_filled: CheckBoxFilledIcon,
+  camera: CameraIcon,
+  door: DoorIcon,
 };

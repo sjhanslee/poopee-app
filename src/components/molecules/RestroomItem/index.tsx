@@ -83,14 +83,14 @@ const RestroomItem = ({
         <View style={styles.added_info_wrapper}>
           {hasImages && (
             <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'temp_square'} iconStyle={styles.feature_icon} />
+              <Icon icon={'camera'} iconStyle={styles.feature_icon} />
               {/* <Text>{imageCount} images</Text> */}
               {imageCount > 0 && <Text style={styles.count_text}>{imageCount}</Text>}
             </View>
           )}
           {hasRoom && (
             <View style={styles.feature_icon_and_count_wrapper}>
-              <Icon icon={'temp_square'} iconStyle={styles.feature_icon} />
+              <Icon icon={'door'} iconStyle={styles.feature_icon} />
               {/* <Text>{roomCount} rooms</Text> */}
               {roomCount > 0 && <Text style={styles.count_text}>{roomCount}</Text>}
             </View>
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   feature_icon_and_count_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 8,
+    marginRight: 12, // was 8
     // borderColor: 'purple',
     // borderWidth: 1,
   },
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   count_text: {
-    marginLeft: 4,
+    marginLeft: 2, // was 4
   },
 });
 
