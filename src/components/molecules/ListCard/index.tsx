@@ -103,34 +103,6 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     setImages(cardImages);
   }, [mainImageUrl, restroomImages]);
 
-  const approvedPlaceBadges = (
-    <View pointerEvents={'none'} style={styles.floating_badges_wrapper}>
-      <Badge
-        text={getPricePoint(cheapestItem)}
-        isBoldText
-        isFloating
-        textStyle={{ color: 'green' }}
-        wrapperStyle={[styles.badge, styles.approved_place_badge]}
-      />
-      <Badge text={specificCategory} isFloating wrapperStyle={[styles.badge, styles.approved_place_badge]} />
-      {locationCount > 1 && (
-        <Badge
-          text={`${locationCount} locations`}
-          isFloating
-          wrapperStyle={[styles.badge, styles.approved_place_badge]}
-        />
-      )}
-    </View>
-  );
-
-  const pendingPlaceBadges = (
-    <View pointerEvents={'none'} style={styles.badges_wrapper}>
-      <Badge text={`${locationCount} locations`} wrapperStyle={[styles.badge, styles.pending_place_badge]} />
-      <Badge text={`${imageCount} photos`} wrapperStyle={[styles.badge, styles.pending_place_badge]} />
-      <Badge text={`${itemCount} items`} wrapperStyle={[styles.badge, styles.pending_place_badge]} />
-    </View>
-  );
-
   // todo: replace with useTranslation
   const getAbbreviatedGenderText = (gender: Gender) => {
     switch (gender) {
@@ -172,7 +144,6 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                     resizeMode={'cover'}
                     imageStyle={styles.scrollable_image}
                     style={[styles.scrollable_image_wrapper, { height: isSearchScreenListContent ? 200 : 150 }]}
-                    // style={styles.scrollable_image_wrapper}
                   >
                     {gender.length > 0 && (
                       <View style={styles.restroom_image_text_wrapper}>
@@ -210,27 +181,31 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
           />
         )}
 
-        {/* <IconButton
-          icon={'heart_empty'}
-          iconStyle={{ tintColor: colors.GRAY_LINE_1, ...defaultStyles.shadow_dark }}
-          // icon={'heart_filled'}
-          // iconStyle={{ tintColor: colors.DANGER, ...defaultStyles.shadow_dark }}
-          buttonType={'text'}
-          iconSize={32}
-          buttonStyle={styles.heart_icon_button}
-        /> */}
-
-        {/* {renderBadges} */}
-        {isSubmissionsScreen ? (
-          <View style={styles.restroom_feature_icon_list_wrapper}>
-            <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
-          </View>
-        ) : (
-          approvedPlaceBadges
-        )}
+        <View style={styles.restroom_feature_icon_list_wrapper}>
+          <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
+        </View>
       </View>
 
       <View style={styles.bottom_content_wrapper}>
+        <View style={styles.badges_and_distance_wrapper}>
+          <View pointerEvents={'none'} style={styles.badges_wrapper}>
+            {isSubmissionsScreen ? (
+              <>
+                <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />
+                <Badge text={`${imageCount} photos`} wrapperStyle={styles.badge} />
+                <Badge text={`${itemCount} items`} wrapperStyle={styles.badge} />
+              </>
+            ) : (
+              <>
+                <Badge text={getPricePoint(cheapestItem)} isBoldText wrapperStyle={styles.badge} />
+                <Badge text={specificCategory} wrapperStyle={styles.badge} />
+                {locationCount > 1 && <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />}
+              </>
+            )}
+          </View>
+          {distanceText !== null && <Text type={'body'}>{distanceText}</Text>}
+        </View>
+
         <View style={styles.title_and_ratings_wrapper}>
           <Heading text={getPlaceFullName(name, areaName)} textType={'heading_small'} />
           {/* <View style={styles.ratings_outer_wrapper}>
@@ -241,18 +216,6 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
             </Text>
           </View>
         </View> */}
-        </View>
-
-        <View style={styles.restroom_feature_icons_and_distance_wrapper}>
-          <View style={styles.restroom_feature_icons_wrapper}>
-            {/* <RestroomFeatureIconList restroomFeatures={restroomFeatures} /> */}
-            {isSubmissionsScreen ? pendingPlaceBadges : <RestroomFeatureIconList restroomFeatures={restroomFeatures} />}
-          </View>
-          {distanceText !== null && (
-            <Text type={'body'} style={styles.distance_text}>
-              {distanceText}
-            </Text>
-          )}
         </View>
 
         {isSubmissionsScreen && <Text style={styles.created_date_text}>{updatedAt}</Text>}
@@ -267,7 +230,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     backgroundColor: colors.WHITE,
     borderRadius: 20,
-    ...defaultStyles.shadow_dark,
+    ...defaultStyles.shadow_dark, // ! doesn't work
     overflow: 'hidden',
   },
   list_card_wrapper: {
@@ -311,12 +274,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffffd1',
     borderRadius: 5,
   },
-  heart_icon_button: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    padding: 8,
-  },
   restroom_feature_icon_list_wrapper: {
     position: 'absolute',
     bottom: 0,
@@ -324,23 +281,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffffbd', // ! temp
     borderTopRightRadius: 20,
   },
-  floating_badges_wrapper: {
-    position: 'absolute',
-    bottom: 8,
-    flexDirection: 'row',
-    paddingLeft: 8,
-    // opacity: 0.8,
-  },
-  badges_wrapper: {
-    flexDirection: 'row',
-  },
   badge: {
     marginRight: 10,
-  },
-  approved_place_badge: {
-    backgroundColor: '#ffffffd1',
-  },
-  pending_place_badge: {
     backgroundColor: colors.GRAY_LINE_1,
   },
 
@@ -349,6 +291,18 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 8,
   },
+
+  badges_and_distance_wrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  badges_wrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    marginRight: 8,
+  },
+
   title_and_ratings_wrapper: {
     flexDirection: 'row',
   },
@@ -366,20 +320,6 @@ const styles = StyleSheet.create({
   // rating_number: {
   //   fontWeight: 'bold',
   // },
-  restroom_feature_icons_and_distance_wrapper: {
-    flexDirection: 'row',
-    marginTop: 12,
-  },
-  restroom_feature_icons_wrapper: {
-    flex: 1,
-    flexDirection: 'row',
-    marginRight: 8,
-    // borderColor: 'red',
-    // borderWidth: 1,
-  },
-  distance_text: {
-    alignSelf: 'flex-end',
-  },
 
   created_date_text: {
     marginTop: 12,
