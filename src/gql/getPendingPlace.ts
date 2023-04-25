@@ -2,10 +2,11 @@ import { gql } from '@apollo/client';
 
 // ! I forgot whether if it's better to fetch minimum amount of data or it doesn't matter due to caching
 // ! (currently, only items, cheapestItem, and floors are needed here)
+// TODO: when adding/removing fields here, make sure approving submission works afterwards!
 
 export const GET_PENDING_PLACE = gql`
-  query Place($placeId: ID!) {
-    place(id: $placeId) {
+  query GetPlace($getPlaceId: ID!) {
+    getPlace(id: $getPlaceId) {
       name
       areaName
       generalCategory
@@ -23,12 +24,7 @@ export const GET_PENDING_PLACE = gql`
         currencyCode
         imageUrls
       }
-      cheapestItem {
-        name
-        price
-        currencyCode
-        imageUrls
-      }
+
       floors {
         floorCode
         order
@@ -70,6 +66,14 @@ export const GET_PENDING_PLACE = gql`
     }
   }
 `;
+
+// ! removed this due to error during submission approval
+// cheapestItem {
+//   name
+//   price
+//   currencyCode
+//   imageUrls
+// }
 
 // ! Testing to see if these should be out
 // _id (place) // ! should not be included
