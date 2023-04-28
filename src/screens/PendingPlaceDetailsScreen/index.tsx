@@ -37,15 +37,17 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
   // console.log('PendingPlaceDetailsScreen:', _id);
 
   const { loading, error, data } = useQuery(GET_PENDING_PLACE, {
-    // variables: { placeId },
-    variables: { placeId: _id },
+    // variables: { getPlaceId },
+    variables: { getPlaceId: _id },
     onCompleted: () => {
       console.log('✅ PendingPlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
-      // console.log('✅ PendingPlaceDetailsScreen onCompleted floors', JSON.stringify(data.place.floors, null, 2));
+      // console.log('✅ PendingPlaceDetailsScreen onCompleted floors', JSON.stringify(data.getPlace.floors, null, 2));
     },
     onError: () => {
       // console.log('PendingPlaceDetailsScreen onError:', JSON.stringify(error, null, 2));
-      Alert.alert(`PendingPlaceDetailsScreen onError: ${error?.message}`);
+      Alert.alert(
+        `PendingPlaceDetailsScreen onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+      );
     },
   });
 
@@ -71,12 +73,12 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
 
   // todo: use cleansePendingPlace function in Backup Code page in Notion if assuming that the submitted place format is correct is risky
   const omitTypename = (key, value) => (key === '__typename' ? undefined : value);
-  const cleansedPendingPlace = JSON.parse(JSON.stringify(data.place), omitTypename);
+  const cleansedPendingPlace = JSON.parse(JSON.stringify(data.getPlace), omitTypename);
 
   return (
     <PlaceDetailsContent
-      // place={data.place}
-      place={{ ...placeBasicInfo, ...data.place }}
+      // place={data.getPlace}
+      place={{ ...placeBasicInfo, ...data.getPlace }}
     >
       <View style={styles.review_place_button_wrapper}>
         <Button
@@ -91,7 +93,7 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
           <ReviewFormModal
             // placeId={placeId}
             placeId={_id}
-            submittedPlace={cleansedPendingPlace} // data.place
+            submittedPlace={cleansedPendingPlace} // data.getPlace
             isVisible={showFormModal}
             onClose={toggleFormModal}
           />

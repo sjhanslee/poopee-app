@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client';
 
 export const GET_PLACE = gql`
-  query Place($placeId: ID!) {
-    place(id: $placeId) {
+  query GetPlace($getPlaceId: ID!) {
+    getPlace(id: $getPlaceId) {
       reviewState
       publishState
       floors {

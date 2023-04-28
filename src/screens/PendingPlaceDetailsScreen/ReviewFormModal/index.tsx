@@ -58,6 +58,11 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
         },
       ]);
     },
+    onError: () => {
+      Alert.alert(
+        `ReviewFormModal updatePlace onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+      );
+    },
   });
   // const [loading, setLoading] = useState(false); // ! delete
 

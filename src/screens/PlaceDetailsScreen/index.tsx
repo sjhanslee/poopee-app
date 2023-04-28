@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
 import { Text } from '@atoms';
 import { Screen } from '@organisms';
 import { PlaceDetailsContent } from '@templates';
@@ -49,13 +49,16 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
   */
 
   const { loading, error, data } = useQuery(GET_PLACE, {
-    // variables: { placeId: placeId },
-    variables: { placeId: _id },
+    // variables: { getPlaceId: placeId },
+    variables: { getPlaceId: _id },
     onCompleted: () => {
       console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
     },
     onError: () => {
-      console.log('PlaceDetailsScreen onError:', JSON.stringify(error, null, 2));
+      // console.log('PlaceDetailsScreen onError:', JSON.stringify(error, null, 4));
+      Alert.alert(
+        `PendingPlaceDetailsScreen onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+      );
     },
   });
 
@@ -77,13 +80,13 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
     );
   }
 
-  // const { specificCategory, imageUrls, floors, items } = data.place;
+  // const { specificCategory, imageUrls, floors, items } = data.getPlace;
   // const mainImageUrl = imageUrls[0];
-  const { floors, items } = data.place;
+  const { floors, items } = data.getPlace;
   const tempCheapestItem = { price: 3.5, currencyCode: 'USD' };
   const tempPricePoint = '$999';
 
-  return <PlaceDetailsContent place={{ ...data.place, ...placeBasicInfo }} />;
+  return <PlaceDetailsContent place={{ ...data.getPlace, ...placeBasicInfo }} />;
 };
 
 const styles = StyleSheet.create({});
