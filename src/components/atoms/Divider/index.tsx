@@ -7,7 +7,7 @@ import { colors } from '@constants';
 interface DividerProps {
   isTransparent?: boolean;
   isVertical?: boolean;
-  thicknessLevel?: 'thin' | 'medium' | 'thick';
+  thicknessLevel?: 'line' | 'thin' | 'medium' | 'thick';
   style?: any;
 }
 
@@ -24,6 +24,9 @@ const Divider = ({ isTransparent = false, isVertical = false, thicknessLevel = '
 };
 
 const styles = StyleSheet.create({
+  horizontal_divider_line: {
+    // height: 1,
+  },
   horizontal_divider_thin: {
     height: 4,
   },
@@ -32,6 +35,9 @@ const styles = StyleSheet.create({
   },
   horizontal_divider_thick: {
     height: 24,
+  },
+  vertical_divider_line: {
+    width: 1,
   },
   vertical_divider_thin: {
     width: 4,

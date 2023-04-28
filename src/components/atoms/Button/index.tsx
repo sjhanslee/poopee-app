@@ -64,7 +64,7 @@ const AppButton = ({
       onPress={onPress}
       onLongPress={onLongPress}
       style={({ pressed }) => {
-        const showColorChange = !hideColorChange && !isDisabled && pressed;
+        const showOpacityChange = buttonType === 'text' && !hideColorChange && !isDisabled && pressed;
         return [
           styles.default_button,
           styles[buttonShapeType],
@@ -72,12 +72,13 @@ const AppButton = ({
           styles[`${buttonType}_button_${theme}`],
           isFloating && styles.floating,
           isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
+          showOpacityChange && styles.pressed_button_opacity,
           buttonStyle,
         ];
       }}
     >
       {({ pressed }) => {
-        const showColorChange = !hideColorChange && !isDisabled && pressed;
+        const showColorChange = buttonType !== 'text' && !hideColorChange && !isDisabled && pressed;
         return (
           <>
             <View
@@ -85,7 +86,7 @@ const AppButton = ({
                 styles.default_button_overlay,
                 styles[buttonSizeType],
                 styles[buttonShapeType],
-                showColorChange && styles.button_overlay,
+                showColorChange && styles.pressed_button_overlay,
                 overlayStyle,
               ]}
             />
@@ -139,6 +140,9 @@ const styles = StyleSheet.create({
     borderColor: 'transparent', // ! bad code * need this to make height the same for all button types
     borderWidth: 1,
     overflow: isAndroid ? 'hidden' : 'visible', // * needed for android (overlay is rectangle/sticking out without it)
+  },
+  pressed_button_opacity: {
+    opacity: 0.4,
   },
 
   // * button sizes
@@ -248,7 +252,7 @@ const styles = StyleSheet.create({
     // borderColor: 'blue',
     // borderWidth: 1,
   },
-  button_overlay: {
+  pressed_button_overlay: {
     backgroundColor: 'black',
     opacity: 0.12,
     // backgroundColor: 'green',
