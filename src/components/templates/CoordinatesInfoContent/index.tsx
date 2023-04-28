@@ -7,7 +7,7 @@ import { Coordinates } from '@types';
 import { BOTTOM_INSET, colors } from '@constants';
 import { useToggle } from '@hooks';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
-import BlueMapMarkerImage from '@images/map_marker.png';
+import BlueMapMarkerImage from '@images/blue_map_marker.png';
 
 // // todo: the pointy part in Blue Marker seems to be significantly below the red pin (after one onRegionChangeComplete)
 // // ㄴ seems to not be a problem for real device (iPhone 7), perhaps only on simulator?
@@ -433,9 +433,10 @@ const styles = StyleSheet.create({
   },
 
   map_marker_image: {
-    width: 36,
-    height: 54,
-    bottom: 27,
+    // width: 36,
+    // height: 54,
+    // bottom: 27,
+    bottom: 33, // * map_marker width: 50, height: 66
     // ! delete shadow-related styles
     // borderColor: 'transparent', // * need this for android elevation
     // ...defaultStyles.shadow_dark,

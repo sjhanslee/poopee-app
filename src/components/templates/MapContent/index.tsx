@@ -7,10 +7,7 @@ import { ListCard } from '@molecules';
 import { Coordinates } from '@types';
 import { colors, defaultStyles, isAndroid } from '@constants';
 // import { getPlaceFullName } from '@utils';
-// import MarkerImage from '@images/map_marker.png';
-// import MarkerImage from '@images/map_marker_with_white_circle.png';
-// import MarkerImage from '@images/map_marker_secondary.png';
-import MarkerImage from '@images/map_marker_blue.png';
+import MarkerImage from '@images/blue_map_marker.png';
 
 // todo (after MVP): apply marker scale-related animation - 4/20/2023
 // todo: add MapView's initialRegion if necessary (just found out that omitting initialRegion shows South Korea as initial region)
@@ -128,7 +125,7 @@ const MapContent = ({
     // if (y > mapHeight / 2) {
     // * if marker is located behind ListCard component (i.e. bottom part of screen), animate to marker coordinates
     if (y > mapHeight - MAP_CARD_HEIGHT) {
-      mapRef.current?.animateToRegion({ latitude, longitude }, 1000);
+      mapRef.current?.animateToRegion({ latitude, longitude }, 500);
     }
   };
 
@@ -197,8 +194,8 @@ const MapContent = ({
 
   const animateToCurrentLocation = useCallback(() => {
     console.log('🗺💨💘 MapContent animateToCurrentLocation:', JSON.stringify(userCoordinates, null, 2));
-    mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.1, longitudeDelta: 0.1 }, 1000); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
-    // mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }, 1000); // ! temporarily commented out // latitudeDelta: 0.011902, longitudeDelta: 0.08368
+    // mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.1, longitudeDelta: 0.1 }, 1000); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
+    mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }, 1000); // ! temporarily commented out // latitudeDelta: 0.011902, longitudeDelta: 0.08368
   }, [userCoordinates]);
 
   return (
@@ -276,8 +273,10 @@ const MapContent = ({
           } = place;
 
           // ! temp -> delete
-          const tempMarkerWidth = selectedPlaceId === _id ? 50 : 20;
-          const tempMarkerHeight = selectedPlaceId === _id ? 66 : 26.4;
+          const tempMarkerWidth = selectedPlaceId === _id ? 50 : 25;
+          const tempMarkerHeight = selectedPlaceId === _id ? 66 : 33;
+          // const tempMarkerWidth = selectedPlaceId === _id ? 50 : 20;
+          // const tempMarkerHeight = selectedPlaceId === _id ? 66 : 26.4;
 
           // const placeName = getPlaceFullName(name, areaName);
           // console.log(placeName, '_id:', _id);
