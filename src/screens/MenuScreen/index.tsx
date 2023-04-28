@@ -13,6 +13,9 @@ interface MenuScreenProps {
 const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
   const goToSubmissionsStack = () => {
     navigation.navigate(routes.SUBMISSIONS_STACK);
+    // ! delete
+    // const isLoggedIn = false;
+    // navigation.navigate(isLoggedIn ? routes.SUBMISSIONS_STACK : routes.LOGIN);
   };
 
   const onPressMenuItem = (screenCode: string) => {

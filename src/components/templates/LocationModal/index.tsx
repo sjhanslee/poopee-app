@@ -218,7 +218,7 @@ const LocationModal = ({
     if (showAlert) {
       // * if info has been added/editted, alert user
       Alert.alert(
-        'Discard unsav ed changes?',
+        'Discard unsaved changes?',
         "If you proceed, you will lose all the changes you've made. This cannot be undone.",
         [
           { text: 'Keep editing', style: 'cancel' },

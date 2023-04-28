@@ -289,8 +289,8 @@ const FloorMapsScreen: React.FC<FloorMapsScreenProps> = ({ navigation, route }) 
       <ScrollView
         contentContainerStyle={{
           paddingBottom: 24,
-          borderColor: 'blue',
-          borderWidth: 5,
+          // borderColor: 'blue',
+          // borderWidth: 5,
         }}
         // style={{ borderColor: 'dodgerblue', borderWidth: 5 }}
       >

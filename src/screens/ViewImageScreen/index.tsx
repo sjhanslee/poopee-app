@@ -5,6 +5,7 @@ import { colors, DEVICE_WIDTH } from '@constants';
 import TempLoadingImage from '@images/gray_rectangle.png';
 // import TempDefaultImage from '@images/poopee_button.png';
 
+// todo: don't call Image.getSize if you already got the aspect ratio from previous screen
 // todo: clear out Image.getSize promise on unmount
 // ㄴ for situations where the user leaves the screen before the Image.getSize function is resolved
 // todo: work on onError function

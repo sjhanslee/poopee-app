@@ -58,6 +58,9 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [isAnimatingToUserCoordinates, setIsAnimatingToUserCoordinates] = useState<boolean>(false); // todo: find out if I can get rid of this state
   const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'place' | ''>('');
 
+  // todo (after MVP): solve aspect ratio-related issue
+  // const [imageAspectRatios, setImageAspectRatios] = useState<number[][]>([]);
+
   // * ⭐️REFS
   const appStateRef = useRef(AppState.currentState);
   // const watchId = useRef<number | null>(null);
@@ -98,14 +101,55 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         '🔍🔥 GET_PLACES_NEARBY onCompleted:',
         'SEARCH_COORDS',
         JSON.stringify({ latitude: searchRegion?.latitude, longitude: searchRegion?.longitude }, null, 2),
-        'getPlacesNearby',
-        JSON.stringify(data.getPlacesNearby, null, 2),
+        // 'getPlacesNearby',
+        // JSON.stringify(data.getPlacesNearby, null, 2),
         'length',
         data.getPlacesNearby.length,
       );
       const FETCH_END_TIME = new Date();
       const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
       console.log('🔍🔥⏰ GET_PLACES_NEARBY *********', FETCH_SECONDS, 'SECONDS *********');
+      // todo (after MVP): solve aspect ratio-related issue
+      // const getImageAspectRatios = async () => {
+      //   console.log('📷 getImageAspectRatios: 1️');
+      //   const aspectRatios = await Promise.all(
+      //     // [{ url: data.getPlacesNearby.mainImageUrl }, ...data.getPlacesNearby.restroomImages].map((image) => {
+      //     data.getPlacesNearby.forEach((place, index) => {
+      //       const { mainImageUrl, restroomImages } = place;
+      //       [{ url: mainImageUrl || '' }, ...restroomImages].map((image) => {
+      //         return new Promise((resolve, reject) => {
+      //           Image.getSize(
+      //             image.url,
+      //             (width, height) => {
+      //               try {
+      //                 console.log('📷 getImageAspectRatios: 2');
+      //                 const aspectRatio = parseFloat((width / height).toFixed(2)); // * rounded to 2 decimal places
+      //                 console.log(index, place.name, 'aspectRatio:', aspectRatio);
+      //                 resolve(aspectRatio);
+      //               } catch (err) {
+      //                 console.log(index, '1️⃣ ❌❌❌ err:', JSON.stringify(err, null, 2));
+      //                 reject(err);
+      //               }
+      //             },
+      //             (err) => {
+      //               console.log('INDEX', index, '2️⃣ ❌❌❌ err:', err.message);
+      //               reject(err);
+      //             },
+      //           );
+      //         });
+      //       });
+      //     }),
+      //   )
+      //     .catch((err) => {
+      //       console.log('3️⃣ ❌❌❌ err:', err.message);
+      //       // Alert.alert(`ListCard err: ${err.message}`);
+      //     })
+      //     .finally(() => {
+      //       console.log('🍇🍇🍇 aspectRatios:', JSON.stringify(aspectRatios, null, 2));
+      //       // setImageAspectRatios(aspectRatios as number[]);
+      //     });
+      // };
+      // getImageAspectRatios();
       setPlaces(data.getPlacesNearby);
     },
     onError: () => {
@@ -411,6 +455,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       )}
 
       <MapContent
+        // places={data.getPlacesNearby} // ! shouldn't use this logic
         places={places}
         userCoordinates={userCoordinates}
         cardType={'search_map'}
@@ -421,6 +466,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         onRegionChangeComplete={onRegionChangeComplete}
       />
       <ListContent
+        // places={data.getPlacesNearby} // ! shouldn't use this logic
         places={places}
         userCoordinates={userCoordinates}
         cardType={'search_list'}
