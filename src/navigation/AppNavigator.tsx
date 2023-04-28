@@ -1,7 +1,7 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
-import { /*FloorMapsScreen,*/ PlaceDetailsScreen, ViewImageScreen } from '@screens';
+import { FloorMapsScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
 import { Icon } from '@atoms';
 import routes from '@routes';
 import {
@@ -13,11 +13,22 @@ import { getPlaceFullName } from '@utils';
 
 // todo: remove comments
 
-const Stack = createStackNavigator();
+type RootStackParamList = {
+  [routes.HOME_TABS]: undefined;
+  [routes.PLACE_DETAILS]: {};
+  [routes.FLOOR_MAPS]: {};
+  [routes.VIEW_IMAGE]: {};
+  // Home: undefined;
+  // Profile: { userId: string };
+  // Feed: { sort: 'latest' | 'top' } | undefined;
+};
+
+const RootStack = createStackNavigator();
+// const RootStack = createStackNavigator<RootStackParamList>();
 
 const AppNavigator = () => {
   return (
-    <Stack.Navigator
+    <RootStack.Navigator
       screenOptions={{
         // headerMode: 'float', //might need this to change android
         // gestureResponseDistance: { vertical: 300 }, //default is 135
@@ -33,8 +44,8 @@ const AppNavigator = () => {
         // safeAreaInsets: { top: STATUS_BAR_HEIGHT }, //better solution for android top buttons
       }}
     >
-      <Stack.Screen name={routes.HOME_TABS} component={HomeTabs} options={{ headerShown: false }} />
-      <Stack.Screen
+      <RootStack.Screen name={routes.HOME_TABS} component={HomeTabs} options={{ headerShown: false }} />
+      <RootStack.Screen
         name={routes.PLACE_DETAILS}
         component={PlaceDetailsScreen}
         options={({ route }) => {
@@ -51,8 +62,15 @@ const AppNavigator = () => {
           };
         }}
       />
-      {/* <Stack.Screen name={routes.FLOOR_MAPS} component={FloorMapsScreen} options={{ headerLeftLabelVisible: false }} /> */}
-      <Stack.Screen
+      <RootStack.Screen
+        name={routes.FLOOR_MAPS}
+        component={FloorMapsScreen}
+        options={{
+          headerLeftLabelVisible: false,
+          headerTitle: 'Floor Guide',
+        }}
+      />
+      <RootStack.Screen
         name={routes.VIEW_IMAGE}
         component={ViewImageScreen}
         options={{
@@ -64,8 +82,6 @@ const AppNavigator = () => {
               iconStyle={{
                 margin: 12,
                 tintColor: colors.WHITE,
-                // borderColor: 'red',
-                // borderWidth: 1,
               }}
             />
           ),
@@ -75,12 +91,13 @@ const AppNavigator = () => {
             // borderColor: 'blue',
             // borderWidth: 1,
           },
-          // headerStyle: { borderColor: 'red', borderWidth: 5 },
+          headerTitle: '',
           headerTintColor: fontColors.WHITE,
+          // headerStyle: { borderColor: 'red', borderWidth: 5 },
         }}
       />
-      {/* <Stack.Screen name={routes.FILTER} component={FilterScreen} /> */}
-    </Stack.Navigator>
+      {/* <RootStack.Screen name={routes.FILTER} component={FilterScreen} /> */}
+    </RootStack.Navigator>
   );
 };
 

@@ -37,10 +37,13 @@ const FloorItem = ({
   return (
     <Pressable
       key={floorCode}
-      disabled={isViewOnly}
+      // disabled={isViewOnly} // ! temp commented out for MVP (design will have to change in future)
       onPress={onPress}
       onLongPress={onLongPress}
-      style={styles.floor_item}
+      style={({ pressed }) => {
+        const showOpacityChange = pressed && !isAdminMode;
+        return [styles.floor_item, showOpacityChange && styles.floor_item_pressed];
+      }}
     >
       <View style={styles.top_content_wrapper}>
         {isViewOnly && !isAdminMode ? (
@@ -62,24 +65,19 @@ const FloorItem = ({
           />
         )}
 
+        <View style={styles.restroom_feature_icons_wrapper}>
+          <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
+        </View>
+
         {locationCount > 0 && (
           <View style={styles.location_icon_and_count_wrapper}>
-            <Icon icon={'temp_square'} iconStyle={styles.location_icon} />
+            <Icon icon={'marker'} iconStyle={styles.location_icon} />
             {/* <Label text={locationCount.toString()} /> */}
             <Text>{locationCount}</Text>
           </View>
         )}
-        {/* {locationCount > 0 && (
-          <View style={styles.floor_location_count_wrapper}>
-            <Icon icon={'map'} iconStyle={styles.marker_icon} />
-            <Text style={styles.floor_location_count_text}>{locationCount}</Text>
-          </View>
-        )} */}
-
-        <View style={styles.restroom_feature_icons_wrapper}>
-          <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
-        </View>
       </View>
+
       {isAdminMode && (
         <View style={styles.bottom_content_wrapper}>
           <View style={styles.bottom_badges_wrapper}>
@@ -106,10 +104,14 @@ const FloorItem = ({
 
 const styles = StyleSheet.create({
   floor_item: {
-    padding: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderColor: colors.GRAY_LINE_1,
     borderTopWidth: 1,
     borderBottomWidth: 1, // ! temp?
+  },
+  floor_item_pressed: {
+    opacity: 0.4,
   },
 
   top_content_wrapper: {
@@ -121,7 +123,9 @@ const styles = StyleSheet.create({
     width: 100, // ! temp value
     // width: 70, // ! temp value
     // alignSelf: 'center',
-    marginRight: 8,
+    marginRight: 8, // todo: change value to 16?
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
   floor_name_button_wrapper: {
     marginRight: 8,
@@ -129,39 +133,20 @@ const styles = StyleSheet.create({
   location_icon_and_count_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   location_icon: {
     marginRight: 4,
     tintColor: colors.LIGHT_GRAY,
   },
-  // ! delete if unused (diff design for floor location count)
-  // floor_location_count_wrapper: {
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  //   marginRight: 16,
-  //   borderColor: 'green',
-  //   borderWidth: 1,
-  // },
-  // marker_icon: {
-  //   marginRight: 4,
-  //   tintColor: fontColors.MEDIUM_GRAY,
-  //   borderColor: 'blue',
-  //   borderWidth: 1,
-  // },
-  // floor_location_count_text: {
-  //   minWidth: 20,
-  //   color: fontColors.MEDIUM_GRAY,
-  //   borderColor: 'blue',
-  //   borderWidth: 1,
-  // },
 
   restroom_feature_icons_wrapper: {
     flex: 1,
     // flexWrap: 'wrap',
-    alignItems: 'flex-end',
     justifyContent: 'center',
     // borderColor: 'green',
-    // borderWidth: 5,
+    // borderWidth: 1,
   },
 
   bottom_content_wrapper: {

@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Image, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { PinchGestureHandler, PanGestureHandler } from 'react-native-gesture-handler';
+import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/native';
 import { Button, Divider, Icon, IconButton, Label, Text } from '@atoms';
-import { Screen } from '@organisms';
+import { LocItem, Screen } from '@organisms';
 import RestroomLocationInfoModal from './RestroomLocationInfoModal';
-// import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS.json';
-import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS_2.json';
-import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
+// import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS.json'; // ! delete
+import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS_2.json'; // ! delete
+import routes from '@routes';
+import { colors } from '@constants';
 
-// * FloorMapsScreen is not included in MVP
+// * FloorMapsScreen is not included in MVP -> IT IS NOW
+// todo: rename FloorMapsScreen to FloorGuideScreen
 // todo: REFACTOR
 // todo: change json format from
 // todo: restroomLocations -> restroomFacilities
@@ -22,138 +25,137 @@ import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 const FIRST_FLOOR = '1F';
 
 interface FloorMapsScreenProps {
-  navigation: any;
-  route: any;
+  navigation: NavigationProp<ReactNavigation.RootParamList>;
+  route: RouteProp<ParamListBase>;
 }
 
-const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
-  const { placeId, basicFloors } = route.params;
+const FloorMapsScreen: React.FC<FloorMapsScreenProps> = ({ navigation, route }) => {
+  const {
+    placeId,
+    initialFloorCode,
+    floors,
+    //  basicFloors
+  } = route.params;
 
-  const [floors, setFloors] = useState([]);
-  const [currentFloorIndex, setCurrentFloorIndex] = useState(-1);
-  const [restroomLocations, setRestroomLocations] = useState([]);
-  const [currentRestroomLocationId, setCurrentRestroomLocationId] = useState<number | null>(null);
-  const [floorMapImageDimensionInfo, setFloorMapImageDimensionInfo] = useState({ width: 0, height: 0 });
-  const [filters, setFilters] = useState<string[]>([]);
-  console.log('⭐️ filters:', filters);
+  // console.log('🍔 floors:', JSON.stringify(floors, null, 2));
+  const [selectedFloorCode, setSelectedFloorCode] = useState<string>(initialFloorCode);
+  const [selectedLocationImageUrl, setSelectedLocationImageUrl] = useState<string | null>(null);
+  // const [floorMapImageDimensions, setFloorMapImageDimensions] = useState({ width: 0, height: 0 });
+  // const [filters, setFilters] = useState<string[]>([]);
+  // console.log('selectedFloorCode:', selectedFloorCode);
+  // console.log('selectedLocationImageUrl:', selectedLocationImageUrl);
+  // console.log('⭐️ filters:', filters);
 
-  const firstRenderRef = useRef(true);
-  const imageScaleRef = useRef(new Animated.Value(1)).current;
-  const imageTranslateXRef = useRef(new Animated.Value(0)).current;
-
-  const currentFloor = floors[currentFloorIndex];
-  const currentRestroomLocation =
-    restroomLocations[restroomLocations.findIndex((location) => location.locationId === currentRestroomLocationId)];
+  // todo: make sure I actually need each variable below
+  const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
+  const selectedFloor = floors[selectedFloorIndex];
+  const locations = selectedFloor.locations;
+  const selectedLocation = locations.findIndex((location) => location.imageUrls[0] === selectedLocationImageUrl);
   // console.log('========');
-  // console.log('currentFloor:', currentFloor);
-  // console.log('currentRestroomLocation:', currentRestroomLocation);
-  // console.log('floorMapImageDimensionInfo:', floorMapImageDimensionInfo);
+  // console.log('selectedFloorIndex:', selectedFloorIndex);
+  // console.log('selectedFloor:', JSON.stringify(selectedFloor, null, 2));
+  // console.log('locations:', JSON.stringify(locations, null, 2));
+  // console.log('selectedLocation:', JSON.stringify(selectedLocation, null, 2));
 
-  useEffect(() => {
-    navigation?.setOptions({
-      headerTitle: () => {
-        const topFilters: string[] = [];
-        basicFloors?.forEach((floor) => {
-          const { restroomFeatures } = floor;
-          restroomFeatures?.forEach((feature) => {
-            const { gender, type } = feature;
-            if (!topFilters.includes(gender)) {
-              topFilters.push(gender);
-            }
-            if ((type === 'accessible' || type === 'baby_changing_station') && !topFilters.includes(type)) {
-              topFilters.push(type);
-            }
-          });
-        });
-        console.log('topFilters:', topFilters);
-        return (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ borderColor: 'red', borderWidth: 1 }}>
-            {topFilters?.map((filter) => {
-              console.log('topFilter:', filter);
-              return (
-                <Button
-                  key={filter}
-                  text={filter}
-                  theme={filters.includes(filter) ? 'secondary' : 'white'}
-                  isFloating
-                  onPress={() => {
-                    setFilters((prevFilters) => [...prevFilters, filter]);
-                  }}
-                />
-              );
-            })}
-          </ScrollView>
-        );
-      },
-    });
-  }, [filters]);
+  // useEffect(() => {
+  //   navigation?.setOptions({
+  //     headerTitle: () => {
+  //       const topFilters: string[] = [];
+  //       basicFloors?.forEach((floor) => {
+  //         const { restroomFeatures } = floor;
+  //         restroomFeatures?.forEach((feature) => {
+  //           const { gender, type } = feature;
+  //           if (!topFilters.includes(gender)) {
+  //             topFilters.push(gender);
+  //           }
+  //           if ((type === 'accessible' || type === 'baby_changing_station') && !topFilters.includes(type)) {
+  //             topFilters.push(type);
+  //           }
+  //         });
+  //       });
+  //       console.log('topFilters:', topFilters);
+  //       return (
+  //         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ borderColor: 'red', borderWidth: 1 }}>
+  //           {topFilters?.map((filter) => {
+  //             console.log('topFilter:', filter);
+  //             return (
+  //               <Button
+  //                 key={filter}
+  //                 text={filter}
+  //                 theme={filters.includes(filter) ? 'secondary' : 'white'}
+  //                 isFloating
+  //                 onPress={() => {
+  //                   setFilters((prevFilters) => [...prevFilters, filter]);
+  //                 }}
+  //               />
+  //             );
+  //           })}
+  //         </ScrollView>
+  //       );
+  //     },
+  //   });
+  // }, [filters]);
 
-  useEffect(() => {
-    setFloors(TEMP_FLOOR_MAPS.floors);
-    setRestroomLocations(TEMP_FLOOR_MAPS.restroomLocations);
+  // ! temp commented out
+  // const firstRenderRef = useRef(true);
+  // const imageScaleRef = useRef(new Animated.Value(1)).current;
+  // useEffect(() => {
+  //   // * return on initial render
+  //   if (firstRenderRef.current) {
+  //     firstRenderRef.current = false;
+  //     return;
+  //   }
 
-    const firstFloorIndex = TEMP_FLOOR_MAPS.floors.findIndex((floor) => floor.name === FIRST_FLOOR);
-    //  && TEMP_FLOOR_MAPS.floors[firstFloorIndex].floorMapRestroomLocations !== null
-    if (firstFloorIndex !== -1) {
-      setCurrentFloorIndex(firstFloorIndex);
-    } else {
-      setCurrentFloorIndex(0);
-    }
-  }, []);
+  //   // * get dimensions of image
+  //   // console.log(selectedFloorCode, 'floorMapImageUrl:', selectedFloor.floorMapImageUrl);
+  //   Image.getSize(selectedFloor.floorMapImageUrl, (width, height) => {
+  //     // console.log('width:', width, 'height', height);
+  //     setFloorMapImageDimensions({ width, height });
+  //   });
 
-  useEffect(() => {
-    // * return on initial render
-    if (firstRenderRef.current) {
-      firstRenderRef.current = false;
-      return;
-    }
+  //   imageScaleRef.setValue(1);
+  // }, [selectedFloorCode]);
 
-    // * get dimensions of image
-    // console.log(currentFloorIndex, 'floorMapImageUrl:', currentFloor.floorMapImageUrl);
-    Image.getSize(currentFloor.floorMapImageUrl, (width, height) => {
-      // console.log('width:', width, 'height', height);
-      setFloorMapImageDimensionInfo({ width, height });
-    });
-
-    imageScaleRef.setValue(1);
-  }, [currentFloorIndex]);
-
-  // ! don't need this function? just use onPressRestroomLocation?
-  const selectRestroomLocation = (locationId: number) => {
-    setCurrentRestroomLocationId(locationId);
-  };
-
-  const deselectRestroomLocation = () => {
-    setCurrentRestroomLocationId(null);
-  };
-
-  const onPressFloorButton = (floorIndex: number) => {
+  const onPressFloorButton = (floorCode: string) => {
+    console.log('onPressFloorButton floorCode:', floorCode);
     // * return if already on that particular floor
-    if (currentFloorIndex === floorIndex) {
+    if (selectedFloorCode === floorCode) {
+      console.log('1️⃣ return if already on that particular floor');
       return;
     }
     // * if currently has a selected restroom location, deselect that location
-    if (currentRestroomLocationId !== null) {
-      deselectRestroomLocation();
+    if (selectedLocationImageUrl) {
+      console.log('2️⃣ if currently has a selected restroom location, deselect that location');
+      setSelectedLocationImageUrl(null);
     }
-
-    setCurrentFloorIndex(floorIndex);
+    setSelectedFloorCode(floorCode);
   };
 
-  const onPressRestroomLocation = (locationId: number) => {
-    selectRestroomLocation(locationId);
+  const onPressLocationImage = (locationImageUrl: string) => {
+    navigation.navigate(routes.VIEW_IMAGE, { imageUrl: locationImageUrl });
   };
 
-  const onPinchImage = Animated.event([{ nativeEvent: { scale: imageScaleRef } }], { useNativeDriver: true });
+  const onPressLocationItem = (locationImageUrl: string) => {
+    console.log('onPressLocationItem:', locationImageUrl);
+    if (locationImageUrl !== selectedLocationImageUrl) {
+      setSelectedLocationImageUrl(locationImageUrl); // * select
+    } else {
+      setSelectedLocationImageUrl(null); // * deselect
+    }
+  };
 
-  const onPanImage = Animated.event([{ nativeEvent: { translationX: imageTranslateXRef } }], {
-    // listener: (event) => console.log('Hello', event.nativeEvent),
-    useNativeDriver: true,
-  });
+  // todo: uncomment if using code
+  // const onPinchImage = Animated.event([{ nativeEvent: { scale: imageScaleRef } }], { useNativeDriver: true });
+
+  // const imageTranslateXRef = useRef(new Animated.Value(0)).current;
+  // const onPanImage = Animated.event([{ nativeEvent: { translationX: imageTranslateXRef } }], {
+  //   // listener: (event) => console.log('Hello', event.nativeEvent),
+  //   useNativeDriver: true,
+  // });
 
   return (
-    <Screen style={styles.wrapper}>
-      {currentRestroomLocationId !== null && (
+    <Screen>
+      {/* {currentRestroomLocationId !== null && (
         <RestroomLocationInfoModal
           titleText={currentRestroomLocation.locationDescriptor || `near ${currentRestroomLocation.nearbyPlace}`}
           restroomLocationImageUrl={currentRestroomLocation.mainImageUrl} // ! temp value
@@ -161,7 +163,7 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
           // isVisible={currentRestroomLocationId !== null}
           // onClose={() => setCurrentRestroomLocationId(null)}
         />
-      )}
+      )} */}
 
       <ScrollView
         horizontal
@@ -170,22 +172,20 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
         style={styles.horizontal_scrollable_floor_buttons_wrapper}
       >
         {floors.map((floor, index) => {
-          const { name, floorMapRestroomLocations } = floor;
-          console.log('floorMapRestroomLocations:', floorMapRestroomLocations);
-          const isCurrentFloor = currentFloorIndex === index;
-
+          const { floorCode, order, locations } = floor;
+          const isSelectedFloor = floorCode === selectedFloorCode;
           return (
             <Button
-              key={name}
-              text={name}
-              // buttonType={isCurrentFloor ? 'contained' : 'outlined'}
-              onPress={() => onPressFloorButton(index)}
+              key={floorCode}
+              text={floorCode}
+              // buttonType={isSelectedFloor ? 'contained' : 'outlined'}
+              onPress={() => onPressFloorButton(floorCode)}
               textStyle={{ fontWeight: 'bold' }}
               buttonStyle={[
-                styles.floor_button_wrapper,
+                styles.floor_button,
                 {
-                  backgroundColor: isCurrentFloor ? colors.PRIMARY : colors.GRAY_LINE_1,
-                  opacity: !isCurrentFloor && floorMapRestroomLocations === null ? 0.4 : 1,
+                  backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1,
+                  opacity: !isSelectedFloor && !locations.length ? 0.4 : 1,
                 },
               ]}
             />
@@ -193,32 +193,23 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
         })}
       </ScrollView>
 
-      <View
-        style={{
-          // flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: 350,
-          borderColor: 'red',
-          borderWidth: 1,
-        }}
-      >
-        {/* <Pressable
-          // onPress={({ nativeEvent }) => {
-          //   const { locationX, locationY, pageX, pageY } = nativeEvent;
-          //   console.log('locationX', locationX, 'locationY', locationY, 'pageX', pageX, 'pageY', pageY);
-          // }}
-          style={{ borderColor: 'green', borderWidth: 1 }}
-        > */}
+      {/* <View style={styles.floor_map_wrapper}>
+              // <Pressable // ! be careful when uncommenting
+                  // onPress={({ nativeEvent }) => {
+                  //   const { locationX, locationY, pageX, pageY } = nativeEvent;
+                  //   console.log('locationX', locationX, 'locationY', locationY, 'pageX', pageX, 'pageY', pageY);
+                  // }}
+                  // style={{ borderColor: 'green', borderWidth: 1 }}
+               // >
         <ImageBackground
-          source={{ uri: currentFloor?.floorMapImageUrl }}
+        source={{ uri: selectedFloor?.floorMapImageUrl }}
           style={{
-            height: floorMapImageDimensionInfo.height,
-            width: floorMapImageDimensionInfo.width,
+            height: floorMapImageDimensions.height,
+            width: floorMapImageDimensions.width,
             // transform: [{ scale: imageScaleRef }, { translateX: imageTranslateXRef }],
           }}
         >
-          {currentFloor?.floorMapRestroomLocations?.map((location, index) => {
+          {selectedFloor?.floorMapRestroomLocations?.map((location, index) => {
             const { locationId, coordinatesInfo } = location;
             const { x, y } = coordinatesInfo;
             // console.log('coordinatesInfo:', coordinatesInfo);
@@ -244,8 +235,8 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
               >
                 <IconButton
                   icon={'add'}
-                  buttonType={currentRestroomLocationId === locationId ? 'contained' : 'outlined'}
-                  onPress={() => onPressRestroomLocation(locationId)}
+                  buttonType={locationImageUrl === selectedLocationImageUrl ? 'contained' : 'outlined'}
+                  onPress={() => onPressLocationItem(locationImageUrl)} // todo: create locationImageUrl variable!!!
                   buttonStyle={{
                     // alignSelf: 'flex-start',
                     // transform: [{ translateX: x }, { translateY: y }],
@@ -259,7 +250,7 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
               // <IconButton
               //   key={index}
               //   icon={'add'}
-              //   onPress={() => onPressRestroomLocation(locationId)}
+              //   onPress={() => onPressLocationItem(locationImageUrl)} // todo: create locationImageUrl variable!!!
               //   buttonStyle={{
               //     alignSelf: 'flex-start',
               //     transform: [{ translateX: x }, { translateY: y }],
@@ -269,8 +260,8 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
             );
           })}
         </ImageBackground>
-        {/* </Pressable> */}
-      </View>
+      // </Pressable> // ! be careful when uncommenting
+      </View> */}
 
       {/* <PanGestureHandler onGestureEvent={onPanImage}>
         <Animated.View
@@ -284,10 +275,10 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
         >
           <PinchGestureHandler onGestureEvent={onPinchImage}>
             <Animated.Image
-              source={{ uri: currentFloor?.floorMapImageUrl }}
+              source={{ uri: selectedFloor?.floorMapImageUrl }}
               style={{
-                height: floorMapImageDimensionInfo.height,
-                width: floorMapImageDimensionInfo.width,
+                height: floorMapImageDimensions.height,
+                width: floorMapImageDimensions.width,
                 transform: [{ scale: imageScaleRef }, { translateX: imageTranslateXRef }],
               }}
             />
@@ -295,38 +286,72 @@ const FloorMapsScreen = ({ navigation, route }: FloorMapsScreenProps) => {
         </Animated.View>
       </PanGestureHandler> */}
 
-      <View style={styles.bottom_text_wrapper}>
-        <Text>
-          {currentFloor?.floorMapRestroomLocations === null
-            ? 'No restrooms on this floor'
-            : 'Select a restroom location'}
-        </Text>
-      </View>
+      <ScrollView
+        contentContainerStyle={{
+          paddingBottom: 24,
+          borderColor: 'blue',
+          borderWidth: 5,
+        }}
+        // style={{ borderColor: 'dodgerblue', borderWidth: 5 }}
+      >
+        <View style={styles.location_count_wrapper}>
+          <Text>{locations.length} locations</Text>
+        </View>
+        {locations.map((location, index, array) => {
+          const { description, imageUrls, restrooms } = location;
+          const locationImageUrl = imageUrls[0];
+          return (
+            <View key={locationImageUrl}>
+              <LocItem
+                location={location}
+                isSelected={locationImageUrl === selectedLocationImageUrl}
+                isSingleLocation={array.length === 1}
+                onPress={() => onPressLocationItem(locationImageUrl)}
+                onPressImage={() => onPressLocationImage(locationImageUrl)}
+              />
+              {index !== array.length - 1 && <Divider isTransparent thicknessLevel={'thick'} />}
+            </View>
+          );
+        })}
+      </ScrollView>
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
+  // * FLOOR BUTTONS
   horizontal_scrollable_floor_buttons_content_wrapper: {
     paddingHorizontal: 12,
   },
   horizontal_scrollable_floor_buttons_wrapper: {
     flexGrow: 0,
     paddingVertical: 12,
+    borderBottomColor: colors.GRAY_LINE_1,
+    borderBottomWidth: 1,
   },
-  floor_button_wrapper: {
+  floor_button: {
     height: 48,
-    width: 48,
+    // width: 48, // ! temporarily commented out
+    width: 100, // ! temp
     marginHorizontal: 4,
     paddingVertical: 0,
     paddingHorizontal: 0,
     // borderRadius: 24,
   },
 
-  bottom_text_wrapper: {
-    flex: 1,
+  // * FLOOR MAP
+  floor_map_wrapper: {
+    // flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    height: 350,
+    borderColor: 'red',
+    borderWidth: 5,
+  },
+
+  location_count_wrapper: {
+    alignItems: 'center',
+    paddingVertical: 24,
     // borderColor: 'green',
     // borderWidth: 5,
   },

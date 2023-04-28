@@ -1,16 +1,21 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
 import { useNavigation } from '@react-navigation/native';
-import { Badge, Divider, Heading, Label } from '@atoms';
+import { Badge, Divider, Heading, Icon, Label, Text } from '@atoms';
 import { ItemInput } from '@molecules';
-import { FloorItemList } from '@organisms';
+import { FloorItemList, LocItem, RestItem } from '@organisms';
 import routes from '@routes';
+import { Gender, RestroomType } from '@types';
 import { colors, fontColors } from '@constants';
 import { getPlaceFullName, getPricePoint } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempNoImage from '@images/no_image.png';
 
 // TODO: work on component
+// todo: create RestItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocItem)
+
+const IMAGE_HEIGHT: number = 250;
 
 interface PlaceDetailsContentProps {
   // route: any;
@@ -20,15 +25,97 @@ interface PlaceDetailsContentProps {
 
 const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
   const navigation = useNavigation();
-  // console.log('🅰️🅰️🅰️ PlaceDetailsContent:', JSON.stringify(place, null, 2));
+  // console.log('🅰️ 🅰️ 🅰️ PlaceDetailsContent:', JSON.stringify(place, null, 2));
 
+  const [imageAspectRatios, setImageAspectRatios] = useState<number[]>([]); // * width/height ratio (ex. width: 1600, height: 900 -> 16/9)
+
+  const [selectedRestroom, setSelectedRestroom] = useState<string | null>(null); // * ONLY FOR PLACE = RESTROOM
+  const [selectedLocationImageUrl, setSelectedLocationImageUrl] = useState<string | null>(
+    null,
+    // 'https://poopee-image-bucket.s3.us-west-1.amazonaws.com/02%3A46%3A06.063Z-244839064.jpeg',
+  ); // * ONLY FOR SINGLE FLOOR PLACES WITH MULTIPLE LOCATIONS
+
+  const restroomImageUrls: string[] = place.restroomImages.map((image) => image.url);
+  const allPlaceImageUrls: string[] = [...place.imageUrls, ...restroomImageUrls]; // todo: rename variable since it won't be all the images (in the future, at least)
+  const hasAspectRatios: boolean = allPlaceImageUrls.length === imageAspectRatios.length;
+  const isMultiFloor: boolean = place.floors.length > 1;
+  // const isSingleFloor = place.floors.length === 1 && place.floors[0].floorCode === 'single_floor';
+  const isSingleFloor: boolean = place.floors.length === 1;
+  const placeIsRestroom: boolean =
+    place.specificCategory === 'public_restroom' &&
+    place.floors[0].floorCode === 'single_floor' &&
+    place.floors[0].locations[0].description === 'single_location';
+
+  // const placeFullName = useMemo(() => getPlaceFullName(place.name, place.areaName), [place.name, place.areaName]); // todo: find out why it's still rendering twice
+
+  // ! removed cheapestItem from getPendingPlaces
   const tempPricePoint = getPricePoint(place.cheapestItem);
 
-  const onPressImage = (imageUrl: string) => {
+  // * get dimensions of images on mount
+  useEffect(() => {
+    getImageAspectRatios();
+  }, []);
+
+  const getImageAspectRatios = async () => {
+    const aspectRatios = await Promise.all(
+      allPlaceImageUrls.map((imageUrl, index) => {
+        return new Promise((resolve, reject) => {
+          Image.getSize(
+            imageUrl,
+            (width, height) => {
+              try {
+                const aspectRatio = parseFloat((width / height).toFixed(2)); // * rounded to 2 decimal places
+                // console.log(index, 'aspectRatio:', aspectRatio);
+                resolve(aspectRatio);
+              } catch (error) {
+                console.log('1️⃣ ❌❌❌ error:', JSON.stringify(error, null, 2));
+                reject(error);
+              }
+            },
+            (error) => {
+              console.log('2️⃣ ❌❌❌ error:', error.message);
+              reject(error);
+            },
+          );
+        });
+      }),
+    ).catch((error) => {
+      console.log('3️⃣ ❌❌❌ error:', error.message);
+      // Alert.alert(`ListCard error: ${error.message}`);
+    });
+    // console.log('aspectRatios:', JSON.stringify(aspectRatios, null, 2));
+    setImageAspectRatios(aspectRatios as number[]);
+  };
+
+  const onPressTopImage = (imageUrl: string) => {
     if (!imageUrl) {
       return Alert.alert('No imageUrl');
     }
     navigation.navigate(routes.VIEW_IMAGE, { imageUrl });
+  };
+
+  // * ONLY FOR PLACE = RESTROOM
+  // * when pressing restroom item ('male_shared', 'male_private', 'female_shared', 'female_private', 'unisex_shared', OR 'unisex_private')
+  const onPressRestroom = (restroom: `${Gender}_${RestroomType}`) => {
+    if (restroom !== selectedRestroom) {
+      setSelectedRestroom(restroom); // * select
+    } else {
+      setSelectedRestroom(null); // * deselect
+    }
+  };
+
+  // * ONLY FOR SINGLE FLOOR PLACES WITH MULTIPLE LOCATIONS
+  const onPressLocationImage = (locationImageUrl: string) => {
+    navigation.navigate(routes.VIEW_IMAGE, { imageUrl: locationImageUrl });
+  };
+
+  const onPressLocationItem = (locationImageUrl: string) => {
+    // console.log('onPressLocationItem:', locationImageUrl);
+    if (locationImageUrl !== selectedLocationImageUrl) {
+      setSelectedLocationImageUrl(locationImageUrl); // * select
+    } else {
+      setSelectedLocationImageUrl(null); // * deselect
+    }
   };
 
   return (
@@ -37,74 +124,135 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        {/* <Heading text={'PlaceDetailsContent'} /> */}
-        <View style={styles.top_images_wrapper}>
-          {place.restroomImages.length > 0 ? (
-            <FlatList
-              data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]} // imageCategory: 'exterior'
-              renderItem={({ item }) => (
-                <Pressable onPress={() => onPressImage(item.url)}>
-                  <Image
-                    source={item.url ? { uri: item.url } : TempNoImage}
-                    defaultSource={TempLoadingImage}
-                    resizeMode={'cover'}
-                    style={styles.top_image}
-                  />
-                </Pressable>
-              )}
-              ItemSeparatorComponent={() => <Divider isTransparent isVertical thicknessLevel={'thin'} />}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.horizontal_scrollable_top_images_wrapper}
+        {allPlaceImageUrls.length >= 2 && hasAspectRatios ? (
+          <FlatList
+            data={allPlaceImageUrls} // imageCategory: 'exterior'
+            // data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]} // imageCategory: 'exterior' // ! delete
+            renderItem={({ item, index }) => (
+              <Pressable
+                onPress={() => onPressTopImage(item)}
+                // onPress={() => onPressTopImage(item.url)} // ! delete
+              >
+                <Image
+                  source={item ? { uri: item } : TempNoImage}
+                  // source={item.url ? { uri: item.url } : TempNoImage} // ! delete
+                  defaultSource={TempLoadingImage}
+                  resizeMode={'cover'}
+                  style={[styles.top_image, { width: IMAGE_HEIGHT * imageAspectRatios[index] }]}
+                />
+              </Pressable>
+            )}
+            ItemSeparatorComponent={() => <Divider isTransparent isVertical thicknessLevel={'thin'} />}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.horizontal_scrollable_top_images_wrapper}
+          />
+        ) : allPlaceImageUrls.length === 1 && hasAspectRatios ? (
+          <Pressable disabled={!place.mainImageUrl} onPress={() => onPressTopImage(place.mainImageUrl)}>
+            <Image
+              source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempNoImage}
+              defaultSource={TempLoadingImage}
+              resizeMode={'cover'}
+              style={styles.full_width_image}
             />
-          ) : (
-            <Pressable disabled={!place.mainImageUrl} onPress={() => onPressImage(place.mainImageUrl)}>
-              <Image
-                source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempNoImage}
-                defaultSource={TempLoadingImage}
-                resizeMode={'cover'}
-                style={styles.full_width_image}
-              />
-            </Pressable>
-          )}
-        </View>
+          </Pressable>
+        ) : (
+          <Image
+            source={TempLoadingImage}
+            defaultSource={TempLoadingImage}
+            resizeMode={'cover'}
+            style={styles.full_width_image}
+          />
+        )}
 
-        <View style={styles.main_info_wrapper}>
-          <Heading text={getPlaceFullName(place.name, place.areaName)} style={styles.title_text} />
+        <View style={styles.place_name_and_badges_wrapper}>
+          <Heading
+            text={getPlaceFullName(place.name, place.areaName)}
+            numberOfLines={3}
+            style={styles.place_name_text}
+          />
+          {/* <Heading // todo: find out why it's still rendering twice
+            text={placeFullName}
+            numberOfLines={3}
+            style={styles.place_name_text}
+          /> */}
           <View style={styles.badges_wrapper}>
-            <Badge text={tempPricePoint} isFloating wrapperStyle={styles.badge} />
+            {tempPricePoint != null && <Badge text={tempPricePoint} wrapperStyle={[styles.badge, styles.gray_badge]} />}
             <Badge
               text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
-              isFloating
-              wrapperStyle={styles.badge}
+              wrapperStyle={[styles.badge, styles.gray_badge]}
             />
-            {place.locationCount > 1 && <Badge text={`${place.locationCount} locations`} isFloating />}
+            {place.locationCount > 1 && (
+              <Badge text={`${place.locationCount} locations`} wrapperStyle={styles.gray_badge} />
+            )}
           </View>
-
-          {/* <OpeningHours openStatus={openStatus} openingHours={openingHours} /> */}
-
-          {/* <View style={styles.tip_section_wrapper}>
-        <Icon icon={'megaphone'} iconStyle={styles.icon_left} />
-        <Text style={styles.tip_text}>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Natus aperiam distinctio possimus dignissimos
-          repudiandae! Aspernatur itaque,
-        </Text>
-      </View> */}
-
-          {/* <GendersAndFeatures restroomFeatures={restroomFeatures} /> */}
         </View>
 
-        <Divider style={styles.line_divider} />
-
-        <FloorItemList
-          placeId={place._id}
-          floors={place.floors}
-          // notes={notes}
+        <Divider
+        // style={styles.line_divider} // ! delete
         />
 
-        <Divider style={styles.line_divider} />
+        {isMultiFloor ? (
+          <FloorItemList placeId={place._id} floors={place.floors} />
+        ) : isSingleFloor ? (
+          placeIsRestroom ? (
+            <View style={styles.restroom_section_wrapper}>
+              <Label text={'restroom_info'} textType={'label_large'} wrapperStyle={styles.restroom_section_label} />
+              {place.floors[0].locations[0].restrooms.map((restroom, index, array) => {
+                const { _id, gender, type, imageUrls, roomCount, toilet, urinal } = restroom; // todo: delete _id here, a pending place doesn't have _id yet (TypeError: property is not configurable)
+                const genderAndRestroomType = `${gender}_${type}`;
+                return (
+                  <RestItem
+                    key={genderAndRestroomType}
+                    restroom={restroom}
+                    isSelected={genderAndRestroomType === selectedRestroom}
+                    isOnlyRestroom={array.length === 1}
+                    onPress={() => onPressRestroom(genderAndRestroomType)} // todo: make sure red underline is gone by the time React Navigation-related typescript is applied
+                  />
+                );
+              })}
+            </View>
+          ) : (
+            <View style={styles.restroom_section_wrapper}>
+              <Label
+                text={
+                  place.floors[0].locations.length > 1
+                    ? `${place.floors[0].locations.length} restroom_locations`
+                    : 'restroom_location'
+                }
+                textType={'label_large'}
+                wrapperStyle={styles.restroom_section_label}
+              />
+              {place.floors[0].locations.map((location, index, array) => {
+                const locationImageUrl = location.imageUrls[0];
+                console.log('isSelected', locationImageUrl === selectedLocationImageUrl);
+                return (
+                  <View key={locationImageUrl}>
+                    <LocItem
+                      location={location}
+                      // isSelected={array.length === 1 || locationImageUrl === selectedLocationImageUrl}
+                      isSelected={locationImageUrl === selectedLocationImageUrl}
+                      isSingleLocation={array.length === 1}
+                      onPress={() => onPressLocationItem(locationImageUrl)}
+                      onPressImage={() => onPressLocationImage(locationImageUrl)}
+                    />
+                    {index !== array.length - 1 && <Divider isTransparent thicknessLevel={'thick'} />}
+                  </View>
+                );
+              })}
+            </View>
+          )
+        ) : (
+          <View>
+            <Text>THERE ARE NO FLOORS (THIS SHOULDN'T SHOW)</Text>
+          </View>
+        )}
 
-        <View style={styles.price_list_wrapper}>
+        <Divider
+        // style={styles.line_divider} // ! delete
+        />
+
+        {/* <View style={styles.price_list_wrapper}>
           <Label text={'Price List'} wrapperStyle={styles.label_wrapper} />
           <ScrollView
             // todo: create ItemInputList organism
@@ -123,7 +271,53 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
               );
             })}
           </ScrollView>
-        </View>
+        </View> */}
+
+        {/* <Label text={'Map'} wrapperStyle={styles.label_wrapper} />
+        <MapView
+          // ref={mapRef}
+          // initialRegion={{ ...userCoordinates, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
+          // initialRegion={{ ...userCoordinates, latitudeDelta: 50, longitudeDelta: 50 }}
+          // initialRegion={{ latitude: 40.735927, longitude: -73.990302, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
+          // initialRegion={
+          //   isAndroid ? { latitude: 40.735927, longitude: -73.990302, latitudeDelta: 50, longitudeDelta: 50 } : undefined
+          // }
+          region={{
+            latitude: place.coordinates.latitude,
+            longitude: place.coordinates.longitude,
+            latitudeDelta: 0.01,
+            longitudeDelta: 0.01,
+          }}
+          loadingEnabled
+          // followsUserLocation
+          showsUserLocation
+          showsMyLocationButton={false}
+          // * for disabling user interaction
+          // zoomEnabled={false}
+          // rotateEnabled={false}
+          // scrollEnabled={false}
+          // showsPointsOfInterest={false}
+          // onMapReady={() => getUserLocation()}
+          // onTouchStart={() => console.log('START')}
+          onMarkerDeselect={() => console.log('marker deselect')}
+          // onPress={(event) => onPressMap(event)}
+          // onMarkerPress={(event) => onPressMapMarker(event)}
+          onMarkerSelect={(event) => {
+            console.log('onMarkerSelect', JSON.stringify(event.nativeEvent.position, null, 2));
+          }}
+          // onTouchMove={() => console.log('MOVE')}
+          // onPanDrag={() => console.log('DRAG')}
+          // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}
+          // onRegionChangeComplete={(region, details) => onRegionChangeComplete(region, details)}
+          // onRegionChangeComplete={onRegionChangeComplete}
+          loadingIndicatorColor={colors.SECONDARY}
+          loadingBackgroundColor={colors.PRIMARY}
+          compassOffset={{ x: -8, y: 50 }} // { x: -8, y: 100 }
+          style={styles.map}
+          // customMapStyle={mapStyles2}
+        >
+          <Marker coordinate={place.coordinates} />
+        </MapView> */}
       </ScrollView>
 
       {children}
@@ -133,73 +327,54 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
 
 const styles = StyleSheet.create({
   vertical_scrollable_wrapper: {
-    backgroundColor: colors.BACKGROUND,
+    // backgroundColor: colors.BACKGROUND,
     // backgroundColor: colors.WHITE,
     // borderColor: 'blue',
     // borderWidth: 5,
   },
   vertical_scrollable_content_wrapper: {
-    paddingBottom: 160, // ! don't remember why I added this
+    paddingBottom: 100, // ! don't remember why I added this
     // borderColor: 'red',
     // borderWidth: 5,
   },
-  top_images_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 1,
-  },
-  horizontal_scrollable_top_images_wrapper: {
-    //
-    // borderColor: 'blue',
-    // borderWidth: 1,
-  },
+
+  // * TOP IMAGE(S)
+  horizontal_scrollable_top_images_wrapper: {},
   top_image: {
-    width: 300,
-    height: 200,
-    // borderColor: 'green',
-    // borderWidth: 1,
+    height: IMAGE_HEIGHT,
   },
   full_width_image: {
     width: '100%',
-    height: 200,
-    // borderColor: 'purple',
-    // borderWidth: 1,
+    height: IMAGE_HEIGHT,
   },
 
-  // * MAIN INFO
-  main_info_wrapper: {
-    paddingTop: 24,
+  // * PLACE NAME and BADGES
+  place_name_and_badges_wrapper: {
+    paddingVertical: 24,
     paddingHorizontal: 16,
-    // borderColor: 'green',
-    // borderWidth: 5,
   },
-  title_text: {
+  place_name_text: {
     marginBottom: 16,
     color: fontColors.DARK_GRAY,
   },
   badges_wrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginBottom: 16,
-    // borderColor: 'blue',not
-    // borderWidth: 1,
   },
   badge: {
     marginRight: 8,
   },
-  icon_left: {
-    marginRight: 16,
+  gray_badge: {
+    backgroundColor: colors.GRAY_LINE_1,
   },
-  tip_section_wrapper: {
-    flexDirection: 'row',
-    marginBottom: 24, // 16
-    // borderColor: 'blue',
-    // borderWidth: 1,
+
+  // * PLACE = RESTROOM
+  restroom_section_wrapper: {
+    marginVertical: 24,
   },
-  tip_text: {
-    flex: 1,
-    lineHeight: 21,
-    borderColor: 'red',
-    borderWidth: 1,
+  restroom_section_label: {
+    marginHorizontal: 16,
+    marginBottom: 16,
   },
 
   // * PRICE LIST
@@ -228,11 +403,17 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
 
-  line_divider: {
-    height: 1,
-    marginHorizontal: 16,
-    marginVertical: 24,
+  map: {
+    height: 200,
+    width: '100%',
   },
+
+  // ! delete
+  // line_divider: {
+  //   height: 1,
+  //   marginHorizontal: 16,
+  //   marginVertical: 24,
+  // },
 });
 
 export default PlaceDetailsContent;

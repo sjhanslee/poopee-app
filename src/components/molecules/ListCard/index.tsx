@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import { Badge, Divider, Heading, Text } from '@atoms';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Coordinates, Gender } from '@types';
@@ -8,6 +8,8 @@ import { convertDistanceFormat, getDistance, getPlaceFullName, getPricePoint } f
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempNoImage from '@images/no_image.png';
 
+// todo: rename component to PlaceCard
+// todo (after MVP): solve aspect ratio-related issue
 // todo: REFACTOR COMPONENT
 // todo: refactor distanceInKm, distanceText part where userCoordinates is null
 // todo (stretch): zoom in first & last images when bouncing
@@ -21,6 +23,10 @@ import TempNoImage from '@images/no_image.png';
 // todo: install momentjs and calculate time since submission (sec, min, hour, days, weeks, years ago)
 // todo: find out why icons load slowly when not setting images as state
 // todo: add badges array prop ?
+
+const IMAGE_WIDTH = 300;
+const IMAGE_HEIGHT_200 = 200;
+const IMAGE_HEIGHT_150 = 150;
 
 interface ListCardProps {
   place: any;
@@ -60,6 +66,8 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     // placeName, // ! delete * newly added // ! need to review related code
     // distance, // * newly added in 1/13/2023 -> "200m", "1.5km"
   } = place;
+  // console.log(name.toUpperCase(), 'mainImageUrl:', mainImageUrl);
+  // console.log('restroomImages:', JSON.stringify(restroomImages, null, 2));
   // console.log('ListCard place:', JSON.stringify(place, null, 2));
   // console.log('ListCard place.cheapestItem:', place.cheapestItem);
 
@@ -68,6 +76,10 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   //   () => [{ gender: '', type: '', floorCode: '', url: mainImageUrl }, ...restroomImages],
   //   [mainImageUrl, restroomImages],
   // );
+  // todo (after MVP): solve aspect ratio-related issue
+  // const [imageAspectRatios, setImageAspectRatios] = useState<number[]>([]);
+  // console.log('imageAspectRatios:', imageAspectRatios);
+  // console.log(name, 'imageAspectRatios:', JSON.stringify(imageAspectRatios, null, 2));
   // console.log('images:', JSON.stringify(images, null, 2));
   // console.log(cardType, name, 'images:', images.length);
 
@@ -103,6 +115,43 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     setImages(cardImages);
   }, [mainImageUrl, restroomImages]);
 
+  // todo (after MVP): solve aspect ratio-related issue
+  // * get dimensions of images on mount
+  // useEffect(() => {
+  //   getImageAspectRatios();
+  // }, []);
+
+  // const getImageAspectRatios = async () => {
+  //   const aspectRatios = await Promise.all(
+  //     [{ gender: '', type: '', floorCode: '', url: mainImageUrl || '' }, ...restroomImages].map((image) => {
+  //       return new Promise((resolve, reject) => {
+  //         Image.getSize(
+  //           image.url,
+  //           (width, height) => {
+  //             try {
+  //               const aspectRatio = parseFloat((width / height).toFixed(2)); // * rounded to 2 decimal places
+  //               resolve(aspectRatio);
+  //             } catch (error) {
+  //               console.log('1️⃣ ❌❌❌ error:', JSON.stringify(error, null, 2));
+  //               reject(error);
+  //             }
+  //           },
+  //           (error) => {
+  //             console.log('2️⃣ ❌❌❌ error:', error.message);
+  //             reject(error);
+  //           },
+  //         );
+  //       });
+  //     }),
+  //   ).catch((error) => {
+  //     console.log('3️⃣ ❌❌❌ error:', error.message);
+  //     // Alert.alert(`ListCard error: ${error.message}`);
+  //   });
+
+  //   console.log(name, 'aspectRatios:', JSON.stringify(aspectRatios, null, 2));
+  //   setImageAspectRatios(aspectRatios as number[]);
+  // };
+
   // todo: replace with useTranslation
   const getAbbreviatedGenderText = (gender: Gender) => {
     switch (gender) {
@@ -120,6 +169,75 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   return (
     <Pressable onPress={onPress} style={[isMapContent ? styles.map_card_wrapper : styles.list_card_wrapper]}>
       <View style={styles.top_content_wrapper}>
+        {/* <Image
+            source={mainImageUrl ? { uri: mainImageUrl } : TempNoImage}
+            // source={{ uri: mainImageUrl }}
+            defaultSource={TempLoadingImage}
+            resizeMode={'cover'}
+            style={[styles.full_width_image, { height: isSearchScreenListContent ? 200 : 150 }]}
+            // style={styles.full_width_image}
+          /> */}
+        {/* {images.length > 1 && images.length === imageAspectRatios.length && (
+          <FlatList
+            // todo: create molecule component
+            data={images}
+            renderItem={({ item, index }) => {
+              const { gender, type, floorCode, url } = item;
+              return (
+                <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
+                  <ImageBackground
+                    source={url ? { uri: url } : TempNoImage}
+                    defaultSource={TempLoadingImage}
+                    resizeMode={'cover'}
+                    imageStyle={styles.scrollable_image}
+                    style={[
+                      styles.scrollable_image_wrapper,
+                      {
+                        width: IMAGE_HEIGHT_200 * imageAspectRatios[index],
+                        // width: isSearchScreenListContent
+                        //   ? IMAGE_HEIGHT_200 * imageAspectRatios[index]
+                        //   : IMAGE_HEIGHT_150 * imageAspectRatios[index],
+                        height: IMAGE_HEIGHT_200,
+                        // height: isSearchScreenListContent ? IMAGE_HEIGHT_200 : IMAGE_HEIGHT_150,
+                      },
+                    ]}
+                    // style={[styles.scrollable_image_wrapper, { height: isSearchScreenListContent ? 200 : 150 }]}
+                  >
+                    {gender.length > 0 && (
+                      <View style={styles.restroom_image_text_wrapper}>
+                        <Text
+                          type={'label'}
+                          style={{
+                            color:
+                              gender === 'male'
+                                ? fontColors.BLUE
+                                : gender === 'female'
+                                ? fontColors.DANGER
+                                : gender === 'unisex'
+                                ? fontColors.PURPLE
+                                : fontColors.LIGHT_GRAY,
+                          }}
+                        >
+                          {getAbbreviatedGenderText(gender)}
+                        </Text>
+                        {type === 'private' && <Text> {type}</Text>}
+                        {floorCode !== 'single_floor' && locationCount > 1 && <Text> ({floorCode})</Text>}
+                      </View>
+                    )}
+                  </ImageBackground>
+                </Pressable>
+              );
+            }}
+            ItemSeparatorComponent={() => (
+              <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
+                <Divider isTransparent isVertical thicknessLevel={'thin'} />
+              </Pressable>
+            )}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.horizontal_scrollable_images_wrapper}
+          />
+        )} */}
         {images.length <= 1 ? (
           // todo: create atom component
           <Image
@@ -134,7 +252,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
           <FlatList
             // todo: create molecule component
             data={images}
-            renderItem={({ item }) => {
+            renderItem={({ item, index }) => {
               const { gender, type, floorCode, url } = item;
               return (
                 <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
@@ -143,7 +261,18 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                     defaultSource={TempLoadingImage}
                     resizeMode={'cover'}
                     imageStyle={styles.scrollable_image}
-                    style={[styles.scrollable_image_wrapper, { height: isSearchScreenListContent ? 200 : 150 }]}
+                    style={[
+                      styles.scrollable_image_wrapper,
+                      {
+                        // width: IMAGE_HEIGHT_200 * imageAspectRatios[index],
+                        // width: isSearchScreenListContent
+                        //   ? IMAGE_HEIGHT_200 * imageAspectRatios[index]
+                        //   : IMAGE_HEIGHT_150 * imageAspectRatios[index],
+                        // height: IMAGE_HEIGHT_200,
+                        height: isSearchScreenListContent ? IMAGE_HEIGHT_200 : IMAGE_HEIGHT_150,
+                      },
+                    ]}
+                    // style={[styles.scrollable_image_wrapper, { height: isSearchScreenListContent ? 200 : 150 }]}
                   >
                     {gender.length > 0 && (
                       <View style={styles.restroom_image_text_wrapper}>
