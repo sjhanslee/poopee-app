@@ -73,7 +73,8 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
 
   // todo: use cleansePendingPlace function in Backup Code page in Notion if assuming that the submitted place format is correct is risky
   const omitTypename = (key, value) => (key === '__typename' ? undefined : value);
-  const cleansedPendingPlace = JSON.parse(JSON.stringify(data.getPlace), omitTypename);
+  // const cleansedPendingPlace = JSON.parse(JSON.stringify(data.getPlace), omitTypename);
+  const cleansedPendingPlace = JSON.parse(JSON.stringify({ ...data.getPlace, cheapestItem: undefined }), omitTypename); // todo: refactor or find a better way to implement this logic (we need cheapestItem in PlaceDetailsContent but not for ReviewFormModal)
 
   return (
     <PlaceDetailsContent
