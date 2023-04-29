@@ -62,11 +62,31 @@ export const getFloorRestroomFeatures = (floorLocations: any) => {
       }
     });
   });
+  // * sort genders and toilet types - ChatGPT help 4/29/2023
+  restroomFeatures.sort((a, b) => {
+    const genderOrder = { male: 0, female: 1, unisex: 2 }; // define the order of gender values
+    const featureOrder = { standard: 0, accessible: 1 }; // define the order of feature values
+    if (genderOrder[a.gender] < genderOrder[b.gender]) {
+      return -1;
+    } else if (genderOrder[a.gender] > genderOrder[b.gender]) {
+      return 1;
+    } else {
+      // if gender values are the same
+      if (featureOrder[a.feature] < featureOrder[b.feature]) {
+        return -1;
+      } else if (featureOrder[a.feature] > featureOrder[b.feature]) {
+        return 1;
+      } else {
+        return 0;
+      }
+    }
+  });
   // console.log('👿👿👿👿👿👿 getFloorRestroomFeatures restroomFeatures:', JSON.stringify(restroomFeatures, null, 2));
   return restroomFeatures;
 };
 
 // ! refactor
+// todo: also rename restroomFeatures to something like gendersAndToiletTypes or gendersAndToiletVariants?
 export const getLocationRestroomFeatures = (restrooms: any) => {
   const restroomFeatures: RestroomGenderAndFeature[] = [];
   restrooms.forEach((restroom) => {

@@ -5,6 +5,7 @@ import { Icon, Label } from '@atoms';
 import { RestroomFeatureIconList } from '@molecules';
 import { Gender, RestroomType } from '@types';
 import { colors, defaultStyles } from '@constants';
+import { getLocationRestroomFeatures } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 
 // todo: rename component to LocationItem
@@ -53,11 +54,11 @@ const LocItem: React.FC<LocItemProps> = ({ location, isSelected, isSingleLocatio
           resizeMode={'cover'}
           style={styles.image}
         />
-        {/* {!isSelected && (
+        {!isSelected && !isSingleLocation && (
           <View style={styles.restroom_feature_icon_list_wrapper}>
-            <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
+            <RestroomFeatureIconList restroomFeatures={getLocationRestroomFeatures(restrooms)} />
           </View>
-        )} */}
+        )}
       </Pressable>
       <Pressable
         disabled={isSingleLocation}
