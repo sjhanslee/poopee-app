@@ -247,7 +247,7 @@ const MapContent = ({
         {userCoordinates !== null && (
           <Marker // * TEMP MARKER
             coordinate={userCoordinates}
-            pinColor={colors.BLUE}
+            // pinColor={colors.SECONDARY}
           />
         )}
         {places.map((place, index) => {

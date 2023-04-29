@@ -1,7 +1,6 @@
 export { default as BottomButton } from './BottomButton';
 export { default as FeatureItem } from './FeatureItem';
 export { default as FloorItem } from './FloorItem';
-export { default as IconCounter } from './IconCounter';
 export { default as IconText } from './IconText';
 export { default as ImageInputList } from './ImageInputList';
 export { default as ItemInput } from './ItemInput';

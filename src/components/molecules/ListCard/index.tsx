@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
-import { Badge, Divider, Heading, Text } from '@atoms';
+import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
+import { Badge, Divider, Heading, Text } from '@atoms';
 import { Coordinates, Gender } from '@types';
 import { colors, defaultStyles, fontColors, isIos } from '@constants';
 import { convertDistanceFormat, getDistance, getElapsedTime, getPlaceFullName, getPricePoint } from '@utils';
@@ -316,23 +317,66 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
       </View>
 
       <View style={styles.bottom_content_wrapper}>
-        <View style={styles.badges_and_distance_wrapper}>
-          <View pointerEvents={'none'} style={styles.badges_wrapper}>
-            {isSubmissionsScreen ? (
-              <>
-                <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />
-                <Badge text={`${imageCount} photos`} wrapperStyle={styles.badge} />
-                <Badge text={`${itemCount} items`} wrapperStyle={styles.badge} />
-              </>
-            ) : (
-              <>
-                <Badge text={getPricePoint(cheapestItem)} isBoldText wrapperStyle={styles.badge} />
-                <Badge text={specificCategory} wrapperStyle={styles.badge} />
-                {locationCount > 1 && <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />}
-              </>
-            )}
-          </View>
-          {distanceText !== null && <Text type={'body'}>{distanceText}</Text>}
+        <View style={styles.badges_or_icon_texts_and_distance_wrapper}>
+          {isSubmissionsScreen ? (
+            // <>
+            //   <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />
+            //   <Badge text={`${imageCount} photos`} wrapperStyle={styles.badge} />
+            //   <Badge text={`${itemCount} items`} wrapperStyle={styles.badge} />
+            // </>
+            <View style={styles.icon_texts_wrapper}>
+              <IconText
+                icon={'marker'}
+                text={locationCount.toString()}
+                isVisible
+                isSmallIcon
+                isTextOnRight
+                color={colors.MEDIUM_GRAY}
+              />
+              <Divider isVertical thicknessLevel={'line'} style={styles.icon_text_divider} />
+              <IconText
+                icon={'camera'}
+                text={imageCount.toString()}
+                isVisible
+                isSmallIcon
+                isTextOnRight
+                color={colors.MEDIUM_GRAY}
+              />
+              {itemCount > 0 && <Divider isVertical thicknessLevel={'line'} style={styles.icon_text_divider} />}
+              <IconText
+                icon={'temp_square'}
+                text={itemCount.toString()}
+                isVisible={itemCount > 0}
+                isSmallIcon
+                isTextOnRight
+                color={colors.MEDIUM_GRAY}
+              />
+            </View>
+          ) : (
+            <View pointerEvents={'none'} style={styles.badges_wrapper}>
+              <Badge text={getPricePoint(cheapestItem)} isBoldText wrapperStyle={styles.badge} />
+              <Badge text={specificCategory} wrapperStyle={styles.badge} />
+              {locationCount > 1 && <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />}
+              {/* {locationCount > 1 && (
+                <IconText
+                  icon={'marker'}
+                  text={locationCount.toString()}
+                  isVisible
+                  isSmallIcon
+                  isTextOnRight
+                  color={colors.MEDIUM_GRAY}
+                />
+              )} */}
+            </View>
+          )}
+          {distanceText !== null && (
+            <Text
+              type={'body'}
+              // style={{ borderColor: 'green', borderWidth: 1 }}
+            >
+              {distanceText}
+            </Text>
+          )}
         </View>
 
         <View style={styles.title_and_ratings_wrapper}>
@@ -417,16 +461,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
 
-  badges_and_distance_wrapper: {
+  badges_or_icon_texts_and_distance_wrapper: {
     flexDirection: 'row',
     // alignItems: 'center',
     // marginBottom: 12,
+  },
+  icon_texts_wrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    marginRight: 8,
+    marginBottom: 12,
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+  icon_text_divider: {
+    marginHorizontal: 12,
   },
   badges_wrapper: {
     flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginRight: 8,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   badge: {
     marginRight: 10,

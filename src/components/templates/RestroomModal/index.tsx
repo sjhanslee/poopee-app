@@ -201,47 +201,6 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
             </>
           )}
 
-          {isNotFemale && (
-            <>
-              <Label text={'Urinals'} wrapperStyle={styles.fixture_name_label_wrapper} />
-              <View style={styles.fixture_type_and_count_rows_wrapper}>
-                <View style={styles.fixture_type_and_count_row_wrapper}>
-                  <Text style={styles.fixture_type_text}>Standard</Text>
-                  {isSharedRestroom ? (
-                    <View style={styles.counter_wrapper}>
-                      <IconButton
-                        icon={'remove'}
-                        isDisabled={restroom.urinal?.standardCount === 0}
-                        onPress={() => onUpdateFixtureCount('urinal', 'standard', -1)}
-                      />
-                      <Text style={styles.count_text}>{restroom.urinal?.standardCount}</Text>
-                      <IconButton
-                        icon={'add'}
-                        isDisabled={restroom.urinal?.standardCount === 10}
-                        onPress={() => onUpdateFixtureCount('urinal', 'standard', 1)}
-                      />
-                    </View>
-                  ) : (
-                    <Switch
-                      value={restroom.urinal?.hasStandardUrinal}
-                      onValueChange={() => onUpdateFixtureState('urinal', 'standard')}
-                    />
-                  )}
-                </View>
-                <Divider isTransparent />
-                <View style={styles.fixture_type_and_count_row_wrapper}>
-                  <Text style={styles.fixture_type_text}>Trough</Text>
-                  <Switch
-                    value={restroom.urinal?.hasTroughUrinal}
-                    onValueChange={() => onUpdateFixtureState('urinal', 'trough')}
-                  />
-                </View>
-              </View>
-            </>
-          )}
-
-          <Divider isTransparent thicknessLevel={'thick'} />
-
           <Label text={'Toilets'} wrapperStyle={styles.fixture_name_label_wrapper} />
           <View style={styles.fixture_type_and_count_rows_wrapper}>
             <View style={styles.fixture_type_and_count_row_wrapper}>
@@ -292,6 +251,47 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
               )}
             </View>
           </View>
+
+          <Divider isTransparent thicknessLevel={'thick'} />
+
+          {isNotFemale && (
+            <>
+              <Label text={'Urinals'} wrapperStyle={styles.fixture_name_label_wrapper} />
+              <View style={styles.fixture_type_and_count_rows_wrapper}>
+                <View style={styles.fixture_type_and_count_row_wrapper}>
+                  <Text style={styles.fixture_type_text}>Standard</Text>
+                  {isSharedRestroom ? (
+                    <View style={styles.counter_wrapper}>
+                      <IconButton
+                        icon={'remove'}
+                        isDisabled={restroom.urinal?.standardCount === 0}
+                        onPress={() => onUpdateFixtureCount('urinal', 'standard', -1)}
+                      />
+                      <Text style={styles.count_text}>{restroom.urinal?.standardCount}</Text>
+                      <IconButton
+                        icon={'add'}
+                        isDisabled={restroom.urinal?.standardCount === 10}
+                        onPress={() => onUpdateFixtureCount('urinal', 'standard', 1)}
+                      />
+                    </View>
+                  ) : (
+                    <Switch
+                      value={restroom.urinal?.hasStandardUrinal}
+                      onValueChange={() => onUpdateFixtureState('urinal', 'standard')}
+                    />
+                  )}
+                </View>
+                <Divider isTransparent />
+                <View style={styles.fixture_type_and_count_row_wrapper}>
+                  <Text style={styles.fixture_type_text}>Trough</Text>
+                  <Switch
+                    value={restroom.urinal?.hasTroughUrinal}
+                    onValueChange={() => onUpdateFixtureState('urinal', 'trough')}
+                  />
+                </View>
+              </View>
+            </>
+          )}
         </View>
       </ScrollView>
       <BottomButton

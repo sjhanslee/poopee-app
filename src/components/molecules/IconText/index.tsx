@@ -1,18 +1,40 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from '@atoms';
-// import { colors } from '@constants';
 
 interface IconTextProps {
   icon: string;
   text: string;
+  isVisible: boolean;
+  isSmallIcon?: boolean;
+  isTextOnRight?: boolean;
+  color?: string;
+  wrapperStyle?: any;
 }
 
-const IconText: React.FC<IconTextProps> = ({ icon = 'temp_square', text = 'default_text' }) => {
+const IconText: React.FC<IconTextProps> = ({
+  icon = 'temp_square',
+  text = 'default_text',
+  isVisible = false,
+  isSmallIcon = false,
+  isTextOnRight = false,
+  color,
+  wrapperStyle,
+}) => {
+  if (!isVisible) {
+    return null;
+  }
   return (
-    <View style={styles.icon_text_wrapper}>
-      <Icon icon={icon} iconSize={40} iconStyle={styles.icon} />
-      <Text numberOfLines={3} style={styles.text}>
+    <View
+      style={[isTextOnRight ? styles.horizontal_icon_text_wrapper : styles.vertical_icon_text_wrapper, wrapperStyle]}
+    >
+      <Icon
+        icon={icon}
+        iconSize={isSmallIcon ? 24 : 40}
+        color={color}
+        iconStyle={isTextOnRight ? styles.left_icon : styles.top_icon}
+      />
+      <Text numberOfLines={3} style={[isTextOnRight ? styles.right_text : styles.bottom_text, color && { color }]}>
         {text}
       </Text>
     </View>
@@ -20,7 +42,8 @@ const IconText: React.FC<IconTextProps> = ({ icon = 'temp_square', text = 'defau
 };
 
 const styles = StyleSheet.create({
-  icon_text_wrapper: {
+  // * ICON TEXT WRAPPER
+  vertical_icon_text_wrapper: {
     alignItems: 'center',
     width: 110,
     paddingVertical: 12,
@@ -28,11 +51,23 @@ const styles = StyleSheet.create({
     // borderColor: colors.GRAY_LINE_1, // ! temp
     // borderWidth: 1, // ! temp
   },
-  icon: {
+  horizontal_icon_text_wrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  // * ICON
+  top_icon: {
     marginBottom: 8,
   },
-  text: {
+  left_icon: {},
+
+  // * TEXT
+  bottom_text: {
     textAlign: 'center',
+  },
+  right_text: {
+    marginLeft: 2,
   },
 });
 

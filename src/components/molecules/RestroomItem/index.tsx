@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import IconCounter from '../IconCounter';
+import IconText from '../IconText';
 import { Button, Icon, Text } from '@atoms';
 import { Gender, RestroomType } from '@types';
 import { colors } from '@constants';
@@ -82,12 +82,47 @@ const RestroomItem = ({
       </Pressable>
       {hasInfo && (
         <View style={styles.added_info_wrapper}>
-          <IconCounter icon={'camera'} count={imageCount} isVisible={hasImages} />
-          <IconCounter icon={'door'} count={roomCount} isVisible={hasRoom} />
-          <IconCounter icon={'urinal_standard'} count={urinalStandardCount} isVisible={hasUrinalStandard} />
-          <IconCounter icon={'urinal_trough'} count={0} isVisible={hasUrinalTrough} />
-          <IconCounter icon={'toilet_standard'} count={toiletStandardCount} isVisible={hasToiletStandard} />
-          <IconCounter icon={'toilet_accessible'} count={toiletAccessibleCount} isVisible={hasToiletAccessible} />
+          <IconText
+            icon={'camera'}
+            text={imageCount.toString()}
+            isVisible={hasImages}
+            isSmallIcon
+            isTextOnRight
+            wrapperStyle={styles.icon_text_wrapper}
+          />
+          <IconText
+            icon={'door'}
+            text={roomCount.toString()}
+            isVisible={hasRoom}
+            isSmallIcon
+            isTextOnRight
+            wrapperStyle={styles.icon_text_wrapper}
+          />
+          <IconText
+            icon={'urinal_standard'}
+            text={urinalStandardCount.toString()}
+            isVisible={hasUrinalStandard}
+            isSmallIcon
+            isTextOnRight
+            wrapperStyle={styles.icon_text_wrapper}
+          />
+          {hasUrinalTrough && <Icon icon={'urinal_trough'} iconStyle={styles.icon_text_wrapper} />}
+          <IconText
+            icon={'toilet_standard'}
+            text={toiletStandardCount.toString()}
+            isVisible={hasToiletStandard}
+            isSmallIcon
+            isTextOnRight
+            wrapperStyle={styles.icon_text_wrapper}
+          />
+          <IconText
+            icon={'toilet_accessible'}
+            text={toiletAccessibleCount.toString()}
+            isVisible={hasToiletAccessible}
+            isSmallIcon
+            isTextOnRight
+            wrapperStyle={styles.icon_text_wrapper}
+          />
         </View>
       )}
     </>
@@ -135,6 +170,9 @@ const styles = StyleSheet.create({
     // borderColor: 'black',
     // borderWidth: 1,
     backgroundColor: colors.WHITE,
+  },
+  icon_text_wrapper: {
+    marginRight: 12,
   },
 });
 

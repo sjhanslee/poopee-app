@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Button, Icon, Label, Text } from '@atoms';
-import { FloorItem, IconCounter, LocationItem } from '@molecules';
+import { FloorItem, LocationItem } from '@molecules';
 import routes from '@routes';
 import { FloorInput, LocationInput } from '@types';
 import { colors } from '@constants';

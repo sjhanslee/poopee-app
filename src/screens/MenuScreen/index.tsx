@@ -6,6 +6,7 @@ import { Screen } from '@organisms';
 import routes from '@routes';
 import { colors, TEMP_MENU_SCREEN_ITEMS } from '@constants';
 import { version as appVersionNumber } from '../../../package.json';
+
 interface MenuScreenProps {
   navigation: any;
 }
@@ -27,11 +28,11 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
       case 'settings':
         Alert.alert('Go to settings (not implemented yet)');
         break;
-      case 'open_image': // ! delete
-        navigation.navigate(routes.VIEW_IMAGE, {
-          imageUrl: 'https://poopee-image-bucket.s3.us-west-1.amazonaws.com/15%3A47%3A56.905Z-330225917.jpeg',
-        });
-        break;
+      // case 'open_image': // ! delete
+      //   navigation.navigate(routes.VIEW_IMAGE, {
+      //     imageUrl: 'https://poopee-image-bucket.s3.us-west-1.amazonaws.com/15%3A47%3A56.905Z-330225917.jpeg',
+      //   });
+      //   break;
       default: // do nothing
         break;
     }
@@ -60,9 +61,10 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
             />
           );
         })}
-        {/* <Heading text={`ENV: ${Config.TEMP_LOG_ON_BUILD?.toUpperCase()}`} style={{ margin: 16, color: 'red' }} /> */}
-        <Heading text={`ENV: ${Config.ENV}`} style={{ margin: 16, color: 'red' }} />
-        <Heading text={`version: ${appVersionNumber}`} style={{ marginHorizontal: 16 }} />
+        <Heading text={`version: ${appVersionNumber}`} style={{ margin: 16 }} />
+        {Config.ENV !== 'production' && (
+          <Heading text={`ENV: ${Config.ENV}`} style={{ marginHorizontal: 16, color: 'red' }} />
+        )}
       </ScrollView>
     </Screen>
   );

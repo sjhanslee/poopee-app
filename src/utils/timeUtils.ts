@@ -131,36 +131,27 @@ export const getElapsedTime = (dateString: string) => {
   const months = Math.floor(days / 30);
   const years = Math.floor(days / 365);
 
-  // if (seconds < 60) {
-  //   return seconds + ' ' + 'seconds_ago';
-  // } else if (minutes < 60) {
-  //   return minutes + ' ' + 'minutes_ago';
-  // } else if (hours < 24) {
-  //   return hours + ' ' + 'hours_ago';
-  // } else if (days < 7) {
-  //   return days + ' ' + 'days_ago';
-  // } else if (weeks < 4) {
-  //   return weeks + ' ' + 'weeks_ago';
-  // } else if (months < 12) {
-  //   return months + ' ' + 'months_ago';
-  // } else {
-  //   return years + ' ' + 'years_ago';
-  // }
+  // todo: research right way to integrate internationalization
+  // const formatter = new Intl.PluralRules('en-US', { type: 'ordinal' });
+  // const plural = formatter.select(seconds);
+
+  // const message = `${seconds} ${plural === 'one' ? 'second' : 'seconds'} ago`;
+  // console.log('😎😎😎😎😎😎 MESSAGE:', message);
 
   switch (true) {
     case seconds < 60:
-      return seconds + ' ' + 'seconds_ago';
+      return seconds + ' ' + (seconds === 1 ? 'second_ago' : 'seconds_ago');
     case minutes < 60:
-      return minutes + ' ' + 'minutes_ago';
+      return minutes + ' ' + (minutes === 1 ? 'minute_ago' : 'minutes_ago');
     case hours < 24:
-      return hours + ' ' + 'hours_ago';
+      return hours + ' ' + (hours === 1 ? 'hour_ago' : 'hours_ago');
     case days < 7:
-      return days + ' ' + 'days_ago';
+      return days + ' ' + (days === 1 ? 'day_ago' : 'days_ago');
     case weeks < 4:
-      return weeks + ' ' + 'weeks_ago';
+      return weeks + ' ' + (weeks === 1 ? 'week_ago' : 'weeks_ago');
     case months < 12:
-      return months + ' ' + 'months_ago';
+      return months + ' ' + (months === 1 ? 'month_ago' : 'months_ago');
     default:
-      return years + ' ' + 'years_ago';
+      return years + ' ' + (years === 1 ? 'year_ago' : 'years_ago');
   }
 };

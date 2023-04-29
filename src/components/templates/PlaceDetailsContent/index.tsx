@@ -38,6 +38,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
 
   const restroomImageUrls: string[] = place.restroomImages.map((image) => image.url);
   const allPlaceImageUrls: string[] = [...place.imageUrls, ...restroomImageUrls]; // todo: rename variable since it won't be all the images (in the future, at least)
+  // console.log('🍔🍔🍔 🍔🍔🍔 🍔🍔🍔 allPlaceImageUrls:', JSON.stringify(allPlaceImageUrls, null, 2));
   const hasAspectRatios: boolean = allPlaceImageUrls.length === imageAspectRatios.length;
   const isMultiFloor: boolean = place.floors.length > 1;
   // const isSingleFloor = place.floors.length === 1 && place.floors[0].floorCode === 'single_floor';
@@ -157,6 +158,13 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
               style={styles.full_width_image}
             />
           </Pressable>
+        ) : allPlaceImageUrls.length === 0 ? (
+          <Image
+            source={TempNoImage}
+            defaultSource={TempLoadingImage}
+            resizeMode={'cover'}
+            style={styles.full_width_image}
+          />
         ) : (
           <Image
             source={TempLoadingImage}

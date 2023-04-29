@@ -8,14 +8,21 @@ interface IconProps {
   icon: string;
   iconSize?: number;
   isSquare?: boolean;
+  color?: string;
   iconStyle?: any;
 }
 
-const Icon = ({ icon, iconSize = 24, isSquare = true, iconStyle }: IconProps) => {
+const Icon = ({ icon, iconSize = 24, isSquare = true, color, iconStyle }: IconProps) => {
   return (
     <Image
       source={icons[icon]}
-      style={[styles.icon, isSquare ? { height: iconSize, width: iconSize } : { height: iconSize }, iconStyle]}
+      style={[
+        styles.icon,
+        { height: iconSize },
+        isSquare && { width: iconSize },
+        color && { tintColor: color },
+        iconStyle,
+      ]}
     />
   );
 };

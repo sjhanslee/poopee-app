@@ -115,7 +115,11 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
             <View style={styles.private_room_count_and_horizontal_scrollable_fixture_info_wrapper}>
               {type === 'private' && (
                 <View style={styles.private_room_count_and_vertical_divider_wrapper}>
-                  <IconText icon={'door'} text={`${roomCount} private ${roomCount === 1 ? 'room' : 'rooms'}`} />
+                  <IconText
+                    icon={'door'}
+                    text={`${roomCount} private ${roomCount === 1 ? 'room' : 'rooms'}`}
+                    isVisible={roomCount > 0}
+                  />
                   <Divider isVertical thicknessLevel={'line'} />
                 </View>
               )}
@@ -126,30 +130,46 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
               >
                 {type === 'shared' && (
                   <>
-                    {urinal.standardCount > 0 && (
-                      <IconText icon={'urinal_standard'} text={`${urinal.standardCount} urinals`} />
-                    )}
-                    {urinal.hasTroughUrinal && <IconText icon={'urinal_trough'} text={'trough urinal'} />}
-                    {toilet.standardCount > 0 && (
-                      <IconText icon={'toilet_standard'} text={`${toilet.standardCount} toilets`} />
-                    )}
-                    {toilet.accessibleCount > 0 && (
-                      <IconText icon={'toilet_accessible'} text={`${toilet.accessibleCount} accessible toilets`} />
-                    )}
-                    {/* {toilet.squatCount > 0 && (
-                  <IconText icon={'toilet_squat'} text={`${toilet.squatCount} squat toilets`} />
-                )} */}
-                    {/* {sink.faucetCount > 0 && <IconText icon={'temp_square'} text={`${sink.faucetCount} faucets`} />} */}
+                    <IconText
+                      icon={'urinal_standard'}
+                      text={`${urinal.standardCount} urinals`}
+                      isVisible={urinal.standardCount > 0}
+                    />
+                    <IconText icon={'urinal_trough'} text={'trough urinal'} isVisible={urinal.hasTroughUrinal} />
+                    <IconText
+                      icon={'toilet_standard'}
+                      text={`${toilet.standardCount} toilets`}
+                      isVisible={toilet.standardCount > 0}
+                    />
+                    <IconText
+                      icon={'toilet_accessible'}
+                      text={`${toilet.accessibleCount} accessible toilets`}
+                      isVisible={toilet.accessibleCount > 0}
+                    />
+                    {/* <IconText
+                      icon={'toilet_squat'}
+                      text={`${toilet.squatCount} squat toilets`}
+                      isVisible={toilet.squatCount > 0}
+                    />
+                    <IconText
+                      icon={'temp_square'}
+                      text={`${sink.faucetCount} faucets`}
+                      isVisible={sink.faucetCount > 0}
+                    /> */}
                   </>
                 )}
                 {type === 'private' && (
                   <>
-                    {urinal.hasStandardUrinal && <IconText icon={'urinal_standard'} text={'urinal'} />}
-                    {urinal.hasTroughUrinal && <IconText icon={'urinal_trough'} text={'trough_urinal'} />}
-                    {toilet.hasStandardToilet && <IconText icon={'toilet_standard'} text={'toilet'} />}
-                    {toilet.hasAccessibleToilet && <IconText icon={'toilet_accessible'} text={'accessible_toilet'} />}
-                    {/* {toilet.hasSquatToilet && <IconText icon={'toilet_squat'} text={'squat_toilet'} />} */}
-                    {/* {sink.hasFaucet && <IconText icon={'temp_square'} text={'faucet'} />} */}
+                    <IconText icon={'urinal_standard'} text={'urinal'} isVisible={urinal.hasStandardUrinal} />
+                    <IconText icon={'urinal_trough'} text={'trough_urinal'} isVisible={urinal.hasTroughUrinal} />
+                    <IconText icon={'toilet_standard'} text={'toilet'} isVisible={toilet.hasStandardToilet} />
+                    <IconText
+                      icon={'toilet_accessible'}
+                      text={'accessible_toilet'}
+                      isVisible={toilet.hasAccessibleToilet}
+                    />
+                    {/* <IconText icon={'toilet_squat'} text={'squat_toilet'} isVisible={toilet.hasSquatToilet} />
+                    <IconText icon={'temp_square'} text={'faucet'} isVisible={sink.hasFaucet} /> */}
                   </>
                 )}
               </ScrollView>

@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, ImageInput, Label } from '@atoms';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, ImageInput, Label, Text } from '@atoms';
 import { TextField } from '@molecules';
 import { OverlayModal } from '@organisms';
-import { ItemInput } from '@types';
-import { colors, fontColors } from '@constants';
+import { CurrencyCode, ItemInput } from '@types';
 import { getCurrencySymbol } from '@utils';
 
 // todo: refactor
@@ -34,6 +33,7 @@ const ItemModal = ({
   const [item, setItem] = useState<ItemInput>(initialItem);
   const [showNameErrorMessage, setShowNameErrorMessage] = useState<boolean>(false);
   const [showPriceErrorMessage, setShowPriceErrorMessage] = useState<boolean>(false);
+  // const [showPhotoErrorMessage, setShowPhotoErrorMessage] = useState<boolean>(false);
 
   const isEditing = itemIndex !== -1;
 
@@ -42,21 +42,22 @@ const ItemModal = ({
   // console.log('ItemModal itemIndex:', itemIndex);
 
   const isButtonDisabled = () => {
+    const isMissingRequiredInfo = !item.name || !item.price || isNaN(item.price); //  || !item.imageUrls[0];
     if (isEditing) {
       // * if modifying old item, disable button if no info has changed
-      // console.log('initialItem.NAME', initialItem.name);
-      // console.log('item.NAME:', item.name);
-      // console.log('initialItem.PRICE:', initialItem.price);
-      // console.log('item.PRICE:', item.price);
-      return (
-        (initialItem.name === item.name || !item.name) &&
-        (initialItem.price === item.price || !item.price || isNaN(item.price)) &&
-        initialItem.imageUrls[0] === item.imageUrls[0]
-      );
+      const isSameInfo = initialItem.name === item.name && initialItem.price === item.price; // && initialItem.imageUrls[0] === item.imageUrls[0];
+      return isSameInfo || isMissingRequiredInfo;
     } else {
-      // * if adding a new item, disable button if name or price is left blank
-      return !item.name || !item.price || isNaN(item.price);
+      // * if adding a new item, disable button if name, price, or imageUrl is left blank
+      return isMissingRequiredInfo;
     }
+  };
+
+  const onPressCurrencyButton = (currencyCode: CurrencyCode) => {
+    if (currencyCode === item.currencyCode) return; // * if already the selected currencyCode, return
+    setItem((prevInfo) => {
+      return { ...prevInfo, currencyCode };
+    });
   };
 
   // * single image
@@ -92,6 +93,7 @@ const ItemModal = ({
     console.log('onPressAddOrModifyDisabled:');
     !item.name && setShowNameErrorMessage(true);
     (!item.price || isNaN(item.price)) && setShowPriceErrorMessage(true);
+    // !item.imageUrls[0] && setShowPhotoErrorMessage(true);
   };
 
   return (
@@ -109,11 +111,41 @@ const ItemModal = ({
         // name={'name'}
       />
 
+      <Label text={'Currency'} wrapperStyle={styles.currency_section_label} />
+      <ScrollView
+        horizontal
+        scrollEnabled={false}
+        contentContainerStyle={styles.horizontal_scrollable_currency_buttons_content_wrapper}
+        style={styles.horizontal_scrollable_currency_buttons_wrapper}
+      >
+        <Button
+          text={'USD'}
+          buttonType={item.currencyCode === 'USD' ? 'contained' : 'outlined'}
+          theme={item.currencyCode === 'USD' ? 'secondary' : 'light_gray'}
+          onPress={() => onPressCurrencyButton('USD')}
+          buttonStyle={styles.currency_button}
+        />
+        <Button
+          text={'KRW'}
+          buttonType={item.currencyCode === 'KRW' ? 'contained' : 'outlined'}
+          theme={item.currencyCode === 'KRW' ? 'secondary' : 'light_gray'}
+          onPress={() => onPressCurrencyButton('KRW')}
+          buttonStyle={styles.currency_button}
+        />
+        <Button
+          text={'CAD'}
+          buttonType={item.currencyCode === 'CAD' ? 'contained' : 'outlined'}
+          theme={item.currencyCode === 'CAD' ? 'secondary' : 'light_gray'}
+          onPress={() => onPressCurrencyButton('CAD')}
+          buttonStyle={styles.currency_button}
+        />
+      </ScrollView>
+
       <View style={styles.price_and_photos_sections_wrapper}>
         <View style={styles.price_section_wrapper}>
           <TextField
             labelText={'Price'}
-            placeholder={'1.00'}
+            placeholder={item.currencyCode === 'KRW' ? '1000' : '1.00'}
             value={item.price === 0 ? '' : item.price.toString()} // todo: autocapitalize first letter of each word
             currencySymbol={getCurrencySymbol(item.currencyCode)}
             isRequiredField
@@ -133,13 +165,23 @@ const ItemModal = ({
         </View>
 
         <View style={styles.photos_section_wrapper}>
-          <Label text={'Photo'} wrapperStyle={styles.photos_section_label_wrapper} />
-          <ImageInput
-            imageUrl={item.imageUrls[0]}
-            onAddImages={onAddImages}
-            onDeleteImage={onDeleteImage}
-            onReplaceImage={onReplaceImage}
+          <Label
+            text={'Photo'}
+            // isRequiredField
+            // isRedText={showPhotoErrorMessage && !item.imageUrls[0]}
+            wrapperStyle={styles.photos_section_label_wrapper}
           />
+          {/* {showPhotoErrorMessage && !item.imageUrls[0] && (
+            <Text style={styles.error_message}>{'You must add at least one main photo'}</Text>
+          )} */}
+          <View style={styles.image_input}>
+            <ImageInput
+              imageUrl={item.imageUrls[0]}
+              onAddImages={onAddImages}
+              onDeleteImage={onDeleteImage}
+              onReplaceImage={onReplaceImage}
+            />
+          </View>
         </View>
       </View>
 
@@ -157,6 +199,20 @@ const ItemModal = ({
 };
 
 const styles = StyleSheet.create({
+  currency_section_label: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+  },
+  horizontal_scrollable_currency_buttons_content_wrapper: {
+    paddingHorizontal: 8,
+  },
+  horizontal_scrollable_currency_buttons_wrapper: {
+    marginBottom: 24,
+  },
+  currency_button: {
+    marginHorizontal: 8,
+  },
+
   price_and_photos_sections_wrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -166,10 +222,11 @@ const styles = StyleSheet.create({
   price_section_wrapper: {
     flex: 1,
     // borderColor: 'blue',
-    // borderWidth: 5,
+    // borderWidth: 1,
   },
   photos_section_wrapper: {
     flex: 1,
+    // alignItems: 'center',
     // marginHorizontal: 16,
     // marginRight: 16,
     marginBottom: 24,
@@ -177,7 +234,17 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   photos_section_label_wrapper: {
-    marginBottom: 12,
+    // marginBottom: 12,
+    // borderColor: 'red',
+    // borderWidth: 5,
+  },
+  // error_message: {
+  //   marginTop: 4,
+  //   marginRight: 16,
+  //   color: fontColors.RED,
+  // },
+  image_input: {
+    marginTop: 12,
   },
 
   done_button: {
