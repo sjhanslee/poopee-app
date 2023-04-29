@@ -28,7 +28,7 @@ const FloorItemList = ({ placeId, floors }: FloorItemListProps) => {
   const reversedFloors = floors.slice().reverse(); // * reverse floors without mutating the array
 
   const goToFloorGuideScreen = (floorCode: string) => {
-    navigation.navigate(routes.FLOOR_MAPS, {
+    navigation.navigate(routes.FLOOR_GUIDE, {
       placeId: placeId,
       initialFloorCode: floorCode,
       floors: floors,

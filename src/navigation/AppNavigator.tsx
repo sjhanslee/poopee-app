@@ -1,7 +1,7 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
-import { FloorMapsScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
+import { FloorGuideScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
 import { Icon } from '@atoms';
 import routes from '@routes';
 import {
@@ -16,7 +16,7 @@ import { getPlaceFullName } from '@utils';
 type RootStackParamList = {
   [routes.HOME_TABS]: undefined;
   [routes.PLACE_DETAILS]: {};
-  [routes.FLOOR_MAPS]: {};
+  [routes.FLOOR_GUIDE]: {};
   [routes.VIEW_IMAGE]: {};
   // Home: undefined;
   // Profile: { userId: string };
@@ -63,11 +63,10 @@ const AppNavigator = () => {
         }}
       />
       <RootStack.Screen
-        name={routes.FLOOR_MAPS}
-        component={FloorMapsScreen}
+        name={routes.FLOOR_GUIDE}
+        component={FloorGuideScreen}
         options={{
           headerLeftLabelVisible: false,
-          headerTitle: 'Floor Guide',
         }}
       />
       <RootStack.Screen

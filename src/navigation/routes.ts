@@ -16,7 +16,7 @@ export default Object.freeze({
   // Screens
   SEARCH: 'Search',
   PLACE_DETAILS: 'Place Details',
-  FLOOR_MAPS: 'Floor Maps', // * not in MVP
+  FLOOR_GUIDE: 'Floor Guide',
   VIEW_IMAGE: 'View Image',
   LOGIN: 'Login',
 });

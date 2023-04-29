@@ -10,8 +10,8 @@ import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS_2.json'; // ! delete
 import routes from '@routes';
 import { colors } from '@constants';
 
-// * FloorMapsScreen is not included in MVP -> IT IS NOW
-// todo: rename FloorMapsScreen to FloorGuideScreen
+// * FloorGuideScreen is not included in MVP -> IT IS NOW
+// todo: rename FloorGuideScreen to FloorGuideScreen
 // todo: REFACTOR
 // todo: change json format from
 // todo: restroomLocations -> restroomFacilities
@@ -24,12 +24,12 @@ import { colors } from '@constants';
 
 const FIRST_FLOOR = '1F';
 
-interface FloorMapsScreenProps {
+interface FloorGuideScreenProps {
   navigation: NavigationProp<ReactNavigation.RootParamList>;
   route: RouteProp<ParamListBase>;
 }
 
-const FloorMapsScreen: React.FC<FloorMapsScreenProps> = ({ navigation, route }) => {
+const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }) => {
   const {
     placeId,
     initialFloorCode,
@@ -357,4 +357,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default FloorMapsScreen;
+export default FloorGuideScreen;
