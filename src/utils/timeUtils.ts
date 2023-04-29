@@ -117,3 +117,50 @@ export const getOpenStatus = (currentTime: string, openingHoursForTodayAndTomorr
   // console.log('✅✅✅ openStatus:', openStatus);
   return openStatus;
 };
+
+// ! rename to timeAgo?
+export const getElapsedTime = (dateString: string) => {
+  const currentDate = new Date();
+  const inputDate = new Date(dateString); // * submission date
+  const timeDifference = currentDate.getTime() - inputDate.getTime();
+  const seconds = Math.floor(timeDifference / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  const weeks = Math.floor(days / 7);
+  const months = Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+
+  // if (seconds < 60) {
+  //   return seconds + ' ' + 'seconds_ago';
+  // } else if (minutes < 60) {
+  //   return minutes + ' ' + 'minutes_ago';
+  // } else if (hours < 24) {
+  //   return hours + ' ' + 'hours_ago';
+  // } else if (days < 7) {
+  //   return days + ' ' + 'days_ago';
+  // } else if (weeks < 4) {
+  //   return weeks + ' ' + 'weeks_ago';
+  // } else if (months < 12) {
+  //   return months + ' ' + 'months_ago';
+  // } else {
+  //   return years + ' ' + 'years_ago';
+  // }
+
+  switch (true) {
+    case seconds < 60:
+      return seconds + ' ' + 'seconds_ago';
+    case minutes < 60:
+      return minutes + ' ' + 'minutes_ago';
+    case hours < 24:
+      return hours + ' ' + 'hours_ago';
+    case days < 7:
+      return days + ' ' + 'days_ago';
+    case weeks < 4:
+      return weeks + ' ' + 'weeks_ago';
+    case months < 12:
+      return months + ' ' + 'months_ago';
+    default:
+      return years + ' ' + 'years_ago';
+  }
+};

@@ -4,7 +4,7 @@ import { Badge, Divider, Heading, Text } from '@atoms';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Coordinates, Gender } from '@types';
 import { colors, defaultStyles, fontColors, isIos } from '@constants';
-import { convertDistanceFormat, getDistance, getPlaceFullName, getPricePoint } from '@utils';
+import { convertDistanceFormat, getDistance, getElapsedTime, getPlaceFullName, getPricePoint } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempNoImage from '@images/no_image.png';
 
@@ -347,7 +347,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
         </View> */}
         </View>
 
-        {isSubmissionsScreen && <Text style={styles.created_date_text}>{updatedAt}</Text>}
+        {isSubmissionsScreen && <Text style={styles.created_date_text}>{getElapsedTime(updatedAt)}</Text>}
       </View>
     </Pressable>
   );
@@ -410,10 +410,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffffbd', // ! temp
     borderTopRightRadius: 20,
   },
-  badge: {
-    marginRight: 10,
-    backgroundColor: colors.GRAY_LINE_1,
-  },
 
   // * BOTTOM CONTENT
   bottom_content_wrapper: {
@@ -423,13 +419,19 @@ const styles = StyleSheet.create({
 
   badges_and_distance_wrapper: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
+    // alignItems: 'center',
+    // marginBottom: 12,
   },
   badges_wrapper: {
     flex: 1,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     marginRight: 8,
+  },
+  badge: {
+    marginRight: 10,
+    marginBottom: 12,
+    backgroundColor: colors.GRAY_LINE_1,
   },
 
   title_and_ratings_wrapper: {
