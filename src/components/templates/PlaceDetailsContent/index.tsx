@@ -11,6 +11,7 @@ import { colors, fontColors } from '@constants';
 import { getPlaceFullName, getPricePoint } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempNoImage from '@images/no_image.png';
+import MarkerImage from '@images/blue_map_marker.png';
 
 // TODO: work on component
 // todo: create RestItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocItem)
@@ -48,8 +49,8 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
 
   // const placeFullName = useMemo(() => getPlaceFullName(place.name, place.areaName), [place.name, place.areaName]); // todo: find out why it's still rendering twice
 
-  // ! removed cheapestItem from getPendingPlaces
-  const tempPricePoint = getPricePoint(place.cheapestItem);
+  // ! removed cheapestItem from getPendingPlaces -> UNREMOVED
+  const pricePoint = getPricePoint(place.cheapestItem);
 
   // * get dimensions of images on mount
   useEffect(() => {
@@ -177,14 +178,13 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
             style={styles.place_name_text}
           /> */}
           <View style={styles.badges_wrapper}>
-            {tempPricePoint != null && <Badge text={tempPricePoint} wrapperStyle={[styles.badge, styles.gray_badge]} />}
+            {pricePoint != null && (
+              <Badge text={pricePoint} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
+            )}
             <Badge
               text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
-              wrapperStyle={[styles.badge, styles.gray_badge]}
+              wrapperStyle={styles.gray_badge}
             />
-            {place.locationCount > 1 && (
-              <Badge text={`${place.locationCount} locations`} wrapperStyle={styles.gray_badge} />
-            )}
           </View>
         </View>
 
@@ -196,8 +196,8 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
           <FloorItemList placeId={place._id} floors={place.floors} />
         ) : isSingleFloor ? (
           placeIsRestroom ? (
-            <View style={styles.restroom_section_wrapper}>
-              <Label text={'restroom_info'} textType={'label_large'} wrapperStyle={styles.restroom_section_label} />
+            <View style={styles.section_wrapper}>
+              <Label text={'restroom_info'} textType={'label_large'} wrapperStyle={styles.section_label} />
               {place.floors[0].locations[0].restrooms.map((restroom, index, array) => {
                 const { _id, gender, type, imageUrls, roomCount, toilet, urinal } = restroom; // todo: delete _id here, a pending place doesn't have _id yet (TypeError: property is not configurable)
                 const genderAndRestroomType = `${gender}_${type}`;
@@ -213,7 +213,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
               })}
             </View>
           ) : (
-            <View style={styles.restroom_section_wrapper}>
+            <View style={styles.section_wrapper}>
               <Label
                 text={
                   place.floors[0].locations.length > 1
@@ -221,7 +221,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
                     : 'restroom_location'
                 }
                 textType={'label_large'}
-                wrapperStyle={styles.restroom_section_label}
+                wrapperStyle={styles.section_label}
               />
               {place.floors[0].locations.map((location, index, array) => {
                 const locationImageUrl = location.imageUrls[0];
@@ -248,76 +248,87 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
           </View>
         )}
 
+        {place.items.length > 0 && (
+          <>
+            <Divider
+            // style={styles.line_divider} // ! delete
+            />
+            <View style={styles.section_wrapper}>
+              <Label text={'menu'} textType={'label_large'} wrapperStyle={styles.section_label} />
+              <ScrollView
+                // todo: create ItemInputList organism
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
+                style={styles.horizontal_scrollable_items_wrapper}
+              >
+                {place.items?.map((item, index) => {
+                  const { name, price, currencyCode, imageUrls } = item;
+                  const imageUrl = imageUrls[0];
+                  return (
+                    <View key={index} style={styles.item_wrapper}>
+                      <ItemInput name={name} price={price} currencyCode={currencyCode} imageUrl={imageUrl} isViewOnly />
+                    </View>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          </>
+        )}
+
         <Divider
         // style={styles.line_divider} // ! delete
         />
 
-        {/* <View style={styles.price_list_wrapper}>
-          <Label text={'Price List'} wrapperStyle={styles.label_wrapper} />
-          <ScrollView
-            // todo: create ItemInputList organism
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
-            style={styles.horizontal_scrollable_items_wrapper}
+        <View style={styles.section_wrapper}>
+          <Label text={'map'} textType={'label_large'} wrapperStyle={styles.section_label} />
+          <MapView
+            // ref={mapRef}
+            // initialRegion={{ ...userCoordinates, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
+            // initialRegion={{ ...userCoordinates, latitudeDelta: 50, longitudeDelta: 50 }}
+            // initialRegion={{ latitude: 40.735927, longitude: -73.990302, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
+            // initialRegion={
+            //   isAndroid ? { latitude: 40.735927, longitude: -73.990302, latitudeDelta: 50, longitudeDelta: 50 } : undefined
+            // }
+            region={{
+              latitude: place.coordinates.latitude,
+              longitude: place.coordinates.longitude,
+              latitudeDelta: 0.01,
+              longitudeDelta: 0.01,
+            }}
+            loadingEnabled
+            // followsUserLocation
+            showsUserLocation
+            showsMyLocationButton={false}
+            // * for disabling user interaction
+            // zoomEnabled={false}
+            // rotateEnabled={false}
+            // scrollEnabled={false}
+            // showsPointsOfInterest={false}
+            // onMapReady={() => getUserLocation()}
+            // onTouchStart={() => console.log('START')}
+            onMarkerDeselect={() => console.log('marker deselect')}
+            // onPress={(event) => onPressMap(event)}
+            // onMarkerPress={(event) => onPressMapMarker(event)}
+            onMarkerSelect={(event) => {
+              console.log('onMarkerSelect', JSON.stringify(event.nativeEvent.position, null, 2));
+            }}
+            // onTouchMove={() => console.log('MOVE')}
+            // onPanDrag={() => console.log('DRAG')}
+            // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}
+            // onRegionChangeComplete={(region, details) => onRegionChangeComplete(region, details)}
+            // onRegionChangeComplete={onRegionChangeComplete}
+            loadingIndicatorColor={colors.SECONDARY}
+            loadingBackgroundColor={colors.PRIMARY}
+            compassOffset={{ x: -8, y: 50 }} // { x: -8, y: 100 }
+            style={styles.map}
+            // customMapStyle={mapStyles2}
           >
-            {place.items?.map((item, index) => {
-              const { name, price, currencyCode, imageUrls } = item;
-              const imageUrl = imageUrls[0];
-              return (
-                <View key={index} style={styles.item_wrapper}>
-                  <ItemInput name={name} price={price} currencyCode={currencyCode} imageUrl={imageUrl} isViewOnly />
-                </View>
-              );
-            })}
-          </ScrollView>
-        </View> */}
-
-        {/* <Label text={'Map'} wrapperStyle={styles.label_wrapper} />
-        <MapView
-          // ref={mapRef}
-          // initialRegion={{ ...userCoordinates, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
-          // initialRegion={{ ...userCoordinates, latitudeDelta: 50, longitudeDelta: 50 }}
-          // initialRegion={{ latitude: 40.735927, longitude: -73.990302, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
-          // initialRegion={
-          //   isAndroid ? { latitude: 40.735927, longitude: -73.990302, latitudeDelta: 50, longitudeDelta: 50 } : undefined
-          // }
-          region={{
-            latitude: place.coordinates.latitude,
-            longitude: place.coordinates.longitude,
-            latitudeDelta: 0.01,
-            longitudeDelta: 0.01,
-          }}
-          loadingEnabled
-          // followsUserLocation
-          showsUserLocation
-          showsMyLocationButton={false}
-          // * for disabling user interaction
-          // zoomEnabled={false}
-          // rotateEnabled={false}
-          // scrollEnabled={false}
-          // showsPointsOfInterest={false}
-          // onMapReady={() => getUserLocation()}
-          // onTouchStart={() => console.log('START')}
-          onMarkerDeselect={() => console.log('marker deselect')}
-          // onPress={(event) => onPressMap(event)}
-          // onMarkerPress={(event) => onPressMapMarker(event)}
-          onMarkerSelect={(event) => {
-            console.log('onMarkerSelect', JSON.stringify(event.nativeEvent.position, null, 2));
-          }}
-          // onTouchMove={() => console.log('MOVE')}
-          // onPanDrag={() => console.log('DRAG')}
-          // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}
-          // onRegionChangeComplete={(region, details) => onRegionChangeComplete(region, details)}
-          // onRegionChangeComplete={onRegionChangeComplete}
-          loadingIndicatorColor={colors.SECONDARY}
-          loadingBackgroundColor={colors.PRIMARY}
-          compassOffset={{ x: -8, y: 50 }} // { x: -8, y: 100 }
-          style={styles.map}
-          // customMapStyle={mapStyles2}
-        >
-          <Marker coordinate={place.coordinates} />
-        </MapView> */}
+            <Marker coordinate={place.coordinates}>
+              <Image source={MarkerImage} style={styles.map_marker_image} />
+            </Marker>
+          </MapView>
+        </View>
       </ScrollView>
 
       {children}
@@ -361,32 +372,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  badge: {
+  badge_with_margin_right: {
     marginRight: 8,
   },
   gray_badge: {
     backgroundColor: colors.GRAY_LINE_1,
   },
 
-  // * PLACE = RESTROOM
-  restroom_section_wrapper: {
+  // * GENERAL SECTION WRAPPER
+  section_wrapper: {
     marginVertical: 24,
   },
-  restroom_section_label: {
+  section_label: {
     marginHorizontal: 16,
     marginBottom: 16,
   },
 
   // * PRICE LIST
-  price_list_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 5,
-  },
-  label_wrapper: {
-    marginLeft: 16,
-    // borderColor: 'orange',
-    // borderWidth: 5,
-  },
   horizontal_scrollable_items_content_wrapper: {
     paddingHorizontal: 8,
     // borderColor: 'yellow',
@@ -406,6 +408,11 @@ const styles = StyleSheet.create({
   map: {
     height: 200,
     width: '100%',
+  },
+  map_marker_image: {
+    width: 25,
+    height: 33,
+    bottom: 16.5, // * half of height
   },
 
   // ! delete
