@@ -7,6 +7,8 @@ export const GET_PLACES_NEARBY = gql`
     $restroomTypes: [RestroomType!]
     $restroomFeatures: [RestroomFeature!]
     $categories: [CategoriesInput!]
+    $limit: Int
+    $offset: Int
   ) {
     getPlacesNearby(
       coordinates: $coordinates
@@ -14,6 +16,8 @@ export const GET_PLACES_NEARBY = gql`
       restroomTypes: $restroomTypes
       restroomFeatures: $restroomFeatures
       categories: $categories
+      limit: $limit
+      offset: $offset
     ) {
       _id
       name

@@ -13,7 +13,7 @@ interface ListContentProps {
   cardType: 'search_list' | 'submissions_list';
   isVisible: boolean;
   refreshing?: boolean;
-  // loading: boolean;
+  loading: boolean;
   ListHeaderComponent?:
     | React.ComponentType<any>
     | React.ReactElement<any, string | React.JSXElementConstructor<any>>
@@ -21,6 +21,7 @@ interface ListContentProps {
     | undefined;
   onPressPlaceCard: any;
   onRefresh?: () => void;
+  // onEndReached?: () => void;
 }
 
 const ListContent = ({
@@ -29,11 +30,12 @@ const ListContent = ({
   cardType,
   isVisible,
   refreshing = false,
-  // loading,
+  loading,
   ListHeaderComponent,
   onPressPlaceCard,
   onRefresh,
-}: ListContentProps) => {
+}: // onEndReached,
+ListContentProps) => {
   // console.log('ListContent places.length:', places.length);
   return (
     <FlatList
@@ -53,13 +55,15 @@ const ListContent = ({
       ListHeaderComponent={ListHeaderComponent}
       ListEmptyComponent={() => (
         <View style={styles.no_results_wrapper}>
-          <Text>No places around here :(</Text>
+          {loading ? <Text>loading</Text> : <Text>No places around here :(</Text>}
         </View>
       )}
       ItemSeparatorComponent={() => <Divider isTransparent thicknessLevel={'thick'} />}
       // refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />} // ! delete
       refreshing={refreshing}
       onRefresh={onRefresh}
+      // onEndReached={onEndReached}
+      // scrollEnabled={!loading}
       contentContainerStyle={styles.vertical_scrollable_list_content_wrapper}
       style={[styles.vertical_scrollable_list_wrapper, { display: isVisible ? 'flex' : 'none' }]}
     />
@@ -80,7 +84,7 @@ const styles = StyleSheet.create({
   no_results_wrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: 300,
+    height: 500,
     // borderColor: 'blue',
     // borderWidth: 5,
   },

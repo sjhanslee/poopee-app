@@ -32,6 +32,7 @@ import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // todo: add Geolocation.watchPosition logic
 
 let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data
+// const LIMIT: number = 1;
 
 interface SearchScreenProps {
   navigation: any;
@@ -43,7 +44,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [showFilterModal, toggleFilterModal] = useToggle();
 
   // * ⭐️STATES
-  const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
+  const [currentTab, setCurrentTab] = useState<'map' | 'list'>('list');
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
   // * need to use searchRegion for both GET_PLACES_NEARBY AND GET_PLACES_WITHIN since we will need latitudeDelta & longitudeDelta (zoom level info) for fetching more places in ListContent's scrollToEnd
   const [searchRegion, setSearchRegion] = useState<Region | null>(null); // 0.011902, 0.08368
@@ -53,10 +54,13 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     restroomFeatures: [], // 'standard', 'accessible'
     categories: [], // [{ generalCategory: 'arts_and_entertainment', specificCategories: ['art_center'] }]
   });
+  // const [offset, setOffset] = useState<number>(0);
+  // console.log('🤥 offset:', offset);
   const [places, setPlaces] = useState([]); // todo: find out if I can get rid of this state (and just use data.getPlacesNearby)
   const [errorMessage, setErrorMessage] = useState('');
   const [isAnimatingToUserCoordinates, setIsAnimatingToUserCoordinates] = useState<boolean>(false); // todo: find out if I can get rid of this state
   const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'place' | ''>('');
+  const [noResults, setNoResults] = useState<boolean>(false);
 
   // todo (after MVP): solve aspect ratio-related issue
   // const [imageAspectRatios, setImageAspectRatios] = useState<number[][]>([]);
@@ -92,6 +96,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       restroomTypes: filters.restroomTypes,
       restroomFeatures: filters.restroomFeatures,
       categories: filters.categories,
+      // limit: LIMIT,
+      // offset: offset,
     },
     // notifyOnNetworkStatusChange: true,
     fetchPolicy: 'cache-first', //'cache-first' is default
@@ -99,8 +105,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     onCompleted: () => {
       console.log(
         '🔍🔥 GET_PLACES_NEARBY onCompleted:',
-        'SEARCH_COORDS',
-        JSON.stringify({ latitude: searchRegion?.latitude, longitude: searchRegion?.longitude }, null, 2),
+        // 'SEARCH_COORDS',
+        // JSON.stringify({ latitude: searchRegion?.latitude, longitude: searchRegion?.longitude }, null, 2),
         // 'getPlacesNearby',
         // JSON.stringify(data.getPlacesNearby, null, 2),
         'length',
@@ -150,7 +156,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       //     });
       // };
       // getImageAspectRatios();
+      if (data.getPlacesNearby.length === 0) {
+        setNoResults(true);
+        return;
+      }
       setPlaces(data.getPlacesNearby);
+      // setPlaces((prevPlaces) => {
+      //   return [...prevPlaces, ...data.getPlacesNearby];
+      // });
     },
     onError: () => {
       error?.message && setErrorMessage(`GET_PLACES_NEARBY error: ${error.message}`);
@@ -164,8 +177,25 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       console.log('🔍1️⃣ 💦💦💦 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
       FETCH_START_TIME = new Date();
       getPlaces();
+      // fetchPlaces();
     }
-  }, [searchRegion, filters, getPlaces]);
+  }, [searchRegion, filters]);
+
+  // useEffect(() => {
+  //   console.log('💯💯💯 OFFSET + 1 💯💯💯');
+  //   setOffset((prevOffset) => {
+  //     return prevOffset + LIMIT;
+  //   });
+  // }, [places]);
+
+  // const fetchPlaces = () => {
+  //   console.log('🚨🚨🚨 FETCH PLACES 🚨🚨🚨');
+  //   FETCH_START_TIME = new Date();
+  //   getPlaces();
+  //   // setOffset((prevOffset) => {
+  //   //   return prevOffset + LIMIT;
+  //   // });
+  // };
 
   // * error message-related useEffect
   useEffect(() => {
@@ -470,14 +500,20 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         places={places}
         userCoordinates={userCoordinates}
         cardType={'search_list'}
-        // loading={loading}
+        // todo: refactor
+        loading={loading || !noResults} // * added '!noResults' state because 'loading' is initially false (for a split second)
         isVisible={!isMapTab}
-        ListHeaderComponent={() => (
-          <View style={styles.list_header_wrapper}>
-            <Text type={'label'}>{places.length} places</Text>
-          </View>
-        )}
+        ListHeaderComponent={
+          loading || (!loading && !noResults) // todo: refactor
+            ? null
+            : () => (
+                <View style={styles.list_header_wrapper}>
+                  <Text type={'label'}>{places.length} places</Text>
+                </View>
+              )
+        }
         onPressPlaceCard={onPressPlaceCard}
+        // onEndReached={fetchPlaces}
       />
 
       <IconButton
