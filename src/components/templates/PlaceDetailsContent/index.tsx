@@ -38,6 +38,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
 
   const restroomImageUrls: string[] = place.restroomImages.map((image) => image.url);
   const allPlaceImageUrls: string[] = [...place.imageUrls, ...restroomImageUrls]; // todo: rename variable since it won't be all the images (in the future, at least)
+  // const allPlaceImageUrls: string[] = place.imageUrls;
   // console.log('🍔🍔🍔 🍔🍔🍔 🍔🍔🍔 allPlaceImageUrls:', JSON.stringify(allPlaceImageUrls, null, 2));
   const hasAspectRatios: boolean = allPlaceImageUrls.length === imageAspectRatios.length;
   const isMultiFloor: boolean = place.floors.length > 1;

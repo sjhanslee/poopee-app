@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Button, Icon, Label, Text } from '@atoms';
-import { FloorItem, LocationItem } from '@molecules';
+import { Button, Label } from '@atoms';
+import { FloorItem } from '@molecules';
 import routes from '@routes';
-import { FloorInput, LocationInput } from '@types';
-import { colors } from '@constants';
+import { FloorInput } from '@types';
 import { getFloorRestroomFeatures } from '@utils';
-import TempLoadingImage from '@images/gray_rectangle.png';
 
 // todo: work on adding 'view floor maps' button after MVP
 // todo: rename component? something related to floor guide

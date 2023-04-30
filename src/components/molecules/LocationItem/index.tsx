@@ -13,9 +13,9 @@ interface LocationItemProps {
   imageUrl: string;
   restrooms: RestroomInput[];
   isDisabled?: boolean;
-  onPress: any;
-  onPressDelete: any;
-  onLongPress?: any;
+  onPress: () => void;
+  onPressDelete: () => void;
+  onLongPress?: () => void;
 }
 
 const LocationItem = ({
@@ -30,7 +30,14 @@ const LocationItem = ({
   // console.log('LocationItem:', description);
 
   return (
-    <Pressable disabled={isDisabled} onPress={onPress} onLongPress={onLongPress} style={styles.location_item_wrapper}>
+    <Pressable
+      disabled={isDisabled}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={({ pressed }) => {
+        return [styles.location_item_wrapper, pressed && styles.location_item_overlay];
+      }}
+    >
       <Image
         source={imageUrl ? { uri: imageUrl } : TempNoImage} // location imageUrl is not required for public_restroom instances
         defaultSource={TempLoadingImage}
@@ -40,7 +47,7 @@ const LocationItem = ({
         <Text numberOfLines={2} style={styles.description_text}>
           {description}
         </Text>
-        <IconButton icon={'clear'} buttonType={'text'} onPress={onPressDelete} buttonStyle={styles.clear_button} />
+        <IconButton icon={'clear'} buttonType={'text'} onPress={onPressDelete} buttonStyle={styles.delete_button} />
         <RestroomFeatureIconList restroomFeatures={getLocationRestroomFeatures(restrooms)} />
       </View>
     </Pressable>
@@ -54,6 +61,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderBottomWidth: 1,
   },
+  location_item_overlay: {
+    opacity: 0.3,
+  },
   location_image: {
     height: 130,
     width: 130,
@@ -61,22 +71,16 @@ const styles = StyleSheet.create({
   description_and_restroom_features_wrapper: {
     flex: 1,
     padding: 16,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   description_text: {
     // flex: 1,
     marginRight: 36, // (IconButton width: 48 + right: 4) - padding: 16
     marginBottom: 8,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
-  clear_button: {
+  delete_button: {
     position: 'absolute',
     top: 4,
     right: 4,
-    // borderColor: 'blue',
-    // borderWidth: 1,
     zIndex: 1,
   },
 });

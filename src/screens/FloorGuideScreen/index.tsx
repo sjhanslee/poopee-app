@@ -1,28 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Image, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { PinchGestureHandler, PanGestureHandler } from 'react-native-gesture-handler';
+import React, { /* useEffect, useRef, */ useState } from 'react';
+import { /* Animated, Image, ImageBackground, Pressable,*/ ScrollView, StyleSheet, View } from 'react-native';
+// import { PinchGestureHandler, PanGestureHandler } from 'react-native-gesture-handler';
 import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/native';
-import { Button, Divider, Icon, IconButton, Label, Text } from '@atoms';
+import { Button, Divider, /* IconButton,*/ Text } from '@atoms';
 import { LocItem, Screen } from '@organisms';
-import RestroomLocationInfoModal from './RestroomLocationInfoModal';
-// import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS.json'; // ! delete
-import TEMP_FLOOR_MAPS from './TEMP_FLOOR_MAPS_2.json'; // ! delete
+// import RestroomLocationInfoModal from './RestroomLocationInfoModal';
 import routes from '@routes';
 import { colors } from '@constants';
 
 // * FloorGuideScreen is not included in MVP -> IT IS NOW
-// todo: rename FloorGuideScreen to FloorGuideScreen
 // todo: REFACTOR
-// todo: change json format from
-// todo: restroomLocations -> restroomFacilities
-// todo: to
-// todo: restroomLocations -> genders -> restroomFacilities ??? -> DONE✅
-// todo: or even
-// todo: floors -> restroomLocations -> genders -> restroomFacilities ???
-
+// todo: add floor maps
 // todo (stretch): apply gesture handler to floor maps
-
-const FIRST_FLOOR = '1F';
 
 interface FloorGuideScreenProps {
   navigation: NavigationProp<ReactNavigation.RootParamList>;
@@ -286,14 +275,7 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
         </Animated.View>
       </PanGestureHandler> */}
 
-      <ScrollView
-        contentContainerStyle={{
-          paddingBottom: 24,
-          // borderColor: 'blue',
-          // borderWidth: 5,
-        }}
-        // style={{ borderColor: 'dodgerblue', borderWidth: 5 }}
-      >
+      <ScrollView contentContainerStyle={styles.vertical_scrollable_location_items_content_wrapper}>
         <View style={styles.location_count_wrapper}>
           <Text>{locations.length} locations</Text>
         </View>
@@ -349,6 +331,10 @@ const styles = StyleSheet.create({
     borderWidth: 5,
   },
 
+  // * LOCATIONS
+  vertical_scrollable_location_items_content_wrapper: {
+    paddingBottom: 24,
+  },
   location_count_wrapper: {
     alignItems: 'center',
     paddingVertical: 24,
