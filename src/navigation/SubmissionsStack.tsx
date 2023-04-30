@@ -1,6 +1,6 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import { SubmissionsScreen, PendingPlaceDetailsScreen } from '@screens';
+import { LoginScreen, PendingPlaceDetailsScreen, SubmissionsScreen } from '@screens';
 import routes from '@routes';
 import { colors } from '@constants';
 import { getPlaceFullName } from '@utils';
@@ -10,6 +10,7 @@ import { getPlaceFullName } from '@utils';
 const Stack = createStackNavigator();
 
 const SubmissionsStack = () => {
+  const isLoggedIn = false; // ! temp
   return (
     <Stack.Navigator
       screenOptions={{
@@ -17,7 +18,10 @@ const SubmissionsStack = () => {
         headerTintColor: colors.SECONDARY,
         headerTitleAlign: 'center', //for android
       }}
+      // initialRouteName={routes.SUBMISSIONS}
+      initialRouteName={isLoggedIn ? routes.SUBMISSIONS : routes.LOGIN}
     >
+      <Stack.Screen name={routes.LOGIN} component={LoginScreen} />
       <Stack.Screen name={routes.SUBMISSIONS} component={SubmissionsScreen} />
       <Stack.Screen
         name={routes.PENDING_PLACE_DETAILS}
