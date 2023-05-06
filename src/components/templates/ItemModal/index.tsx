@@ -5,6 +5,7 @@ import { TextField } from '@molecules';
 import { OverlayModal } from '@organisms';
 import { CurrencyCode, ItemInput } from '@types';
 import { getCurrencySymbol } from '@utils';
+import { useTranslation } from '@hooks';
 
 // todo: refactor
 // todo: fix typescript error for onDone (can take either one or two params)
@@ -30,6 +31,8 @@ const ItemModal = ({
   onClose,
   onDone,
 }: ItemModalProps) => {
+  const { t } = useTranslation();
+
   const [item, setItem] = useState<ItemInput>(initialItem);
   const [showNameErrorMessage, setShowNameErrorMessage] = useState<boolean>(false);
   const [showPriceErrorMessage, setShowPriceErrorMessage] = useState<boolean>(false);
@@ -80,7 +83,7 @@ const ItemModal = ({
   };
 
   const onPressAddOrModify = () => {
-    console.log('onPressAddOrModify isEditing:', isEditing);
+    // console.log('onPressAddOrModify isEditing:', isEditing);
     if (isEditing) {
       onDone(itemIndex, item);
     } else {
@@ -90,28 +93,28 @@ const ItemModal = ({
   };
 
   const onPressAddOrModifyDisabled = () => {
-    console.log('onPressAddOrModifyDisabled:');
+    // console.log('onPressAddOrModifyDisabled:');
     !item.name && setShowNameErrorMessage(true);
     (!item.price || isNaN(item.price)) && setShowPriceErrorMessage(true);
     // !item.imageUrls[0] && setShowPhotoErrorMessage(true);
   };
 
   return (
-    <OverlayModal title={'Good/Service Info'} isVisible={isVisible} onClose={onClose}>
+    <OverlayModal title={t('item_modal.modal_title')} isVisible={isVisible} onClose={onClose}>
       <TextField
-        labelText={'Good/Service name'}
-        placeholder={'Hot dog'}
+        labelText={t('item_modal.name_label')}
+        placeholder={t('item_modal.name_placeholder')}
         value={item.name} // todo: autocapitalize first letter of each word
         isRequiredField
         showErrorMessage={showNameErrorMessage}
-        errorMessage={'Please write the name of the good or service'}
+        errorMessage={t('item_modal.name_error_message')}
         onChangeText={(text: string) => setItem((prevItem) => ({ ...prevItem, name: text }))}
         // onBlur={onBlurNameField}
         // labelType={}
         // name={'name'}
       />
 
-      <Label text={'Currency'} wrapperStyle={styles.currency_section_label} />
+      <Label text={t('item_modal.currency')} wrapperStyle={styles.currency_section_label} />
       <ScrollView
         horizontal
         scrollEnabled={false}
@@ -119,21 +122,21 @@ const ItemModal = ({
         style={styles.horizontal_scrollable_currency_buttons_wrapper}
       >
         <Button
-          text={'USD'}
+          text={t('currencies.USD')}
           buttonType={item.currencyCode === 'USD' ? 'contained' : 'outlined'}
           theme={item.currencyCode === 'USD' ? 'secondary' : 'light_gray'}
           onPress={() => onPressCurrencyButton('USD')}
           buttonStyle={styles.currency_button}
         />
         <Button
-          text={'KRW'}
+          text={t('currencies.KRW')}
           buttonType={item.currencyCode === 'KRW' ? 'contained' : 'outlined'}
           theme={item.currencyCode === 'KRW' ? 'secondary' : 'light_gray'}
           onPress={() => onPressCurrencyButton('KRW')}
           buttonStyle={styles.currency_button}
         />
         <Button
-          text={'CAD'}
+          text={t('currencies.CAD')}
           buttonType={item.currencyCode === 'CAD' ? 'contained' : 'outlined'}
           theme={item.currencyCode === 'CAD' ? 'secondary' : 'light_gray'}
           onPress={() => onPressCurrencyButton('CAD')}
@@ -141,19 +144,19 @@ const ItemModal = ({
         />
       </ScrollView>
 
-      <View style={styles.price_and_photos_sections_wrapper}>
+      <View style={styles.price_and_photo_sections_wrapper}>
         <View style={styles.price_section_wrapper}>
           <TextField
-            labelText={'Price'}
-            placeholder={item.currencyCode === 'KRW' ? '1000' : '1.00'}
+            labelText={t('item_modal.price')}
+            placeholder={t(`item_modal.price_placeholder_${item.currencyCode}`)}
             value={item.price === 0 ? '' : item.price.toString()} // todo: autocapitalize first letter of each word
             currencySymbol={getCurrencySymbol(item.currencyCode)}
             isRequiredField
             showErrorMessage={showPriceErrorMessage}
-            errorMessage={'Please include the price'}
+            errorMessage={t('item_modal.price_error_message')}
             onChangeText={(text: string) => setItem((prevItem) => ({ ...prevItem, price: text }))} // ! change to number, up to two decimal places
             onBlur={() => {
-              console.log('onBlur');
+              // console.log('onBlur');
               setItem((prevItem) => ({ ...prevItem, price: prevItem.price }));
               // setItem((prevItem) => ({ ...prevItem, price: Number(prevItem.price) }));
             }}
@@ -164,12 +167,12 @@ const ItemModal = ({
           />
         </View>
 
-        <View style={styles.photos_section_wrapper}>
+        <View style={styles.photo_section_wrapper}>
           <Label
-            text={'Photo'}
+            text={t('item_modal.photo')}
             // isRequiredField
             // isRedText={showPhotoErrorMessage && !item.imageUrls[0]}
-            wrapperStyle={styles.photos_section_label_wrapper}
+            wrapperStyle={styles.photo_section_label_wrapper}
           />
           {/* {showPhotoErrorMessage && !item.imageUrls[0] && (
             <Text style={styles.error_message}>{'You must add at least one main photo'}</Text>
@@ -186,7 +189,7 @@ const ItemModal = ({
       </View>
 
       <Button
-        text={isEditing ? 'Modify' : 'Add'}
+        text={isEditing ? t('common.modify') : t('common.add')}
         buttonShapeType={'rounded_corners'}
         isFloating={!isButtonDisabled()}
         isDisabled={isButtonDisabled()}
@@ -213,7 +216,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
 
-  price_and_photos_sections_wrapper: {
+  price_and_photo_sections_wrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     // borderColor: 'orange',
@@ -224,7 +227,7 @@ const styles = StyleSheet.create({
     // borderColor: 'blue',
     // borderWidth: 1,
   },
-  photos_section_wrapper: {
+  photo_section_wrapper: {
     flex: 1,
     // alignItems: 'center',
     // marginHorizontal: 16,
@@ -233,7 +236,7 @@ const styles = StyleSheet.create({
     // borderColor: 'purple',
     // borderWidth: 1,
   },
-  photos_section_label_wrapper: {
+  photo_section_label_wrapper: {
     // marginBottom: 12,
     // borderColor: 'red',
     // borderWidth: 5,

@@ -8,6 +8,7 @@ import {
   colors,
   defaultStyles,
 } from '@constants';
+import { useTranslation } from '@hooks';
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?
 // todo: change header to position: 'absolute' if toggling problem still arises (when toggling from 'list' to 'map', the header is briefly seen with position: 'relative' in MapContent)
@@ -32,6 +33,7 @@ interface HeaderProps {
 
 const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButton, onApplyFilter }: HeaderProps) => {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   // console.log('Header initialFilters:', JSON.stringify(initialFilters, null, 2));
 
@@ -85,7 +87,8 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           );
         })} */}
         <Button
-          text={'M'}
+          // text={'M'}
+          text={t('header.male_initial')}
           iconLeft={'gender_male'}
           buttonSizeType={'small'}
           theme={initialFilters.genders.includes('male') ? 'secondary' : 'white'}
@@ -95,7 +98,7 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           buttonStyle={styles.common_filter_button}
         />
         <Button
-          text={'W'}
+          text={t('header.female_initial')}
           iconLeft={'gender_female'}
           buttonSizeType={'small'}
           theme={initialFilters.genders.includes('female') ? 'secondary' : 'white'}
@@ -120,7 +123,7 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
             );
           })} */}
         <Button
-          text={'accessible'}
+          text={t('header.accessible')}
           iconLeft={'toilet_accessible'}
           buttonSizeType={'small'}
           theme={initialFilters.restroomFeatures.includes('accessible') ? 'secondary' : 'white'}

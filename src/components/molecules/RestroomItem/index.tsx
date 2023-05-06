@@ -4,6 +4,7 @@ import IconText from '../IconText';
 import { Button, Icon, Text } from '@atoms';
 import { Gender, RestroomType } from '@types';
 import { colors } from '@constants';
+import { useTranslation } from '@hooks';
 
 // todo (not important): solve CSS problem where long 'gender and type' text requires two lines when 'AddInfo' button is shown
 
@@ -42,6 +43,7 @@ const RestroomItem = ({
   onPress,
   onPressAddEditInfo,
 }: RestroomItemProps) => {
+  const { t } = useTranslation();
   // console.log('===========================');
   // console.log('gender:', gender, 'type', type);
   // console.log('===========================');
@@ -64,14 +66,13 @@ const RestroomItem = ({
       <Pressable onPress={onPress} style={styles.restroom_item_wrapper}>
         <Icon icon={isSelected ? 'check_box_filled' : 'check_box_empty'} iconStyle={styles.check_box_icon} />
         <Icon icon={`gender_${gender}`} iconStyle={styles.gender_icon} />
-        <Text style={styles.gender_and_type_text}>{`${
-          gender === 'male' ? "Men's" : gender === 'female' ? "Women's" : 'Unisex'
-        } ${type}`}</Text>
-        {/* } ${type} restroom`}</Text> */}
+        <Text style={styles.gender_and_type_text}>{`${t(`common.${gender}`)} ${t(
+          `common.${type}`,
+        ).toLowerCase()}`}</Text>
         {isSelected && (
           <Button
-            // text={hasInfo ? 'Edit info' : 'Add info'}
-            text={`${hasInfo ? 'Edit' : 'Add'} info`}
+            text={hasInfo ? t('restroom_item.edit_info') : t('restroom_item.add_info')}
+            // text={`${hasInfo ? 'Edit' : 'Add'} info`}
             iconRight={'chevron_right'}
             buttonType={'text'}
             hideColorChange

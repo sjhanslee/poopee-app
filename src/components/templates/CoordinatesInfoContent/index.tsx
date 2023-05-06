@@ -5,7 +5,7 @@ import MapView, { Marker } from 'react-native-maps';
 import { Button, IconButton } from '@atoms';
 import { Coordinates } from '@types';
 import { BOTTOM_INSET, colors } from '@constants';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 import BlueMapMarkerImage from '@images/blue_map_marker.png';
 
@@ -35,6 +35,7 @@ const CoordinatesInfoContent = ({
   onNext,
 }: CoordinatesInfoContentProps) => {
   const [isMovingMarker, toggleMovingMarkerState] = useToggle(); // ! rename to isEditMode?
+  const { t } = useTranslation();
 
   const [focusedCoordinates, setFocusedCoordinates] = useState<Coordinates | null>(initialPlaceCoordinates);
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
@@ -319,7 +320,7 @@ const CoordinatesInfoContent = ({
         {userCoordinates && (
           <Marker // * TEMP MARKER
             coordinate={userCoordinates}
-            pinColor={colors.BLUE}
+            pinColor={colors.RED}
           />
         )}
       </MapView>
@@ -330,7 +331,7 @@ const CoordinatesInfoContent = ({
             <View style={styles.top_buttons_wrapper}>
               {isMovingMarker && (
                 <Button
-                  text={'Cancel'}
+                  text={t('common.cancel')}
                   // iconRight={'clear'}
                   theme={'light_gray'}
                   isFloating
@@ -339,7 +340,7 @@ const CoordinatesInfoContent = ({
                 />
               )}
               <Button
-                text={isMovingMarker ? 'Done' : 'Move marker'}
+                text={isMovingMarker ? t('common.done') : t('coordinates_info_content.move_marker')}
                 // iconRight={'rating_satisfied'}
                 isFloating
                 onPress={isMovingMarker ? onPressDone : onPressMoveMarker}
@@ -372,7 +373,7 @@ const CoordinatesInfoContent = ({
           )}
 
           <Button
-            text={'Next'}
+            text={t('common.next')}
             iconRight={'chevron_right'}
             isFloating
             isDisabled={(!initialPlaceCoordinates && !focusedCoordinates) || isMovingMarker}

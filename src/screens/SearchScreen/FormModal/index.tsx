@@ -19,6 +19,7 @@ import {
 } from '@types';
 import { CREATE_PLACE } from '@gql';
 import { colors, DEVICE_WIDTH } from '@constants';
+import { useTranslation } from '@hooks';
 
 /*
   * DONE
@@ -59,8 +60,10 @@ import { colors, DEVICE_WIDTH } from '@constants';
   todo: LocationModal -> add OverlayModal showing all floor names in our db when user decides to select an uncommon floor -> user can select a floor
   */
 
-const PLACE_FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
-const PUBLIC_RESTROOM_FORM_HEADER_TITLES = ['Drop Marker', 'Restroom Info', 'Additional Info'];
+const PLACE_FORM_HEADER_TITLES = ['drop_marker', 'place_info', 'locations_info', 'additional_info'];
+const PUBLIC_RESTROOM_FORM_HEADER_TITLES = ['drop_marker', 'restroom_info', 'additional_info'];
+// const PLACE_FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
+// const PUBLIC_RESTROOM_FORM_HEADER_TITLES = ['Drop Marker', 'Restroom Info', 'Additional Info'];
 let CREATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 interface FormModalProps {
@@ -70,20 +73,22 @@ interface FormModalProps {
 }
 
 const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => {
+  const { t } = useTranslation();
+
   // * ⭐️ GRAPHQL APOLLO CLIENT HOOK
   const [createPlace, { loading, error, data }] = useMutation(CREATE_PLACE, {
     onCompleted: () => {
-      console.log('⭐️✅⭐️✅ CREATE_PLACE onCompleted ⭐️✅⭐️✅');
+      // console.log('⭐️✅⭐️✅ CREATE_PLACE onCompleted ⭐️✅⭐️✅');
       const CREATE_PLACE_END_TIME = new Date();
       const CREATE_PLACE_SECONDS = (CREATE_PLACE_END_TIME.getTime() - CREATE_PLACE_START_TIME.getTime()) / 1000;
-      console.log('CREATE_PLACE *********', CREATE_PLACE_SECONDS, 'SECONDS *********');
+      // console.log('CREATE_PLACE *********', CREATE_PLACE_SECONDS, 'SECONDS *********');
       // setIsSubmitted(true);
       Alert.alert('Thank you!', 'Your submission has been sent.', [
         { text: 'Close', onPress: onClose }, // * close form modal
       ]);
     },
     onError: () => {
-      console.log('CREATE_PLACE onError', error?.message);
+      // console.log('CREATE_PLACE onError', error?.message);
       Alert.alert(`Error message: ${error?.message}`);
     },
   });
@@ -265,7 +270,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const goToNextStep = () => setCurrentStepIndex((prevStep) => prevStep + 1);
 
   const submitForm = async (formInfo) => {
-    console.log('🎉 submitForm called');
+    // console.log('🎉 submitForm called');
     try {
       // setLoading(true);
       // const result = {};
@@ -276,15 +281,15 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       CREATE_PLACE_START_TIME = new Date();
       const result = await createPlace({ variables: { place: formInfo } })
         .then(() => {
-          console.log('result THEN');
+          // console.log('result THEN');
         })
         .catch((err) => {
           console.log('result ERROR', err);
         })
         .finally(() => {
-          console.log('result FINALLY');
+          // console.log('result FINALLY');
         }); // // ! temporarily commented out
-      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
+      // console.log('🎉🎉 result', JSON.stringify(result, null, 2));
       // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2)); // ! delete (logs undefined)
     } catch (err) {
       console.log('❌❌❌ error', JSON.stringify(error, null, 2));
@@ -304,7 +309,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     // * if on last step, submit form
     if (isLastStep) {
       const formData = { ...place, floors };
-      console.log('🎉 formData 🎉', JSON.stringify(formData, null, 2));
+      // console.log('🎉 formData 🎉', JSON.stringify(formData, null, 2));
       // ! delete
       // const placeInput = {
       //   name: 'Place #4 2/22 (hard code)',
@@ -374,7 +379,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
         }
         return;
       case 2: // todo for PlaceForm, not PublicRestroomForm
-        console.log('LocationsInfo Disabled but showing error message button pressed');
+        // console.log('LocationsInfo Disabled but showing error message button pressed');
         return;
       case 3:
         return;
@@ -384,9 +389,9 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   };
 
   const onPressClose = () => {
-    Alert.alert('Leave form?', 'All info will be lost.', [
-      { text: 'Stay', onPress: () => console.log('Stay Pressed'), style: 'cancel' },
-      { text: 'Leave', onPress: onClose }, // * close form modal
+    Alert.alert(t('add_place_form.close_button_alert_title'), t('add_place_form.close_button_alert_subtitle'), [
+      { text: t('add_place_form.stay'), style: 'cancel' },
+      { text: t('add_place_form.leave'), onPress: onClose }, // * close form modal
     ]);
   };
 
@@ -412,17 +417,17 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
 
   // * PublicRestroomMainInfo, PlaceMainInfo
   const onChangePlaceName = (text: string) => {
-    console.log('onChangePlaceName:', text);
+    // console.log('onChangePlaceName:', text);
     setPlace((prevInfo) => ({ ...prevInfo, name: text }));
   };
 
   const onBlurPlaceNameField = () => {
-    console.log('onBlurPlaceNameField show error message?:', !place.name);
+    // console.log('onBlurPlaceNameField show error message?:', !place.name);
     setShowNameErrorMessage(!place.name);
   };
 
   const onUpdateCategories = (generalCategory: string, specificCategory: string | null) => {
-    console.log('onUpdateCategories:', generalCategory, specificCategory);
+    // console.log('onUpdateCategories:', generalCategory, specificCategory);
     setPlace((prevInfo) => ({ ...prevInfo, generalCategory, specificCategory }));
     showCategoryErrorMessage && setShowCategoryErrorMessage(false); // ! delete
   };
@@ -431,14 +436,14 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   //   setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
   // };
   const onAddImages = (imageUrls: string[]) => {
-    console.log('onAddImages:', JSON.stringify(imageUrls, null, 2));
+    // console.log('onAddImages:', JSON.stringify(imageUrls, null, 2));
     setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] }));
     showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
   };
 
   // const onDeleteImage = () => setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
   const onDeleteImage = (selectedImageUrl: string) => {
-    console.log('onDeleteImage:', selectedImageUrl);
+    // console.log('onDeleteImage:', selectedImageUrl);
     setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
     });
@@ -446,7 +451,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
 
   // (fixed setState ✅)
   const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
-    console.log('onReplaceImage:', prevImageUrl, newImageUrl);
+    // console.log('onReplaceImage:', prevImageUrl, newImageUrl);
     setPlace((prevInfo) => {
       const index = prevInfo.imageUrls.indexOf(prevImageUrl);
       const updatedImageUrls = [...prevInfo.imageUrls];
@@ -457,7 +462,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
 
   // todo: add logic checking if order changed
   const onDragEndImageInput = (updatedImageUrls: string[]) => {
-    console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
+    // console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
     setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: updatedImageUrls };
     });
@@ -465,7 +470,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
 
   // * selecting public restroom in MainInfo (fixed setState ✅)
   const onAddPublicRestroom = (gender: Gender, restroomType: RestroomType) => {
-    console.log('onAddPublicRestroom:', gender, restroomType);
+    // console.log('onAddPublicRestroom:', gender, restroomType);
     if (showRestroomsErrorMessage) {
       setShowRestroomsErrorMessage(false);
     }
@@ -502,7 +507,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
 
   // * deselecting public restroom in MainInfo (fixed setState ✅)
   const onRemovePublicRestroom = (restroomIndex: number) => {
-    console.log('onRemovePublicRestroom:', restroomIndex);
+    // console.log('onRemovePublicRestroom:', restroomIndex);
     // * update floors state
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
@@ -537,7 +542,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // (fixed setState ✅)
   // todo: refactor into multiple setFloors - 3/14/2023
   const onAddLocation = (floorCode: string, location: LocationInput) => {
-    console.log('onAddLocation location:', JSON.stringify(location, null, 2));
+    // console.log('onAddLocation location:', JSON.stringify(location, null, 2));
     // const { description, imageUrls, restrooms } = location;
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
@@ -560,7 +565,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // todo: refactor into multiple setFloors - 3/14/2023
   // (fixed setState ✅)
   const onDeleteLocation = (floorCode: string, locationIndex: number) => {
-    console.log('onDeleteLocation floorCode', floorCode, 'locationIndex:', locationIndex);
+    // console.log('onDeleteLocation floorCode', floorCode, 'locationIndex:', locationIndex);
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       const floorIndex = prevFloors.findIndex((floor) => floor.floorCode === floorCode);
@@ -590,7 +595,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     locationIndex: number, // initial index
     location: LocationInput,
   ) => {
-    console.log('onEditLocation location:', JSON.stringify(location, null, 2));
+    // console.log('onEditLocation location:', JSON.stringify(location, null, 2));
     // console.log('onEditLocation:');
     // const { description, imageUrls, restrooms } = location;
     setFloors((prevFloors) => {
@@ -673,7 +678,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     });
   };
   const onDragEndFloorButton = (updatedFloorsData: FloorInput[]) => {
-    console.log('onDragEndFloorButton updatedFloorsData:', JSON.stringify(updatedFloorsData, null, 2));
+    // console.log('onDragEndFloorButton updatedFloorsData:', JSON.stringify(updatedFloorsData, null, 2));
     setFloors((prevFloors) => {
       const updatedFloors = updatedFloorsData.map((floor, index) => ({ ...floor, order: index }));
       return updatedFloors;
@@ -683,7 +688,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   // (fixed setState ✅)
   const onAddItem = (item: ItemInput) => {
-    console.log('onAddItem:');
+    // console.log('onAddItem:');
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
@@ -696,7 +701,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // * AdditionalInfoContent
   // (fixed setState ✅)
   const onDeleteItem = (itemIndex: number) => {
-    console.log('onDeleteItem itemIndex:', itemIndex);
+    // console.log('onDeleteItem itemIndex:', itemIndex);
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = prevInfo.items.filter((item, index) => index !== itemIndex);
@@ -708,7 +713,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   // (fixed setState ✅)
   const onEditItem = (itemIndex: number, item: ItemInput) => {
-    console.log('onEditItem:', itemIndex, JSON.stringify(item, null, 2));
+    // console.log('onEditItem:', itemIndex, JSON.stringify(item, null, 2));
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
@@ -806,7 +811,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   return (
     <FullscreenModal
       // headerTitleText={getHeaderTitles()}
-      headerTitleText={formHeaderTitles[currentStepIndex]}
+      headerTitleText={t(`add_place_form.${formHeaderTitles[currentStepIndex]}`)}
       headerRightButtonIcon={'clear'}
       // headerTitleText={isSubmitted ? 'Thank You' : formHeaderTitles[currentStepIndex]}
       // headerRightButtonIcon={isSubmitted ? undefined : 'clear'}
@@ -824,8 +829,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       <>
         {!isFirstStep && (
           <TwoButtons
-            leftButtonText={'Back'}
-            rightButtonText={isLastStep ? 'Submit' : 'Next'}
+            leftButtonText={t('common.back')}
+            rightButtonText={isLastStep ? t('common.submit') : t('common.next')}
             // rightButtonText={isSubmitted ? 'Close' : isLastStep ? 'Submit' : 'Next'}
             isRightButtonDisabled={isButtonDisabled()}
             onPressLeftButton={onPressLeftButton}

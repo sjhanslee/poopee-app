@@ -10,7 +10,7 @@ import routes from '@routes';
 import { ButtonFilterCategory, Coordinates, Filters, Gender, Region, RestroomFeature, RestroomType } from '@types';
 import { GET_PLACES_NEARBY } from '@gql';
 import { colors, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors } from '@constants';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // import { BASE_URL, TEMP_LOG_ON_BUILD } from '@env'; // ! delete
 // console.log('BASE_URL:', BASE_URL); // ! delete
@@ -42,6 +42,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * ⭐️CUSTOM HOOKS
   const [showFormModal, toggleFormModal] = useToggle();
   const [showFilterModal, toggleFilterModal] = useToggle();
+  const { t } = useTranslation();
 
   // * ⭐️STATES
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
@@ -374,12 +375,18 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * FORM MODAL
   const onPressAddPlaceButton = () => {
     Alert.alert(
-      'What type of place is it?', // ! temp text (Is it a public restroom?)
-      'Choose from options', // ! temp text
+      t('search_screen.add_place_button_alert_title'), // ! temp text (Is it a public restroom?)
+      // 'What type of place is it?', // ! temp text (Is it a public restroom?)
+      t('search_screen.add_place_button_alert_subtitle'),
+      // 'Choose from options', // ! temp text
       [
-        { text: 'Public Restroom', onPress: () => onPressPlaceType('public_restroom'), style: 'default' }, // style works only on iOS
-        { text: 'Place', onPress: () => onPressPlaceType('place'), style: 'default' }, // style works only on iOS
-        { text: 'Cancel', style: 'cancel' }, // style works only on iOS
+        {
+          text: t('search_screen.public_restroom'),
+          onPress: () => onPressPlaceType('public_restroom'),
+          style: 'default',
+        }, // style works only on iOS
+        { text: t('search_screen.place'), onPress: () => onPressPlaceType('place'), style: 'default' }, // style works only on iOS
+        { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
       ],
       {
         cancelable: true, // only Android

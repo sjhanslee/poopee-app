@@ -21,7 +21,7 @@ import {
   TEMP_RESTROOM_FEATURES,
   TEMP_RESTROOM_TYPES,
 } from '@constants';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 
 // todo: only enable selecting one gender, one restroom type, one restroom feature - 3/25/2023
 // todo: REFACTOR
@@ -45,6 +45,7 @@ interface FilterModalProps {
 
 const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModalProps) => {
   const [showCategoriesModal, toggleCategoriesModal] = useToggle();
+  const { t } = useTranslation();
 
   const [filters, setFilters] = useState<Filters>(initialFilters);
 
@@ -54,13 +55,13 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   const showingAnyCategory: boolean = filters.categories.length === 0;
   const isPublicSelected = filters.categories.some((category) => category.generalCategory === 'public'); // todo: refactor line (if specificCategories is between [] and [...all], this should be false (ex. if 'public_restroom' is the only specificCategory selected, this should be false) )
 
-  console.log(
-    '⭐️ FilterModal:',
-    'INIT_FILTERS',
-    JSON.stringify(initialFilters, null, 2),
-    'FILTERS',
-    JSON.stringify(filters, null, 2),
-  );
+  // console.log(
+  //   '⭐️ FilterModal:',
+  //   'INIT_FILTERS',
+  //   JSON.stringify(initialFilters, null, 2),
+  //   'FILTERS',
+  //   JSON.stringify(filters, null, 2),
+  // );
 
   // * BUTTON FILTERS (genders, restroomTypes, restroomFeatures)
   const resetButtonFilterCategory = (filterCategory: ButtonFilterCategory) => {
@@ -124,7 +125,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     selectedCategory: 'any' | 'public' | CommonSpecificCategory,
     generalCategory?: string, // * only for CommonSpecificCategory
   ) => {
-    console.log('onPressCategory:', selectedCategory, generalCategory);
+    // console.log('onPressCategory:', selectedCategory, generalCategory);
     let isSelecting: boolean;
     switch (selectedCategory) {
       case 'any':
@@ -192,7 +193,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             // * there are two or more specific categories left -> delete specific category from specific categories array
             // todo: refactor (or delete if statement (but keep else statement content) if the 12 common category buttons in FiltersModal won't be needed)
             if (filters.categories[index].specificCategories.length === 0) {
-              console.log('NJFDLJNFljsdnjlfnsdljfnljdnf');
               setFilters((prevFilters) => {
                 const updatedFilters = { ...prevFilters };
                 const updatedSpecificCategories: string[] = [];
@@ -205,7 +205,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
                     updatedSpecificCategories.push(speCat.name);
                   }
                 });
-                console.log('updatedSpecificCategories:', JSON.stringify(updatedSpecificCategories, null, 2));
+                // console.log('updatedSpecificCategories:', JSON.stringify(updatedSpecificCategories, null, 2));
                 updatedFilters.categories[index] = {
                   ...prevFilters.categories[index],
                   specificCategories: updatedSpecificCategories,
@@ -229,12 +229,12 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   };
 
   const onPressSeeMoreButton = () => {
-    console.log('onPressSeeMoreButton:');
+    // console.log('onPressSeeMoreButton:');
     toggleCategoriesModal(); // * show categories modal
   };
 
   const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
-    console.log('onPressDoneCategoriesModal:', JSON.stringify(selectedCategories, null, 2));
+    // console.log('onPressDoneCategoriesModal:', JSON.stringify(selectedCategories, null, 2));
     setFilters((prevFilters) => {
       return { ...prevFilters, categories: selectedCategories };
     });
@@ -265,26 +265,13 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     <FullscreenModal
       headerTitleText={''}
       isVisible={isVisible}
-      headerLeftButtonText={'Reset'}
+      headerLeftButtonText={t('common.reset')}
       // headerRightButtonIcon={'clear'}
-      headerRightButtonText={'Cancel'}
+      headerRightButtonText={t('common.cancel')}
       onPressLeftHeaderButton={onReset}
       onPressRightHeaderButton={onClose}
       hasMarginTop
     >
-      <>
-        {showCategoriesModal && (
-          <PlaceCategoriesModal
-            allCategories={TEMP_GENERAL_CATEGORIES}
-            initialSelectedCategories={filters.categories}
-            type={'filter'}
-            visible={showCategoriesModal}
-            onClose={toggleCategoriesModal}
-            onDone={onPressDoneCategoriesModal}
-          />
-        )}
-      </>
-
       <ScrollView
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
@@ -325,10 +312,10 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
           />
         </View> */}
 
-        <Heading text={'Categories'} style={styles.heading_wrapper} />
+        <Heading text={t('filter_modal.categories')} style={styles.heading_wrapper} />
         <View style={styles.category_buttons_wrapper}>
           <Button
-            text={'any'}
+            text={t('filter_modal.any')}
             buttonSizeType={'small'}
             theme={showingAnyCategory ? 'secondary' : 'white'}
             isFloating
@@ -336,7 +323,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             buttonStyle={styles.rounded_button}
           />
           <Button
-            text={'public'}
+            text={t('place_general_categories.public')}
             buttonSizeType={'small'}
             theme={isPublicSelected ? 'secondary' : 'white'}
             isFloating
@@ -353,7 +340,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             return (
               <Button
                 key={specificCategory}
-                text={specificCategory}
+                text={t(`place_specific_categories.${specificCategory}`)}
                 buttonSizeType={'small'}
                 theme={isSelected ? 'secondary' : 'white'}
                 isFloating
@@ -364,7 +351,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
           })}
         </View>
         <Button
-          text={'See more'}
+          text={t('common.see_more')}
           iconRight={'chevron_right'}
           buttonType={'text'}
           onPress={onPressSeeMoreButton}
@@ -394,8 +381,22 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         <Heading text={'Budget'} />
         <Heading text={'Distance'} /> */}
       </ScrollView>
+
+      <>
+        {showCategoriesModal && (
+          <PlaceCategoriesModal
+            allCategories={TEMP_GENERAL_CATEGORIES}
+            initialSelectedCategories={filters.categories}
+            type={'filter'}
+            visible={showCategoriesModal}
+            onClose={toggleCategoriesModal}
+            onDone={onPressDoneCategoriesModal}
+          />
+        )}
+      </>
+
       <BottomButton
-        text={'Apply'}
+        text={t('common.apply')}
         //
         isDisabled={false}
         onPress={() => onApply(filters)}

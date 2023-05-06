@@ -5,7 +5,7 @@ import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatli
 import { Button, Text } from '@atoms';
 import { LocationItem } from '@molecules';
 import { LocationModal } from '@templates';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { FloorInput, LocationInput } from '@types';
 import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
@@ -31,6 +31,7 @@ interface LocationsInfoProps {
 const LocationsInfo = gestureHandlerRootHOC(
   ({ floors, onAddLocation, onDeleteLocation, onEditLocation, onDragEndFloorButton }: LocationsInfoProps) => {
     const [showLocationModal, toggleLocationModal] = useToggle();
+    const { t } = useTranslation();
 
     const [selectedFloorCode, setSelectedFloorCode] = useState('');
     const [selectedLocationIndex, setSelectedLocationIndex] = useState<number>(-1);
@@ -62,10 +63,10 @@ const LocationsInfo = gestureHandlerRootHOC(
     };
 
     const onPressDeleteLocation = (locationIndex: number) => {
-      Alert.alert('Delete', 'Are you sure you want to delete this location?', [
-        { text: 'Cancel', style: 'cancel' },
+      Alert.alert(t('locations_info.delete_button_alert_title'), t('locations_info.delete_button_alert_subtitle'), [
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           onPress: () => {
             // todo (later): find a neater way to set selectedFloorCode to the new first floor index after deleting an entire floor (perhaps using useEffect)
             const isOnlyLocationInFloor = selectedFloorLocations.length === 1;
@@ -121,7 +122,8 @@ const LocationsInfo = gestureHandlerRootHOC(
                     // activeScale={1.05}
                     >
                       <Button
-                        text={floorCode}
+                        text={t(`floors.${floorCode}`)}
+                        // text={floorCode}
                         theme={isSelectedFloor ? 'primary' : 'light_gray'}
                         isDisabled={isActive}
                         onPress={() => onPressFloorButton(floorCode)}
@@ -169,12 +171,12 @@ const LocationsInfo = gestureHandlerRootHOC(
           </>
         ) : (
           <View style={styles.no_location_wrapper}>
-            <Text>No location added yet!</Text>
+            <Text>{t('locations_info.no_location')}</Text>
           </View>
         )}
 
         <Button
-          text={'Add a new location'}
+          text={t('locations_info.add_a_new_location')}
           iconLeft={'add'}
           // buttonType={'outlined'}
           isFloating

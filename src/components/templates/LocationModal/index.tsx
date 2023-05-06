@@ -4,7 +4,7 @@ import { Button, ImageInput, Label, Text } from '@atoms';
 import { BottomButton, RestroomItem, TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { RestroomModal } from '@templates';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { Gender, LocationInput, RestroomInput, RestroomType } from '@types';
 import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constants';
 
@@ -31,6 +31,7 @@ const LocationModal = ({
   const { description: initialDescription, imageUrls: initialImageUrls, restrooms: initialRestrooms } = initialLocation;
   const [showFloorTextField, toggleFloorTextField] = useToggle();
   const [showRestroomModal, toggleRestroomModal] = useToggle();
+  const { t } = useTranslation();
 
   const [floorCode, setFloorCode] = useState(initialFloorCode);
   const [location, setLocation] = useState<{ description: string; imageUrls: string[] }>({
@@ -164,10 +165,14 @@ const LocationModal = ({
       if (noAddedInfo) {
         onRemoveRestroom(restroomIndex);
       } else {
-        Alert.alert('Deselect', 'Are you sure you want to deselect this restroom?', [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Deselect', onPress: () => onRemoveRestroom(restroomIndex) },
-        ]);
+        Alert.alert(
+          t('restroom_item.restroom_item_deselect_alert_title'),
+          t('restroom_item.restroom_item_deselect_alert_subtitle'),
+          [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('restroom_item.deselect'), onPress: () => onRemoveRestroom(restroomIndex) },
+          ],
+        );
       }
     }
   };
@@ -216,15 +221,11 @@ const LocationModal = ({
       showAlert = changedFloorCode || changedDescription || changedImage || changedRestrooms;
     }
     if (showAlert) {
-      // * if info has been added/editted, alert user
-      Alert.alert(
-        'Discard unsaved changes?',
-        "If you proceed, you will lose all the changes you've made. This cannot be undone.",
-        [
-          { text: 'Keep editing', style: 'cancel' },
-          { text: 'Lose changes', onPress: onClose }, // * close location modal
-        ],
-      );
+      // * if some info has already been added, alert user
+      Alert.alert(t('common.close_with_info_added_alert_title'), t('common.close_with_info_added_alert_subtitle'), [
+        { text: t('common.keep_editing'), style: 'cancel' },
+        { text: t('common.lose_changes'), onPress: onClose }, // * close location modal
+      ]);
     } else {
       onClose(); // * if no info has been added/editted, close modal
     }
@@ -246,7 +247,7 @@ const LocationModal = ({
 
   return (
     <FullscreenModal
-      headerTitleText={isNewLocation ? 'New Location' : initialDescription}
+      headerTitleText={isNewLocation ? t('location_modal.new_location') : initialDescription}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onPressClose}
@@ -258,11 +259,17 @@ const LocationModal = ({
       >
         {isStandardPlace && (
           <View style={styles.photos_section_wrapper}>
-            <Label text={'Location photo'} isRequiredField isRedText={showLocationPhotoErrorMessage} />
+            <Label
+              text={t('location_modal.location_photo')}
+              isRequiredField
+              isRedText={showLocationPhotoErrorMessage}
+            />
             {showLocationPhotoErrorMessage && (
-              <Text style={[styles.error_message, { marginHorizontal: 0 }]}>Please add a photo (temp text)</Text>
+              <Text style={[styles.error_message, { marginHorizontal: 0 }]}>
+                {t('location_modal.location_photo_error_message')}
+              </Text>
             )}
-            <Text style={styles.photos_section_description_text}>Upload a photo of the restroom location</Text>
+            <Text style={styles.photos_section_description_text}>{t('location_modal.location_photo_description')}</Text>
             <ImageInput
               imageUrl={location.imageUrls[0]}
               onAddImages={onAddImages}
@@ -275,16 +282,16 @@ const LocationModal = ({
         {isUserMode && (
           <>
             <Label
-              text={'What floor is it on?'}
+              text={t('location_modal.what_floor_is_it_on')}
               isRequiredField
               isRedText={showFloorCodeErrorMessage}
               wrapperStyle={{ marginHorizontal: 16 }}
             />
             {showFloorCodeErrorMessage && !showFloorTextField && (
-              <Text style={styles.error_message}>Please enter what floor the restroom is on</Text>
+              <Text style={styles.error_message}>{t('location_modal.what_floor_is_it_on_error_message')}</Text>
             )}
             <Text style={styles.floors_section_description_text}>
-              Select 'N/A' if the place only has a single floor
+              {t('location_modal.what_floor_is_it_on_description')}
             </Text>
             <ScrollView
               horizontal
@@ -296,24 +303,25 @@ const LocationModal = ({
               ]}
             >
               <Button
-                text={'Type floor'}
+                text={t('location_modal.type_floor')}
                 buttonType={'outlined'}
                 onPress={onPressTypeFloor}
                 buttonStyle={{ backgroundColor: showFloorTextField ? colors.PRIMARY : null }}
               />
               <Button
-                text={'N/A'}
+                text={t('location_modal.not_applicable_abbreviated')}
                 theme={floorCode === 'single_floor' ? 'primary' : 'light_gray'}
                 onPress={() => onPressFloorButton('single_floor')}
                 buttonStyle={styles.floor_button_wrapper}
               />
               {TEMP_COMMON_FLOORS.map((floor) => {
-                const { id, tempEngShortName } = floor;
+                const { id /*tempEngShortName*/ } = floor;
                 const isSelectedFloor = floorCode === id;
                 return (
                   <Button
                     key={id}
-                    text={tempEngShortName}
+                    text={t(`floors.${id}`)}
+                    // text={tempEngShortName}
                     theme={isSelectedFloor ? 'primary' : 'light_gray'}
                     onPress={() => onPressFloorButton(id)}
                     buttonStyle={styles.floor_button_wrapper}
@@ -324,11 +332,11 @@ const LocationModal = ({
 
             {showFloorTextField && (
               <TextField
-                placeholder={'e.g. LL, Lower Level, etc.'}
+                placeholder={t('location_modal.floor_name_placeholder')}
                 value={floorCode}
                 isRequiredField
                 showErrorMessage={showFloorCodeErrorMessage}
-                errorMessage={'Please enter what floor the restroom is on'}
+                errorMessage={t('location_modal.floor_name_error_message')}
                 onChangeText={setFloorCode}
                 onBlur={onBlurFloorTextField}
               />
@@ -338,24 +346,26 @@ const LocationModal = ({
 
         {isStandardPlace && (
           <TextField
-            labelText={'Where is it located?'}
-            placeholder={'e.g. near the booths, in the back, etc.'}
+            labelText={t('location_modal.where_is_it_located')}
+            placeholder={t('location_modal.where_is_it_located_placeholder')}
             value={location.description}
             isRequiredField
             showErrorMessage={showLocationDescriptionErrorMessage}
-            errorMessage={'Please describe where the restroom is located'}
+            errorMessage={t('location_modal.where_is_it_located_error_message')}
             onChangeText={(text: string) => setLocation((prevInfo) => ({ ...prevInfo, description: text }))}
             onBlur={onBlurLocationDescription}
           />
         )}
 
         <Label
-          text={'Restrooms'}
+          text={t('location_modal.restrooms')}
           isRequiredField
           isRedText={showRestroomsErrorMessage}
           wrapperStyle={styles.restrooms_label_wrapper}
         />
-        {showRestroomsErrorMessage && <Text style={styles.error_message}>Please add restrooms (temp text)</Text>}
+        {showRestroomsErrorMessage && (
+          <Text style={styles.error_message}>{t('location_modal.restrooms_error_message')}</Text>
+        )}
         <View style={styles.restroom_items_wrapper}>
           {TEMP_RESTROOMS.map((tempRestroom) => {
             const { gender, type } = tempRestroom;
@@ -400,7 +410,7 @@ const LocationModal = ({
         )}
       </>
       <BottomButton
-        text={isAdminMode ? 'Done' : 'Save'}
+        text={isAdminMode ? t('common.done') : t('common.save')}
         isDisabled={isDoneButtonDisabled}
         showErrorMessageOnPress
         onPress={isDoneButtonDisabled ? onPressDoneDisabled : onPressDone}

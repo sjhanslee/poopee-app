@@ -5,6 +5,7 @@ import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { CategoriesInput, Category } from '@types';
 import { colors } from '@constants';
+import { useTranslation } from '@hooks';
 
 // todo: REFACTOR
 // todo: add popup modal with TextInput allowing user to type in specific category if 'other' is pressed
@@ -26,6 +27,8 @@ const PlaceCategoriesModal = ({
   onClose,
   onDone,
 }: PlaceCategoriesModalProps) => {
+  const { t } = useTranslation();
+
   const [selectedCategories, setSelectedCategories] = useState(initialSelectedCategories);
   // console.log('1️⃣PlaceCategoriesModal INIT_CAT:', JSON.stringify(initialSelectedCategories, null, 2));
   // console.log('2️⃣PlaceCategoriesModal SELE_CAT:', JSON.stringify(selectedCategories, null, 2));
@@ -194,7 +197,7 @@ const PlaceCategoriesModal = ({
 
   return (
     <FullscreenModal
-      headerTitleText={'Categories'}
+      headerTitleText={t('place_categories_modal.categories')}
       isVisible={visible}
       headerRightButtonIcon={'clear'}
       onPressRightHeaderButton={onClose}
@@ -214,7 +217,7 @@ const PlaceCategoriesModal = ({
           return (
             <View key={name}>
               <Button
-                text={name}
+                text={t(`place_general_categories.${name}`)}
                 iconLeft={icon}
                 iconRight={isGeneralCategorySelected ? 'check' : undefined}
                 buttonShapeType={'rectangle'}
@@ -242,7 +245,7 @@ const PlaceCategoriesModal = ({
                     return (
                       <Button
                         key={specificCategory.name}
-                        text={specificCategory.name}
+                        text={t(`place_specific_categories.${specificCategory.name}`)}
                         iconLeft={isSpecificCategorySelected ? 'check_box_filled' : 'check_box_empty'} // todo: replace with green checkmark icon
                         buttonShapeType={'rectangle'}
                         buttonSizeType={'small'}
@@ -263,7 +266,7 @@ const PlaceCategoriesModal = ({
         })}
       </ScrollView>
       <BottomButton
-        text={'Done'}
+        text={t('common.done')}
         isDisabled={
           type === 'add_place'
             ? selectedCategories.length === 0 ||

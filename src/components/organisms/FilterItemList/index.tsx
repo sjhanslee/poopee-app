@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Heading } from '@atoms';
 import { ButtonFilterCategory, Gender, RestroomFeature, RestroomType } from '@types';
+import { useTranslation } from '@hooks';
 
 // todo (after implementing useTranslations): change camelCase Heading text to snake_case ("<Heading text={filterCategory}")
 
@@ -23,15 +24,17 @@ const FilterItemList = ({
   showingAny,
   onPressItem,
 }: FilterItemListProps) => {
+  const { t } = useTranslation();
+
   // todo: replace this with useTranslation
   const getHeading = () => {
     switch (filterCategory) {
       case 'genders':
-        return 'Gender';
+        return 'gender';
       case 'restroomTypes':
-        return 'Restroom Type';
+        return 'restroom_type';
       case 'restroomFeatures':
-        return 'Restroom Feature';
+        return 'restroom_feature';
       default: // do nothing
         return 'default text (this shouldnt show)';
     }
@@ -39,10 +42,10 @@ const FilterItemList = ({
 
   return (
     <>
-      <Heading text={getHeading()} style={styles.heading_wrapper} />
+      <Heading text={t(`filter_modal.${getHeading()}`)} style={styles.heading_wrapper} />
       <View style={styles.buttons_wrapper}>
         <Button
-          text={'any'}
+          text={t('filter_modal.any')}
           buttonShapeType={'rectangle'}
           buttonSizeType={'small'}
           theme={showingAny ? 'secondary' : 'white'}
@@ -57,7 +60,8 @@ const FilterItemList = ({
           return (
             <Button
               key={code}
-              text={code}
+              text={t(`common.${code}`)}
+              // text={t(`filter_modal.${code}`)}
               iconLeft={icon}
               buttonShapeType={'rectangle'}
               buttonSizeType={'small'}

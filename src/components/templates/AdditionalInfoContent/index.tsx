@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import ItemModal from '../ItemModal';
 import { Label, Text } from '@atoms';
 import { BottomButton, ItemInput } from '@molecules';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { ItemInput as ItemInputType } from '@types';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
@@ -33,6 +33,7 @@ const AdditionalInfoContent = ({
   onPressSubmit = undefined, // !
 }: AdditionalInfoContentProps) => {
   const [showItemModal, toggleItemModal] = useToggle();
+  const { t } = useTranslation();
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
   // console.log('AdditionalInfoContent items:', JSON.stringify(items, null, 2));
@@ -68,8 +69,10 @@ const AdditionalInfoContent = ({
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        <Label text={'Price List'} wrapperStyle={{ marginHorizontal: 16 }} />
-        <Text style={styles.price_list_description_text}>Add purchasable goods/services at this place</Text>
+        <Label text={t('additional_info_content.things_to_buy')} wrapperStyle={{ marginHorizontal: 16 }} />
+        <Text style={styles.things_to_buy_description_text}>
+          {t('additional_info_content.things_to_buy_description')}
+        </Text>
         {/* <DraggableFlatList
           ref={draggableItemsRef}
           keyExtractor={(item, index) => index} // ! need a suitable key in order to use DraggableFlatlist
@@ -117,7 +120,7 @@ const AdditionalInfoContent = ({
         >
           {items.map((item, index) => {
             const { name, price, currencyCode, imageUrls } = item;
-            console.log(index, 'item:', JSON.stringify(item, null, 2));
+            // console.log(index, 'item:', JSON.stringify(item, null, 2));
             const itemImageUrl = imageUrls[0];
             return (
               <View key={index} style={styles.item_input_wrapper}>
@@ -147,8 +150,8 @@ const AdditionalInfoContent = ({
       </ScrollView>
       {hasBottomButton && onPressSubmit != null && (
         <BottomButton
-          // text={'Submit'}
-          text={isSubmitting ? 'Submitting' : 'Submit'} // ! delete if not used
+          // text={t('common.submit')}
+          text={isSubmitting ? t('additional_info_content.submitting') : t('common.submit')} // ! delete if not used
           isDisabled={isSubmitting} // ! delete if not used
           onPress={onPressSubmit}
         />
@@ -166,7 +169,7 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
   },
 
-  price_list_description_text: {
+  things_to_buy_description_text: {
     marginTop: 8,
     marginHorizontal: 16,
     marginBottom: 12,

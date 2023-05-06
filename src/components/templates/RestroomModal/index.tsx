@@ -5,6 +5,7 @@ import { BottomButton, ImageInputList } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { RestroomInput } from '@types';
 import { colors } from '@constants';
+import { useTranslation } from '@hooks';
 
 // todo (after MVP): get rid of TypeScript-related red underlines
 
@@ -23,6 +24,8 @@ interface RestroomModalProps {
 }
 
 const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onDone }: RestroomModalProps) => {
+  const { t } = useTranslation();
+
   const [restroom, setRestroom] = useState<RestroomInput>({
     gender: initialRestroom.gender, // * will not change
     type: initialRestroom.type, // * will not change
@@ -122,14 +125,10 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
       return;
     }
     // * if some info has already been added, alert user
-    Alert.alert(
-      'Discard unsaved changes?',
-      "If you proceed, you will lose all the changes you've made. This cannot be undone.",
-      [
-        { text: 'Keep editing', style: 'cancel' },
-        { text: 'Lose changes', onPress: onClose }, // * close restroom modal
-      ],
-    );
+    Alert.alert(t('common.close_with_info_added_alert_title'), t('common.close_with_info_added_alert_subtitle'), [
+      { text: t('common.keep_editing'), style: 'cancel' },
+      { text: t('common.lose_changes'), onPress: onClose }, // * close restroom modal
+    ]);
   };
 
   const onPressDone = () => {
@@ -137,17 +136,9 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
     onClose(); // * close restroom modal
   };
 
-  const getGenderText = () => {
-    return restroom.gender === 'male' ? "Men's" : restroom.gender === 'female' ? "Women's" : 'Unisex';
-  };
-
-  const getRestroomTypeText = () => {
-    return isSharedRestroom ? 'Shared' : 'Private';
-  };
-
   return (
     <FullscreenModal
-      headerTitleText={`${getGenderText()} ${getRestroomTypeText()} Restroom Info`}
+      headerTitleText={t(`restroom_modal.${restroom.gender}_${restroom.type}_restroom_info`)}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onPressClose}
@@ -158,10 +149,8 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
         style={styles.vertical_scrollable_wrapper}
       >
         <View style={styles.photos_section_wrapper}>
-          <Label text={'Photos'} wrapperStyle={styles.photos_section_label_wrapper} />
-          <Text style={styles.photos_section_description_text}>
-            Upload photos such as the restroom interior, toilets, urinals, sinks, and other notable amenities
-          </Text>
+          <Label text={t('restroom_modal.photos')} wrapperStyle={styles.photos_section_label_wrapper} />
+          <Text style={styles.photos_section_description_text}>{t('restroom_modal.photos_description')}</Text>
 
           <ImageInputList
             imageUrls={restroom.imageUrls}
@@ -174,7 +163,7 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
 
         <View style={styles.fixtures_section_wrapper}>
           <Label
-            text={isSharedRestroom ? 'Fixture Details' : 'Room/Fixture Details'}
+            text={isSharedRestroom ? t('restroom_modal.fixture_details') : t('restroom_modal.room_and_fixture_details')}
             textType={'label_large'}
             wrapperStyle={styles.fixtures_section_label_wrapper}
           />
@@ -182,7 +171,7 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
           {!isSharedRestroom && (
             <>
               <View style={styles.room_count_row_wrapper}>
-                <Label text={'Private rooms'} wrapperStyle={styles.room_label_wrapper} />
+                <Label text={t('restroom_modal.private_rooms')} wrapperStyle={styles.room_label_wrapper} />
                 <View style={styles.counter_wrapper}>
                   <IconButton
                     icon={'remove'}
@@ -201,10 +190,10 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
             </>
           )}
 
-          <Label text={'Toilets'} wrapperStyle={styles.fixture_name_label_wrapper} />
+          <Label text={t('restroom_modal.toilets')} wrapperStyle={styles.fixture_name_label_wrapper} />
           <View style={styles.fixture_type_and_count_rows_wrapper}>
             <View style={styles.fixture_type_and_count_row_wrapper}>
-              <Text style={styles.fixture_type_text}>Standard</Text>
+              <Text style={styles.fixture_type_text}>{t('common.standard')}</Text>
               {isSharedRestroom ? (
                 <View style={styles.counter_wrapper}>
                   <IconButton
@@ -228,7 +217,7 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
             </View>
             <Divider isTransparent />
             <View style={styles.fixture_type_and_count_row_wrapper}>
-              <Text style={styles.fixture_type_text}>Accessible</Text>
+              <Text style={styles.fixture_type_text}>{t('common.accessible')}</Text>
               {isSharedRestroom ? (
                 <View style={styles.counter_wrapper}>
                   <IconButton
@@ -256,10 +245,10 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
 
           {isNotFemale && (
             <>
-              <Label text={'Urinals'} wrapperStyle={styles.fixture_name_label_wrapper} />
+              <Label text={t('restroom_modal.urinals')} wrapperStyle={styles.fixture_name_label_wrapper} />
               <View style={styles.fixture_type_and_count_rows_wrapper}>
                 <View style={styles.fixture_type_and_count_row_wrapper}>
-                  <Text style={styles.fixture_type_text}>Standard</Text>
+                  <Text style={styles.fixture_type_text}>{t('common.standard')}</Text>
                   {isSharedRestroom ? (
                     <View style={styles.counter_wrapper}>
                       <IconButton
@@ -283,7 +272,7 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
                 </View>
                 <Divider isTransparent />
                 <View style={styles.fixture_type_and_count_row_wrapper}>
-                  <Text style={styles.fixture_type_text}>Trough</Text>
+                  <Text style={styles.fixture_type_text}>{t('common.trough')}</Text>
                   <Switch
                     value={restroom.urinal?.hasTroughUrinal}
                     onValueChange={() => onUpdateFixtureState('urinal', 'trough')}
@@ -295,7 +284,7 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
         </View>
       </ScrollView>
       <BottomButton
-        text={'Done'}
+        text={t('common.done')}
         // isDisabled={}
         onPress={onPressDone}
       />

@@ -4,7 +4,7 @@ import { Button, ImageInput, Label, Text } from '@atoms';
 import { TextField, ImageInputList, RestroomItem } from '@molecules';
 import { PlaceCategoriesModal, RestroomModal } from '@templates';
 import { CategoriesInput, Gender, RestroomInput, RestroomType } from '@types';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { fontColors, TEMP_GENERAL_CATEGORIES, TEMP_RESTROOMS } from '@constants';
 
 // todo: merge MainInfo with PlaceInfo after deciding where to put BottomButton (in form component or in each step)
@@ -59,9 +59,9 @@ const MainInfo = ({
   onRemovePublicRestroom,
   onEditPublicRestroom,
 }: MainInfoProps) => {
-  console.log('MainInfo');
   const [showCategoriesModal, toggleCategoriesModal] = useToggle(); // * STANDARD PLACE
   const [showRestroomModal, toggleRestroomModal] = useToggle(); // * PUBLIC RESTROOM
+  const { t } = useTranslation();
 
   const [selectedRestroomIndex, setSelectedRestroomIndex] = useState<number>(-1); // * PUBLIC RESTROOM
 
@@ -109,10 +109,14 @@ const MainInfo = ({
       if (noAddedInfo) {
         onRemovePublicRestroom(restroomIndex);
       } else {
-        Alert.alert('Deselect', 'Are you sure you want to deselect this restroom?', [
-          { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
-          { text: 'Deselect', onPress: () => onRemovePublicRestroom(restroomIndex) },
-        ]);
+        Alert.alert(
+          t('restroom_item.restroom_item_deselect_alert_title'),
+          t('restroom_item.restroom_item_deselect_alert_subtitle'),
+          [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('restroom_item.deselect'), onPress: () => onRemovePublicRestroom(restroomIndex) },
+          ],
+        );
       }
     }
   };
@@ -132,14 +136,18 @@ const MainInfo = ({
       style={styles.vertical_scrollable_wrapper}
     >
       <TextField
-        labelText={`${isPublicRestroom ? 'Restroom' : 'Place'} name`}
+        labelText={isPublicRestroom ? t('main_info.restroom_name') : t('main_info.place_name')}
+        // labelText={`${isPublicRestroom ? 'Restroom' : 'Place'} name`}
         placeholder={
-          isPublicRestroom ? 'Washington Square Park Public Restroom' : 'New York Public Library - Bryant Park'
+          isPublicRestroom ? t('main_info.restroom_name_placeholder') : t('main_info.place_name_placeholder')
         }
         value={placeName}
         isRequiredField
         showErrorMessage={showNameErrorMessage}
-        errorMessage={`Please enter a name for this ${isPublicRestroom ? 'restroom' : 'place'}`}
+        errorMessage={
+          isPublicRestroom ? t('main_info.restroom_name_error_message') : t('main_info.place_name_error_message')
+        }
+        // errorMessage={`Please enter a name for this ${isPublicRestroom ? 'restroom' : 'place'}`}
         onChangeText={onChangePlaceName}
         onBlur={onBlurPlaceNameField}
         autoCapitalize={'words'}
@@ -150,14 +158,18 @@ const MainInfo = ({
           <View style={styles.category_selection_and_error_message_wrapper}>
             <View style={styles.category_selection_wrapper}>
               <Label
-                text={'Category'}
+                text={t('main_info.category')}
                 isRequiredField
                 isRedText={showCategoryErrorMessage}
                 wrapperStyle={styles.category_label_text_wrapper}
               />
               <Button
                 text={
-                  placeSpecificCategory || placeGeneralCategory || 'Select a category'
+                  placeSpecificCategory
+                    ? t(`place_specific_categories.${placeSpecificCategory}`)
+                    : placeGeneralCategory
+                    ? t(`place_general_categories.${placeGeneralCategory}`)
+                    : t('main_info.select_a_category')
                   // 'Select a category  Select a category Select a category select'
                 }
                 iconRight={'chevron_down'}
@@ -170,7 +182,7 @@ const MainInfo = ({
               />
             </View>
             {showCategoryErrorMessage && (
-              <Text style={styles.error_message}>{'Please select a category for this place'}</Text>
+              <Text style={styles.error_message}>{t('main_info.category_error_message')}</Text>
             )}
           </View>
 
@@ -208,20 +220,19 @@ const MainInfo = ({
 
       <View style={styles[`${isPublicRestroom ? 'public_restroom' : 'standard_place'}_photos_section_wrapper`]}>
         <Label
-          text={isPublicRestroom ? 'Photo' : 'Photos'}
+          text={isPublicRestroom ? t('main_info.restroom_photo') : t('main_info.place_photos')}
+          // text={isPublicRestroom ? 'Photo' : 'Photos'}
           isRequiredField={isPublicRestroom}
           isRedText={isPublicRestroom && showPlacePhotoErrorMessage} // ! not sure if 'isPublicRestroom &&' is necessary
           wrapperStyle={!isPublicRestroom && styles.standard_place_photos_section_label_wrapper}
         />
         {isPublicRestroom && showPlacePhotoErrorMessage && (
-          <Text style={[styles.error_message, { marginHorizontal: 0 }]}>{'Please add a photo'}</Text>
+          <Text style={[styles.error_message, { marginHorizontal: 0 }]}>{t('main_info.photo_error_message')}</Text>
         )}
         <Text
           style={styles[`${isPublicRestroom ? 'public_restroom' : 'standard_place'}_photos_section_description_text`]}
         >
-          {isPublicRestroom
-            ? 'Upload a photo of the restroom exterior'
-            : 'Upload representative photos of the place (building exterior, popular indoor areas, etc.)'}
+          {isPublicRestroom ? t('main_info.restroom_photo_description') : t('main_info.place_photos_description')}
         </Text>
         {/* {isPublicRestroom ? (
           <Text style={styles.public_restroom_photos_section_description_text}>
@@ -261,12 +272,14 @@ const MainInfo = ({
       {isPublicRestroom && (
         <>
           <Label
-            text={'Restroom features'}
+            text={t('main_info.restroom_features')}
             isRequiredField
             isRedText={showRestroomsErrorMessage}
             wrapperStyle={styles.restrooms_label_wrapper}
           />
-          {showRestroomsErrorMessage && <Text style={styles.error_message}>Please add restrooms (temp text)</Text>}
+          {showRestroomsErrorMessage && (
+            <Text style={styles.error_message}>{t('main_info.restroom_features_error_message')}</Text>
+          )}
           <View style={styles.restroom_items_wrapper}>
             {TEMP_RESTROOMS.map((tempRestroom) => {
               const { gender, type } = tempRestroom;
