@@ -1,7 +1,14 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, IconButton, Text } from '@atoms';
-import { colors, defaultStyles, fontColors, isIos, STATUS_BAR_HEIGHT } from '@constants';
+import {
+  colors,
+  defaultStyles,
+  fontColors,
+  isIos,
+  //  STATUS_BAR_HEIGHT // ! delete
+} from '@constants';
 
 // todo (android): fix top bar wrapper paddingTop
 
@@ -30,15 +37,19 @@ const Header = ({
   onPressLeftButton,
   onPressRightButton,
 }: HeaderProps) => {
+  const insets = useSafeAreaInsets();
+
   return (
     <View
       style={[
         styles.header_wrapper,
         isIos && hasMarginTop
-          ? styles.header_ios_with_margin_top
+          ? styles.header_ios_with_margin_top && { marginTop: insets.top }
           : hasMarginTop
-          ? styles.header_android_with_margin_top
-          : styles.header_without_margin_top,
+          ? styles.header_android_with_margin_top && { marginTop: insets.top }
+          : styles.header_without_margin_top && {
+              paddingTop: insets.top + 8, // 8 is for paddingVertical of header_wrapper
+            },
       ]}
     >
       {leftButtonText && (
@@ -102,12 +113,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   header_ios_with_margin_top: {
-    marginTop: STATUS_BAR_HEIGHT,
+    // marginTop: STATUS_BAR_HEIGHT, // ! delete
     borderTopRightRadius: 10,
     borderTopLeftRadius: 10,
   },
   header_android_with_margin_top: {
-    marginTop: STATUS_BAR_HEIGHT,
+    // marginTop: STATUS_BAR_HEIGHT, // ! delete
     borderTopRightRadius: 16,
     borderTopLeftRadius: 16,
     borderTopWidth: 1,
@@ -116,7 +127,7 @@ const styles = StyleSheet.create({
     borderColor: colors.GRAY_LINE_1,
   },
   header_without_margin_top: {
-    paddingTop: STATUS_BAR_HEIGHT + 8,
+    // paddingTop: STATUS_BAR_HEIGHT + 8, // ! delete
   },
   button_left: {
     maxWidth: 100,

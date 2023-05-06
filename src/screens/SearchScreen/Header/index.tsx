@@ -1,8 +1,13 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, IconButton } from '@atoms';
 import { ButtonFilterCategory, Filters, Gender, RestroomFeature, RestroomType } from '@types';
-import { colors, defaultStyles, STATUS_BAR_HEIGHT } from '@constants';
+import {
+  // STATUS_BAR_HEIGHT, // ! delete
+  colors,
+  defaultStyles,
+} from '@constants';
 
 // todo: find better component name -> TopBar? TopButtons? FloatingButtons?
 // todo: change header to position: 'absolute' if toggling problem still arises (when toggling from 'list' to 'map', the header is briefly seen with position: 'relative' in MapContent)
@@ -26,10 +31,18 @@ interface HeaderProps {
 }
 
 const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButton, onApplyFilter }: HeaderProps) => {
+  const insets = useSafeAreaInsets();
+
   // console.log('Header initialFilters:', JSON.stringify(initialFilters, null, 2));
 
   return (
-    <View style={[styles.default_header_wrapper, isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper]}>
+    <View
+      style={[
+        styles.default_header_wrapper,
+        isMapTab ? styles.map_header_wrapper : styles.list_header_wrapper,
+        { paddingTop: insets.top + 8 }, // + 8 to match paddingBottom: 8
+      ]}
+    >
       <IconButton icon={isMapTab ? 'list' : 'map'} onPress={onPressTabButton} />
       <ScrollView
         horizontal
@@ -124,7 +137,7 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
 const styles = StyleSheet.create({
   default_header_wrapper: {
     flexDirection: 'row',
-    paddingTop: STATUS_BAR_HEIGHT,
+    // paddingTop: STATUS_BAR_HEIGHT, // ! delete -> wrong value for iPhone 14 Pro (dynamic island)
     paddingHorizontal: 8,
     paddingBottom: 8,
     backgroundColor: colors.PRIMARY,

@@ -2,6 +2,8 @@ import { Dimensions, Platform, StatusBar } from 'react-native';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { getStatusBarHeight } from 'react-native-status-bar-height';
 
+// todo: delete STATUS_BAR_HEIGHT and uninstall react-native-status-bar-height
+
 export const isIos = Platform.OS === 'ios';
 export const isAndroid = Platform.OS === 'android';
 export const platformType = Platform.OS;
