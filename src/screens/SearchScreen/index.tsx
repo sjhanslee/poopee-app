@@ -4,7 +4,7 @@ import { useLazyQuery } from '@apollo/client';
 import Header from './Header';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
-import { Heading, IconButton, Text } from '@atoms';
+import { Button, Heading, IconButton, Text } from '@atoms';
 import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
 import { ButtonFilterCategory, Coordinates, Filters, Gender, Region, RestroomFeature, RestroomType } from '@types';
@@ -44,13 +44,13 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [showFilterModal, toggleFilterModal] = useToggle();
 
   // * ⭐️STATES
-  const [currentTab, setCurrentTab] = useState<'map' | 'list'>('list');
+  const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
   // * need to use searchRegion for both GET_PLACES_NEARBY AND GET_PLACES_WITHIN since we will need latitudeDelta & longitudeDelta (zoom level info) for fetching more places in ListContent's scrollToEnd
   const [searchRegion, setSearchRegion] = useState<Region | null>(null); // 0.011902, 0.08368
   const [filters, setFilters] = useState<Filters>({
     genders: [], // 'male', 'female', 'unisex'
-    restroomTypes: [], // 's hared', 'private'
+    restroomTypes: [], // 'shared', 'private'
     restroomFeatures: [], // 'standard', 'accessible'
     categories: [], // [{ generalCategory: 'arts_and_entertainment', specificCategories: ['art_center'] }]
   });
@@ -98,6 +98,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       categories: filters.categories,
       // limit: LIMIT,
       // offset: offset,
+      // limit: 10,
+      // offset: 0,
     },
     // notifyOnNetworkStatusChange: true,
     fetchPolicy: 'cache-first', //'cache-first' is default
@@ -166,15 +168,16 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       // });
     },
     onError: () => {
-      error?.message && setErrorMessage(`GET_PLACES_NEARBY error: ${error.message}`);
+      // Alert.alert(`GET_PLACES_NEARBY error: ${error.message}`);
+      error?.message && setErrorMessage(`SearchScreen GET_PLACES_NEARBY error: ${error.message}`);
     },
   });
 
   // * fetch-related useEffect
   useEffect(() => {
-    console.log('🔍1️⃣ SearchScreen fetch-related useEffect:');
+    // console.log('🔍1️⃣ SearchScreen fetch-related useEffect:');
     if (searchRegion) {
-      console.log('🔍1️⃣ 💦💦💦 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
+      // console.log('🔍1️⃣ 💦💦💦 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
       FETCH_START_TIME = new Date();
       getPlaces();
       // fetchPlaces();
@@ -199,7 +202,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   // * error message-related useEffect
   useEffect(() => {
-    console.log('🔍2️⃣ SearchScreen error message-related useEffect:');
+    // console.log('🔍2️⃣ SearchScreen error message-related useEffect:');
     if (errorMessage) {
       Alert.alert(errorMessage);
     }
@@ -207,7 +210,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   // * Header-related useEffect
   useEffect(() => {
-    console.log('🔍3️⃣ SearchScreen Header-related useEffect:');
+    // console.log('🔍3️⃣ SearchScreen Header-related useEffect:');
     navigation.setOptions({
       // headerTransparent: isMapTab, // ! delete if unstable
       header: () => (
@@ -224,7 +227,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   // * Location permission on mount
   useEffect(() => {
-    console.log('🔍4️⃣ SearchScreen Location permission-related useEffect MOUNT: call onLoadScreen');
+    // console.log('🔍4️⃣ SearchScreen Location permission-related useEffect MOUNT: call onLoadScreen');
     onLoadScreen();
     return () => console.log('🔍4️⃣ SearchScreen UNMOUNT');
   }, []);
@@ -234,28 +237,28 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     // console.log('🔍5️⃣ SearchScreen AppState-related useEffect MOUNT');
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current === 'background' && nextAppState === 'active') {
-        console.log('🔍5️⃣ SearchScreen AppState-related useEffect 🚩🔍🚩 App "background" -> "foreground"! 🚩🔍🚩');
+        // console.log('🔍5️⃣ SearchScreen AppState-related useEffect 🚩🔍🚩 App "background" -> "foreground"! 🚩🔍🚩');
         onReturnFromBackground();
       }
       appStateRef.current = nextAppState;
     });
     return () => {
-      console.log('🔍5️⃣ SearchScreen AppState useEffect UNMOUNT');
+      // console.log('🔍5️⃣ SearchScreen AppState useEffect UNMOUNT');
       subscription.remove();
     };
   }, []);
 
   const getUserCoordinatesAndSetSearchRegion = async () => {
-    console.log('🔍🔧3️⃣ ℹ️ SearchScreen getUserCoordinatesAndSetSearchRegion LINE_1:');
+    // console.log('🔍🔧3️⃣ ℹ️ SearchScreen getUserCoordinatesAndSetSearchRegion LINE_1:');
     const result = await getUserCoordinates();
     if (typeof result !== 'string') {
-      console.log('🔍🔧3️⃣ ℹ️ ✅ SearchScreen getUserCoordinatesAndSetSearchRegion update USER_COORDS:');
+      // console.log('🔍🔧3️⃣ ℹ️ ✅ SearchScreen getUserCoordinatesAndSetSearchRegion update USER_COORDS:');
       setUserCoordinates(result);
       // ! delete if not needed (setSearchRegion should only be in onRegionChangeComplete?)
       if (searchRegion === null) {
-        console.log(
-          '🔍🔧3️⃣ ℹ️ ✅✅ SearchScreen getUserCoordinatesAndSetSearchRegion searchRegion is null: update SEARCH_REGION & IS_ANIMATING:',
-        );
+        // console.log(
+        //   '🔍🔧3️⃣ ℹ️ ✅✅ SearchScreen getUserCoordinatesAndSetSearchRegion searchRegion is null: update SEARCH_REGION & IS_ANIMATING:',
+        // );
         setSearchRegion({
           ...result,
           latitudeDelta: 0.00519, // 0.0051902
@@ -264,7 +267,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       }
       setIsAnimatingToUserCoordinates(true);
     } else {
-      console.log('🔍🔧3️⃣ ℹ️ ❌ getUserCoordinatesAndSetSearchRegion error:', result);
+      // console.log('🔍🔧3️⃣ ℹ️ ❌ getUserCoordinatesAndSetSearchRegion error:', result);
       setErrorMessage(`getUserCoordinatesAndSetSearchRegion -> getUserCoordinates error: ${result}`);
     }
   };
@@ -322,43 +325,43 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   const onLoadScreen = async () => {
     try {
-      console.log('🔍🔧1️⃣ 🏁 SearchScreen onLoadScreen LINE_1:');
+      // console.log('🔍🔧1️⃣ 🏁 SearchScreen onLoadScreen LINE_1:');
       const hasPermission = await getPermissions('location');
-      console.log('🔍🔧1️⃣ 🏁✅ SearchScreen onLoadScreen: hasPermission', hasPermission);
+      // console.log('🔍🔧1️⃣ 🏁✅ SearchScreen onLoadScreen: hasPermission', hasPermission);
       if (hasPermission) {
         getUserCoordinatesAndSetSearchRegion();
       } else {
         setUserCoordinates(null);
       }
     } catch (err) {
-      console.log('🔍🔧1️⃣ 🏁❌ SearchScreen onLoadScreen err:', err);
+      // console.log('🔍🔧1️⃣ 🏁❌ SearchScreen onLoadScreen err:', err);
       setErrorMessage(`onLoadScreen -> getPermissions error: ${err}`);
     }
   };
 
   const onReturnFromBackground = async () => {
     try {
-      console.log('🔍🔧2️⃣ 🔙 SearchScreen onReturnFromBackground LINE_1:');
+      // console.log('🔍🔧2️⃣ 🔙 SearchScreen onReturnFromBackground LINE_1:');
       const hasPermission = await getPermissions('location');
-      console.log('🔍🔧2️⃣ 🔙 SearchScreen onReturnFromBackground: hasPermission', hasPermission);
+      // console.log('🔍🔧2️⃣ 🔙 SearchScreen onReturnFromBackground: hasPermission', hasPermission);
       setIsAnimatingToUserCoordinates(false); // * setIsAnimatingToUserCoordinates might have to be called before setUserCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
         const result = await getUserCoordinates();
-        console.log('🔍🔧2️⃣ 🔙 SearchScreen onReturnFromBackground result:', JSON.stringify(result, null, 2));
+        // console.log('🔍🔧2️⃣ 🔙 SearchScreen onReturnFromBackground result:', JSON.stringify(result, null, 2));
         if (typeof result !== 'string') {
-          console.log('🔍🔧2️⃣ 🔙 ✅ SearchScreen onReturnFromBackground update states:');
+          // console.log('🔍🔧2️⃣ 🔙 ✅ SearchScreen onReturnFromBackground update states:');
           // setIsAnimatingToUserCoordinates(false);
           setUserCoordinates({ latitude: result.latitude, longitude: result.longitude });
           // setErrorMessage('');
         } else {
-          console.log('🔍🔧2️⃣ 🔙 ❌ SearchScreen onReturnFromBackground error:', result);
+          // console.log('🔍🔧2️⃣ 🔙 ❌ SearchScreen onReturnFromBackground error:', result);
           setErrorMessage(`onReturnFromBackground -> getUserCoordinates error: ${result}`);
         }
       } else {
         setUserCoordinates(null);
       }
     } catch (err) {
-      console.log('🔍🔧2️⃣ 🔙 ❌ SearchScreen onReturnFromBackground err:', err);
+      // console.log('🔍🔧2️⃣ 🔙 ❌ SearchScreen onReturnFromBackground err:', err);
       setErrorMessage(`onReturnFromBackground -> getPermissions error: ${err}`);
     }
   };
@@ -398,19 +401,19 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   // todo: change isDifferentRegion logic (choose between 6 or 7 decimals. only compare either latitudeDelta or longitudeDelta (whichever is larger/being used?)) -> currently being rendered an extra time
   const onRegionChangeComplete = (region, details) => {
-    console.log('🔍🔧4️⃣ 🌏 SearchScreen onRegionChangeComplete LINE_1:');
+    // console.log('🔍🔧4️⃣ 🌏 SearchScreen onRegionChangeComplete LINE_1:');
     if (searchRegion === null) {
-      console.log('🔍🔧4️⃣ 🌏 ❌ SearchScreen onRegionChangeComplete: searchRegion is null: RETURN');
+      // console.log('🔍🔧4️⃣ 🌏 ❌ SearchScreen onRegionChangeComplete: searchRegion is null: RETURN');
       return;
     }
     const latitude = roundDecimalNumber(region.latitude);
     const longitude = roundDecimalNumber(region.longitude);
     const latitudeDelta = roundDecimalNumber(region.latitudeDelta);
     const longitudeDelta = roundDecimalNumber(region.longitudeDelta);
-    console.log(
-      '🔍🔧4️⃣ 🌏 SearchScreen onRegionChangeComplete:',
-      JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
-    );
+    // console.log(
+    //   '🔍🔧4️⃣ 🌏 SearchScreen onRegionChangeComplete:',
+    //   JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
+    // );
     // console.log('🔍🔧4️⃣ SearchScreen onRegionChangeComplete:', JSON.stringify(details, null, 2));
     // console.log('🔍🔧4️⃣ SearchScreen onRegionChangeComplete:', details?.isGesture);
     const isDifferentLatitude = latitude !== searchRegion?.latitude;
@@ -426,16 +429,16 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     isDifferentLongitude && console.log('isDiffLon:', isDifferentLongitude);
     // console.log('latDeltaDividedByHeight:', latitudeDeltaDividedByHeight);
     // console.log('lonDeltaDividedByWidth:', longitudeDeltaDividedByWidth);
-    console.log('isUsingLonDelta:', isUsingLongitudeDelta);
+    // console.log('isUsingLonDelta:', isUsingLongitudeDelta);
     isDifferentDelta && console.log('isDiffDelta:', isDifferentDelta);
-    console.log('IS_DIFF_REGION:', isDifferentRegion);
+    // console.log('IS_DIFF_REGION:', isDifferentRegion);
     if (isDifferentRegion) {
-      console.log(
-        '🔍🔧4️⃣ 🌏 ✅ 😈 DIFF REGION, INIT:',
-        JSON.stringify(searchRegion, null, 2),
-        'NEW',
-        JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
-      );
+      // console.log(
+      //   '🔍🔧4️⃣ 🌏 ✅ 😈 DIFF REGION, INIT:',
+      //   JSON.stringify(searchRegion, null, 2),
+      //   'NEW',
+      //   JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
+      // );
       setSearchRegion({ latitude, longitude, latitudeDelta, longitudeDelta });
     }
   };
@@ -473,15 +476,22 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   return (
     <View style={styles.screen_wrapper}>
-      {loading && (
-        <View pointerEvents={'none'} style={styles.loading_indicator_wrapper}>
-          <ActivityIndicator style={styles.loading_indicator} />
-        </View>
-      )}
-      {error && (
-        <View pointerEvents={'none'} style={styles.error_text_wrapper}>
-          <Heading text={'ERROR LOADING'} style={styles.error_text} />
-        </View>
+      {loading && <ActivityIndicator pointerEvents={'none'} style={styles.loading_indicator} />}
+      {errorMessage.length > 0 && (
+        // {error && (
+        <>
+          <View pointerEvents={'none'} style={styles.error_text_wrapper}>
+            <Heading text={'ERROR LOADING'} style={styles.error_text} />
+          </View>
+          <Button
+            text={'Try again'}
+            onPress={() => {
+              setErrorMessage('');
+              getPlaces();
+            }}
+            buttonStyle={styles.try_again_button}
+          />
+        </>
       )}
 
       <MapContent
@@ -520,7 +530,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         icon={'add'} //
         isFloating
         onPress={onPressAddPlaceButton}
-        buttonStyle={styles.button_add_place}
+        buttonStyle={styles.add_place_button}
       />
 
       {showFilterModal && (
@@ -546,46 +556,44 @@ const styles = StyleSheet.create({
   screen_wrapper: {
     flex: 1,
     backgroundColor: colors.BACKGROUND,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 
-  loading_indicator_wrapper: {
+  loading_indicator: {
     position: 'absolute',
     top: 16, // 24
     right: 16,
     zIndex: 1,
-    // borderColor: 'red',
-    // borderWidth: 5,
-  },
-  loading_indicator: {
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
 
   error_text_wrapper: {
     position: 'absolute',
     width: '100%',
     height: '100%',
-    justifyContent: 'center',
+    bottom: 0,
+    // justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
-    borderColor: 'green',
-    borderWidth: 20,
   },
   error_text: {
     flex: 0,
     color: fontColors.RED,
-    borderColor: 'red',
-    borderWidth: 5,
+  },
+  try_again_button: {
+    position: 'absolute',
+    bottom: 24,
+    left: '50%',
+    transform: [{ translateX: -48.5 }], // width is 97
+    zIndex: 1,
   },
 
   list_header_wrapper: {
     alignItems: 'center',
     marginBottom: 24,
+    borderColor: 'red',
+    borderWidth: 5,
   },
 
-  button_add_place: {
+  add_place_button: {
     position: 'absolute',
     right: 8,
     bottom: 8,

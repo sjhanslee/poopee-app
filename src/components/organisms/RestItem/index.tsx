@@ -24,7 +24,7 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
   const navigation = useNavigation();
 
   const [imageWidths, setImageWidths] = useState<number[]>([]);
-  console.log('imageWidths:', JSON.stringify(imageWidths, null, 2));
+  // console.log('imageWidths:', JSON.stringify(imageWidths, null, 2));
 
   const { _id, gender, type, imageUrls, roomCount, toilet, urinal } = restroom;
 

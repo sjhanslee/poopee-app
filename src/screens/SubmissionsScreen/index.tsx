@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import { NetworkStatus, useLazyQuery, useQuery } from '@apollo/client';
 import { Heading, IconButton, Text } from '@atoms';
@@ -33,17 +33,17 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   // const [pendingPlaces, setPendingPlaces] = useState([]); // ! delete (after TestFlight)
 
   const [refreshing, setRefreshing] = useState(false);
-  console.log('SubmissionsScreen refreshing:', refreshing);
+  // console.log('SubmissionsScreen refreshing:', refreshing);
 
   const appStateRef = useRef(AppState.currentState);
 
-  console.log(
-    '📨1️⃣ SubmissionsScreen:',
-    'adminCoords',
-    JSON.stringify(adminCoordinates, null, 2),
-    'isAnimating',
-    isAnimatingToAdminCoordinates,
-  );
+  // console.log(
+  //   '📨1️⃣ SubmissionsScreen:',
+  //   'adminCoords',
+  //   JSON.stringify(adminCoordinates, null, 2),
+  //   'isAnimating',
+  //   isAnimatingToAdminCoordinates,
+  // );
 
   // * fetching data
   // const [getPendingPlaces, { loading, error, data }] = useLazyQuery(GET_PENDING_PLACES, {
@@ -77,9 +77,17 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       // setPendingPlaces(data.getPendingPlaces); // ! delete (after TestFlight)
     },
     onError: () => {
-      console.log('SubmissionsScreen onError', error);
+      // console.log('SubmissionsScreen onError', error);
+      error?.message && setErrorMessage(`SubmissionsScreen GET_PENDING_PLACES error: ${error.message}`);
     },
   });
+
+  useEffect(() => {
+    // console.log('SubmissionsScreen error message-related useEffect:');
+    if (errorMessage) {
+      Alert.alert(errorMessage);
+    }
+  }, [errorMessage]);
 
   // * headerRight IconButton
   useEffect(() => {
@@ -97,39 +105,39 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
 
   // * Location permission + getPendingPlaces on mount
   useEffect(() => {
-    console.log('📨 SubmissionsScreen MOUNT: call onLoadScreen');
+    // console.log('📨 SubmissionsScreen MOUNT: call onLoadScreen');
     onLoadScreen();
     // console.log('🌏🌏🌏 onLoadScreen getPendingPlaces 🌏🌏🌏');
     // getPendingPlaces();
-    return () => console.log('📨 SubmissionsScreen UNMOUNT');
+    // return () => console.log('📨 SubmissionsScreen UNMOUNT');
   }, []);
 
   // * AppState change event listener on mount
   useEffect(() => {
-    console.log('📨 SubmissionsScreen AppState-related useEffect MOUNT');
+    // console.log('📨 SubmissionsScreen AppState-related useEffect MOUNT');
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current === 'background' && nextAppState === 'active') {
-        console.log('🚩📨🚩 App has come to the foreground! 🚩📨🚩');
+        // console.log('🚩📨🚩 App has come to the foreground! 🚩📨🚩');
         onReturnFromBackground();
       }
       appStateRef.current = nextAppState;
     });
     return () => {
-      console.log('📨 SubmissionsScreen AppState useEffect UNMOUNT');
+      // console.log('📨 SubmissionsScreen AppState useEffect UNMOUNT');
       subscription.remove();
     };
   }, []);
 
   const getAdminCoordinates = async () => {
     const result = await getUserCoordinates();
-    console.log('⭐️⭐️⭐️ getAdminCoordinates result:', JSON.stringify(result, null, 2));
+    // console.log('⭐️⭐️⭐️ getAdminCoordinates result:', JSON.stringify(result, null, 2));
     if (typeof result !== 'string') {
-      console.log('🔥🔥🔥 getAdminCoordinates update states:');
+      // console.log('🔥🔥🔥 getAdminCoordinates update states:');
       setAdminCoordinates(result);
       setIsAnimatingToAdminCoordinates(true);
     } else {
-      console.log('🔥🔥🔥❌❌❌ getAdminCoordinates error:', result);
-      setErrorMessage(result);
+      // console.log('🔥🔥🔥❌❌❌ getAdminCoordinates error:', result);
+      setErrorMessage(`SubmissionsScreen getAdminCoordinates error: ${result}`);
     }
   };
 
@@ -137,9 +145,9 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
 
   const onLoadScreen = async () => {
     try {
-      console.log('📨🔥 SubmissionsScreen onLoadScreen LINE_1:');
+      // console.log('📨🔥 SubmissionsScreen onLoadScreen LINE_1:');
       const hasPermission = await getPermissions('location');
-      console.log('📨🔥 SubmissionsScreen onLoadScreen: hasPermission', hasPermission);
+      // console.log('📨🔥 SubmissionsScreen onLoadScreen: hasPermission', hasPermission);
       if (hasPermission) {
         await getAdminCoordinates();
       } else {
@@ -147,33 +155,35 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       }
       // console.log('🌏🌏🌏 onLoadScreen getPendingPlaces 🌏🌏🌏');
       // getPendingPlaces();
-    } catch (error) {
-      console.log('SubmissionsScreen onLoadScreen error:', error);
+    } catch (err) {
+      // console.log('SubmissionsScreen onLoadScreen error:', err);
+      setErrorMessage(`SubmissionsScreen onLoadScreen error: ${err}`);
     }
   };
 
   const onReturnFromBackground = async () => {
     try {
-      console.log('📨💦 SubmissionsScreen onReturnFromBackground LINE_1:');
+      // console.log('📨💦 SubmissionsScreen onReturnFromBackground LINE_1:');
       const hasPermission = await getPermissions('location');
-      console.log('📨💦 SubmissionsScreen onReturnFromBackground: hasPermission', hasPermission);
+      // console.log('📨💦 SubmissionsScreen onReturnFromBackground: hasPermission', hasPermission);
       setIsAnimatingToAdminCoordinates(false); // * setIsAnimatingToAdminCoordinates might have to be called before setAdminCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
         const result = await getUserCoordinates();
-        console.log('⭐️⭐️⭐️ onReturnFromBackground result:', JSON.stringify(result, null, 2));
+        // console.log('⭐️⭐️⭐️ onReturnFromBackground result:', JSON.stringify(result, null, 2));
         if (typeof result !== 'string') {
-          console.log('🔥🔥🔥 onReturnFromBackground update states:');
+          // console.log('🔥🔥🔥 onReturnFromBackground update states:');
           setAdminCoordinates({ latitude: result.latitude, longitude: result.longitude });
           // setErrorMessage('');
         } else {
-          console.log('🔥🔥🔥❌❌❌ onReturnFromBackground error:', result);
-          setErrorMessage(result);
+          // console.log('🔥🔥🔥❌❌❌ onReturnFromBackground error:', result);
+          setErrorMessage(`SubmissionsScreen onReturnFromBackground error 1: ${result}`);
         }
       } else {
         setAdminCoordinates(null);
       }
-    } catch (error) {
-      console.log('SearchScreen onReturnFromBackground error:', error);
+    } catch (err) {
+      setErrorMessage(`SubmissionsScreen onReturnFromBackground error 2: ${err}`);
+      // console.log('SearchScreen onReturnFromBackground error:', err);
     }
   };
 
@@ -186,7 +196,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   const onPressPlaceCard = (place: any) => goToPendingPlaceDetailsScreen(place);
 
   const onPullToRefresh = () => {
-    console.log('SUBMISSIONS SCREEN onPullToRefresh', refreshing);
+    // console.log('SUBMISSIONS SCREEN onPullToRefresh', refreshing);
     setRefreshing(true);
     // console.log('1');
     refetch().then(() => {

@@ -71,10 +71,10 @@ const MapContent = ({
     //   isAnimatingToUserCoordinates,
     // ); // ! delete
     if (userCoordinates && isAnimatingToUserCoordinates) {
-      console.log(
-        '🗺 1️⃣ MapContent uE USER_COORDS && IS_ANIMATING -> ANIMATE TO REGION',
-        JSON.stringify(userCoordinates, null, 2),
-      );
+      // console.log(
+      //   '🗺 1️⃣ MapContent uE USER_COORDS && IS_ANIMATING -> ANIMATE TO REGION',
+      //   JSON.stringify(userCoordinates, null, 2),
+      // );
 
       animateToCurrentLocation();
     }
@@ -95,12 +95,12 @@ const MapContent = ({
     // console.log('onPressMarker:', JSON.stringify(event.nativeEvent, null, 2));
     // * Do nothing if the same marker is pressed again
     if (selectedPlaceId === placeId) {
-      console.log('ALREADY SELECTED');
+      // console.log('ALREADY SELECTED');
       return;
     }
     // * Deselect the previously selected marker
     if (selectedPlaceId !== '') {
-      console.log('DESELECTING PREVIOUS MARKER');
+      // console.log('DESELECTING PREVIOUS MARKER');
       // Animated.spring(markerScales[selectedPlaceIndex], {
       //   toValue: 1, // Set the initial scale value (normal size)
       //   // duration: 300,
@@ -159,7 +159,7 @@ const MapContent = ({
   };
 
   const alertUserToGrantPermission = () => {
-    console.log('🗺📣 MapContent alertUserToGrantPermission:');
+    // console.log('🗺📣 MapContent alertUserToGrantPermission:');
     Alert.alert(
       'Go to settings and turn on location services (temp text)',
       'Please open settings to enable location services (temp text)',
@@ -180,7 +180,7 @@ const MapContent = ({
   };
 
   const onPressLocationButton = () => {
-    console.log('🗺🧭 onPressLocationButton userCoords: ', JSON.stringify(userCoordinates, null, 2));
+    // console.log('🗺🧭 onPressLocationButton userCoords: ', JSON.stringify(userCoordinates, null, 2));
     if (userCoordinates) {
       getUserCoordinates(); // get user's coordinates (and setSearchRegion for SearchScreen only)
       // clearTimeout(timeoutId);
@@ -193,7 +193,7 @@ const MapContent = ({
   };
 
   const animateToCurrentLocation = useCallback(() => {
-    console.log('🗺💨💘 MapContent animateToCurrentLocation:', JSON.stringify(userCoordinates, null, 2));
+    // console.log('🗺💨💘 MapContent animateToCurrentLocation:', JSON.stringify(userCoordinates, null, 2));
     // mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.1, longitudeDelta: 0.1 }, 1000); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
     mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }, 1000); // ! temporarily commented out // latitudeDelta: 0.011902, longitudeDelta: 0.08368
   }, [userCoordinates]);
@@ -273,8 +273,10 @@ const MapContent = ({
           } = place;
 
           // ! temp -> delete
-          const tempMarkerWidth = selectedPlaceId === _id ? 50 : 25;
-          const tempMarkerHeight = selectedPlaceId === _id ? 66 : 33;
+          // const tempMarkerWidth = selectedPlaceId === _id ? 50 : 25; // todo: fix buggy thing that occurs in real device when marker is selected/deselected
+          // const tempMarkerHeight = selectedPlaceId === _id ? 66 : 33;
+          const tempMarkerWidth = 25;
+          const tempMarkerHeight = 33;
           // const tempMarkerWidth = selectedPlaceId === _id ? 50 : 20;
           // const tempMarkerHeight = selectedPlaceId === _id ? 66 : 26.4;
 
@@ -305,7 +307,7 @@ const MapContent = ({
                 style={[
                   styles.marker,
                   { width: tempMarkerWidth, height: tempMarkerHeight }, // todo: delete when working on marker scale animation
-                  // selectedPlaceId === _id && { tintColor: colors.PRIMARY }, // ! delete
+                  selectedPlaceId === _id && { tintColor: colors.RED }, // ! delete
                 ]}
               />
             </Marker>
