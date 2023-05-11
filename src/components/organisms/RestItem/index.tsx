@@ -6,6 +6,7 @@ import { IconText } from '@molecules';
 import routes from '@routes';
 import { RestroomInput } from '@types';
 import { colors, defaultStyles } from '@constants';
+import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/gray_rectangle.png';
 
 // todo: rename component to RestroomItem
@@ -22,6 +23,7 @@ interface RestItemProps {
 
 const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroom, onPress }) => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
 
   const [imageWidths, setImageWidths] = useState<number[]>([]);
   // console.log('imageWidths:', JSON.stringify(imageWidths, null, 2));
@@ -82,10 +84,10 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
         }}
       >
         <Icon icon={`gender_${gender}`} iconStyle={styles.margin_right} />
-        <Label text={gender} textType={'label_large'} wrapperStyle={styles.margin_right} />
-        {type === 'private' && <Text style={styles.margin_right}>{type}</Text>}
+        <Label text={t(`common.${gender}`)} textType={'label_large'} wrapperStyle={styles.margin_right} />
+        {type === 'private' && <Text style={styles.margin_right}>{t('common.private').toLowerCase()}</Text>}
         {hasNoInfo ? (
-          <Text style={styles.no_info_text}>no_info</Text>
+          <Text style={styles.no_info_text}>{t('rest_item.no_info')}</Text>
         ) : (
           <View style={styles.right_icons_wrapper}>
             {!isSelected && !isOnlyRestroom && (
@@ -117,7 +119,9 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
                 <View style={styles.private_room_count_and_vertical_divider_wrapper}>
                   <IconText
                     icon={'door'}
-                    text={`${roomCount} private ${roomCount === 1 ? 'room' : 'rooms'}`}
+                    text={roomCount + ' ' + t(`rest_item.private_room${roomCount > 1 ? 's' : ''}`)}
+                    // text={roomCount + ' ' + t(`rest_item.${roomCount > 1 ? 'private_rooms' : 'private_room'}`)}
+                    // text={`${roomCount} private ${roomCount === 1 ? 'room' : 'rooms'}`}
                     isVisible={roomCount > 0}
                   />
                   <Divider isVertical thicknessLevel={'line'} />
@@ -132,40 +136,65 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
                   <>
                     <IconText
                       icon={'urinal_standard'}
-                      text={`${urinal.standardCount} urinals`}
+                      text={urinal.standardCount + ' ' + t(`rest_item.urinal${urinal.standardCount > 1 ? 's' : ''}`)}
+                      // text={`${urinal.standardCount} urinals`}
                       isVisible={urinal.standardCount > 0}
                     />
-                    <IconText icon={'urinal_trough'} text={'trough urinal'} isVisible={urinal.hasTroughUrinal} />
+                    <IconText
+                      icon={'urinal_trough'}
+                      text={t('rest_item.trough_urinal')}
+                      isVisible={urinal.hasTroughUrinal}
+                    />
                     <IconText
                       icon={'toilet_standard'}
-                      text={`${toilet.standardCount} toilets`}
+                      text={toilet.standardCount + ' ' + t(`rest_item.toilet${toilet.standardCount > 1 ? 's' : ''}`)}
+                      // text={`${toilet.standardCount} toilets`}
                       isVisible={toilet.standardCount > 0}
                     />
                     <IconText
                       icon={'toilet_accessible'}
-                      text={`${toilet.accessibleCount} accessible toilets`}
+                      text={
+                        toilet.accessibleCount +
+                        ' ' +
+                        t(`rest_item.accessible_toilet${toilet.accessibleCount > 1 ? 's' : ''}`)
+                      }
+                      // text={`${toilet.accessibleCount} accessible toilets`}
                       isVisible={toilet.accessibleCount > 0}
                     />
                     {/* <IconText
                       icon={'toilet_squat'}
                       text={`${toilet.squatCount} squat toilets`}
+                      // text={toilet.squatCount + ' ' + t(`rest_item.squat_toilet${toilet.squatCount > 1 ? 's' : ''}`)}
                       isVisible={toilet.squatCount > 0}
                     />
                     <IconText
                       icon={'temp_square'}
                       text={`${sink.faucetCount} faucets`}
+                      // text={sink.faucetCount + ' ' + t(`rest_item.faucet${sink.faucetCount > 1 ? 's' : ''}`)}
                       isVisible={sink.faucetCount > 0}
                     /> */}
                   </>
                 )}
                 {type === 'private' && (
                   <>
-                    <IconText icon={'urinal_standard'} text={'urinal'} isVisible={urinal.hasStandardUrinal} />
-                    <IconText icon={'urinal_trough'} text={'trough_urinal'} isVisible={urinal.hasTroughUrinal} />
-                    <IconText icon={'toilet_standard'} text={'toilet'} isVisible={toilet.hasStandardToilet} />
+                    <IconText
+                      icon={'urinal_standard'}
+                      text={t('rest_item.urinal')}
+                      isVisible={urinal.hasStandardUrinal}
+                    />
+                    <IconText
+                      icon={'urinal_trough'}
+                      text={t('rest_item.trough_urinal')}
+                      isVisible={urinal.hasTroughUrinal}
+                    />
+                    <IconText
+                      icon={'toilet_standard'}
+                      text={t('rest_item.toilet')}
+                      isVisible={toilet.hasStandardToilet}
+                    />
                     <IconText
                       icon={'toilet_accessible'}
-                      text={'accessible_toilet'}
+                      text={t('rest_item.accessible_toilet')}
                       isVisible={toilet.hasAccessibleToilet}
                     />
                     {/* <IconText icon={'toilet_squat'} text={'squat_toilet'} isVisible={toilet.hasSquatToilet} />

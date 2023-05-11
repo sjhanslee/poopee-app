@@ -8,12 +8,16 @@ import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
 import { Coordinates, CurrencyCode, FloorInput, ItemInput, LocationInput, PublishState, ReviewState } from '@types';
 import { colors, DEVICE_WIDTH } from '@constants';
+import { useTranslation } from '@hooks';
 
 import { UPDATE_PLACE } from '@gql';
 import { useMutation } from '@apollo/client';
 
+// todo: add translations to Alerts and HEADER_TITLES
+
 // const HEADER_TITLES = ['Coordinates Info', 'Place Main Info', 'Floors, Locations & Restrooms', 'Additional Info'];
-const HEADER_TITLES = ['Place Coordinates', 'Place Main Info', 'Floors Overview', 'Additional Info'];
+// const HEADER_TITLES = ['Place Coordinates', 'Place Main Info', 'Floors Overview', 'Additional Info'];
+const HEADER_TITLES = ['place_coordinates', 'place_main_info', 'floors_overview', 'additional_info'];
 // const HEADER_TITLES = ['Place Coordinates', 'Place Main Info', 'Floors Overview', 'Additional Info', 'Thank You!'];
 
 interface PendingPlaceInput {
@@ -48,15 +52,30 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
       const UPDATE_PLACE_SECONDS = (UPDATE_PLACE_END_TIME.getTime() - UPDATE_PLACE_START_TIME.getTime()) / 1000;
       console.log('UPDATE_PLACE *********', UPDATE_PLACE_SECONDS, 'SECONDS *********');
       // setIsSubmitted(true);
-      Alert.alert('Thank you!', 'The submission has been approved.', [
-        {
-          text: 'Close',
-          onPress: () => {
-            onClose(); // * close review form modal
-            navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+      // todo: fix text ("The submission has been approved") for 'Save' action
+      console.log('data:', JSON.stringify(data, null, 2));
+
+      if (data.updatePlace.reviewState === 'approved' && data.updatePlace.publishState === 'published') {
+        Alert.alert('Thank you!', 'The submission has been approved.', [
+          {
+            text: 'Close',
+            onPress: () => {
+              onClose(); // * close review form modal
+              navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+            },
           },
-        },
-      ]);
+        ]);
+      } else {
+        Alert.alert('Your changes have been saved', 'You can come back to this submission later', [
+          {
+            text: 'Close',
+            onPress: () => {
+              onClose(); // * close review form modal
+              navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+            },
+          },
+        ]);
+      }
     },
     onError: () => {
       Alert.alert(
@@ -64,6 +83,9 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
       );
     },
   });
+
+  const { t } = useTranslation();
+
   // const [loading, setLoading] = useState(false); // ! delete
 
   // console.log('ReviewFormModal placeId:', placeId);
@@ -83,6 +105,18 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   const onPressBack = () => goToPreviousStep();
   const goToNextStep = () => setCurrentStepIndex((prevStep) => prevStep + 1);
   const onPressNext = () => goToNextStep();
+
+  const saveReviewedForm = async () => {
+    console.log('📣 saveReviewedForm:');
+    try {
+      UPDATE_PLACE_START_TIME = new Date();
+      const result = await updatePlace({ variables: { updatePlaceId: placeId, place: place } }); // ! temporarily commented out
+      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
+    } catch (err) {
+      console.log('❌❌❌ error', JSON.stringify(error, null, 2));
+      console.log('❌❌ error', JSON.stringify(err, null, 2));
+    }
+  };
 
   const submitReviewedForm = async () => {
     console.log('📣 submitReviewedForm called', JSON.stringify(place, null, 2));
@@ -116,9 +150,29 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
 
   // todo: save info via AsyncStorage
   const onPressClose = () => {
-    Alert.alert('Leave form?', 'All info will be lost.', [
-      { text: 'Stay', onPress: () => console.log('Stay Pressed'), style: 'cancel' },
-      { text: 'Leave', onPress: onClose }, // * close form modal
+    Alert.alert(
+      t('add_place_form_review.close_button_alert_title'),
+      t('add_place_form_review.close_button_alert_subtitle'),
+      [
+        {
+          text: t('common.save'),
+          onPress: () => {
+            saveReviewedForm();
+            // onClose();
+          },
+        }, // * close form modal
+        { text: t('add_place_form_review.discard'), onPress: onClose }, // * close form modal
+        { text: t('common.cancel'), style: 'cancel' },
+        // { text: t('add_place_form.leave'), onPress: onClose }, // * close form modal
+      ],
+    );
+  };
+
+  const onPressSave = () => {
+    console.log('onPressSave:');
+    Alert.alert('Save', 'Are you sure you want to save?', [
+      { text: 'Cancel', onPress: () => console.log('Save Pressed'), style: 'cancel' },
+      { text: 'Yes', onPress: saveReviewedForm },
     ]);
   };
 
@@ -318,6 +372,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             //
             hasBottomButton // !
             isSubmitting={isSubmitting} // !
+            onPressSave={onPressSave} // !
             onPressSubmit={onPressSubmit} // !
           />
         );
@@ -339,7 +394,8 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   return (
     <FullscreenModal
       // headerTitleText={getHeaderTitles()}
-      headerTitleText={HEADER_TITLES[currentStepIndex]}
+      // headerTitleText={HEADER_TITLES[currentStepIndex]}
+      headerTitleText={t(`add_place_form_review.${HEADER_TITLES[currentStepIndex]}`)}
       headerRightButtonIcon={'clear'}
       headerLeftButtonIcon={!isFirstStep || hasSuccessfullySubmittedForm ? 'chevron_left' : undefined}
       isVisible={isVisible}

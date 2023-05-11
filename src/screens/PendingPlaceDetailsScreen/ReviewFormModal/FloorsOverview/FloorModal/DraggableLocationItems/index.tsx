@@ -7,6 +7,7 @@ import { LocationItem, TextField } from '@molecules';
 import { LocationInput } from '@types';
 import { colors, fontColors, TEMP_COMMON_FLOORS } from '@constants';
 
+// todo: add translations
 // * created component in order to wrap draggable flatlist with gestureHandlerRootHOC (this component has FullscreenModal so can't do it here)
 
 interface DraggableLocationItemsProps {

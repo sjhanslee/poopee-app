@@ -22,7 +22,7 @@ const HomeTabs = () => (
         headerShown: true,
         // headerMode: 'float', // defaults to 'float' on ios, 'screen' on android
         tabBarAccessibilityLabel: 'Search',
-        tabBarLabel: 'Search',
+        tabBarLabel: 'search', // * need to be all lowercase for translation
       }}
     />
     {/* <Tab.Screen
@@ -48,7 +48,10 @@ const HomeTabs = () => (
       name={routes.MENU_STACK}
       component={MenuStack}
       initialParams={{ focusedIcon: 'account-circle', unfocusedIcon: 'account-circle-outline' }}
-      options={{ tabBarAccessibilityLabel: 'Menu', tabBarLabel: 'Menu' }}
+      options={{
+        tabBarAccessibilityLabel: 'Menu',
+        tabBarLabel: 'menu', // * need to be all lowercase for translation
+      }}
     />
   </Tab.Navigator>
 );

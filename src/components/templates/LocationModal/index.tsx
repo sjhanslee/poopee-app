@@ -309,7 +309,8 @@ const LocationModal = ({
                 buttonStyle={{ backgroundColor: showFloorTextField ? colors.PRIMARY : null }}
               />
               <Button
-                text={t('location_modal.not_applicable_abbreviated')}
+                text={t('floors_abbreviation.single_floor')}
+                // text={t('location_modal.not_applicable_abbreviated')}
                 theme={floorCode === 'single_floor' ? 'primary' : 'light_gray'}
                 onPress={() => onPressFloorButton('single_floor')}
                 buttonStyle={styles.floor_button_wrapper}
@@ -320,7 +321,7 @@ const LocationModal = ({
                 return (
                   <Button
                     key={id}
-                    text={t(`floors.${id}`)}
+                    text={t(`floors_abbreviation.${id}`)}
                     // text={tempEngShortName}
                     theme={isSelectedFloor ? 'primary' : 'light_gray'}
                     onPress={() => onPressFloorButton(id)}

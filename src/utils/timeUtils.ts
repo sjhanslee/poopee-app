@@ -138,20 +138,52 @@ export const getElapsedTime = (dateString: string) => {
   // const message = `${seconds} ${plural === 'one' ? 'second' : 'seconds'} ago`;
   // console.log('😎😎😎😎😎😎 MESSAGE:', message);
 
+  // switch (true) {
+  //   case seconds < 60:
+  //     return [seconds, seconds === 1 ? 'second_ago' : 'seconds_ago'];
+  //   case minutes < 60:
+  //     return [minutes, minutes === 1 ? 'minute_ago' : 'minutes_ago'];
+  //   case hours < 24:
+  //     return [hours, hours === 1 ? 'hour_ago' : 'hours_ago'];
+  //   case days < 7:
+  //     return [days, days === 1 ? 'day_ago' : 'days_ago'];
+  //   case weeks < 4:
+  //     return [weeks, weeks === 1 ? 'week_ago' : 'weeks_ago'];
+  //   case months < 12:
+  //     return [months, months === 1 ? 'month_ago' : 'months_ago'];
+  //   default:
+  //     return [years, years === 1 ? 'year_ago' : 'years_ago'];
+  // }
   switch (true) {
     case seconds < 60:
-      return seconds + ' ' + (seconds === 1 ? 'second_ago' : 'seconds_ago');
+      return seconds + ' ' + (seconds === 1 ? 'second ago' : 'seconds ago');
     case minutes < 60:
-      return minutes + ' ' + (minutes === 1 ? 'minute_ago' : 'minutes_ago');
+      return minutes + ' ' + (minutes === 1 ? 'minute ago' : 'minutes ago');
     case hours < 24:
-      return hours + ' ' + (hours === 1 ? 'hour_ago' : 'hours_ago');
+      return hours + ' ' + (hours === 1 ? 'hour ago' : 'hours ago');
     case days < 7:
-      return days + ' ' + (days === 1 ? 'day_ago' : 'days_ago');
+      return days + ' ' + (days === 1 ? 'day ago' : 'days ago');
     case weeks < 4:
-      return weeks + ' ' + (weeks === 1 ? 'week_ago' : 'weeks_ago');
+      return weeks + ' ' + (weeks === 1 ? 'week ago' : 'weeks ago');
     case months < 12:
-      return months + ' ' + (months === 1 ? 'month_ago' : 'months_ago');
+      return months + ' ' + (months === 1 ? 'month ago' : 'months ago');
     default:
-      return years + ' ' + (years === 1 ? 'year_ago' : 'years_ago');
+      return years + ' ' + (years === 1 ? 'year ago' : 'years ago');
   }
+  // switch (true) {
+  //   case seconds < 60:
+  //     return seconds + ' ' + (seconds === 1 ? 'second_ago' : 'seconds_ago');
+  //   case minutes < 60:
+  //     return minutes + ' ' + (minutes === 1 ? 'minute_ago' : 'minutes_ago');
+  //   case hours < 24:
+  //     return hours + ' ' + (hours === 1 ? 'hour_ago' : 'hours_ago');
+  //   case days < 7:
+  //     return days + ' ' + (days === 1 ? 'day_ago' : 'days_ago');
+  //   case weeks < 4:
+  //     return weeks + ' ' + (weeks === 1 ? 'week_ago' : 'weeks_ago');
+  //   case months < 12:
+  //     return months + ' ' + (months === 1 ? 'month_ago' : 'months_ago');
+  //   default:
+  //     return years + ' ' + (years === 1 ? 'year_ago' : 'years_ago');
+  // }
 };

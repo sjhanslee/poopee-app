@@ -4,7 +4,7 @@ import { Button, Icon, Label, Text } from '@atoms';
 import { BottomButton, ImageInputList, TextField } from '@molecules';
 import { PlaceCategoriesModal } from '@templates';
 import { CategoriesInput } from '@types';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { colors, fontColors, TEMP_GENERAL_CATEGORIES } from '@constants';
 import TempDefaultImage from '@images/gray_rectangle.png';
 
@@ -49,6 +49,7 @@ const PlaceInfo = ({
   onNext,
 }: PlaceInfoProps) => {
   const [showCategoriesModal, toggleCategoriesModal] = useToggle();
+  const { t } = useTranslation();
 
   // const [showNameErrorMessage, setShowNameErrorMessage] = useState(false); // ! delete state? don't think I need it (if I do delete it, logic might get complicated if I were to merge PlaceInfo and MainInfo, though - 4/8/2023)
   // const [showCategoryErrorMessage, setShowCategoryErrorMessage] = useState(false); // ! delete state?
@@ -180,7 +181,12 @@ const PlaceInfo = ({
             />
             <Button
               text={
-                placeSpecificCategory || placeGeneralCategory || 'Select a category'
+                placeSpecificCategory
+                  ? t(`place_specific_categories.${placeSpecificCategory}`)
+                  : placeGeneralCategory
+                  ? t(`place_general_categories.${placeGeneralCategory}`)
+                  : t('place_info.select_a_category')
+                // placeSpecificCategory || placeGeneralCategory || 'Select a category'
                 // 'Select a category  Select a category Select a category select'
               }
               iconRight={'chevron_down'}
@@ -191,7 +197,9 @@ const PlaceInfo = ({
               textStyle={styles.selected_category_text}
             />
           </View>
-          {!placeSpecificCategory && <Text style={styles.error_message}>{'Specific category missing'}</Text>}
+          {!placeSpecificCategory && (
+            <Text style={styles.error_message}>{t('place_info.specific_category_missing')}</Text>
+          )}
           {/* {showCategoryErrorMessage && (
             <Text style={styles.error_message}>
               {'Category input missing (this error message should never show tbh)'}
@@ -217,17 +225,15 @@ const PlaceInfo = ({
 
         <View style={styles.photos_section_wrapper}>
           <Label
-            text={'Photos'}
+            text={t('place_info.photos')}
             isRequiredField
             isRedText={!placeImageUrls.length}
             // isRedText={showPhotosErrorMessage} // ! delete
             wrapperStyle={styles.photos_section_label_wrapper}
           />
-          {!placeImageUrls.length && <Text style={styles.error_message}>{'You must add at least one main photo'}</Text>}
+          {!placeImageUrls.length && <Text style={styles.error_message}>{t('place_info.photos_error_message')}</Text>}
           {/* {showPhotosErrorMessage && <Text style={styles.error_message}>{'You must add at least one main photo'}</Text>} // ! delete */}
-          <Text style={styles.photos_section_description_text}>
-            Upload representative photos of the place (building exterior, interior, etc.)
-          </Text>
+          <Text style={styles.photos_section_description_text}>{t('place_info.photos_description')}</Text>
 
           <ImageInputList
             imageUrls={placeImageUrls}
@@ -276,7 +282,7 @@ const PlaceInfo = ({
         </View> */}
       </ScrollView>
       <BottomButton
-        text={'Next'}
+        text={t('common.next')}
         isDisabled={!(placeName && placeSpecificCategory && placeImageUrls.length)}
         onPress={onNext}
       />

@@ -1,9 +1,18 @@
 {
+  "tab_bar_item": {
+    "search": "Search",
+    "menu": "Menu"
+  },
+
   "search_screen": {
     "add_place_button_alert_title": "What type of place is it?",
-    "add_place_button_alert_subtitle": "Choose from options",
+    "add_place_button_alert_subtitle": "", // "Choose from options"
     "public_restroom": "Public restroom",
     "place": "Place" // Place with a restroom?
+  },
+
+  "list_card": {
+    "locations": "locations"
   },
 
   "header": {
@@ -29,63 +38,6 @@
 
   "place_categories_modal": {
     "categories": "Categories"
-  },
-
-  "place_general_categories": {
-    "public": "Public",
-    "food_and_drink": "Food & drink",
-    "shopping": "Shopping",
-    "transportation": "Transportation",
-    "arts_and_entertainment": "Arts & entertainment",
-    "other": "Other"
-  },
-  "place_specific_categories": {
-    "community_center": "Community center",
-    "public_library": "Public library",
-    "public_restroom": "Public restroom",
-
-    "bakery": "Bakery",
-    "food_court": "Food court",
-    "food_hall": "Food hall",
-    "restaurant": "Restaurant",
-    "coffee_shop": "Coffee shop",
-    "juice_shop": "Juice shop",
-    "bar": "Bar",
-    "pub": "Pub",
-
-    "bookstore": "Bookstore",
-    "candy_store": "Candy store",
-    "clothing_store": "Clothing store",
-    "convenience_store": "Convenience store",
-    "bodega": "Bodega",
-    "department_store": "Department store",
-    "drugstore": "Drugstore",
-    "electronics_store": "Electronics store",
-    "grocery_store": "Grocery store",
-    "home_decor_store": "Home decor store",
-    "home_improvement_store": "Home improvement store",
-    "outdoor_retailer": "Outdoor retailer",
-    "shoe_store": "Shoe store",
-    "shopping_mall": "Shopping mall",
-    "sporting_goods_store": "Sporting goods store",
-    "toy_store": "Toy store",
-
-    "bus_terminal": "Bus terminal",
-    "parking_garage": "Parking garage",
-    "subway_station": "Subway station",
-    "train_station": "Train station",
-    "art_center": "Art center",
-    "movie_theater": "Movie theater",
-    "museum": "Museum",
-    "theater": "Theater",
-
-    "commercial_building": "Commercial building",
-    "educational_building": "Educational building",
-    "hotel": "Hotel",
-    "landmark": "Landmark",
-    "marketplace": "Marketplace",
-
-    "other": "Other"
   },
 
   "add_place_form": {
@@ -155,7 +107,7 @@
     "what_floor_is_it_on_error_message": "Please enter what floor the restroom is on",
 
     "type_floor": "Type floor",
-    "not_applicable_abbreviated": "N/A",
+    // "not_applicable_abbreviated": "N/A",
     "floor_name_placeholder": "e.g. LL, Lower Level, etc.",
     "floor_name_error_message": "Please enter what floor the restroom is on",
 
@@ -211,20 +163,192 @@
     "photo": "Photo"
   },
 
+  "add_place_form_review": {
+    "place_coordinates": "Place coordinates",
+    "place_main_info": "Place main info",
+    "floors_overview": "Floors overview",
+    "additional_info": "Additional info",
+
+    "close_button_alert_title": "Would you like to save the changes before you leave?",
+    "close_button_alert_subtitle": "",
+    "discard": "Discard",
+    "stay": "Stay"
+  },
+
+  "place_info": {
+    "submitted_place_name": "Submitted place name",
+    "name": "Name",
+    "name_placeholder": "Name",
+    "name_error_message": "Please enter a name for this place",
+
+    "area_name": "Area name",
+    "area_name_placeholder": "Bryant Park",
+
+    "category": "Category",
+    "select_a_category": "Select a category",
+    "specific_category_missing": "Specific category missing",
+
+    "photos": "Photos",
+    "photos_description": "Upload representative photos of the place (building exterior, interior, etc.)",
+    "photos_error_message": "You must add at least one main photo"
+  },
+
+  "floors_overview": {
+    "no_floors_added": "No floors added",
+    "add_a_floor": "Add a floor",
+    "order": "Order"
+  },
+
+  "floor_modal": {
+    "new_floor": "New floor",
+    "add_a_new_location": "Add a new location"
+  },
+
+  "place_details_content": {
+    "specific_category_missing": "specific category missing",
+
+    "floor_guide": "Floor guide",
+    "see_details": "See details",
+    "restroom_info": "Restroom info",
+    "restroom_location": "Restroom location",
+    "restroom_locations": "restroom locations",
+
+    "things_to_buy": "Things to buy",
+    "menu": "Menu",
+    // "products": "Products",
+    // "offerings": "Offerings",
+    "map": "Map"
+  },
+
+  "pending_place_details_screen": {
+    "review_place": "Review place"
+  },
+
+  "rest_item": {
+    "urinal": "urinal",
+    "urinals": "urinals",
+    "trough_urinal": "trough urinal",
+    "toilet": "toilet",
+    "toilets": "toilets",
+    "accessible_toilet": "accessible toilet",
+    "accessible_toilets": "accessible toilets",
+    // "squat_toilet": "squat toilet",
+    // "squat_toilets": "squat toilets",
+    // "faucet": "faucet",
+    // "faucets": "faucets",
+
+    "private_room": "private room",
+    "private_rooms": "private rooms",
+
+    "no_info": "No info"
+  },
+
+  "floor_guide_screen": {
+    "location": "location",
+    "locations": "locations"
+  },
+
+  "menu_screen": {
+    "submissions_review": "Submissions Review",
+    "settings": "Settings",
+
+    "version": "Version"
+  },
+
+  "login_screen": {
+    "password": "Password",
+    "password_placeholder": "1234",
+    "password_error_message": "Required",
+
+    "login": "Login"
+  },
+
   "currencies": {
     "USD": "USD",
     "KRW": "KRW",
     "CAD": "CAD"
   },
 
-  "floors": {
-    "single_floor": "Single floor",
+  "floors_full_name": {
+    "single_floor": "Single Floor",
+    "floor_b2": "Basement Level 2",
+    "floor_b1": "Basement Level 1",
+    "floor_1": "1st Floor",
+    "floor_2": "2nd Floor",
+    "floor_3": "3rd Floor",
+    "floor_4": "4th Floor"
+  },
+
+  "floors_abbreviation": {
+    "single_floor": "N/A",
     "floor_b2": "B2",
     "floor_b1": "B1",
     "floor_1": "1F",
     "floor_2": "2F",
     "floor_3": "3F",
     "floor_4": "4F"
+  },
+
+  "place_general_categories": {
+    "public": "Public",
+    "food_and_drink": "Food & drink",
+    "shopping": "Shopping",
+    "transportation": "Transportation",
+    "arts_and_entertainment": "Arts & entertainment",
+    "other": "Other"
+  },
+  "place_specific_categories": {
+    "community_center": "Community center",
+    "public_library": "Public library",
+    "public_restroom": "Public restroom",
+
+    "bakery": "Bakery",
+    "food_court": "Food court",
+    "food_hall": "Food hall",
+    "fine_dining": "Fine dining",
+    "casual_dining": "Casual dining",
+    "fast_casual": "Fast casual",
+    "fast_food": "Fast food",
+    "pizzeria": "Pizzeria",
+    "restaurant": "Restaurant",
+    "coffee_shop": "Coffee shop",
+    "juice_shop": "Juice shop",
+    "bar": "Bar",
+    "pub": "Pub",
+
+    "bookstore": "Bookstore",
+    "candy_store": "Candy store",
+    "clothing_store": "Clothing store",
+    "convenience_store": "Convenience store",
+    "bodega": "Bodega",
+    "department_store": "Department store",
+    "drugstore": "Drugstore",
+    "electronics_store": "Electronics store",
+    "grocery_store": "Grocery store",
+    "home_decor_store": "Home decor store",
+    "home_improvement_store": "Home improvement store",
+    "outdoor_retailer": "Outdoor retailer",
+    "shoe_store": "Shoe store",
+    "shopping_mall": "Shopping mall",
+    "sporting_goods_store": "Sporting goods store",
+    "toy_store": "Toy store",
+
+    "bus_terminal": "Bus terminal",
+    "parking_garage": "Parking garage",
+    "subway_station": "Subway station",
+    "train_station": "Train station",
+    "art_center": "Art center",
+    "movie_theater": "Movie theater",
+    "museum": "Museum",
+    "theater": "Theater",
+
+    "commercial_building": "Commercial building",
+    "educational_building": "Educational building",
+    "hotel": "Hotel",
+    "landmark": "Landmark",
+    "marketplace": "Marketplace",
+
+    "other": "Other"
   },
 
   "common": {
@@ -240,15 +364,22 @@
     "modify": "Modify",
     "add": "Add",
     "see_more": "See more",
+    "yes": "Yes",
+    "no": "No",
 
     "male": "Men's",
     "female": "Women's",
     "unisex": "Unisex",
+    "male_initial": "M",
+    "female_initial": "W",
+    "unisex_initial": "U",
     "shared": "Shared",
     "private": "Private",
     "standard": "Standard",
     "accessible": "Accessible",
     "trough": "Trough",
+
+    "free": "Free",
 
     "close_with_info_added_alert_title": "Discard unsaved changes?",
     "close_with_info_added_alert_subtitle": "If you proceed, you will lose all the changes you've made. This cannot be undone.",

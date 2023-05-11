@@ -47,6 +47,7 @@ import { useTranslation } from '@hooks';
   todo: refactor choosePhotoFromLibrary and uploadImage
 
   * LATER
+  todo: add translations to Alerts
   todo: ItemInput -> price format (00.00 for USD, 0,000 for KRW, etc.)
   todo: should be able to save progress via AsyncStorage
   todo: refactor isSubmitted-related code (messy + all over the place)

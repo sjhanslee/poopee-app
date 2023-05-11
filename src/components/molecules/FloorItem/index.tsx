@@ -4,6 +4,7 @@ import { Badge, Button, Icon, IconButton, Label, Text } from '@atoms';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { RestroomGenderAndFeature } from '@types';
 import { colors, fontColors } from '@constants';
+import { useTranslation } from '@hooks';
 
 // todo: add 'reviewed' logic
 
@@ -32,6 +33,7 @@ const FloorItem = ({
   onPressDelete,
   onLongPress,
 }: FloorItemProps) => {
+  const { t } = useTranslation();
   // console.log('🙎‍♂️ FloorItem restroomFeatures:', JSON.stringify(restroomFeatures, null, 2));
 
   return (
@@ -48,7 +50,7 @@ const FloorItem = ({
       <View style={styles.top_content_wrapper}>
         {isViewOnly && !isAdminMode ? (
           <Label
-            text={floorCode}
+            text={t(`floors_abbreviation.${floorCode}`)}
             // text={floorCode === 'floor_2' ? 'dsjfnjfndskjfnj' : floorCode}
             // text={floorCode === 'floor_1' ? '123F' : '2F'}
             textType={'label_large'}
@@ -81,7 +83,11 @@ const FloorItem = ({
       {isAdminMode && (
         <View style={styles.bottom_content_wrapper}>
           <View style={styles.bottom_badges_wrapper}>
-            <Badge text={`Order: ${order}`} wrapperStyle={styles.badge_wrapper} />
+            <Badge
+              text={t('floors_overview.order') + ': ' + order}
+              // text={`Order: ${order}`}
+              wrapperStyle={styles.badge_wrapper}
+            />
             {/* <Badge
               text={'Reviewed'}
               isBoldText
@@ -120,7 +126,7 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   floor_name_label_wrapper: {
-    width: 100, // ! temp value
+    width: 60, // ! temp value
     // width: 70, // ! temp value
     // alignSelf: 'center',
     marginRight: 8, // todo: change value to 16?

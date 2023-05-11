@@ -7,6 +7,7 @@ import { LocItem, Screen } from '@organisms';
 // import RestroomLocationInfoModal from './RestroomLocationInfoModal';
 import routes from '@routes';
 import { colors } from '@constants';
+import { useTranslation } from '@hooks';
 
 // * FloorGuideScreen is not included in MVP -> IT IS NOW
 // todo: REFACTOR
@@ -25,6 +26,8 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
     floors,
     //  basicFloors
   } = route.params;
+
+  const { t } = useTranslation();
 
   // console.log('🍔 floors:', JSON.stringify(floors, null, 2));
   const [selectedFloorCode, setSelectedFloorCode] = useState<string>(initialFloorCode);
@@ -106,15 +109,15 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
   // }, [selectedFloorCode]);
 
   const onPressFloorButton = (floorCode: string) => {
-    console.log('onPressFloorButton floorCode:', floorCode);
+    // console.log('onPressFloorButton floorCode:', floorCode);
     // * return if already on that particular floor
     if (selectedFloorCode === floorCode) {
-      console.log('1️⃣ return if already on that particular floor');
+      // console.log('1️⃣ return if already on that particular floor');
       return;
     }
     // * if currently has a selected restroom location, deselect that location
     if (selectedLocationImageUrl) {
-      console.log('2️⃣ if currently has a selected restroom location, deselect that location');
+      // console.log('2️⃣ if currently has a selected restroom location, deselect that location');
       setSelectedLocationImageUrl(null);
     }
     setSelectedFloorCode(floorCode);
@@ -125,7 +128,7 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
   };
 
   const onPressLocationItem = (locationImageUrl: string) => {
-    console.log('onPressLocationItem:', locationImageUrl);
+    // console.log('onPressLocationItem:', locationImageUrl);
     if (locationImageUrl !== selectedLocationImageUrl) {
       setSelectedLocationImageUrl(locationImageUrl); // * select
     } else {
@@ -166,9 +169,11 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
           return (
             <Button
               key={floorCode}
-              text={floorCode}
+              text={t(`floors_abbreviation.${floorCode}`)}
+              // text={floorCode}
               // buttonType={isSelectedFloor ? 'contained' : 'outlined'}
               onPress={() => onPressFloorButton(floorCode)}
+              hitSlop={{ top: 12, right: 8, bottom: 12, left: 8 }}
               textStyle={{ fontWeight: 'bold' }}
               buttonStyle={[
                 styles.floor_button,
@@ -277,7 +282,9 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
 
       <ScrollView contentContainerStyle={styles.vertical_scrollable_location_items_content_wrapper}>
         <View style={styles.location_count_wrapper}>
-          <Text>{locations.length} locations</Text>
+          <Text>
+            {locations.length} {t(`floor_guide_screen.location${locations.length > 1 ? 's' : ''}`)}
+          </Text>
         </View>
         {locations.map((location, index, array) => {
           const { description, imageUrls, restrooms } = location;
@@ -303,7 +310,8 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
 const styles = StyleSheet.create({
   // * FLOOR BUTTONS
   horizontal_scrollable_floor_buttons_content_wrapper: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
+    // paddingHorizontal: 12,
   },
   horizontal_scrollable_floor_buttons_wrapper: {
     flexGrow: 0,
@@ -313,9 +321,9 @@ const styles = StyleSheet.create({
   },
   floor_button: {
     height: 48,
-    // width: 48, // ! temporarily commented out
-    width: 100, // ! temp
-    marginHorizontal: 4,
+    width: 48,
+    marginHorizontal: 8,
+    // marginHorizontal: 4,
     paddingVertical: 0,
     paddingHorizontal: 0,
     // borderRadius: 24,

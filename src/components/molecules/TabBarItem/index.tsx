@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Icon, Text } from '@atoms';
 import { colors, DEVICE_WIDTH, fontColors, isNewIos } from '@constants';
+import { useTranslation } from '@hooks';
 // import { colors, defaultStyles } from '../config';
 
 interface TabBarItemProps {
@@ -23,6 +24,7 @@ const TabBarItem = ({
   onPress,
   onLongPress,
 }: TabBarItemProps) => {
+  const { t } = useTranslation();
   // console.log("TabBarItem rendered");
   return (
     <Pressable
@@ -36,11 +38,12 @@ const TabBarItem = ({
     >
       <Icon
         icon={'temp_square'}
-        iconStyle={[styles.label_icon, { tintColor: isFocused ? colors.SECONDARY : colors.WHITE }]}
+        iconStyle={[styles.label_icon, { opacity: isFocused ? 1 : 0.4 }]}
         // icon={isFocused ? 'temp_square' : 'add'}
         // iconStyle={styles.label_icon}
       />
-      <Text style={styles.label_text}>{labelText}</Text>
+      <Text style={[styles.label_text, { opacity: isFocused ? 1 : 0.4 }]}>{t(`tab_bar_item.${labelText}`)}</Text>
+      {/* <Text style={styles.label_text}>{labelText}</Text> */}
     </Pressable>
   );
 };

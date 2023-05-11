@@ -5,10 +5,11 @@ import { Button } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { LocationModal } from '@templates';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { LocationInput } from '@types';
 import { BOTTOM_INSET } from '@constants';
 
+// todo: add translations to Alerts
 // todo (after MVP): create an organism with content from ListHeaderComponent (it's also used in LocationModal)
 
 /*
@@ -33,6 +34,7 @@ interface FloorModalProps {
 const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, onClose, onDone }: FloorModalProps) => {
   const [showFloorTextField, toggleFloorTextField] = useToggle();
   const [showLocationModal, toggleLocationModal] = useToggle();
+  const { t } = useTranslation();
 
   // * floor-related states
   const [floorCode, setFloorCode] = useState<string>(initialFloorCode); // ! needed for new floors only? aka this is a new floor modal
@@ -125,7 +127,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
   };
 
   const onPressDoneLocationModal = (currentFloorCode: string, location: LocationInput) => {
-    console.log('onPressDoneLocationModal:', JSON.stringify(location, null, 2));
+    // console.log('onPressDoneLocationModal:', JSON.stringify(location, null, 2));
     const isNewLocation = selectedLocationIndex === -1;
     if (isNewLocation) {
       addNewLocation(location); // * adding a new location
@@ -161,7 +163,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
 
   return (
     <FullscreenModal
-      headerTitleText={initialFloorCode || 'New Floor'}
+      headerTitleText={initialFloorCode || t('floor_modal.new_floor')}
       headerRightButtonIcon={'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onPressClose}
@@ -183,13 +185,13 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
       />
 
       <Button
-        text={'Add a new location'}
+        text={t('floor_modal.add_a_new_location')}
         isFloating
         onPress={onPressAddALocation}
         buttonStyle={styles.add_a_new_location_button}
       />
 
-      <BottomButton text={'Done'} isDisabled={!floorCode} onPress={onPressDone} />
+      <BottomButton text={t('common.done')} isDisabled={!floorCode} onPress={onPressDone} />
 
       <>
         {showLocationModal && (

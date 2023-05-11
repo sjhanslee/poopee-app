@@ -1,14 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Badge, Divider, Heading, Text } from '@atoms';
-import { Coordinates, Gender } from '@types';
+import { Coordinates } from '@types';
 import { colors, defaultStyles, fontColors, isIos } from '@constants';
 import { convertDistanceFormat, getDistance, getElapsedTime, getPlaceFullName, getPricePoint } from '@utils';
+import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempNoImage from '@images/no_image.png';
 
+// todo: apply translations to distanceText
 // todo: rename component to PlaceCard
 // todo (after MVP): solve aspect ratio-related issue
 // todo: REFACTOR COMPONENT
@@ -37,6 +39,8 @@ interface ListCardProps {
 }
 
 const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) => {
+  const { t } = useTranslation();
+
   const {
     // _id, // ! not needed
     // reviewState, // ! not needed
@@ -108,6 +112,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   // const isScreenScreen = cardType === 'search_map' || cardType === 'search_list';
   const isSubmissionsScreen = cardType === 'submissions_map' || cardType === 'submissions_list';
   const isMapContent = cardType === 'search_map' || cardType === 'submissions_map';
+  const isFree = cheapestItem === undefined || cheapestItem === null || cheapestItem.price === 0;
 
   useEffect(() => {
     // console.log('ListCard useEffect');
@@ -152,20 +157,6 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   //   console.log(name, 'aspectRatios:', JSON.stringify(aspectRatios, null, 2));
   //   setImageAspectRatios(aspectRatios as number[]);
   // };
-
-  // todo: replace with useTranslation
-  const getAbbreviatedGenderText = (gender: Gender) => {
-    switch (gender) {
-      case 'male':
-        return 'M';
-      case 'female':
-        return 'W';
-      case 'unisex':
-        return 'Unisex';
-      default: // do nothing
-        return 'this shouldnt show';
-    }
-  };
 
   return (
     <Pressable onPress={onPress} style={[isMapContent ? styles.map_card_wrapper : styles.list_card_wrapper]}>
@@ -219,7 +210,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                                 : fontColors.LIGHT_GRAY,
                           }}
                         >
-                          {getAbbreviatedGenderText(gender)}
+                          {t(`common.${gender}_initial`)}
                         </Text>
                         {type === 'private' && <Text> {type}</Text>}
                         {floorCode !== 'single_floor' && locationCount > 1 && <Text> ({floorCode})</Text>}
@@ -290,10 +281,12 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                                 : fontColors.LIGHT_GRAY,
                           }}
                         >
-                          {getAbbreviatedGenderText(gender)}
+                          {t(`common.${gender}_initial`)}
                         </Text>
-                        {type === 'private' && <Text> {type}</Text>}
-                        {floorCode !== 'single_floor' && locationCount > 1 && <Text> ({floorCode})</Text>}
+                        {type === 'private' && <Text> {t('common.private').toLowerCase()}</Text>}
+                        {floorCode !== 'single_floor' && locationCount > 1 && (
+                          <Text> ({t(`floors_abbreviation.${floorCode}`)})</Text>
+                        )}
                       </View>
                     )}
                   </ImageBackground>
@@ -311,7 +304,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
           />
         )}
 
-        <View style={styles.restroom_feature_icon_list_wrapper}>
+        <View pointerEvents={'none'} style={styles.restroom_feature_icon_list_wrapper}>
           <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
         </View>
       </View>
@@ -354,9 +347,20 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
             </View>
           ) : (
             <View pointerEvents={'none'} style={styles.badges_wrapper}>
-              <Badge text={getPricePoint(cheapestItem)} isBoldText wrapperStyle={styles.badge} />
-              <Badge text={specificCategory} wrapperStyle={styles.badge} />
-              {locationCount > 1 && <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />}
+              <Badge
+                text={isFree ? t('common.free') : getPricePoint(cheapestItem) + '~'}
+                // text={getPricePoint(cheapestItem)}
+                isBoldText
+                wrapperStyle={styles.badge}
+              />
+              <Badge text={t(`place_specific_categories.${specificCategory}`)} wrapperStyle={styles.badge} />
+              {locationCount > 1 && (
+                <Badge
+                  text={locationCount + ' ' + t('list_card.locations')}
+                  // text={`${locationCount} locations`}
+                  wrapperStyle={styles.badge}
+                />
+              )}
               {/* {locationCount > 1 && (
                 <IconText
                   icon={'marker'}

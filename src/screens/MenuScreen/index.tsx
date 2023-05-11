@@ -5,6 +5,7 @@ import { Button, Heading } from '@atoms';
 import { Screen } from '@organisms';
 import routes from '@routes';
 import { colors, TEMP_MENU_SCREEN_ITEMS } from '@constants';
+import { useTranslation } from '@hooks';
 import { version as appVersionNumber } from '../../../package.json';
 
 interface MenuScreenProps {
@@ -12,6 +13,8 @@ interface MenuScreenProps {
 }
 
 const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
+  const { t } = useTranslation();
+
   const goToSubmissionsStack = () => {
     navigation.navigate(routes.SUBMISSIONS_STACK);
     // ! delete
@@ -49,7 +52,7 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
           return (
             <Button
               key={screenCode}
-              text={screenCode}
+              text={t(`menu_screen.${screenCode}`)}
               iconLeft={icon}
               buttonShapeType={'rectangle'}
               buttonSizeType={'large'}
@@ -61,7 +64,7 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
             />
           );
         })}
-        <Heading text={`version: ${appVersionNumber}`} style={{ margin: 16 }} />
+        <Heading text={t('menu_screen.version') + ' ' + appVersionNumber} style={{ margin: 16 }} />
         {Config.ENV !== 'production' && (
           <Heading text={`ENV: ${Config.ENV}`} style={{ marginHorizontal: 16, color: 'red' }} />
         )}

@@ -6,9 +6,11 @@ import FloorCodeModal from './FloorCodeModal';
 import FloorModal from './FloorModal';
 import { Button, Label } from '@atoms';
 import { BottomButton, FloorItem } from '@molecules';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 import { FloorInput, LocationInput } from '@types';
 import { getFloorRestroomFeatures } from '@utils';
+
+// todo: add translations to Alerts
 
 interface FloorsOverviewProps {
   floors: FloorInput[];
@@ -32,6 +34,7 @@ const FloorsOverview = gestureHandlerRootHOC(
   }: FloorsOverviewProps) => {
     const [showFloorCodeModal, toggleFloorCodeModal] = useToggle();
     const [showFloorModal, toggleFloorModal] = useToggle();
+    const { t } = useTranslation();
 
     const [selectedFloorCode, setSelectedFloorCode] = useState('');
 
@@ -136,7 +139,11 @@ const FloorsOverview = gestureHandlerRootHOC(
             );
           }}
           ListEmptyComponent={() => (
-            <Label text={'No floors added'} textType={'label_large'} wrapperStyle={styles.no_floors_label_wrapper} />
+            <Label
+              text={t('floors_overview.no_floors_added')}
+              textType={'label_large'}
+              wrapperStyle={styles.no_floors_label_wrapper}
+            />
           )}
           onDragEnd={({ data }) => onDragEndFloorItem(data.reverse())} // * reverse array back to original ascending order
           contentContainerStyle={styles.vertical_scrollable_draggable_floor_items_content_wrapper}
@@ -145,14 +152,14 @@ const FloorsOverview = gestureHandlerRootHOC(
 
         <View style={styles.add_a_floor_button_wrapper}>
           <Button
-            text={'Add a floor'}
+            text={t('floors_overview.add_a_floor')}
             buttonType={'outlined'}
             onPress={onPressAddAFloor}
             buttonStyle={styles.add_a_floor_button}
           />
         </View>
 
-        <BottomButton text={'Next'} isDisabled={!floors.length} onPress={onNext} />
+        <BottomButton text={t('common.next')} isDisabled={!floors.length} onPress={onNext} />
 
         {showFloorCodeModal && (
           <FloorCodeModal

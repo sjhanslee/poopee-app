@@ -8,6 +8,7 @@ import { useToggle } from '@hooks';
 import { choosePhotoFromLibrary, getPermissions, takePhoto, uploadImage } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 
+// todo: add translations
 // todo: fix onChangeImage (delete, replace, add) problem -> created onAddImages, onDeleteImage, onReplaceImage as temp solution -> find way to apply onChangeImage for all three actions during refactoring period
 // todo: request permission (camera & photo_library) in useEffect
 // todo: refactor onPressOption

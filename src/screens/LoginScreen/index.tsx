@@ -5,6 +5,7 @@ import { NavigationProp } from '@react-navigation/native';
 import { BottomButton, TextField } from '@molecules';
 import { Screen } from '@organisms';
 import routes from '@routes';
+import { useTranslation } from '@hooks';
 
 // const GET_ACCESS_STATUS = 'TEMP_QUERY';
 
@@ -13,6 +14,8 @@ interface LoginScreenProps {
 }
 
 const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
+  const { t } = useTranslation();
+
   const [userInfo, setUserInfo] = useState({ username: '', password: '' });
 
   // const [getAccessStatus, { loading, error, data }] = useLazyQuery(GET_ACCESS_STATUS, {
@@ -38,7 +41,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   };
 
   const onLogin = () => {
-    console.log('onLogin userInfo:', JSON.stringify(userInfo, null, 2));
+    // console.log('onLogin userInfo:', JSON.stringify(userInfo, null, 2));
     // todo: add query logic here
     // getAccessStatus();
     const granted = true; // ! temp
@@ -65,19 +68,19 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           // autoCapitalize={'words'}
         /> */}
         <TextField
-          labelText={'Password'}
-          placeholder={'1234'}
+          labelText={t('login_screen.password')}
+          placeholder={t('login_screen.password_placeholder')}
           value={userInfo.password}
           isRequiredField
           // showErrorMessage={true}
-          errorMessage={'Required'}
+          errorMessage={t('login_screen.password_error_message')}
           onChangeText={(text: string) => onChangeText('password', text)}
           // onBlur={onBlurPlaceNameField}
           // autoCapitalize={'words'}
         />
       </ScrollView>
       <BottomButton
-        text={'Login'}
+        text={t('login_screen.login')}
         // isDisabled={userInfo.password.length === 0}
         onPress={onLogin}
       />

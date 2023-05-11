@@ -122,7 +122,7 @@ const LocationsInfo = gestureHandlerRootHOC(
                     // activeScale={1.05}
                     >
                       <Button
-                        text={t(`floors.${floorCode}`)}
+                        text={t(`floors_abbreviation.${floorCode}`)}
                         // text={floorCode}
                         theme={isSelectedFloor ? 'primary' : 'light_gray'}
                         isDisabled={isActive}

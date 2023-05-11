@@ -6,6 +6,7 @@ import { FloorItem } from '@molecules';
 import routes from '@routes';
 import { FloorInput } from '@types';
 import { getFloorRestroomFeatures } from '@utils';
+import { useTranslation } from '@hooks';
 
 // todo: work on adding 'view floor maps' button after MVP
 // todo: rename component? something related to floor guide
@@ -17,6 +18,7 @@ interface FloorItemListProps {
 
 const FloorItemList = ({ placeId, floors }: FloorItemListProps) => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
 
   // const [selectedFloorCode, setSelectedFloorCode] = useState('');
   // const [selectedLocationImageUrl, setSelectedLocationImageUrl] = useState('');
@@ -47,9 +49,9 @@ const FloorItemList = ({ placeId, floors }: FloorItemListProps) => {
   return (
     <View style={styles.floor_guide_wrapper}>
       <View style={styles.label_and_see_details_button_wrapper}>
-        <Label text={'floor_guide'} textType={'label_large'} />
+        <Label text={t('place_details_content.floor_guide')} textType={'label_large'} />
         <Button
-          text={'see_details'}
+          text={t('place_details_content.see_details')}
           iconRight={'chevron_right'}
           buttonType={'text'}
           onPress={onPressSeeFloorGuideButton}

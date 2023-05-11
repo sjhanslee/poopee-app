@@ -9,6 +9,7 @@ import routes from '@routes';
 import { Gender, RestroomType } from '@types';
 import { colors, fontColors } from '@constants';
 import { getPlaceFullName, getPricePoint } from '@utils';
+import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempNoImage from '@images/no_image.png';
 import MarkerImage from '@images/blue_map_marker.png';
@@ -26,6 +27,7 @@ interface PlaceDetailsContentProps {
 
 const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   // console.log('🅰️ 🅰️ 🅰️ PlaceDetailsContent:', JSON.stringify(place, null, 2));
 
   const [imageAspectRatios, setImageAspectRatios] = useState<number[]>([]); // * width/height ratio (ex. width: 1600, height: 900 -> 16/9)
@@ -51,8 +53,8 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
 
   // const placeFullName = useMemo(() => getPlaceFullName(place.name, place.areaName), [place.name, place.areaName]); // todo: find out why it's still rendering twice
 
-  // ! removed cheapestItem from getPendingPlaces -> UNREMOVED
-  const pricePoint = getPricePoint(place.cheapestItem);
+  // ! removed cheapestItem from getPendingPlaces (it's in getPendingPlace though)
+  const pricePointText = !place.cheapestItem ? t('common.free') : getPricePoint(place.cheapestItem) + '~';
 
   // * get dimensions of images on mount
   useEffect(() => {
@@ -187,13 +189,23 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
             style={styles.place_name_text}
           /> */}
           <View style={styles.badges_wrapper}>
-            {pricePoint != null && (
-              <Badge text={pricePoint} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
+            {pricePointText != null && (
+              <Badge text={pricePointText} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
             )}
             <Badge
-              text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
+              text={
+                place.specificCategory
+                  ? t(`place_specific_categories.${place.specificCategory}`)
+                  : `${t(`place_general_categories.${place.generalCategory}`)} (${t(
+                      'place_details_content.specific_category_missing',
+                    )})`
+              }
               wrapperStyle={styles.gray_badge}
             />
+            {/* <Badge
+              text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
+              wrapperStyle={styles.gray_badge}
+            /> */}
           </View>
         </View>
 
@@ -206,7 +218,11 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
         ) : isSingleFloor ? (
           placeIsRestroom ? (
             <View style={styles.section_wrapper}>
-              <Label text={'restroom_info'} textType={'label_large'} wrapperStyle={styles.section_label} />
+              <Label
+                text={t('place_details_content.restroom_info')}
+                textType={'label_large'}
+                wrapperStyle={styles.section_label}
+              />
               {place.floors[0].locations[0].restrooms.map((restroom, index, array) => {
                 const { _id, gender, type, imageUrls, roomCount, toilet, urinal } = restroom; // todo: delete _id here, a pending place doesn't have _id yet (TypeError: property is not configurable)
                 const genderAndRestroomType = `${gender}_${type}`;
@@ -226,15 +242,15 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
               <Label
                 text={
                   place.floors[0].locations.length > 1
-                    ? `${place.floors[0].locations.length} restroom_locations`
-                    : 'restroom_location'
+                    ? `${place.floors[0].locations.length} ${t('place_details_content.restroom_locations')}`
+                    : t('place_details_content.restroom_location')
                 }
                 textType={'label_large'}
                 wrapperStyle={styles.section_label}
               />
               {place.floors[0].locations.map((location, index, array) => {
                 const locationImageUrl = location.imageUrls[0];
-                console.log('isSelected', locationImageUrl === selectedLocationImageUrl);
+                // console.log('isSelected', locationImageUrl === selectedLocationImageUrl);
                 return (
                   <View key={locationImageUrl}>
                     <LocItem
@@ -263,7 +279,16 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
             // style={styles.line_divider} // ! delete
             />
             <View style={styles.section_wrapper}>
-              <Label text={'menu'} textType={'label_large'} wrapperStyle={styles.section_label} />
+              <Label
+                text={
+                  place.generalCategory === 'food_and_drink'
+                    ? t('place_details_content.menu')
+                    : t('place_details_content.things_to_buy')
+                }
+                // text={t('place_details_content.menu')}
+                textType={'label_large'}
+                wrapperStyle={styles.section_label}
+              />
               <ScrollView
                 // todo: create ItemInputList organism
                 horizontal
@@ -290,15 +315,8 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
         />
 
         <View style={styles.section_wrapper}>
-          <Label text={'map'} textType={'label_large'} wrapperStyle={styles.section_label} />
+          <Label text={t('place_details_content.map')} textType={'label_large'} wrapperStyle={styles.section_label} />
           <MapView
-            // ref={mapRef}
-            // initialRegion={{ ...userCoordinates, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
-            // initialRegion={{ ...userCoordinates, latitudeDelta: 50, longitudeDelta: 50 }}
-            // initialRegion={{ latitude: 40.735927, longitude: -73.990302, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
-            // initialRegion={
-            //   isAndroid ? { latitude: 40.735927, longitude: -73.990302, latitudeDelta: 50, longitudeDelta: 50 } : undefined
-            // }
             region={{
               latitude: place.coordinates.latitude,
               longitude: place.coordinates.longitude,
@@ -306,7 +324,6 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
               longitudeDelta: 0.01,
             }}
             loadingEnabled
-            // followsUserLocation
             showsUserLocation
             showsMyLocationButton={false}
             // * for disabling user interaction
@@ -314,19 +331,6 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
             // rotateEnabled={false}
             // scrollEnabled={false}
             // showsPointsOfInterest={false}
-            // onMapReady={() => getUserLocation()}
-            // onTouchStart={() => console.log('START')}
-            onMarkerDeselect={() => console.log('marker deselect')}
-            // onPress={(event) => onPressMap(event)}
-            // onMarkerPress={(event) => onPressMapMarker(event)}
-            onMarkerSelect={(event) => {
-              console.log('onMarkerSelect', JSON.stringify(event.nativeEvent.position, null, 2));
-            }}
-            // onTouchMove={() => console.log('MOVE')}
-            // onPanDrag={() => console.log('DRAG')}
-            // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}
-            // onRegionChangeComplete={(region, details) => onRegionChangeComplete(region, details)}
-            // onRegionChangeComplete={onRegionChangeComplete}
             loadingIndicatorColor={colors.SECONDARY}
             loadingBackgroundColor={colors.PRIMARY}
             compassOffset={{ x: -8, y: 50 }} // { x: -8, y: 100 }
