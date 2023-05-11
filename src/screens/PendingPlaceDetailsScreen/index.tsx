@@ -1,21 +1,26 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
-import { Button, Text } from '@atoms';
+import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/native';
+import { Button, IconButton, Text } from '@atoms';
 import { Screen } from '@organisms';
-import { PlaceDetailsContent } from '@templates';
+import { LoadingModal, PlaceDetailsContent } from '@templates';
 import ReviewFormModal from './ReviewFormModal';
 import { defaultStyles } from '@constants';
-import { useToggle } from '@hooks';
+import { useToggle, useTranslation } from '@hooks';
 
-import { useQuery } from '@apollo/client';
-import { GET_PENDING_PLACE } from '@gql';
+import { useMutation, useQuery } from '@apollo/client';
+import { DELETE_PLACE, GET_PENDING_PLACE } from '@gql';
 
 interface PendingPlaceDetailsScreenProps {
-  route: any;
+  navigation: NavigationProp<ReactNavigation.RootParamList>;
+  route: RouteProp<ParamListBase>;
 }
 
-const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) => {
+let DELETE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
+
+const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ navigation, route }) => {
   const [showFormModal, toggleFormModal] = useToggle();
+  const { t } = useTranslation();
 
   // const { placeId, placeName } = route.params;
   const { placeBasicInfo } = route.params;
@@ -34,11 +39,12 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
     // createdAt,
     // updatedAt,
   } = placeBasicInfo;
-  // console.log('PendingPlaceDetailsScreen:', _id);
+  console.log('PendingPlaceDetailsScreen:', _id);
 
   const { loading, error, data } = useQuery(GET_PENDING_PLACE, {
     // variables: { getPlaceId },
     variables: { getPlaceId: _id },
+    fetchPolicy: 'no-cache',
     onCompleted: () => {
       console.log('✅ PendingPlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
       // console.log('✅ PendingPlaceDetailsScreen onCompleted floors', JSON.stringify(data.getPlace.floors, null, 2));
@@ -50,6 +56,69 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
       );
     },
   });
+
+  const [deletePlace, { loading: deleteLoading, error: deleteError, data: deleteData }] = useMutation(DELETE_PLACE, {
+    onCompleted: () => {
+      console.log('3 🗑️✅🗑️✅ DELETE_PLACE onCompleted 🗑️✅🗑️✅');
+      const DELETE_PLACE_END_TIME = new Date();
+      const DELETE_PLACE_SECONDS = (DELETE_PLACE_END_TIME.getTime() - DELETE_PLACE_START_TIME.getTime()) / 1000;
+      console.log('4 onCompleted DELETE_PLACE *********', DELETE_PLACE_SECONDS, 'SECONDS *********');
+      console.log('5 onCompleted deleteData:', JSON.stringify(deleteData, null, 2));
+      Alert.alert('Success!', 'The submission has been deleted.', [
+        {
+          text: 'Close',
+          onPress: () => {
+            navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+          },
+        },
+      ]);
+    },
+    onError: () => {
+      Alert.alert(
+        `PendingPlaceDetailsScreen deletePlace onError: ${deleteError?.message} | ${deleteError?.networkError?.result?.errors[0].message}`,
+      );
+    },
+  });
+
+  // * Header-related useEffect
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <IconButton
+          icon={'temp_square'}
+          onPress={onPressMoreOptionsButton}
+          buttonStyle={{ marginRight: 4, marginBottom: 8 }}
+        />
+      ),
+    });
+  }, [navigation]);
+
+  const onPressMoreOptionsButton = () => {
+    console.log('1 onPressMoreOptionsButton:');
+    Alert.alert('What would you like to do?', 'Choose from options', [
+      { text: 'Delete submission', onPress: onPressDelete },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+
+  const onPressDelete = () => {
+    Alert.alert('Are you sure you want to delete this submission?', '', [
+      { text: 'Delete', onPress: deleteSubmission },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+
+  const deleteSubmission = async () => {
+    console.log('2 deleteSubmission:');
+    try {
+      DELETE_PLACE_START_TIME = new Date();
+      const result = await deletePlace({ variables: { deletePlaceId: _id } });
+      console.log('6 🎉🎉 deleteSubmission result', JSON.stringify(result, null, 2));
+    } catch (err) {
+      console.log('7 ❌❌❌ deleteSubmission error', JSON.stringify(error, null, 2));
+      console.log('8 ❌❌ deleteSubmission error', JSON.stringify(err, null, 2));
+    }
+  };
 
   const onPressReviewPlace = () => {
     toggleFormModal(); // * show FormModal
@@ -81,9 +150,10 @@ const PendingPlaceDetailsScreen = ({ route }: PendingPlaceDetailsScreenProps) =>
       // place={data.getPlace}
       place={{ ...placeBasicInfo, ...data.getPlace }}
     >
+      <LoadingModal isVisible={deleteLoading} opacity={0.5} />
       <View style={styles.review_place_button_wrapper}>
         <Button
-          text={'Review Place'}
+          text={t('pending_place_details_screen.review_place')}
           isFloating
           onPress={onPressReviewPlace}
           buttonStyle={styles.review_place_button}

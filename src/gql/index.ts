@@ -1,4 +1,5 @@
 export * from './createPlace';
+export * from './deletePlace';
 export * from './getPendingPlace';
 export * from './getPendingPlaces';
 export * from './getPlace';
