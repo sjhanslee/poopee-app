@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import ItemModal from '../ItemModal';
 import { Label, Text } from '@atoms';
-import { BottomButton, ItemInput } from '@molecules';
+import { BottomButton, ItemInput, TwoButtons } from '@molecules';
 import { useToggle, useTranslation } from '@hooks';
 import { ItemInput as ItemInputType } from '@types';
 // import TempDefaultItemImage from '@images/poopee_button.png';
@@ -19,6 +19,7 @@ interface AdditionalInfoContentProps {
   //
   hasBottomButton?: boolean; // !
   isSubmitting?: boolean; // ! delete if not used
+  onPressSave?: () => void; // !
   onPressSubmit?: () => void; // !
 }
 
@@ -30,6 +31,7 @@ const AdditionalInfoContent = ({
   //
   hasBottomButton = false, // !
   isSubmitting = false, // ! delete if not used
+  onPressSave = undefined, // !
   onPressSubmit = undefined, // !
 }: AdditionalInfoContentProps) => {
   const [showItemModal, toggleItemModal] = useToggle();
@@ -149,12 +151,21 @@ const AdditionalInfoContent = ({
         )}
       </ScrollView>
       {hasBottomButton && onPressSubmit != null && (
-        <BottomButton
-          // text={t('common.submit')}
-          text={isSubmitting ? t('additional_info_content.submitting') : t('common.submit')} // ! delete if not used
-          isDisabled={isSubmitting} // ! delete if not used
-          onPress={onPressSubmit}
+        <TwoButtons
+          leftButtonText={t('common.save')}
+          rightButtonText={t('common.submit')}
+          leftButtonType={'outlined'}
+          leftButtonTheme={'secondary'}
+          isRightButtonDisabled={isSubmitting} // ! delete if not used
+          onPressLeftButton={onPressSave}
+          onPressRightButton={onPressSubmit}
         />
+        // <BottomButton
+        //   // text={t('common.submit')}
+        //   text={isSubmitting ? t('additional_info_content.submitting') : t('common.submit')} // ! delete if not used
+        //   isDisabled={isSubmitting} // ! delete if not used
+        //   onPress={onPressSubmit}
+        // />
       )}
     </>
   );
