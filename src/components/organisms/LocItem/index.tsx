@@ -60,6 +60,7 @@ const LocItem: React.FC<LocItemProps> = ({ location, isSelected, isSingleLocatio
           </View>
         )}
       </Pressable>
+
       <Pressable
         disabled={isSingleLocation}
         // onPress={onPress}

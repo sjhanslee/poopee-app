@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Heading, Text } from '@atoms';
+import { Button, Heading } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FilterItemList, FullscreenModal } from '@organisms';
 import { PlaceCategoriesModal } from '@templates';
@@ -14,7 +14,6 @@ import {
   RestroomType,
 } from '@types';
 import {
-  colors,
   TEMP_COMMON_CATEGORIES,
   TEMP_GENDERS,
   TEMP_GENERAL_CATEGORIES,
@@ -44,6 +43,7 @@ interface FilterModalProps {
 }
 
 const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModalProps) => {
+  // console.log('initialFilters:', JSON.stringify(initialFilters, null, 2));
   const [showCategoriesModal, toggleCategoriesModal] = useToggle();
   const { t } = useTranslation();
 
@@ -228,8 +228,8 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     }
   };
 
-  const onPressSeeMoreButton = () => {
-    // console.log('onPressSeeMoreButton:');
+  const onPressViewAllButton = () => {
+    // console.log('onPressViewAllButton:');
     toggleCategoriesModal(); // * show categories modal
   };
 
@@ -300,19 +300,16 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
           onPressItem={onPressFilterButton}
         />
 
-        {/* <Heading text={'Categories'} style={styles.heading_wrapper} />
-        <View style={styles.buttons_wrapper}>
+        <View style={styles.categories_header_and_view_all_button_wrapper}>
+          <Heading text={t('filter_modal.categories')} />
           <Button
-            text={'see more'}
-            buttonSizeType={'small'}
-            // theme={showingAnyRestroomFeature ? 'secondary' : 'white'}
-            isFloating
-            onPress={onPressSeeMoreButton}
-            buttonStyle={styles.rounded_button}
+            text={t('common.view_all')}
+            iconRight={'chevron_right'}
+            buttonType={'text'}
+            onPress={onPressViewAllButton}
+            buttonStyle={styles.button_view_all}
           />
-        </View> */}
-
-        <Heading text={t('filter_modal.categories')} style={styles.heading_wrapper} />
+        </View>
         <View style={styles.category_buttons_wrapper}>
           <Button
             text={t('filter_modal.any')}
@@ -350,36 +347,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             );
           })}
         </View>
-        <Button
-          text={t('common.see_more')}
-          iconRight={'chevron_right'}
-          buttonType={'text'}
-          onPress={onPressSeeMoreButton}
-          buttonStyle={styles.button_see_more}
-        />
-
-        {/* <Heading text={'Show'} />
-        <View style={styles.buttons_wrapper}>
-          <Button text={'All'} buttonSizeType={'small'} />
-          <Button
-            text={'Open'}
-            buttonSizeType={'small'}
-            // buttonStyle={styles.three_buttons_middle_button}
-          />
-          <Button text={'Opens soon'} buttonSizeType={'small'} />
-        </View> */}
-        {/* <Heading text={'Features'} />
-        {/* <FeatureItemList labelText={'Features'} labelType={'label_large'} allFeatures={TEMP_FEATURES} />
-        <Heading text={'Rating'} />
-        <View style={{ flexDirection: 'row', justifyContent: 'center', borderColor: 'blue', borderWidth: 5 }}>
-          <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
-          <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
-          <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
-          <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
-          <IconButton icon={'heart_empty'} iconSize={64} buttonStyle={{ padding: 0 }} />
-        </View>
-        <Heading text={'Budget'} />
-        <Heading text={'Distance'} /> */}
       </ScrollView>
 
       <>
@@ -416,22 +383,24 @@ const styles = StyleSheet.create({
     // borderColor: 'blue',
     // borderWidth: 5,
   },
-  heading_wrapper: {
-    marginTop: 24,
-    marginHorizontal: 16,
-    marginBottom: 12,
-    // borderColor: 'blue',
-    // borderWidth: 1,
-  },
-  // ! naming // ! delete if unused
-  buttons_wrapper: {
+
+  categories_header_and_view_all_button_wrapper: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    // flexWrap: 'wrap',
-    // paddingHorizontal: 16,
+    alignItems: 'center',
+    marginTop: 24,
+    marginLeft: 16,
+    marginBottom: 12,
     // borderColor: 'red',
     // borderWidth: 1,
   },
+  // ! delete
+  // heading_wrapper: {
+  //   marginTop: 24,
+  //   marginHorizontal: 16,
+  //   marginBottom: 12,
+  //   // borderColor: 'blue',
+  //   // borderWidth: 1,
+  // },
   rounded_button: {
     marginHorizontal: 8,
     marginBottom: 12,
@@ -448,7 +417,7 @@ const styles = StyleSheet.create({
   // button: {
   //   marginBottom: 8,
   // },
-  button_see_more: {
+  button_view_all: {
     alignSelf: 'flex-end',
   },
 });

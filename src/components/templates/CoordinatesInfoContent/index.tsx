@@ -314,15 +314,16 @@ const CoordinatesInfoContent = ({
         {initialPlaceCoordinates && (
           <Marker
             coordinate={initialPlaceCoordinates}
+            pinColor={colors.BLUE}
             // style={{ borderColor: 'blue', borderWidth: 5 }}
           />
         )}
-        {userCoordinates && (
+        {/* {!isProduction && userCoordinates && (
           <Marker // * TEMP MARKER
             coordinate={userCoordinates}
             pinColor={colors.RED}
           />
-        )}
+        )} */}
       </MapView>
 
       {isMapReady && (

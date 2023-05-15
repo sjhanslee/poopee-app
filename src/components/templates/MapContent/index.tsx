@@ -5,7 +5,7 @@ import MapView, { MapPressEvent, Marker, MarkerPressEvent, MarkerSelectEvent } f
 import { IconButton } from '@atoms';
 import { ListCard } from '@molecules';
 import { Coordinates } from '@types';
-import { colors, defaultStyles, isAndroid } from '@constants';
+import { colors, defaultStyles, isAndroid, isProduction } from '@constants';
 // import { getPlaceFullName } from '@utils';
 import MarkerImage from '@images/blue_map_marker.png';
 
@@ -244,7 +244,7 @@ const MapContent = ({
         style={styles.map}
         // customMapStyle={mapStyles2}
       >
-        {userCoordinates !== null && (
+        {!isProduction && userCoordinates && (
           <Marker // * TEMP MARKER
             coordinate={userCoordinates}
             // pinColor={colors.SECONDARY}

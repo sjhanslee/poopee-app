@@ -13,10 +13,7 @@ export const getCurrencySymbol = (currencyCode: CurrencyCode) => {
   }
 };
 
-export const getPricePoint = (cheapestItem: ItemInput | null) => {
-  if (cheapestItem === undefined) return; // * for ListCard in SubmissionsScreen
-  if (cheapestItem === null) return 'free'; // todo: need to make this code dynamic using resources -> strings
-  // if (cheapestItem.price === 0) return 'Free'; // todo: need to make this code dynamic using resources -> strings
+export const getPricePoint = (cheapestItem: ItemInput) => {
   const { currencyCode, price } = cheapestItem;
   const budget = Math.ceil(price);
   const currencySymbol = getCurrencySymbol(currencyCode);

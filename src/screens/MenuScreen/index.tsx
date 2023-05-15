@@ -4,7 +4,7 @@ import Config from 'react-native-config';
 import { Button, Heading } from '@atoms';
 import { Screen } from '@organisms';
 import routes from '@routes';
-import { colors, TEMP_MENU_SCREEN_ITEMS } from '@constants';
+import { colors, isProduction, TEMP_MENU_SCREEN_ITEMS } from '@constants';
 import { useTranslation } from '@hooks';
 import { version as appVersionNumber } from '../../../package.json';
 
@@ -23,7 +23,7 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
   };
 
   const onPressMenuItem = (screenCode: string) => {
-    console.log('onPressMenuItem:', screenCode);
+    // console.log('onPressMenuItem:', screenCode);
     switch (screenCode) {
       case 'submissions_review':
         goToSubmissionsStack();
@@ -65,9 +65,10 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
           );
         })}
         <Heading text={t('menu_screen.version') + ' ' + appVersionNumber} style={{ margin: 16 }} />
-        {Config.ENV !== 'production' && (
-          <Heading text={`ENV: ${Config.ENV}`} style={{ marginHorizontal: 16, color: 'red' }} />
-        )}
+        {!isProduction && <Heading text={`ENV: ${Config.ENV}`} style={{ marginHorizontal: 16, color: 'red' }} />}
+        {/* {!isProduction && (
+          <Heading text={`ENV: ${Config.TEMP_LOG_ON_BUILD}`} style={{ marginHorizontal: 16, color: 'red' }} />
+        )} */}
       </ScrollView>
     </Screen>
   );
