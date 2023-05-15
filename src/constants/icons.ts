@@ -19,16 +19,16 @@ import GenderFemaleMinWidthIcon from '@icons/temp/gender_female_min_width.png';
 import GenderFemaleAccessibleMinWidthIcon from '@icons/temp/gender_female_accessible_min_width.png';
 import GenderUnisexMinWidthIcon from '@icons/temp/gender_unisex_min_width.png';
 import GenderUnisexAccessibleMinWidthIcon from '@icons/temp/gender_unisex_accessible_min_width.png';
-import RatingDissatisfiedIcon from '@icons/temp/rating_dissatisfied.png';
-import RatingNeutralIcon from '@icons/temp/rating_neutral.png';
-import RatingSatisfiedIcon from '@icons/temp/rating_satisfied.png';
-import HeartEmptyIcon from '@icons/temp/heart_empty.png';
-import HeartFilledIcon from '@icons/temp/heart_filled.png';
+// import RatingDissatisfiedIcon from '@icons/temp/rating_dissatisfied.png';
+// import RatingNeutralIcon from '@icons/temp/rating_neutral.png';
+// import RatingSatisfiedIcon from '@icons/temp/rating_satisfied.png';
+// import HeartEmptyIcon from '@icons/temp/heart_empty.png';
+// import HeartFilledIcon from '@icons/temp/heart_filled.png';
 import MapIcon from '@icons/temp/map.png';
 import ListBulletedIcon from '@icons/temp/list_bulleted.png';
 import FilterIcon from '@icons/temp/filter.png';
-import ClockIcon from '@icons/temp/clock.png';
-import MegaphoneIcon from '@icons/temp/megaphone.png';
+// import ClockIcon from '@icons/temp/clock.png';
+// import MegaphoneIcon from '@icons/temp/megaphone.png';
 import ToiletStandardIcon from '@icons/temp/toilet_standard.png';
 import ToiletAccessibleIcon from '@icons/temp/toilet_accessible.png';
 import ToiletSquatIcon from '@icons/temp/toilet_squat.png';
@@ -44,52 +44,66 @@ import CheckBoxEmptyIcon from '@icons/temp/check_box_empty.png';
 import CheckBoxFilledIcon from '@icons/temp/check_box_filled.png';
 import CameraIcon from '@icons/temp/camera.png';
 import DoorIcon from '@icons/temp/door.png';
+import SettingsIcon from '@icons/temp/settings.png';
+import SearchIcon from '@icons/temp/search.png';
+import MenuIcon from '@icons/temp/menu.png';
+import SinkIcon from '@icons/temp/sink.png';
+import FactCheckIcon from '@icons/temp/fact_check.png';
 
 export default {
-  add: AddIcon, // +
-  remove: RemoveIcon, // -
-  clear: ClearIcon, // x
-  chevron_up: ChevronUpIcon, // ^
-  chevron_down: ChevronDownIcon, // ⌄
-  chevron_left: ChevronLeftIcon, // ‹
-  chevron_right: ChevronRightIcon, // ‹
-  gender_male: GenderMaleIcon,
-  gender_male_accessible: GenderMaleAccessibleIcon,
-  gender_female: GenderFemaleIcon,
-  gender_female_accessible: GenderFemaleAccessibleIcon,
-  gender_unisex: GenderUnisexIcon,
-  // gender_unisex_accessible: GenderUnisexAccessibleIcon,
-  gender_male_min_width: GenderMaleMinWidthIcon,
-  gender_male_accessible_min_width: GenderMaleAccessibleMinWidthIcon,
-  gender_female_min_width: GenderFemaleMinWidthIcon,
-  gender_female_accessible_min_width: GenderFemaleAccessibleMinWidthIcon,
-  gender_unisex_min_width: GenderUnisexMinWidthIcon,
-  gender_unisex_accessible_min_width: GenderUnisexAccessibleMinWidthIcon,
-  rating_dissatisfied: RatingDissatisfiedIcon,
-  rating_neutral: RatingNeutralIcon,
-  rating_satisfied: RatingSatisfiedIcon,
-  heart_empty: HeartEmptyIcon,
-  heart_filled: HeartFilledIcon,
+  // rating_dissatisfied: RatingDissatisfiedIcon,
+  // rating_neutral: RatingNeutralIcon,
+  // rating_satisfied: RatingSatisfiedIcon,
+  // heart_empty: HeartEmptyIcon,
+  // heart_filled: HeartFilledIcon,
+  // clock: ClockIcon,
+  // megaphone: MegaphoneIcon,
+  toilet_squat: ToiletSquatIcon,
+  gray_square: GraySquareIcon, // ! delete
+
+  // * import black (#000) icons from now on - 3/6/2023
+  // * three image sizes - 5/15/2023
   map: MapIcon,
   list: ListBulletedIcon,
   filter: FilterIcon,
-  clock: ClockIcon,
-  megaphone: MegaphoneIcon,
-  toilet_standard: ToiletStandardIcon,
-  toilet_accessible: ToiletAccessibleIcon,
-  toilet_squat: ToiletSquatIcon,
-  urinal_standard: UrinalStandardIcon,
-  urinal_trough: UrinalTroughIcon,
-  gray_square: GraySquareIcon, // ! delete
   location: LocationIcon,
   location_disabled: LocationDisabledIcon,
+  search: SearchIcon,
+  menu: MenuIcon,
+  settings: SettingsIcon,
   marker: MarkerIcon,
 
-  // import black (#000) icons from now on - 3/6/2023
+  gender_male: GenderMaleIcon, // *
+  gender_male_accessible: GenderMaleAccessibleIcon, // *
+  gender_female: GenderFemaleIcon, // *
+  gender_female_accessible: GenderFemaleAccessibleIcon, // *
+  gender_unisex: GenderUnisexIcon, // *
+  // gender_unisex_accessible: GenderUnisexAccessibleIcon,
+  gender_male_min_width: GenderMaleMinWidthIcon, // *
+  gender_male_accessible_min_width: GenderMaleAccessibleMinWidthIcon, // *
+  gender_female_min_width: GenderFemaleMinWidthIcon, // *
+  gender_female_accessible_min_width: GenderFemaleAccessibleMinWidthIcon, // *
+  gender_unisex_min_width: GenderUnisexMinWidthIcon, // *
+  gender_unisex_accessible_min_width: GenderUnisexAccessibleMinWidthIcon, // *
+
+  sink: SinkIcon,
+  toilet_standard: ToiletStandardIcon,
+  toilet_accessible: ToiletAccessibleIcon,
+  urinal_standard: UrinalStandardIcon,
+  urinal_trough: UrinalTroughIcon,
+
+  add: AddIcon, // + // *
+  remove: RemoveIcon, // - // *
+  clear: ClearIcon, // x // *
+  chevron_up: ChevronUpIcon, // ^ // *
+  chevron_down: ChevronDownIcon, // ⌄ // *
+  chevron_left: ChevronLeftIcon, // ‹ // *
+  chevron_right: ChevronRightIcon, // ‹ // *
   temp_square: TempSquareIcon,
   check: CheckIcon,
   check_box_empty: CheckBoxEmptyIcon,
   check_box_filled: CheckBoxFilledIcon,
   camera: CameraIcon,
   door: DoorIcon,
+  fact_check: FactCheckIcon,
 };
