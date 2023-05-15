@@ -324,12 +324,16 @@ export interface Category {
 }
 export type CommonSpecificCategory =
   | 'coffee_shop'
-  | 'bar'
-  | 'restaurant'
+  | 'juice_bar'
+  | 'bakery'
+  | 'dessert_shop'
+  | 'fast_food'
+  | 'fast_casual'
   | 'food_court'
-  | 'shopping_mall'
+  | 'bar'
   | 'department_store'
-  | 'grocery_store'
+  | 'shopping_mall'
   | 'bookstore'
-  | 'hotel'
-  | 'subway_station';
+  | 'grocery_store'
+  | 'subway_station'
+  | 'hotel';
