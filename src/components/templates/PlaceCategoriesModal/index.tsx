@@ -218,7 +218,7 @@ const PlaceCategoriesModal = ({
             <View key={name}>
               <Button
                 text={t(`place_general_categories.${name}`)}
-                iconLeft={icon}
+                // iconLeft={icon} // ! temporarily commented out
                 iconRight={isGeneralCategorySelected ? 'check' : undefined}
                 buttonShapeType={'rectangle'}
                 buttonSizeType={'large'}
@@ -292,7 +292,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 5,
   },
   general_category_text: {
-    marginHorizontal: 8,
+    marginRight: 8,
+    // marginHorizontal: 8, // ! temporarily commented out
     // borderColor: 'purple',
     // borderWidth: 1,
   },

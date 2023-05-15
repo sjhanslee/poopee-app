@@ -246,6 +246,8 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
             data={images}
             renderItem={({ item, index }) => {
               const { gender, type, floorCode, url } = item;
+              // todo: refactor
+              const isMainImage: boolean = !gender;
               return (
                 <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
                   <ImageBackground
@@ -256,6 +258,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                     style={[
                       styles.scrollable_image_wrapper,
                       {
+                        width: isMainImage ? 300 : 200,
                         // width: IMAGE_HEIGHT_200 * imageAspectRatios[index],
                         // width: isSearchScreenListContent
                         //   ? IMAGE_HEIGHT_200 * imageAspectRatios[index]
@@ -320,7 +323,8 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
             <View style={styles.icon_texts_wrapper}>
               <IconText
                 icon={'marker'}
-                text={locationCount.toString()}
+                text={locationCount + ' loc' + (locationCount === 1 ? '' : 's')}
+                // text={locationCount.toString()}
                 isVisible
                 isSmallIcon
                 isTextOnRight
@@ -329,7 +333,8 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
               <Divider isVertical thicknessLevel={'line'} style={styles.icon_text_divider} />
               <IconText
                 icon={'camera'}
-                text={imageCount.toString()}
+                text={imageCount + ' pic' + (imageCount === 1 ? '' : 's')}
+                // text={imageCount.toString()}
                 isVisible
                 isSmallIcon
                 isTextOnRight
@@ -337,8 +342,9 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
               />
               {itemCount > 0 && <Divider isVertical thicknessLevel={'line'} style={styles.icon_text_divider} />}
               <IconText
-                icon={'temp_square'}
-                text={itemCount.toString()}
+                icon={'box'}
+                text={itemCount + ' item' + (itemCount === 1 ? '' : 's')}
+                // text={itemCount.toString()}
                 isVisible={itemCount > 0}
                 isSmallIcon
                 isTextOnRight
@@ -395,7 +401,14 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
         </View> */}
         </View>
 
-        {isSubmissionsScreen && <Text style={styles.created_date_text}>{getElapsedTime(updatedAt)}</Text>}
+        {isSubmissionsScreen && (
+          <View style={styles.created_and_updated_dates_wrapper}>
+            <Text>{getElapsedTime(createdAt)}</Text>
+            {createdAt !== updatedAt && (
+              <Text style={styles.updated_date_text}>({t('list_card.updated') + ' ' + getElapsedTime(updatedAt)})</Text>
+            )}
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -432,7 +445,7 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   scrollable_image_wrapper: {
-    width: 300,
+    // width: 300,
     // height: 1, // ! temp
     padding: 8, // ! not sure if necessary
     // borderColor: 'orange',
@@ -513,8 +526,12 @@ const styles = StyleSheet.create({
   //   fontWeight: 'bold',
   // },
 
-  created_date_text: {
+  created_and_updated_dates_wrapper: {
+    flexDirection: 'row',
     marginTop: 12,
+  },
+  updated_date_text: {
+    marginLeft: 8,
   },
 });
 

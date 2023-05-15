@@ -49,6 +49,8 @@ import SearchIcon from '@icons/temp/search.png';
 import MenuIcon from '@icons/temp/menu.png';
 import SinkIcon from '@icons/temp/sink.png';
 import FactCheckIcon from '@icons/temp/fact_check.png';
+import MoreVerticalIcon from '@icons/temp/more_vertical.png';
+import BoxIcon from '@icons/temp/box.png';
 
 export default {
   // rating_dissatisfied: RatingDissatisfiedIcon,
@@ -106,4 +108,6 @@ export default {
   camera: CameraIcon,
   door: DoorIcon,
   fact_check: FactCheckIcon,
+  more_vertical: MoreVerticalIcon,
+  box: BoxIcon,
 };

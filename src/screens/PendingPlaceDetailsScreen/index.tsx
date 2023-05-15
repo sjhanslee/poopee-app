@@ -89,9 +89,10 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
     navigation.setOptions({
       headerRight: () => (
         <IconButton
-          icon={'temp_square'}
+          icon={'more_vertical'}
+          buttonType={'text'}
           onPress={onPressMoreOptionsButton}
-          buttonStyle={{ marginRight: 4, marginBottom: 8 }}
+          // buttonStyle={{ marginRight: 4, marginBottom: 8 }}
         />
       ),
     });

@@ -62,7 +62,8 @@ const FilterItemList = ({
               key={code}
               text={t(`common.${code}`)}
               // text={t(`filter_modal.${code}`)}
-              iconLeft={icon}
+              iconLeft={code === 'shared' || code === 'private' ? undefined : icon}
+              // iconLeft={icon} // ! temporarily commented out
               buttonShapeType={'rectangle'}
               buttonSizeType={'small'}
               theme={!showingAny && initialFilters.includes(code) ? 'secondary' : 'white'}
