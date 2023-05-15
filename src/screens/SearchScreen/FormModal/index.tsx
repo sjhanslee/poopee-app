@@ -165,6 +165,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //           imageUrls: [],
     //           urinal: { standardCount: 3, hasTroughUrinal: false },
     //           toilet: { standardCount: 3, accessibleCount: 3 },
+    //           sink: { faucetCount: 2 },
     //         },
     //       ],
     //     },
@@ -185,6 +186,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //           imageUrls: [],
     //           urinal: { standardCount: 4, hasTroughUrinal: false },
     //           toilet: { standardCount: 4, accessibleCount: 4 },
+    //           sink: { faucetCount: 3 },
     //         },
     //         {
     //           gender: 'unisex',
@@ -192,6 +194,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //           imageUrls: [],
     //           urinal: { standardCount: 5, hasTroughUrinal: false },
     //           toilet: { standardCount: 5, accessibleCount: 5 },
+    //           sink: { faucetCount: 8 },
     //         },
     //       ],
     //     },
@@ -202,10 +205,12 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //       restrooms: [
     //         {
     //           gender: 'male',
-    //           type: 'shared',
+    //           type: 'private',
     //           imageUrls: [],
-    //           urinal: { standardCount: 6, hasTroughUrinal: false },
-    //           toilet: { standardCount: 6, accessibleCount: 6 },
+    //           roomCount: 1,
+    //           urinal: { hasStandardUrinal: true, hasTroughUrinal: true },
+    //           toilet: { hasStandardToilet: true, hasAccessibleToilet: true },
+    //           sink: { hasFaucet: true },
     //         },
     //         {
     //           gender: 'female',
@@ -213,6 +218,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     //           imageUrls: [],
     //           urinal: { standardCount: 7, hasTroughUrinal: false },
     //           toilet: { standardCount: 7, accessibleCount: 7 },
+    //           sink: { faucetCount: 1 },
     //         },
     //       ],
     //     },

@@ -88,6 +88,7 @@ export interface PrivateRestroomInput {
   toilet: PrivateToilet;
   // urinal?: PrivateUrinal;
   urinal: PrivateUrinal;
+  sink: PrivateSink;
 }
 
 export interface PrivateToilet {
@@ -104,6 +105,10 @@ export interface PrivateUrinal {
   // hasTroughUrinal: boolean | null;
 }
 
+export interface PrivateSink {
+  hasFaucet: boolean;
+}
+
 export interface SharedRestroomInput {
   gender: Gender;
   type: RestroomType;
@@ -113,6 +118,7 @@ export interface SharedRestroomInput {
   toilet: SharedToilet;
   // urinal?: SharedUrinal;
   urinal: SharedUrinal;
+  sink: SharedSink;
 }
 
 export interface SharedToilet {
@@ -127,6 +133,10 @@ export interface SharedUrinal {
   hasTroughUrinal: boolean;
   // standardCount: number | null;
   // hasTroughUrinal: boolean | null;
+}
+
+export interface SharedSink {
+  faucetCount: number;
 }
 
 // export interface IPlace {

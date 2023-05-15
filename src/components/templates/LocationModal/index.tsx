@@ -118,7 +118,7 @@ const LocationModal = ({
             // general: {},
             urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
-            // sink: { hasFaucet: false },
+            sink: { hasFaucet: false },
           }
         : {
             gender: gender,
@@ -127,7 +127,7 @@ const LocationModal = ({
             // general: {},
             urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
-            // sink: { faucetCount: 0 },
+            sink: { faucetCount: 0 },
           };
       updatedRestrooms.push(newRestroom);
       return updatedRestrooms;
@@ -152,7 +152,8 @@ const LocationModal = ({
       // * deselecting restroom
       const restroom = restrooms[restroomIndex];
       const isSharedRestroom = restroomType === 'shared';
-      const { imageUrls, roomCount, urinal, toilet } = restroom;
+      const { imageUrls, roomCount, urinal, toilet, sink } = restroom;
+      console.log('sink:', sink);
       const noImage = imageUrls.length === 0;
       const noRoomCount = roomCount === 0;
       const noUrinalInfo = isSharedRestroom
@@ -161,7 +162,8 @@ const LocationModal = ({
       const noToiletInfo = isSharedRestroom
         ? toilet.standardCount === 0 && toilet.accessibleCount === 0
         : !toilet.hasStandardToilet && !toilet.hasAccessibleToilet;
-      const noAddedInfo = noImage && (isSharedRestroom || noRoomCount) && noUrinalInfo && noToiletInfo;
+      const noSinkInfo = isSharedRestroom ? sink.faucetCount === 0 : !sink.hasFaucet;
+      const noAddedInfo = noImage && (isSharedRestroom || noRoomCount) && noUrinalInfo && noToiletInfo && noSinkInfo;
       if (noAddedInfo) {
         onRemoveRestroom(restroomIndex);
       } else {
@@ -199,6 +201,7 @@ const LocationModal = ({
 
   // * CLOSE LOCATION MODAL
   const onPressClose = () => {
+    console.log('onPressClose:');
     let showAlert: boolean;
     const { description, imageUrls } = location;
     if (isNewLocation) {
@@ -391,6 +394,9 @@ const LocationModal = ({
                 hasToiletStandard={restroom.toilet?.standardCount > 0 || restroom.toilet?.hasStandardToilet}
                 toiletAccessibleCount={restroom.toilet?.accessibleCount}
                 hasToiletAccessible={restroom.toilet?.accessibleCount > 0 || restroom.toilet?.hasAccessibleToilet}
+                // * sink
+                sinkFaucetCount={restroom.sink?.faucetCount}
+                hasSinkFaucet={restroom.sink?.faucetCount > 0 || restroom.sink?.hasFaucet}
                 onPress={() => onPressRestroomItem(gender, type, restroomIndex)}
                 // onPressAddEditInfo={() => onPressAddEditRestroomInfo(gender, type)}
                 onPressAddEditInfo={() => onPressAddEditRestroomInfo(restroomIndex)}

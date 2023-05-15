@@ -22,6 +22,8 @@ interface RestroomItemProps {
   toiletAccessibleCount: number;
   hasToiletAccessible: boolean;
   // toiletSquatCount: number;
+  sinkFaucetCount: number;
+  hasSinkFaucet: boolean;
   onPress: () => void;
   onPressAddEditInfo: () => void;
 }
@@ -40,6 +42,8 @@ const RestroomItem = ({
   toiletAccessibleCount = 0,
   hasToiletAccessible = false,
   // toiletSquatCount = 0,
+  sinkFaucetCount = 0,
+  hasSinkFaucet = false,
   onPress,
   onPressAddEditInfo,
 }: RestroomItemProps) => {
@@ -59,11 +63,48 @@ const RestroomItem = ({
   const hasImages = imageCount > 0;
   const hasRoom = roomCount > 0;
   const hasInfo =
-    hasImages || hasRoom || hasUrinalStandard || hasUrinalTrough || hasToiletStandard || hasToiletAccessible;
+    hasImages ||
+    hasRoom ||
+    hasUrinalStandard ||
+    hasUrinalTrough ||
+    hasToiletStandard ||
+    hasToiletAccessible ||
+    hasSinkFaucet;
+  const isSharedRestroom: boolean = type === 'shared';
 
   return (
     <>
-      <Pressable onPress={onPress} style={styles.restroom_item_wrapper}>
+      <View style={styles.restroom_item_wrapper}>
+        <Pressable
+          onPress={onPress}
+          style={({ pressed }) => {
+            return [styles.restroom_item_pressable, pressed && { opacity: 0.4 }];
+          }}
+        >
+          <Icon icon={isSelected ? 'check_box_filled' : 'check_box_empty'} iconStyle={styles.check_box_icon} />
+          <Icon icon={`gender_${gender}`} iconStyle={styles.gender_icon} />
+          <Text style={styles.gender_and_type_text}>{`${t(`common.${gender}`)} ${t(
+            `common.${type}`,
+          ).toLowerCase()}`}</Text>
+        </Pressable>
+
+        {isSelected && (
+          <Button
+            text={hasInfo ? t('restroom_item.edit_info') : t('restroom_item.add_info')}
+            // text={`${hasInfo ? 'Edit' : 'Add'} info`}
+            iconRight={'chevron_right'}
+            buttonType={'text'}
+            onPress={onPressAddEditInfo}
+            buttonStyle={styles.add_info_button}
+          />
+        )}
+      </View>
+      {/* <Pressable
+        onPress={onPress}
+        style={({ pressed }) => {
+          return [styles.restroom_item_pressable, pressed && { opacity: 0.4 }];
+        }}
+      >
         <Icon icon={isSelected ? 'check_box_filled' : 'check_box_empty'} iconStyle={styles.check_box_icon} />
         <Icon icon={`gender_${gender}`} iconStyle={styles.gender_icon} />
         <Text style={styles.gender_and_type_text}>{`${t(`common.${gender}`)} ${t(
@@ -75,15 +116,14 @@ const RestroomItem = ({
             // text={`${hasInfo ? 'Edit' : 'Add'} info`}
             iconRight={'chevron_right'}
             buttonType={'text'}
-            hideColorChange
             onPress={onPressAddEditInfo}
             buttonStyle={styles.add_info_button}
           />
         )}
-      </Pressable>
+      </Pressable> */}
       {hasInfo && (
         <View style={styles.added_info_wrapper}>
-          <IconText
+          {/* <IconText
             icon={'camera'}
             text={imageCount.toString()}
             isVisible={hasImages}
@@ -107,7 +147,7 @@ const RestroomItem = ({
             isTextOnRight
             wrapperStyle={styles.icon_text_wrapper}
           />
-          {hasUrinalTrough && <Icon icon={'urinal_trough'} iconStyle={styles.icon_text_wrapper} />}
+          {hasUrinalTrough && <Icon icon={'urinal_trough'} iconStyle={styles.icon_wrapper} />}
           <IconText
             icon={'toilet_standard'}
             text={toiletStandardCount.toString()}
@@ -124,6 +164,83 @@ const RestroomItem = ({
             isTextOnRight
             wrapperStyle={styles.icon_text_wrapper}
           />
+          <IconText
+            icon={'temp_square'}
+            text={sinkFaucetCount.toString()}
+            isVisible={hasSinkFaucet}
+            isSmallIcon
+            isTextOnRight
+            wrapperStyle={styles.icon_text_wrapper}
+          /> */}
+          {isSharedRestroom ? (
+            <>
+              <IconText
+                icon={'camera'}
+                text={imageCount.toString()}
+                isVisible={hasImages}
+                isSmallIcon
+                isTextOnRight
+                wrapperStyle={styles.icon_text_wrapper}
+              />
+              <IconText
+                icon={'urinal_standard'}
+                text={urinalStandardCount.toString()}
+                isVisible={hasUrinalStandard}
+                isSmallIcon
+                isTextOnRight
+                wrapperStyle={styles.icon_text_wrapper}
+              />
+              {hasUrinalTrough && <Icon icon={'urinal_trough'} iconStyle={styles.icon_wrapper} />}
+              <IconText
+                icon={'toilet_standard'}
+                text={toiletStandardCount.toString()}
+                isVisible={hasToiletStandard}
+                isSmallIcon
+                isTextOnRight
+                wrapperStyle={styles.icon_text_wrapper}
+              />
+              <IconText
+                icon={'toilet_accessible'}
+                text={toiletAccessibleCount.toString()}
+                isVisible={hasToiletAccessible}
+                isSmallIcon
+                isTextOnRight
+                wrapperStyle={styles.icon_text_wrapper}
+              />
+              <IconText
+                icon={'sink'}
+                text={sinkFaucetCount.toString()}
+                isVisible={hasSinkFaucet}
+                isSmallIcon
+                isTextOnRight
+                wrapperStyle={styles.icon_text_wrapper}
+              />
+            </>
+          ) : (
+            <>
+              <IconText
+                icon={'camera'}
+                text={imageCount.toString()}
+                isVisible={hasImages}
+                isSmallIcon
+                isTextOnRight
+                wrapperStyle={styles.icon_text_wrapper}
+              />
+              <IconText
+                icon={'door'}
+                text={roomCount.toString()}
+                isVisible={hasRoom}
+                isSmallIcon
+                isTextOnRight
+                wrapperStyle={styles.icon_text_wrapper}
+              />
+              {hasUrinalStandard && <Icon icon={'urinal_standard'} iconStyle={styles.icon_wrapper} />}
+              {hasUrinalTrough && <Icon icon={'urinal_trough'} iconStyle={styles.icon_wrapper} />}
+              {hasToiletStandard && <Icon icon={'toilet_standard'} iconStyle={styles.icon_wrapper} />}
+              {hasToiletAccessible && <Icon icon={'toilet_accessible'} iconStyle={styles.icon_wrapper} />}
+              {hasSinkFaucet && <Icon icon={'sink'} iconStyle={styles.icon_wrapper} />}
+            </>
+          )}
         </View>
       )}
     </>
@@ -133,11 +250,16 @@ const RestroomItem = ({
 const styles = StyleSheet.create({
   restroom_item_wrapper: {
     flexDirection: 'row',
-    alignItems: 'center',
     height: 56, // AddInfo button height: 40 (42 on my iPhone 7), paddingTop: 8, paddingBottom: 8,
-    paddingLeft: 16,
     borderTopColor: colors.GRAY_LINE_1,
     borderTopWidth: 1,
+  },
+  restroom_item_pressable: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    // height: 56, // AddInfo button height: 40 (42 on my iPhone 7), paddingTop: 8, paddingBottom: 8,
+    paddingLeft: 16,
     // borderBottomColor: colors.GRAY_LINE_1,
     // borderBottomWidth: 1,
   },
@@ -155,8 +277,8 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   add_info_button: {
-    height: '100%',
-    // borderColor: 'red',
+    // height: '100%', // ! delete
+    // borderColor: 'green',
     // borderWidth: 1,
   },
 
@@ -173,6 +295,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.WHITE,
   },
   icon_text_wrapper: {
+    marginRight: 12,
+  },
+  icon_wrapper: {
     marginRight: 12,
   },
 });

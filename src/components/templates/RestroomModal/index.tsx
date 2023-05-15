@@ -9,10 +9,10 @@ import { useTranslation } from '@hooks';
 
 // todo (after MVP): get rid of TypeScript-related red underlines
 
-type Fixture = 'toilet' | 'urinal';
+type Fixture = 'toilet' | 'urinal' | 'sink';
 type UrinalType = 'standard' | 'trough';
 type ToiletType = 'standard' | 'accessible';
-type AllRestroomFeature = UrinalType | ToiletType; // ! need better name to group these 3 words
+type AllRestroomFeature = UrinalType | ToiletType | 'faucet'; // ! need better name to group these 4 words
 type CountableRestroomFeature = Exclude<AllRestroomFeature, 'trough'>;
 
 interface RestroomModalProps {
@@ -34,9 +34,9 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
     roomCount: initialRestroom.roomCount,
     urinal: { ...initialRestroom.urinal },
     toilet: { ...initialRestroom.toilet },
-    // sink: { ... initialRestroom.sink },
+    sink: { ...initialRestroom.sink },
   });
-  // console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
+  console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
 
   const isNotFemale = restroom.gender !== 'female';
   const isSharedRestroom = restroom.type === 'shared';
@@ -68,7 +68,9 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
       const capitalizedFixture = fixture.charAt(0).toUpperCase() + fixture.slice(1); // Toilet, Urinal
       const capitalizedFeature = feature.charAt(0).toUpperCase() + feature.slice(1); // Standard, Accessible, Trough
       const updatedFixture = { ...prevInfo[fixture] };
-      const hasFeatureFixture = `has${capitalizedFeature}${capitalizedFixture}`;
+      // todo: refactor
+      const hasFeatureFixture =
+        fixture === 'sink' ? `has${capitalizedFeature}` : `has${capitalizedFeature}${capitalizedFixture}`;
       updatedFixture[hasFeatureFixture] = !updatedFixture[hasFeatureFixture];
       updatedInfo[fixture] = updatedFixture;
       return updatedInfo;
@@ -241,10 +243,10 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
             </View>
           </View>
 
-          <Divider isTransparent thicknessLevel={'thick'} />
-
           {isNotFemale && (
             <>
+              <Divider isTransparent thicknessLevel={'thick'} />
+
               <Label text={t('restroom_modal.urinals')} wrapperStyle={styles.fixture_name_label_wrapper} />
               <View style={styles.fixture_type_and_count_rows_wrapper}>
                 <View style={styles.fixture_type_and_count_row_wrapper}>
@@ -281,6 +283,29 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
               </View>
             </>
           )}
+
+          <Divider isTransparent thicknessLevel={'thick'} />
+
+          <View style={styles.fixture_type_and_count_row_wrapper}>
+            <Label text={t('restroom_modal.sinks')} wrapperStyle={styles.fixture_type_text} />
+            {isSharedRestroom ? (
+              <View style={styles.counter_wrapper}>
+                <IconButton
+                  icon={'remove'}
+                  isDisabled={restroom.sink?.faucetCount === 0}
+                  onPress={() => onUpdateFixtureCount('sink', 'faucet', -1)}
+                />
+                <Text style={styles.count_text}>{restroom.sink?.faucetCount}</Text>
+                <IconButton
+                  icon={'add'}
+                  isDisabled={restroom.sink?.faucetCount === 10}
+                  onPress={() => onUpdateFixtureCount('sink', 'faucet', 1)}
+                />
+              </View>
+            ) : (
+              <Switch value={restroom.sink?.hasFaucet} onValueChange={() => onUpdateFixtureState('sink', 'faucet')} />
+            )}
+          </View>
         </View>
       </ScrollView>
       <BottomButton

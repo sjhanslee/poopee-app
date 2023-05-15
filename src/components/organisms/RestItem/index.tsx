@@ -28,7 +28,7 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
   const [imageWidths, setImageWidths] = useState<number[]>([]);
   // console.log('imageWidths:', JSON.stringify(imageWidths, null, 2));
 
-  const { _id, gender, type, imageUrls, roomCount, toilet, urinal } = restroom;
+  const { _id, gender, type, imageUrls, roomCount, toilet, urinal, sink } = restroom;
 
   const hasFixtures: boolean =
     roomCount ||
@@ -103,7 +103,9 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
                   <Icon icon={'toilet_accessible'} iconStyle={styles.fixture_icon} />
                 )}
                 {/* {(toilet.squatCount > 0 || toilet.hasSquatToilet) && <Icon icon={'toilet_squat'} iconStyle={styles.fixture_icon} />} */}
-                {/* {(sink.faucetCount > 0 || sink.hasFaucet) && <Icon icon={'temp_square'} iconStyle={styles.fixture_icon} />} */}
+                {(sink?.faucetCount > 0 || sink?.hasFaucet) && ( // todo: get rid of '?' after deleting old places without 'sink' object
+                  <Icon icon={'sink'} iconStyle={styles.fixture_icon} />
+                )}
               </View>
             )}
             {!isOnlyRestroom && <Icon icon={isSelected ? 'chevron_up' : 'chevron_down'} />}
@@ -166,13 +168,13 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
                       text={`${toilet.squatCount} squat toilets`}
                       // text={toilet.squatCount + ' ' + t(`rest_item.squat_toilet${toilet.squatCount > 1 ? 's' : ''}`)}
                       isVisible={toilet.squatCount > 0}
-                    />
-                    <IconText
-                      icon={'temp_square'}
-                      text={`${sink.faucetCount} faucets`}
-                      // text={sink.faucetCount + ' ' + t(`rest_item.faucet${sink.faucetCount > 1 ? 's' : ''}`)}
-                      isVisible={sink.faucetCount > 0}
                     /> */}
+                    <IconText
+                      icon={'sink'}
+                      text={`${sink?.faucetCount} faucets`} // todo: get rid of '?' after deleting old places without 'sink' object
+                      // text={sink.faucetCount + ' ' + t(`rest_item.faucet${sink.faucetCount > 1 ? 's' : ''}`)}
+                      isVisible={sink?.faucetCount > 0} // todo: get rid of '?' after deleting old places without 'sink' object
+                    />
                   </>
                 )}
                 {type === 'private' && (

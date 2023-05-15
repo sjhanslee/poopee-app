@@ -47,6 +47,9 @@ export const CREATE_PLACE = gql`
                 standardCount
                 hasTroughUrinal
               }
+              sink {
+                faucetCount
+              }
             }
             ... on PrivateRestroom {
               __typename
@@ -61,6 +64,9 @@ export const CREATE_PLACE = gql`
               urinal {
                 hasStandardUrinal
                 hasTroughUrinal
+              }
+              sink {
+                hasFaucet
               }
             }
           }
