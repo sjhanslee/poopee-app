@@ -128,9 +128,29 @@ export const getElapsedTime = (dateString: string) => {
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
   const weeks = Math.floor(days / 7);
-  const months = Math.floor(days / 30);
+  const months = Math.round(days / 30); // * changed to Math.round because Math.floor is showing '0' for 28 days, 4 weeks
   const years = Math.floor(days / 365);
 
+  // if (dateString === '2023-04-14T13:36:57.312Z') {
+  //   console.log(
+  //     '⭐️⭐️⭐️ timeDifference',
+  //     timeDifference,
+  //     'seconds',
+  //     seconds,
+  //     'minutes',
+  //     minutes,
+  //     'hours',
+  //     hours,
+  //     'days',
+  //     days,
+  //     'weeks',
+  //     weeks,
+  //     'months',
+  //     months,
+  //     'years',
+  //     years,
+  //   );
+  // }
   // todo: research right way to integrate internationalization
   // const formatter = new Intl.PluralRules('en-US', { type: 'ordinal' });
   // const plural = formatter.select(seconds);
@@ -138,22 +158,6 @@ export const getElapsedTime = (dateString: string) => {
   // const message = `${seconds} ${plural === 'one' ? 'second' : 'seconds'} ago`;
   // console.log('😎😎😎😎😎😎 MESSAGE:', message);
 
-  // switch (true) {
-  //   case seconds < 60:
-  //     return [seconds, seconds === 1 ? 'second_ago' : 'seconds_ago'];
-  //   case minutes < 60:
-  //     return [minutes, minutes === 1 ? 'minute_ago' : 'minutes_ago'];
-  //   case hours < 24:
-  //     return [hours, hours === 1 ? 'hour_ago' : 'hours_ago'];
-  //   case days < 7:
-  //     return [days, days === 1 ? 'day_ago' : 'days_ago'];
-  //   case weeks < 4:
-  //     return [weeks, weeks === 1 ? 'week_ago' : 'weeks_ago'];
-  //   case months < 12:
-  //     return [months, months === 1 ? 'month_ago' : 'months_ago'];
-  //   default:
-  //     return [years, years === 1 ? 'year_ago' : 'years_ago'];
-  // }
   switch (true) {
     case seconds < 60:
       return seconds + ' ' + (seconds === 1 ? 'second ago' : 'seconds ago');
@@ -170,20 +174,4 @@ export const getElapsedTime = (dateString: string) => {
     default:
       return years + ' ' + (years === 1 ? 'year ago' : 'years ago');
   }
-  // switch (true) {
-  //   case seconds < 60:
-  //     return seconds + ' ' + (seconds === 1 ? 'second_ago' : 'seconds_ago');
-  //   case minutes < 60:
-  //     return minutes + ' ' + (minutes === 1 ? 'minute_ago' : 'minutes_ago');
-  //   case hours < 24:
-  //     return hours + ' ' + (hours === 1 ? 'hour_ago' : 'hours_ago');
-  //   case days < 7:
-  //     return days + ' ' + (days === 1 ? 'day_ago' : 'days_ago');
-  //   case weeks < 4:
-  //     return weeks + ' ' + (weeks === 1 ? 'week_ago' : 'weeks_ago');
-  //   case months < 12:
-  //     return months + ' ' + (months === 1 ? 'month_ago' : 'months_ago');
-  //   default:
-  //     return years + ' ' + (years === 1 ? 'year_ago' : 'years_ago');
-  // }
 };
