@@ -1,10 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import Config from 'react-native-config';
-import { Text } from '@atoms';
 import { TabBarItem } from '@molecules';
 import { colors, defaultStyles, DEVICE_BOTTOM_INSET, DEVICE_WIDTH, isNewIos } from '@constants';
-import routes from '@routes';
 // import ImagePoopeeButton from '@images/poopee_button.png';
 
 interface TabBarProps {
@@ -128,22 +125,6 @@ const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
               onPress={onPress}
               onLongPress={onLongPress}
             />
-            {index === 0 && Config.ENV === 'staging' && (
-              <View
-                pointerEvents={'none'}
-                style={{
-                  position: 'absolute',
-                  top: 20,
-                  left: DEVICE_WIDTH / 2 - 35,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  // borderColor: 'red',
-                  // borderWidth: 1,
-                }}
-              >
-                <Text style={{ color: 'red' }}>{Config.ENV.toUpperCase()}</Text>
-              </View>
-            )}
             {/* {index === 1 && (
               <Animated.Image
                 // source={ImagePoopeeButton}

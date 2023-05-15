@@ -9,8 +9,8 @@ import * as Sentry from '@sentry/react-native';
 // import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppNavigator } from './navigation';
 // import ErrorBoundary from './components/atoms/ErrorBoundary';
-// import { Text } from '@atoms';
-import { isAndroid } from '@constants';
+import { Text } from '@atoms';
+import { colors, isAndroid, isStaging } from '@constants';
 // import { BASE_URL } from '@env'; // ! delete?
 import { version as appVersionNumber } from '../package.json';
 
@@ -65,6 +65,7 @@ const App = () => {
     <ApolloProvider client={client}>
       {/* <SafeAreaProvider> */}
       <GestureHandlerRootView style={{ flex: 1 }}>
+        {isStaging && <Text style={{ position: 'absolute', paddingLeft: 70, color: colors.RED, zIndex: 1 }}>STG</Text>}
         <NavigationContainer>
           <StatusBar backgroundColor={'transparent'} barStyle={'dark-content'} translucent />
           <AppNavigator />

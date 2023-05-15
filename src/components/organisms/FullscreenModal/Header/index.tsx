@@ -7,6 +7,7 @@ import {
   defaultStyles,
   fontColors,
   isIos,
+  isStaging,
   //  STATUS_BAR_HEIGHT // ! delete
 } from '@constants';
 
@@ -52,6 +53,10 @@ const Header = ({
             },
       ]}
     >
+      {isStaging && !hasMarginTop && (
+        <Text style={{ position: 'absolute', paddingLeft: 50, color: colors.RED }}>STG</Text>
+      )}
+
       {leftButtonText && (
         <Button
           text={leftButtonText}
