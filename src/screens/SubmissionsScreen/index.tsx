@@ -1,41 +1,40 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
-import Geolocation from 'react-native-geolocation-service';
-import { NetworkStatus, useLazyQuery, useQuery } from '@apollo/client';
-import { Heading, IconButton, Text } from '@atoms';
+import { NetworkStatus, useQuery } from '@apollo/client';
+import { Button, IconButton, Text } from '@atoms';
 import { Screen } from '@organisms';
 import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
 import { Coordinates } from '@types';
 import { GET_PENDING_PLACES } from '@gql';
-import { fontColors } from '@constants';
+import { isProduction } from '@constants';
 import { getPermissions, getUserCoordinates } from '@utils';
+import { useTranslation } from '@hooks';
 
 // todo (after MVP): add Geolocation.watchPosition logic
 // todo (after MVP): call getPendingPlaces again on pullToRefresh
 // todo (after MVP): create template for SearchScreen/SubmissionsScreen common layout
 // todo (after MVP): add isLoading prop to ListContent (for conditional rendering of ListEmptyComponent, ListHeaderComponent)
 
-const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
+// const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
 
 interface SubmissionsScreenProps {
   navigation: any;
 }
 
 const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
-  // const [isLoading, setIsLoading] = useState(null);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>(null);
-  // const [adminCoordinates, setAdminCoordinates] = useState({ latitude: 40.735927, longitude: -73.990302 });
-  const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
+  const { t } = useTranslation();
 
+  const [errorMessage, setErrorMessage] = useState('');
+  const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>(null); // { latitude: 40.735927, longitude: -73.990302 }
+  const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
   const [currentTab, setCurrentTab] = useState<'list' | 'map'>('list');
   // const [pendingPlaces, setPendingPlaces] = useState([]); // ! delete (after TestFlight)
-
   const [refreshing, setRefreshing] = useState(false);
-  // console.log('SubmissionsScreen refreshing:', refreshing);
 
   const appStateRef = useRef(AppState.currentState);
+
+  const hasError: boolean = errorMessage.length > 0;
 
   // console.log(
   //   '📨1️⃣ SubmissionsScreen:',
@@ -66,19 +65,26 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
     // fetchPolicy: 'no-cache',
     notifyOnNetworkStatusChange: true,
     onCompleted: () => {
-      console.log(
-        '⭐️ GET_PENDING_PLACES onCompleted',
-        // data.getPendingPlaces.length,
-        // JSON.stringify(data, null, 2),
-      );
-      const FETCH_END_TIME = new Date();
-      const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
-      console.log('GET_PENDING_PLACES *********', FETCH_SECONDS, 'SECONDS *********');
+      // console.log('⭐️ GET_PENDING_PLACES onCompleted', JSON.stringify(data, null, 2));
+      // const FETCH_END_TIME = new Date();
+      // const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
+      // console.log(
+      //   'GET_PENDING_PLACES *********',
+      //   FETCH_SECONDS,
+      //   'SECONDS *********',
+      //   data.getPendingPlaces.length + ' places',
+      // );
       // setPendingPlaces(data.getPendingPlaces); // ! delete (after TestFlight)
     },
     onError: () => {
       // console.log('SubmissionsScreen onError', error);
-      error?.message && setErrorMessage(`SubmissionsScreen GET_PENDING_PLACES error: ${error.message}`);
+      if (error?.message) {
+        setErrorMessage(
+          isProduction
+            ? t('common.error_alert_message')
+            : `SubmissionsScreen GET_PENDING_PLACES onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+        );
+      }
     },
   });
 
@@ -205,6 +211,11 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
     });
   };
 
+  const onPressTryAgain = () => {
+    setErrorMessage('');
+    refetch();
+  };
+
   // console.log('networkStatus:', networkStatus, networkStatus === NetworkStatus.refetch);
   // if (networkStatus === NetworkStatus.refetch) return <Text>Refetching!</Text>;
   // if (loading) return null;
@@ -219,8 +230,8 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
         </View>
       )}
       {error && (
-        <View pointerEvents={'none'} style={styles.error_text_wrapper}>
-          <Heading text={`Error! ${error}`} style={styles.error_text} />
+        <View style={styles.try_again_button_wrapper}>
+          <Button text={t('search_screen.try_again')} isFloating onPress={onPressTryAgain} />
         </View>
       )}
 
@@ -232,6 +243,8 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
             cardType={'submissions_list'}
             isVisible={currentTab === 'list'}
             refreshing={refreshing}
+            loading={loading} // ! not needed
+            hasError={hasError} // ! not needed
             ListHeaderComponent={() => (
               <View style={styles.list_header_wrapper}>
                 <Text type={'label'}>{data.getPendingPlaces.length} pending submissions</Text>
@@ -281,21 +294,11 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
 
-  error_text_wrapper: {
-    position: 'absolute',
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
+  try_again_button_wrapper: {
+    flex: 1,
     alignItems: 'center',
-    zIndex: 1,
-    borderColor: 'green',
-    borderWidth: 20,
-  },
-  error_text: {
-    flex: 0,
-    color: fontColors.RED,
-    borderColor: 'red',
-    borderWidth: 5,
+    justifyContent: 'center',
+    // zIndex: 1,
   },
 
   list_header_wrapper: {

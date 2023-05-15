@@ -9,7 +9,7 @@ import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
 import { ButtonFilterCategory, Coordinates, Filters, Gender, Region, RestroomFeature, RestroomType } from '@types';
 import { GET_PLACES_NEARBY } from '@gql';
-import { colors, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors } from '@constants';
+import { colors, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors, isProduction } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // import { BASE_URL, TEMP_LOG_ON_BUILD } from '@env'; // ! delete
@@ -71,7 +71,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // const watchId = useRef<number | null>(null);
 
   // * ⭐️VARIABLES
-  const isMapTab = currentTab === 'map';
+  const isMapTab: boolean = currentTab === 'map';
+  const hasError: boolean = errorMessage.length > 0;
 
   // console.log(
   //   '🔍⭐️ SearchScreen:',
@@ -170,7 +171,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     },
     onError: () => {
       // Alert.alert(`GET_PLACES_NEARBY error: ${error.message}`);
-      error?.message && setErrorMessage(`SearchScreen GET_PLACES_NEARBY error: ${error.message}`);
+      console.log('error:', error?.networkError?.result?.errors[0].message);
+      if (error?.message) {
+        setErrorMessage(
+          isProduction
+            ? t('common.error_alert_message')
+            : `SearchScreen GET_PLACES_NEARBY onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+        );
+      }
     },
   });
 
@@ -481,21 +489,24 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     });
   };
 
+  const onPressTryAgain = () => {
+    setErrorMessage('');
+    getPlaces();
+  };
+
   return (
     <View style={styles.screen_wrapper}>
       {loading && <ActivityIndicator pointerEvents={'none'} style={styles.loading_indicator} />}
-      {errorMessage.length > 0 && (
+      {hasError && (
         // {error && (
         <>
           <View pointerEvents={'none'} style={styles.error_text_wrapper}>
-            <Heading text={'ERROR LOADING'} style={styles.error_text} />
+            <Heading text={t('search_screen.error_loading')} style={styles.error_text} />
           </View>
           <Button
-            text={'Try again'}
-            onPress={() => {
-              setErrorMessage('');
-              getPlaces();
-            }}
+            text={t('common.try_again')}
+            isFloating
+            onPress={onPressTryAgain}
             buttonStyle={styles.try_again_button}
           />
         </>
@@ -518,16 +529,18 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         userCoordinates={userCoordinates}
         cardType={'search_list'}
         // todo: refactor
-        loading={loading || !noResults} // * added '!noResults' state because 'loading' is initially false (for a split second)
+        loading={loading}
+        hasError={hasError}
+        // loading={loading || !noResults} // * added '!noResults' state because 'loading' is initially false (for a split second)
         isVisible={!isMapTab}
         ListHeaderComponent={
-          loading || (!loading && !noResults) // todo: refactor
-            ? null
-            : () => (
+          places.length
+            ? () => (
                 <View style={styles.list_header_wrapper}>
                   <Text type={'label'}>{places.length} places</Text>
                 </View>
               )
+            : null
         }
         onPressPlaceCard={onPressPlaceCard}
         // onEndReached={fetchPlaces}
@@ -577,7 +590,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     bottom: 0,
-    // justifyContent: 'center',
+    justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
   },
@@ -596,8 +609,8 @@ const styles = StyleSheet.create({
   list_header_wrapper: {
     alignItems: 'center',
     marginBottom: 24,
-    borderColor: 'red',
-    borderWidth: 5,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
 
   add_place_button: {

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, StatusBar, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, Image, StatusBar, StyleSheet, View } from 'react-native';
+import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/native';
 import { Screen } from '@organisms';
-import { colors, DEVICE_WIDTH } from '@constants';
+import { colors, DEVICE_WIDTH, isProduction } from '@constants';
+import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/gray_rectangle.png';
 // import TempDefaultImage from '@images/poopee_button.png';
 
@@ -11,47 +13,101 @@ import TempLoadingImage from '@images/gray_rectangle.png';
 // todo: work on onError function
 
 interface ViewImageScreenProps {
-  //
+  navigation: NavigationProp<ReactNavigation.RootParamList>;
+  route: RouteProp<ParamListBase>;
 }
 
-const ViewImageScreen = ({ navigation, route }) => {
+let timeoutId: NodeJS.Timeout;
+const TIMEOUT_DURATION = 15000; // 15 seconds
+
+const ViewImageScreen: React.FC<ViewImageScreenProps> = ({ navigation, route }) => {
+  const { t } = useTranslation();
+
   const { imageUrl } = route.params;
 
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [imageDimension, setImageDimension] = useState({ width: 0, height: 0 });
+  // console.log('isLoading', isLoading, 'errorMessage:', errorMessage);
   // console.log(isLoading, 'ViewImageScreen imageDimension:', JSON.stringify(imageDimension, null, 2));
 
   // * get dimensions of image
   useEffect(() => {
+    // console.log('useEffect Image.getSize');
     setIsLoading(true);
-    const onSuccess = (width, height) => {
+    const onSuccess = (width: number, height: number) => {
+      // console.log('Image.getSize onSuccess:', width, height);
       setImageDimension((prevDimension) => {
         const newHeight = (height * DEVICE_WIDTH) / width;
         return { ...prevDimension, height: newHeight };
       });
     };
-    const onError = () => {};
+    const onError = (err) => {
+      // console.log('Image.getSize onError:');
+      clearTimeout(timeoutId);
+      setIsLoading(false);
+      setErrorMessage(
+        isProduction
+          ? t('common.error_alert_message')
+          : `ViewImageScreen error: ${err.message}. Most likely an invalid URL`,
+      );
+    };
     Image.getSize(imageUrl, onSuccess, onError);
 
     // return () => {}
   }, []);
 
+  useEffect(() => {
+    // console.log('useEffect timeoutId:');
+    timeoutId = setTimeout(() => {
+      // console.log('HELLO');
+      setIsLoading(false);
+      setErrorMessage(isProduction ? t('common.error_alert_message') : '1️⃣ failed to load within 15 seconds');
+    }, TIMEOUT_DURATION);
+  }, []);
+
+  useEffect(() => {
+    if (errorMessage) {
+      Alert.alert(errorMessage, '', [{ text: 'OK', onPress: navigation.goBack }]);
+    }
+  }, [errorMessage]);
+
+  const onLoadStart = () => {
+    // console.log('onLoadStart:');
+  };
+
   // * invoked when loading either succeeds or fails
   const onLoadEnd = () => {
+    // console.log('onLoadEnd:');
+    clearTimeout(timeoutId);
     setIsLoading(false);
+    // setErrorMessage(null);
+  };
+
+  const onError = () => {
+    // console.log('onError:');
+    setIsLoading(false);
+    setErrorMessage(isProduction ? t('common.error_alert_message') : '2️⃣ failed to load within 15 seconds');
+    clearTimeout(timeoutId);
   };
 
   return (
     <Screen isContentCentered style={styles.view_image_screen_wrapper}>
       <StatusBar barStyle={'light-content'} />
-      {isLoading && <ActivityIndicator style={styles.loading_indicator} />}
-      <Image
-        source={{ uri: imageUrl }}
-        defaultSource={TempLoadingImage}
-        resizeMode={'cover'}
-        onLoadEnd={onLoadEnd}
-        style={[styles.image, { height: imageDimension.height }]}
-      />
+      <View
+      // * need this View in order to centrally align loading indicator with image
+      >
+        {isLoading && <ActivityIndicator style={styles.loading_indicator} />}
+        <Image
+          source={{ uri: imageUrl }}
+          defaultSource={TempLoadingImage}
+          resizeMode={'cover'}
+          onLoadStart={onLoadStart}
+          onLoadEnd={onLoadEnd}
+          onError={onError}
+          style={[styles.image, { height: imageDimension.height }]}
+        />
+      </View>
     </Screen>
   );
 };

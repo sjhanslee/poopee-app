@@ -18,7 +18,7 @@ import {
   RestroomType,
 } from '@types';
 import { CREATE_PLACE } from '@gql';
-import { colors, DEVICE_WIDTH } from '@constants';
+import { colors, DEVICE_WIDTH, isProduction } from '@constants';
 import { useTranslation } from '@hooks';
 
 /*
@@ -90,7 +90,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     },
     onError: () => {
       // console.log('CREATE_PLACE onError', error?.message);
-      Alert.alert(`Error message: ${error?.message}`);
+      Alert.alert(
+        isProduction
+          ? t('common.error_alert_message')
+          : `FormModal CREATE_PLACE onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+      );
     },
   });
 
@@ -271,30 +275,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const goToNextStep = () => setCurrentStepIndex((prevStep) => prevStep + 1);
 
   const submitForm = async (formInfo) => {
-    // console.log('🎉 submitForm called');
     try {
-      // setLoading(true);
-      // const result = {};
-      // setTimeout(() => {
-      //   // setLoading(false);
-      //   setIsSubmitted(true);
-      // }, 5000);
       CREATE_PLACE_START_TIME = new Date();
-      const result = await createPlace({ variables: { place: formInfo } })
-        .then(() => {
-          // console.log('result THEN');
-        })
-        .catch((err) => {
-          console.log('result ERROR', err);
-        })
-        .finally(() => {
-          // console.log('result FINALLY');
-        }); // // ! temporarily commented out
-      // console.log('🎉🎉 result', JSON.stringify(result, null, 2));
-      // console.log('🎉🎉🎉 data', JSON.stringify(data, null, 2)); // ! delete (logs undefined)
+      await createPlace({ variables: { place: formInfo } });
     } catch (err) {
-      console.log('❌❌❌ error', JSON.stringify(error, null, 2));
-      console.log('❌❌ error', JSON.stringify(err, null, 2));
+      console.log('❌ submitForm error:', JSON.stringify(err, null, 2));
     }
   };
 

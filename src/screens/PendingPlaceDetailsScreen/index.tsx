@@ -5,7 +5,7 @@ import { Button, IconButton, Text } from '@atoms';
 import { Screen } from '@organisms';
 import { LoadingModal, PlaceDetailsContent } from '@templates';
 import ReviewFormModal from './ReviewFormModal';
-import { defaultStyles } from '@constants';
+import { BOTTOM_INSET, defaultStyles, isProduction } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
 
 import { useMutation, useQuery } from '@apollo/client';
@@ -39,20 +39,22 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
     // createdAt,
     // updatedAt,
   } = placeBasicInfo;
-  console.log('PendingPlaceDetailsScreen:', _id);
+  // console.log('PendingPlaceDetailsScreen:', _id);
 
-  const { loading, error, data } = useQuery(GET_PENDING_PLACE, {
+  const { loading, error, data, refetch } = useQuery(GET_PENDING_PLACE, {
     // variables: { getPlaceId },
     variables: { getPlaceId: _id },
     fetchPolicy: 'no-cache',
     onCompleted: () => {
-      console.log('✅ PendingPlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
+      // console.log('✅ PendingPlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
       // console.log('✅ PendingPlaceDetailsScreen onCompleted floors', JSON.stringify(data.getPlace.floors, null, 2));
     },
     onError: () => {
       // console.log('PendingPlaceDetailsScreen onError:', JSON.stringify(error, null, 2));
       Alert.alert(
-        `PendingPlaceDetailsScreen onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+        isProduction
+          ? t('common.error_alert_message')
+          : `PendingPlaceDetailsScreen onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
       );
     },
   });
@@ -75,7 +77,9 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
     },
     onError: () => {
       Alert.alert(
-        `PendingPlaceDetailsScreen deletePlace onError: ${deleteError?.message} | ${deleteError?.networkError?.result?.errors[0].message}`,
+        isProduction
+          ? t('common.error_alert_message')
+          : `PendingPlaceDetailsScreen deletePlace onError: ${deleteError?.message} | ${deleteError?.networkError?.result?.errors[0].message}`,
       );
     },
   });
@@ -113,15 +117,34 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
     try {
       DELETE_PLACE_START_TIME = new Date();
       const result = await deletePlace({ variables: { deletePlaceId: _id } });
-      console.log('6 🎉🎉 deleteSubmission result', JSON.stringify(result, null, 2));
+      // console.log('6 🎉 deleteSubmission result', JSON.stringify(result, null, 2));
     } catch (err) {
-      console.log('7 ❌❌❌ deleteSubmission error', JSON.stringify(error, null, 2));
-      console.log('8 ❌❌ deleteSubmission error', JSON.stringify(err, null, 2));
+      if (isProduction) {
+        Alert.alert(t('common.error_alert_message'));
+      } else {
+        Alert.alert(`PendingPlaceDetailsScreen deleteSubmission error: ${err}`);
+        console.warn('8 ❌ deleteSubmission error', JSON.stringify(err, null, 2));
+      }
     }
   };
 
   const onPressReviewPlace = () => {
     toggleFormModal(); // * show FormModal
+  };
+
+  const onPressTryAgain = () => {
+    // console.log('onPressTryAgain:');
+    refetch()
+      .then(() => {
+        // console.log('onPressTryAgain refetched');
+      })
+      .catch((err) => {
+        Alert.alert(
+          isProduction
+            ? t('common.error_alert_message')
+            : `PlaceDetailsScreen refetch error: ${err?.message} | ${err?.networkError?.result?.errors[0].message}`,
+        );
+      });
   };
 
   if (loading) {
@@ -135,7 +158,8 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
   if (error) {
     return (
       <Screen isContentCentered>
-        <Text>ERROR</Text>
+        <Text>Error</Text>
+        <Button text={t('common.try_again')} onPress={onPressTryAgain} />
       </Screen>
     );
   }
@@ -175,19 +199,19 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
 };
 
 const styles = StyleSheet.create({
-  review_place_button: {
-    // position: 'absolute',
-    // right: 16,
-    // bottom: 16,
-  },
   review_place_button_wrapper: {
     position: 'absolute',
     right: 0,
-    bottom: 24,
+    bottom: BOTTOM_INSET + 30, // used to be 24 before removing HomeTab
     left: 0,
     alignItems: 'center',
     // borderColor: 'red',
     // borderWidth: 5,
+  },
+  review_place_button: {
+    // position: 'absolute',
+    // right: 16,
+    // bottom: 16,
   },
 });
 

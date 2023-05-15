@@ -1,12 +1,12 @@
 import React from 'react';
 import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
-import { Text } from '@atoms';
+import { useQuery } from '@apollo/client';
+import { Button, Text } from '@atoms';
 import { Screen } from '@organisms';
 import { PlaceDetailsContent } from '@templates';
-import { colors } from '@constants';
-
-import { useQuery } from '@apollo/client';
 import { GET_PLACE } from '@gql';
+import { colors, isProduction } from '@constants';
+import { useTranslation } from '@hooks';
 
 // todo: work on top images flatlist
 
@@ -15,6 +15,8 @@ interface PlaceDetailsScreenProps {
 }
 
 const PlaceDetailsScreen = ({ navigation, route }) => {
+  const { t } = useTranslation();
+
   // const { placeId, placeName } = route.params;
   const { placeBasicInfo } = route.params;
   const {
@@ -48,7 +50,7 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
       updatedAt
   */
 
-  const { loading, error, data } = useQuery(GET_PLACE, {
+  const { loading, error, data, refetch } = useQuery(GET_PLACE, {
     // variables: { getPlaceId: placeId },
     variables: { getPlaceId: _id },
     onCompleted: () => {
@@ -57,10 +59,27 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
     onError: () => {
       // console.log('PlaceDetailsScreen onError:', JSON.stringify(error, null, 4));
       Alert.alert(
-        `PendingPlaceDetailsScreen onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+        isProduction
+          ? t('common.error_alert_message')
+          : `PlaceDetailsScreen onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
       );
     },
   });
+
+  const onPressTryAgain = () => {
+    console.log('onPressTryAgain:');
+    refetch()
+      .then(() => {
+        console.log('onPressTryAgain refetched');
+      })
+      .catch((err) => {
+        Alert.alert(
+          isProduction
+            ? t('common.error_alert_message')
+            : `PlaceDetailsScreen refetch error: ${err?.message} | ${err?.networkError?.result?.errors[0].message}`,
+        );
+      });
+  };
 
   // const { id, floors, openStatus, openingHours, items, notes } = detailedPlaceInfo;
 
@@ -75,7 +94,8 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
   if (error) {
     return (
       <Screen isContentCentered>
-        <Text>ERROR</Text>
+        <Text>Error</Text>
+        <Button text={t('common.try_again')} onPress={onPressTryAgain} />
       </Screen>
     );
   }

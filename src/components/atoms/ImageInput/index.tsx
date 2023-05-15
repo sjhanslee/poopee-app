@@ -3,8 +3,8 @@ import { Alert, ImageBackground, Pressable, StyleSheet } from 'react-native';
 import { openSettings } from 'react-native-permissions';
 import Icon from '../Icon';
 import { LoadingModal, ViewImageModal } from '@templates';
-import { colors } from '@constants';
-import { useToggle } from '@hooks';
+import { colors, isProduction } from '@constants';
+import { useToggle, useTranslation } from '@hooks';
 import { choosePhotoFromLibrary, getPermissions, takePhoto, uploadImage } from '@utils';
 import TempLoadingImage from '@images/gray_rectangle.png';
 
@@ -25,6 +25,9 @@ interface ImageInputProps {
   onLongPress?: any;
 }
 
+let timeoutId: NodeJS.Timeout;
+const TIMEOUT_DURATION: number = 30000; // 30 seconds
+
 const ImageInput = ({
   imageUrl = undefined,
   maxNumberOfSelectableImages = 1,
@@ -35,8 +38,8 @@ const ImageInput = ({
   onReplaceImage,
   onLongPress,
 }: ImageInputProps) => {
-  // console.log('ImageInput imageUrl:', imageUrl);
   const [showViewImageModal, toggleViewImageModal] = useToggle();
+  const { t } = useTranslation();
 
   const [loading, setLoading] = useState(false);
   // console.log('loading:', loading);
@@ -93,39 +96,55 @@ const ImageInput = ({
   };
 
   const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'photo_library') => {
-    console.log('🗾 ImageInput onPressOption LINE_1:');
+    // console.log('🗾 ImageInput onPressOption LINE_1:');
     try {
       const hasPermission = await getPermissions(option);
-      console.log('🗾 ImageInput onPressOption hasPermission:', hasPermission);
+      // console.log('🗾 ImageInput onPressOption hasPermission:', hasPermission);
       if (hasPermission) {
         const imageFiles =
           option === 'camera' ? await takePhoto() : await choosePhotoFromLibrary(maxNumberOfSelectableImages);
         // TODO: add error handling code
         if (imageFiles) {
+          // console.log('onPressOption imageFiles:');
+          timeoutId = setTimeout(() => {
+            Alert.alert(isProduction ? t('common.error_alert_message') : 'Timeout after 30 seconds', '', [
+              { text: 'Close', onPress: () => setLoading(false) },
+            ]);
+          }, TIMEOUT_DURATION);
           setLoading(true);
-          const START_TIME = new Date();
+          // const START_TIME = new Date();
           const resultImageUrls = await Promise.all(
             imageFiles.map(async (imageFile, index) => {
               // if (index === 1) {
-              //   throw new Error('ERRROROOROROOROROROOROR'); // ! delete code
+              //   throw new Error('FAKE ERROR'); // ! delete code
               // }
               const uploadedImageUrl = await uploadImage(imageFile);
+              // console.log('uploadedImageUrl:', uploadedImageUrl);
               return uploadedImageUrl;
             }),
           )
             .catch((error) => {
-              console.log('ImageInput onPressOption Promise.all error', error);
+              Alert.alert(
+                isProduction
+                  ? t('common.error_alert_message')
+                  : `ImageInput onPressOption Promise.all error', ${error.message}`,
+              );
+              // console.error('ImageInput onPressOption Promise.all error', error);
               return false;
             })
             .finally(() => {
-              console.log('ImageInput onPressOption Promise.all finally');
+              // console.log('ImageInput onPressOption Promise.all finally');
               setLoading(false);
+              clearTimeout(timeoutId);
             });
-          const END_TIME = new Date();
-          const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
-          console.log('===========', SECONDS, 'SECONDS ===========');
+          // const END_TIME = new Date();
+          // const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
+          // console.log('===========', SECONDS, 'SECONDS ===========');
 
-          // console.log('⭐️ ImageInput onPressOption PARALLEL resultImageUrls:', JSON.stringify(resultImageUrls, null, 2));
+          // console.log(
+          //   '⭐️ ImageInput onPressOption PARALLEL resultImageUrls:',
+          //   JSON.stringify(resultImageUrls, null, 2),
+          // );
 
           if (resultImageUrls.length > 0) {
             if (action === 'add') {
@@ -136,9 +155,10 @@ const ImageInput = ({
               // console.log('🫁🫁🫁 REPLACEEEEEEE');
               onReplaceImage(imageUrl, resultImageUrls[0]);
             }
-          } else {
-            Alert.alert('FAILED TO UPLOAD IMAGES. PLEASE TRY AGAIN');
           }
+          // else {
+          //   Alert.alert('FAILED TO UPLOAD IMAGES. PLEASE TRY AGAIN');
+          // }
         }
       } else {
         alertUserToGrantPermission(option);

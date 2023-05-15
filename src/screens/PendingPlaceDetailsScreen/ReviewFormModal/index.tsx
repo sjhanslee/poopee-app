@@ -7,7 +7,7 @@ import { AdditionalInfoContent, CoordinatesInfoContent, LoadingModal } from '@te
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
 import { Coordinates, CurrencyCode, FloorInput, ItemInput, LocationInput, PublishState, ReviewState } from '@types';
-import { colors, DEVICE_WIDTH } from '@constants';
+import { colors, DEVICE_WIDTH, isProduction } from '@constants';
 import { useTranslation } from '@hooks';
 
 import { UPDATE_PLACE } from '@gql';
@@ -47,13 +47,13 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   const navigation = useNavigation();
   const [updatePlace, { loading, error, data }] = useMutation(UPDATE_PLACE, {
     onCompleted: () => {
-      console.log('⭐️✅⭐️✅ UPDATE_PLACE onCompleted ⭐️✅⭐️✅');
+      // console.log('⭐️✅⭐️✅ UPDATE_PLACE onCompleted ⭐️✅⭐️✅');
       const UPDATE_PLACE_END_TIME = new Date();
       const UPDATE_PLACE_SECONDS = (UPDATE_PLACE_END_TIME.getTime() - UPDATE_PLACE_START_TIME.getTime()) / 1000;
       console.log('UPDATE_PLACE *********', UPDATE_PLACE_SECONDS, 'SECONDS *********');
       // setIsSubmitted(true);
       // todo: fix text ("The submission has been approved") for 'Save' action
-      console.log('data:', JSON.stringify(data, null, 2));
+      // console.log('data:', JSON.stringify(data, null, 2));
 
       if (data.updatePlace.reviewState === 'approved' && data.updatePlace.publishState === 'published') {
         Alert.alert('Thank you!', 'The submission has been approved.', [
@@ -71,7 +71,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             text: 'Close',
             onPress: () => {
               onClose(); // * close review form modal
-              navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+              // navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
             },
           },
         ]);
@@ -79,7 +79,9 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     },
     onError: () => {
       Alert.alert(
-        `ReviewFormModal updatePlace onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+        isProduction
+          ? t('common.error_alert_message')
+          : `ReviewFormModal onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
       );
     },
   });
@@ -107,36 +109,26 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   const onPressNext = () => goToNextStep();
 
   const saveReviewedForm = async () => {
-    console.log('📣 saveReviewedForm:');
+    // console.log('📣 saveReviewedForm:');
     try {
       UPDATE_PLACE_START_TIME = new Date();
       const result = await updatePlace({ variables: { updatePlaceId: placeId, place: place } }); // ! temporarily commented out
-      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
+      console.log('🎉 saveReviewedForm result', JSON.stringify(result, null, 2));
     } catch (err) {
-      console.log('❌❌❌ error', JSON.stringify(error, null, 2));
-      console.log('❌❌ error', JSON.stringify(err, null, 2));
+      console.log('❌ saveReviewedForm error', err);
     }
   };
 
   const submitReviewedForm = async () => {
-    console.log('📣 submitReviewedForm called', JSON.stringify(place, null, 2));
+    // console.log('📣 submitReviewedForm called', JSON.stringify(place, null, 2));
     const reviewedPlace = { ...place, reviewState: 'approved', publishState: 'published' };
-    console.log('reviewedPlace:', JSON.stringify(reviewedPlace, null, 2));
+    // console.log('reviewedPlace:', JSON.stringify(reviewedPlace, null, 2));
     try {
-      // setLoading(true);
-      // setTimeout(() => {
-      //   const result = {}; // ! temp
-      //   console.log('🎉🎉 result after 3 seconds', JSON.stringify(result, null, 2));
-      //   setLoading(false);
-      //   return result;
-      // }, 3000);
       UPDATE_PLACE_START_TIME = new Date();
       const result = await updatePlace({ variables: { updatePlaceId: placeId, place: reviewedPlace } }); // ! temporarily commented out
-      console.log('🎉🎉 result', JSON.stringify(result, null, 2));
-      console.log('data', JSON.stringify(data, null, 2)); // ! delete (logs undefined)
+      console.log('🎉 submitReviewedForm result', JSON.stringify(result, null, 2));
     } catch (err) {
-      console.log('❌❌❌ error', JSON.stringify(error, null, 2));
-      console.log('❌❌ error', JSON.stringify(err, null, 2));
+      console.log('❌ submitReviewedForm error', err);
     }
   };
 
@@ -169,46 +161,46 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   };
 
   const onPressSave = () => {
-    console.log('onPressSave:');
+    // console.log('onPressSave:');
     Alert.alert('Save', 'Are you sure you want to save?', [
-      { text: 'Cancel', onPress: () => console.log('Save Pressed'), style: 'cancel' },
-      { text: 'Yes', onPress: saveReviewedForm },
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.save'), onPress: saveReviewedForm },
     ]);
   };
 
   const onPressSubmit = () => {
-    console.log('onPressSubmit:');
+    // console.log('onPressSubmit:');
     Alert.alert('Submit', 'Are you sure you want to submit?', [
-      { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
-      { text: 'Yes', onPress: submitReviewedForm },
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.submit'), onPress: submitReviewedForm },
     ]);
   };
 
   // * CoordinatesInfoContent
   const onUpdatePlaceCoordinates = (coordinates: Coordinates) => {
-    console.log('ReviewFormModal onUpdatePlaceCoordinates:', JSON.stringify(coordinates, null, 2));
+    // console.log('ReviewFormModal onUpdatePlaceCoordinates:', JSON.stringify(coordinates, null, 2));
     setPlace((prevInfo) => ({ ...prevInfo, coordinates }));
   };
 
   // * PlaceInfo
   const onChangePlaceName = (type: 'name' | 'areaName', text: string) => {
-    console.log('onChangePlaceName:', type, text);
+    // console.log('onChangePlaceName:', type, text);
     setPlace((prevInfo) => ({ ...prevInfo, [type]: text }));
   };
 
   const onUpdateCategories = (generalCategory: string, specificCategory: string | null) => {
-    console.log('onUpdateCategories:', generalCategory, specificCategory);
+    // console.log('onUpdateCategories:', generalCategory, specificCategory);
     setPlace((prevInfo) => ({ ...prevInfo, generalCategory, specificCategory }));
     // showCategoryErrorMessage && setShowCategoryErrorMessage(false); // ! delete
   };
 
   const onAddImages = (imageUrls: string[]) => {
-    console.log('onAddImages:', JSON.stringify(imageUrls, null, 2));
+    // console.log('onAddImages:', JSON.stringify(imageUrls, null, 2));
     setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] }));
     // showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
   };
   const onDeleteImage = (selectedImageUrl: string) => {
-    console.log('onDeleteImage:', selectedImageUrl);
+    // console.log('onDeleteImage:', selectedImageUrl);
     setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
     });
@@ -236,7 +228,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
 
   // todo: add logic checking if order changed
   const onDragEndImageInput = (updatedImageUrls: string[]) => {
-    console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
+    // console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
     setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: updatedImageUrls };
     });
@@ -290,7 +282,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   // * AdditionalInfoContent
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   const onAddItem = (item: ItemInput) => {
-    console.log('onAddItem:');
+    // console.log('onAddItem:');
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
@@ -301,7 +293,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   };
 
   const onDeleteItem = (itemIndex: number) => {
-    console.log('onDeleteItem itemIndex:', itemIndex);
+    // console.log('onDeleteItem itemIndex:', itemIndex);
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = prevInfo.items.filter((item, index) => index !== itemIndex);
@@ -312,7 +304,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
 
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   const onEditItem = (itemIndex: number, item: ItemInput) => {
-    console.log('onEditItem:', itemIndex, JSON.stringify(item, null, 2));
+    // console.log('onEditItem:', itemIndex, JSON.stringify(item, null, 2));
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
