@@ -1,6 +1,7 @@
 #import "AppDelegate.h"
 
 #import <React/RCTBundleURLProvider.h>
+#import <React/RCTRootView.h> // * need to import RCTRootView
 
 @implementation AppDelegate
 
@@ -11,18 +12,14 @@
   // They will be passed down to the ViewController used by React Native.
   self.initialProps = @{};
 
-  return [super application:application didFinishLaunchingWithOptions:launchOptions];
+  BOOL didFinish = [super application:application didFinishLaunchingWithOptions:launchOptions];
+  // [super application:application didFinishLaunchingWithOptions:launchOptions]; // if using this, make sure to end with "return YES;"" instead of "return didFinish;""
 
-  // commenting out splash screen-related code while updating react-native to 0.71.4
-  // Replacing UIView with RCTRootView due to 'loadingView'-related error, 3/8/2023
-  // RCTRootView *rootView = RCTAppSetupDefaultRootView(bridge, @"PoopeeAppV2", nil);
-  
-  // Place code after "[self.window makeKeyAndVisible]" and before "return YES" to prevent white flash after splash screen, 3/8/2023
-  // UIStoryboard *sb = [UIStoryboard storyboardWithName:@"LaunchScreen" bundle:nil];
-  // UIViewController *vc = [sb instantiateInitialViewController];
-  // rootView.loadingView = vc.view;
-  
-  // return YES;
+  UIStoryboard *sb = [UIStoryboard storyboardWithName:@"LaunchScreen" bundle:nil]; // straight from React Native docs
+  UIViewController *vc = [sb instantiateInitialViewController]; // straight from React Native docs
+  RCTRootView * rootView = (RCTRootView *) self.window.rootViewController.view; // * needs to be here 
+  rootView.loadingView = vc.view; // straight from React Native docs
+  return didFinish;
 }
 
 - (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
