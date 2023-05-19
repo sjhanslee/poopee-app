@@ -1,6 +1,7 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
+import SubmissionsStack from './SubmissionsStack';
 import { FloorGuideScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
 import { Icon } from '@atoms';
 import routes from '@routes';
@@ -95,7 +96,7 @@ const AppNavigator = () => {
           // headerStyle: { borderColor: 'red', borderWidth: 5 },
         }}
       />
-      {/* <RootStack.Screen name={routes.FILTER} component={FilterScreen} /> */}
+      <RootStack.Screen name={routes.SUBMISSIONS_STACK} component={SubmissionsStack} options={{ headerShown: false }} />
     </RootStack.Navigator>
   );
 };

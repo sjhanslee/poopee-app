@@ -15,7 +15,7 @@ interface TabBarItemProps {
   onLongPress: any;
 }
 
-const TabBarItem = ({
+const TabBarItem: React.FC<TabBarItemProps> = ({
   isFocused,
   focusedIcon,
   unfocusedIcon,
@@ -23,7 +23,7 @@ const TabBarItem = ({
   options,
   onPress,
   onLongPress,
-}: TabBarItemProps) => {
+}) => {
   const { t } = useTranslation();
   // console.log("TabBarItem rendered");
   return (
@@ -36,12 +36,7 @@ const TabBarItem = ({
       onLongPress={onLongPress}
       style={styles.pressable_wrapper}
     >
-      <Icon
-        icon={'temp_square'}
-        iconStyle={[styles.label_icon, { opacity: isFocused ? 1 : 0.4 }]}
-        // icon={isFocused ? 'temp_square' : 'add'}
-        // iconStyle={styles.label_icon}
-      />
+      <Icon icon={labelText || 'temp_square'} iconStyle={[styles.label_icon, { opacity: isFocused ? 1 : 0.4 }]} />
       <Text style={[styles.label_text, { opacity: isFocused ? 1 : 0.4 }]}>{t(`tab_bar_item.${labelText}`)}</Text>
       {/* <Text style={styles.label_text}>{labelText}</Text> */}
     </Pressable>

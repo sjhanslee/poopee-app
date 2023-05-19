@@ -31,7 +31,7 @@ const MenuStack = () => {
       }}
     >
       <Stack.Screen name={routes.MENU} component={MenuScreen} />
-      <Stack.Screen name={routes.SUBMISSIONS_STACK} component={SubmissionsStack} options={{ headerShown: false }} />
+      {/* <Stack.Screen name={routes.SUBMISSIONS_STACK} component={SubmissionsStack} options={{ headerShown: false }} />  // ! delete */}
       {/* <Stack.Screen name={routes.SETTINGS} component={SettingsScreen} /> */}
     </Stack.Navigator>
   );
