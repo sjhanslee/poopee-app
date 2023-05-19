@@ -13,8 +13,10 @@ interface TextFieldProps {
   isRequiredField?: boolean;
   showErrorMessage?: boolean;
   errorMessage?: string;
+  secureTextEntry?: boolean;
   onChangeText: any; // (text: string) => void;
   onBlur?: any;
+  onSubmitEditing?: () => void;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters' | undefined;
   keyboardType?: KeyboardTypeOptions;
   wrapperStyle?: any;
@@ -30,8 +32,10 @@ const TextField = ({
   isRequiredField = false,
   showErrorMessage = false,
   errorMessage,
+  secureTextEntry = false,
   onChangeText,
   onBlur,
+  onSubmitEditing,
   autoCapitalize = 'sentences',
   keyboardType = 'default',
   wrapperStyle,
@@ -49,8 +53,11 @@ const TextField = ({
           onChangeText={onChangeText}
           // onChangeText={(text: string) => onChangeText(name, text)}
           onBlur={onBlur}
+          // onEndEditing={() => console.log('onEndEditing')}
+          onSubmitEditing={onSubmitEditing}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
+          secureTextEntry={secureTextEntry}
           keyboardType={keyboardType}
           placeholderTextColor={fontColors.GRAY_PLACEHOLDER}
           style={[styles.text_field, { borderBottomColor: showErrorMessage ? colors.RED : colors.GRAY_LINE_1 }]}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
+import { useHeaderHeight } from '@react-navigation/elements';
 // import { useLazyQuery } from '@apollo/client';
 import { BottomButton, TextField } from '@molecules';
 import { Screen } from '@organisms';
@@ -15,6 +16,7 @@ interface LoginScreenProps {
 
 const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   const { t } = useTranslation();
+  const headerHeight: number = useHeaderHeight();
 
   const [userInfo, setUserInfo] = useState({ username: '', password: '' });
 
@@ -74,16 +76,24 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           isRequiredField
           // showErrorMessage={true}
           errorMessage={t('login_screen.password_error_message')}
+          // secureTextEntry
           onChangeText={(text: string) => onChangeText('password', text)}
           // onBlur={onBlurPlaceNameField}
+          onSubmitEditing={onLogin}
           // autoCapitalize={'words'}
         />
       </ScrollView>
-      <BottomButton
-        text={t('login_screen.login')}
-        // isDisabled={userInfo.password.length === 0}
-        onPress={onLogin}
-      />
+      <KeyboardAvoidingView
+        behavior={'padding'}
+        keyboardVerticalOffset={12 + headerHeight} // added 12 to match 'marginTop: 12' of BottomButton
+      >
+        <BottomButton
+          text={t('login_screen.login')}
+          hideMarginBottom
+          // isDisabled={userInfo.password.length === 0}
+          onPress={onLogin}
+        />
+      </KeyboardAvoidingView>
     </Screen>
   );
 };
