@@ -95,6 +95,7 @@ const Header = ({
         <IconButton
           icon={rightButtonIcon}
           buttonType={'text'}
+          theme={'secondary'}
           onPress={onPressRightButton}
           buttonStyle={styles.icon_button_right}
         />

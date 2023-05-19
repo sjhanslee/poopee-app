@@ -2,12 +2,15 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button } from '@atoms';
 import { BOTTOM_INSET, colors, defaultStyles, fontColors } from '@constants';
+import { ButtonTheme, ButtonType } from '@types';
 
 // todo: find out if memo works here
 
 interface TwoButtonsProps {
   leftButtonText?: string;
   rightButtonText: string;
+  leftButtonType?: ButtonType;
+  leftButtonTheme?: ButtonTheme;
   isRightButtonDisabled?: boolean;
   onPressLeftButton?: any; // () => void;
   onPressRightButton?: any; // () => void;
@@ -16,6 +19,8 @@ interface TwoButtonsProps {
 const TwoButtons = ({
   leftButtonText = '',
   rightButtonText,
+  leftButtonType = 'text',
+  leftButtonTheme = 'dark_gray',
   isRightButtonDisabled = false,
   onPressLeftButton,
   onPressRightButton,
@@ -26,9 +31,9 @@ const TwoButtons = ({
       {leftButtonText.length > 0 && (
         <Button
           text={leftButtonText}
-          buttonType={'text'}
+          buttonType={leftButtonType}
           buttonShapeType={'rounded_corners'}
-          theme={'dark_gray'}
+          theme={leftButtonTheme}
           // isDisabled={}
           onPress={onPressLeftButton}
           // textStyle={}

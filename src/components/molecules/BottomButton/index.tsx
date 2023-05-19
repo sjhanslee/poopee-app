@@ -7,6 +7,7 @@ interface BottomButtonProps {
   text: string;
   isDisabled?: boolean;
   showErrorMessageOnPress?: boolean;
+  hideMarginBottom?: boolean;
   onPress: () => void;
   textStyle?: any;
   buttonStyle?: any;
@@ -16,6 +17,7 @@ const BottomButton = ({
   text,
   isDisabled = false,
   showErrorMessageOnPress = false,
+  hideMarginBottom = false,
   onPress,
   textStyle,
   buttonStyle,
@@ -30,7 +32,15 @@ const BottomButton = ({
         showErrorMessageOnPress={showErrorMessageOnPress}
         onPress={onPress}
         textStyle={textStyle}
-        buttonStyle={[styles.button, buttonStyle]}
+        buttonStyle={[
+          styles.button,
+          {
+            marginBottom: hideMarginBottom
+              ? 12 // matching with marginTop: 12
+              : BOTTOM_INSET,
+          },
+          buttonStyle,
+        ]}
       />
     </View>
   );
@@ -41,11 +51,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.BACKGROUND,
     borderTopColor: colors.GRAY_LINE_1,
     borderTopWidth: 1,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
   button: {
     marginTop: 12,
-    marginBottom: BOTTOM_INSET,
     marginHorizontal: 16,
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
 });
 

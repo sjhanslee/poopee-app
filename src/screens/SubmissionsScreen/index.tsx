@@ -102,8 +102,9 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       headerRight: () => (
         <IconButton
           icon={currentTab === 'map' ? 'list' : 'map'}
+          buttonType={'text'}
           onPress={toggleCurrentTab}
-          buttonStyle={{ marginRight: 4, marginBottom: 8 }}
+          // buttonStyle={{ marginRight: 4, marginBottom: 8 }}
         />
       ),
     });

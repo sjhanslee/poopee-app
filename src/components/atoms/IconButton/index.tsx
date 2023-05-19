@@ -46,6 +46,7 @@ const IconButton = ({
       onPress={onPress}
       onLongPress={onLongPress}
       style={({ pressed }) => {
+        const showOpacityChange = buttonType === 'text' && !hideColorChange && !isDisabled && pressed;
         return [
           styles.default_button,
           styles[buttonType],
@@ -53,12 +54,13 @@ const IconButton = ({
           styles[`${buttonType}_button_${theme}`],
           isFloating && styles.floating,
           isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
+          showOpacityChange && styles.pressed_button_opacity,
           buttonStyle,
         ];
       }}
     >
       {({ pressed }) => {
-        const showColorChange = !hideColorChange && !isDisabled && pressed;
+        const showColorChange = buttonType !== 'text' && !hideColorChange && !isDisabled && pressed;
         return (
           <>
             <View
@@ -88,6 +90,9 @@ const styles = StyleSheet.create({
   default_button: {
     padding: 12,
     overflow: isAndroid ? 'hidden' : 'visible', // * needed for android (overlay is square/sticking out without it)
+  },
+  pressed_button_opacity: {
+    opacity: 0.4,
   },
 
   // * button types
