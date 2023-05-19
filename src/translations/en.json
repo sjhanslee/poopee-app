@@ -8,11 +8,20 @@
     "add_place_button_alert_title": "What type of place is it?",
     "add_place_button_alert_subtitle": "", // "Choose from options"
     "public_restroom": "Public restroom",
-    "place": "Place" // Place with a restroom?
+    "place": "Place", // Place with a restroom?
+
+    "error_loading": "Error loading"
+  },
+
+  "list_content": {
+    "loading": "Loading",
+    "no_result": "No places around here"
   },
 
   "list_card": {
-    "locations": "locations"
+    "locations": "locations",
+
+    "updated": "updated"
   },
 
   "header": {
@@ -23,8 +32,8 @@
 
   "filter_modal": {
     "gender": "Gender",
-    "restroom_type": "Restroom Type",
-    "restroom_feature": "Restroom Feature",
+    "restroom_type": "Restroom type",
+    "restroom_feature": "Toilet type",
     "categories": "Categories",
     "any": "Any"
     // "male": "Men's",
@@ -133,7 +142,8 @@
     "room_and_fixture_details": "Room/Fixture Details",
     "private_rooms": "Private rooms",
     "toilets": "Toilets",
-    "urinals": "Urinals"
+    "urinals": "Urinals",
+    "sinks": "Faucets"
   },
 
   "additional_info_content": {
@@ -206,6 +216,7 @@
 
   "place_details_content": {
     "specific_category_missing": "specific category missing",
+    "female_fixture_info_missing": "Women's FIXTURE info missing",
 
     "floor_guide": "Floor guide",
     "see_details": "See details",
@@ -234,8 +245,8 @@
     "accessible_toilets": "accessible toilets",
     // "squat_toilet": "squat toilet",
     // "squat_toilets": "squat toilets",
-    // "faucet": "faucet",
-    // "faucets": "faucets",
+    "faucet": "faucet",
+    "faucets": "faucets",
 
     "private_room": "private room",
     "private_rooms": "private rooms",
@@ -252,7 +263,8 @@
     "submissions_review": "Submissions Review",
     "settings": "Settings",
 
-    "version": "Version"
+    // "version": "Version"
+    "version": "v"
   },
 
   "login_screen": {
@@ -299,45 +311,42 @@
   },
   "place_specific_categories": {
     "community_center": "Community center",
+    "public_building": "Public building",
     "public_library": "Public library",
     "public_restroom": "Public restroom",
 
     "bakery": "Bakery",
-    "food_court": "Food court",
-    "food_hall": "Food hall",
-    "fine_dining": "Fine dining",
+    "coffee_shop": "Coffee shop",
+    "dessert_shop": "Dessert shop",
+    "juice_bar": "Juice bar",
+
     "casual_dining": "Casual dining",
     "fast_casual": "Fast casual",
     "fast_food": "Fast food",
-    "pizzeria": "Pizzeria",
-    "restaurant": "Restaurant",
-    "coffee_shop": "Coffee shop",
-    "juice_shop": "Juice shop",
+    "fine_dining": "Fine dining",
+    "food_court": "Food court",
+
     "bar": "Bar",
-    "pub": "Pub",
 
     "bookstore": "Bookstore",
-    "candy_store": "Candy store",
     "clothing_store": "Clothing store",
     "convenience_store": "Convenience store",
-    "bodega": "Bodega",
     "department_store": "Department store",
+    "discount_store": "Discount store",
     "drugstore": "Drugstore",
     "electronics_store": "Electronics store",
     "grocery_store": "Grocery store",
-    "home_decor_store": "Home decor store",
-    "home_improvement_store": "Home improvement store",
-    "outdoor_retailer": "Outdoor retailer",
-    "shoe_store": "Shoe store",
     "shopping_mall": "Shopping mall",
-    "sporting_goods_store": "Sporting goods store",
-    "toy_store": "Toy store",
+    "specialty_store": "Specialty store",
 
+    "airport": "Airport",
     "bus_terminal": "Bus terminal",
     "parking_garage": "Parking garage",
     "subway_station": "Subway station",
     "train_station": "Train station",
+
     "art_center": "Art center",
+    "gallery": "Gallery",
     "movie_theater": "Movie theater",
     "museum": "Museum",
     "theater": "Theater",
@@ -363,9 +372,10 @@
     "submit": "Submit",
     "modify": "Modify",
     "add": "Add",
-    "see_more": "See more",
+    "view_all": "View all",
     "yes": "Yes",
     "no": "No",
+    "try_again": "Try again",
 
     "male": "Men's",
     "female": "Women's",
@@ -384,6 +394,8 @@
     "close_with_info_added_alert_title": "Discard unsaved changes?",
     "close_with_info_added_alert_subtitle": "If you proceed, you will lose all the changes you've made. This cannot be undone.",
     "keep_editing": "Keep editing",
-    "lose_changes": "Lose changes"
+    "lose_changes": "Lose changes",
+
+    "error_alert_message": "Oops! Something went wrong. Please try again later."
   }
 }
