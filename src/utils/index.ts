@@ -1,8 +1,8 @@
 import { check, PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import Geolocation from 'react-native-geolocation-service';
 import { roundDecimalNumber } from './distanceUtils';
-import { Coordinates, PermissionType, RestroomGenderAndFeature } from '@types';
-import { isIos, platformType } from '@constants';
+import { Coordinates, FloorInput, PermissionType, RestroomGenderAndFeature } from '@types';
+import { platformType } from '@constants';
 
 export * from './countryUtils';
 export * from './distanceUtils';
@@ -136,6 +136,53 @@ export const getLocationRestroomFeatures = (restrooms: any) => {
   // console.log('🥶🥶🥶🥶🥶 getLocationRestroomFeatures restroomFeatures:', JSON.stringify(restroomFeatures, null, 2));
 
   return restroomFeatures;
+};
+
+// todo: refactor
+// * returns true if every female restroom in every location of a place has no info
+export const allFemaleRestroomsHaveNoFixturesInfo = (
+  floors: FloorInput[],
+  restroomFeatures: RestroomGenderAndFeature,
+) => {
+  const noFemaleRestroom =
+    restroomFeatures.findIndex((restroomFeature) => {
+      return restroomFeature.gender === 'female';
+    }) === -1;
+  if (noFemaleRestroom) {
+    return false; // If female restroom doesn't not exist, return false
+  }
+  for (let i = 0; i < floors.length; i++) {
+    const locations = floors[i].locations;
+    for (let j = 0; j < locations.length; j++) {
+      const restrooms = locations[j].restrooms;
+      for (let k = 0; k < restrooms.length; k++) {
+        const restroom = restrooms[k];
+        if (restroom.gender === 'female') {
+          if (restroom.type === 'shared') {
+            if (
+              restroom.toilet.standardCount > 0 ||
+              restroom.toilet.accessibleCount > 0 ||
+              restroom.urinal.standardCount > 0 ||
+              restroom.urinal.hasTroughUrinal
+            ) {
+              return false; // If any shared restroom has any info, return false
+            }
+          }
+          if (restroom.type === 'private') {
+            if (
+              restroom.toilet.hasStandardToilet ||
+              restroom.toilet.hasAccessibleToilet ||
+              restroom.urinal.hasStandardUrinal ||
+              restroom.urinal.hasTroughUrinal
+            ) {
+              return false; // If any private restroom has any info, return false
+            }
+          }
+        }
+      }
+    }
+  }
+  return true; // If all female restrooms have no info, return true
 };
 
 const PERMISSION_TYPES: any = {

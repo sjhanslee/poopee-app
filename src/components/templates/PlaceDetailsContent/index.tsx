@@ -8,7 +8,7 @@ import { FloorItemList, LocItem, RestItem } from '@organisms';
 import routes from '@routes';
 import { Gender, RestroomType } from '@types';
 import { colors, fontColors } from '@constants';
-import { getPlaceFullName, getPricePoint } from '@utils';
+import { allFemaleRestroomsHaveNoFixturesInfo, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/gray_rectangle.png';
 import TempNoImage from '@images/no_image.png';
@@ -200,8 +200,16 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
                       'place_details_content.specific_category_missing',
                     )})`
               }
-              wrapperStyle={styles.gray_badge}
+              // textStyle={!place.specificCategory && { color: 'red' }}
+              wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
             />
+            {allFemaleRestroomsHaveNoFixturesInfo(place.floors, place.restroomFeatures) && (
+              <Badge
+                text={t('place_details_content.female_fixture_info_missing')}
+                textStyle={{ color: 'red' }}
+                wrapperStyle={styles.gray_badge}
+              />
+            )}
             {/* <Badge
               text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
               wrapperStyle={styles.gray_badge}
@@ -353,13 +361,9 @@ const styles = StyleSheet.create({
   vertical_scrollable_wrapper: {
     // backgroundColor: colors.BACKGROUND,
     // backgroundColor: colors.WHITE,
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
   vertical_scrollable_content_wrapper: {
     paddingBottom: 100, // ! don't remember why I added this
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 
   // * TOP IMAGE(S)
@@ -374,7 +378,9 @@ const styles = StyleSheet.create({
 
   // * PLACE NAME and BADGES
   place_name_and_badges_wrapper: {
-    paddingVertical: 24,
+    paddingTop: 24,
+    paddingBottom: 12,
+    // paddingVertical: 24,
     paddingHorizontal: 16,
   },
   place_name_text: {
@@ -389,6 +395,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   gray_badge: {
+    marginBottom: 12,
     backgroundColor: colors.GRAY_LINE_1,
   },
 
