@@ -171,8 +171,7 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
                     /> */}
                     <IconText
                       icon={'sink'}
-                      text={`${sink?.faucetCount} faucets`} // todo: get rid of '?' after deleting old places without 'sink' object
-                      // text={sink.faucetCount + ' ' + t(`rest_item.faucet${sink.faucetCount > 1 ? 's' : ''}`)}
+                      text={sink?.faucetCount + ' ' + t(`rest_item.faucet${sink?.faucetCount > 1 ? 's' : ''}`)} // todo: get rid of '?' after deleting old places without 'sink' object
                       isVisible={sink?.faucetCount > 0} // todo: get rid of '?' after deleting old places without 'sink' object
                     />
                   </>
@@ -199,8 +198,12 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
                       text={t('rest_item.accessible_toilet')}
                       isVisible={toilet.hasAccessibleToilet}
                     />
-                    {/* <IconText icon={'toilet_squat'} text={'squat_toilet'} isVisible={toilet.hasSquatToilet} />
-                    <IconText icon={'temp_square'} text={'faucet'} isVisible={sink.hasFaucet} /> */}
+                    {/* <IconText icon={'toilet_squat'} text={'squat_toilet'} isVisible={toilet.hasSquatToilet} /> */}
+                    <IconText
+                      icon={'sink'}
+                      text={t('rest_item.faucet')}
+                      isVisible={sink?.hasFaucet} // todo: get rid of '?' after deleting old places without 'sink' object
+                    />
                   </>
                 )}
               </ScrollView>

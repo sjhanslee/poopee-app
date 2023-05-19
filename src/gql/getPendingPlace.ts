@@ -51,6 +51,9 @@ export const GET_PENDING_PLACE = gql`
                 standardCount
                 hasTroughUrinal
               }
+              sink {
+                faucetCount
+              }
             }
             ... on PrivateRestroom {
               gender
@@ -64,6 +67,9 @@ export const GET_PENDING_PLACE = gql`
               urinal {
                 hasStandardUrinal
                 hasTroughUrinal
+              }
+              sink {
+                hasFaucet
               }
             }
           }
