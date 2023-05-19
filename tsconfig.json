@@ -56,8 +56,9 @@
       "@routes": ["./src/navigation/routes.ts"],
       "@screens": ["./src/screens"],
       // "@styles": ["./src/styles"],
-      "@utils": ["./src/utils"],
-      "@types": ["./src/types"]
+      "@translations": ["./src/translations"],
+      "@types": ["./src/types"],
+      "@utils": ["./src/utils"]
       // "@apis": ["./src/utils/apis"],
       // "@validates": ["./src/utils/validates"],
       // "@axios": ["./src/utils/axios"],
