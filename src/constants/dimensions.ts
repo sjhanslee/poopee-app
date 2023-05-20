@@ -14,6 +14,6 @@ export const DEVICE_BOTTOM_INSET = initialWindowMetrics?.insets.bottom; // inclu
 
 export const isNewIos = isIos && DEVICE_BOTTOM_INSET;
 
-export const BOTTOM_INSET = isNewIos ? DEVICE_BOTTOM_INSET : 20;
+export const BOTTOM_INSET = isNewIos ? DEVICE_BOTTOM_INSET : isIos ? 12 : 20;
 
 export const { width: DEVICE_WIDTH, height: DEVICE_HEIGHT } = Dimensions.get('window');

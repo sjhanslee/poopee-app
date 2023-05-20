@@ -85,7 +85,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       </ScrollView>
       <KeyboardAvoidingView
         behavior={'padding'}
-        keyboardVerticalOffset={12 + headerHeight} // added 12 to match 'marginTop: 12' of BottomButton
+        keyboardVerticalOffset={headerHeight} // 12 + headerHeight -> add 12 to match 'marginTop: 12' of BottomButton
       >
         <BottomButton
           text={t('login_screen.login')}
