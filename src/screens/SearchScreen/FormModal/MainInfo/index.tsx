@@ -96,7 +96,7 @@ const MainInfo = ({
       // * deselecting restroom
       const restroom = restrooms[restroomIndex];
       const isSharedRestroom = restroomType === 'shared';
-      const { imageUrls, roomCount, urinal, toilet } = restroom;
+      const { imageUrls, roomCount, urinal, toilet, sink } = restroom;
       const noImage = imageUrls.length === 0;
       const noRoomCount = roomCount === 0;
       const noUrinalInfo = isSharedRestroom
@@ -105,7 +105,8 @@ const MainInfo = ({
       const noToiletInfo = isSharedRestroom
         ? toilet.standardCount === 0 && toilet.accessibleCount === 0
         : !toilet.hasStandardToilet && !toilet.hasAccessibleToilet;
-      const noAddedInfo = noImage && (isSharedRestroom || noRoomCount) && noUrinalInfo && noToiletInfo;
+      const noSinkInfo = isSharedRestroom ? sink.faucetCount === 0 : !sink.hasFaucet;
+      const noAddedInfo = noImage && (isSharedRestroom || noRoomCount) && noUrinalInfo && noToiletInfo && noSinkInfo;
       if (noAddedInfo) {
         onRemovePublicRestroom(restroomIndex);
       } else {
@@ -306,6 +307,9 @@ const MainInfo = ({
                   hasToiletAccessible={restroom?.toilet.accessibleCount > 0 || restroom?.toilet.hasAccessibleToilet}
                   // toiletSquatCount={restroom?.toilet.squatCount}
                   // hasToiletSquat={restroom?.toilet.squatCount > 0 || restroom?.toilet.hasSquatToilet}
+                  // * sink
+                  sinkFaucetCount={restroom?.sink.faucetCount}
+                  hasSinkFaucet={restroom?.sink.faucetCount > 0 || restroom?.sink.hasFaucet}
                   onPress={() => onPressRestroomItem(gender, type, restroomIndex)}
                   onPressAddEditInfo={() => onPressAddEditRestroomInfo(restroomIndex)}
                 />

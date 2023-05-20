@@ -479,7 +479,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
             // general: {},
             urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
-            // sink: { hasFaucet: false },
+            sink: { hasFaucet: false },
           }
         : {
             gender: gender,
@@ -488,7 +488,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
             // general: {},
             urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
-            // sink: { faucetCount: 0 },
+            sink: { faucetCount: 0 },
           };
       const updatedRestrooms = [...prevFloors[0].locations[0].restrooms, newRestroom];
       const updatedLocations = [{ ...prevFloors[0].locations[0], restrooms: updatedRestrooms }];
