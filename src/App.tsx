@@ -65,7 +65,7 @@ const App = () => {
     <ApolloProvider client={client}>
       {/* <SafeAreaProvider> */}
       <GestureHandlerRootView style={{ flex: 1 }}>
-        {isStaging && <Text style={{ position: 'absolute', paddingLeft: 70, color: colors.RED, zIndex: 1 }}>STG</Text>}
+        {isStaging && <Text style={{ position: 'absolute', paddingLeft: 75, color: colors.RED, zIndex: 1 }}>STG</Text>}
         <NavigationContainer>
           <StatusBar backgroundColor={'transparent'} barStyle={'dark-content'} translucent />
           <AppNavigator />
