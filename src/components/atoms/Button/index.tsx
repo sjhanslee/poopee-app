@@ -137,8 +137,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: 'transparent', // ! bad code * need this to make height the same for all button types
-    borderWidth: 1,
+    // borderColor: 'transparent', // ! bad code * need this to make height the same for all button types
+    // borderWidth: 1,
     overflow: isAndroid ? 'hidden' : 'visible', // * needed for android (overlay is rectangle/sticking out without it)
   },
   pressed_button_opacity: {
