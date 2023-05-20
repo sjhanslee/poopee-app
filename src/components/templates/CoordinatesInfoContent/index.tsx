@@ -4,7 +4,7 @@ import { openSettings } from 'react-native-permissions';
 import MapView, { Marker } from 'react-native-maps';
 import { Button, IconButton } from '@atoms';
 import { Coordinates } from '@types';
-import { BOTTOM_INSET, colors } from '@constants';
+import { BOTTOM_INSET, colors, isNewIos } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 import BlueMapMarkerImage from '@images/map_marker_blue.png';
@@ -369,7 +369,16 @@ const CoordinatesInfoContent = ({
 
           {(!initialPlaceCoordinates || isMovingMarker) && (
             <View pointerEvents={'none'}>
-              <Image source={BlueMapMarkerImage} style={styles.map_marker_image} />
+              <Image
+                source={BlueMapMarkerImage}
+                style={[
+                  styles.map_marker_image,
+                  {
+                    // * map_marker width: 50, height: 66
+                    bottom: isNewIos ? 50 : 33, // * 50 is more accurate for iPhone 12 Pro (real device)
+                  },
+                ]}
+              />
             </View>
           )}
 
@@ -382,6 +391,7 @@ const CoordinatesInfoContent = ({
             onPress={onPressNext}
             buttonStyle={styles.next_button}
           />
+          {/* <View style={{ position: 'absolute', width: 1, height: 1, backgroundColor: 'red' }} /> */}
         </>
       )}
     </View>
@@ -438,7 +448,10 @@ const styles = StyleSheet.create({
     // width: 36,
     // height: 54,
     // bottom: 27,
-    bottom: 33, // * map_marker width: 50, height: 66
+    // width: 50,
+    // height: 66,
+    // bottom: 50, // * 50 is more accurate for iPhone 12 Pro (real device)
+    // bottom: 33, // * map_marker width: 50, height: 66
     // ! delete shadow-related styles
     // borderColor: 'transparent', // * need this for android elevation
     // ...defaultStyles.shadow_dark,

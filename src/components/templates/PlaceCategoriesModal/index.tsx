@@ -309,7 +309,9 @@ const styles = StyleSheet.create({
   specific_category_button_wrapper: {
     justifyContent: 'flex-start',
     width: '50%',
-    height: 62, // height of two lines of text (44.3) + paddingVertical (8 * 2 = 16), will have to change if font changes
+    // height: 72, // height of two lines of text (55 in iPhone 12 Pro with second biggest text size set in iPhone Settings) + paddingVertical (8 * 2 = 16), will have to change if font changes
+    // height: 62, // height of two lines of text (44.3) + paddingVertical (8 * 2 = 16), will have to change if font changes
+    minHeight: 62,
     // height: 60.3, // height of two lines of text (44.3) + paddingVertical (8 * 2 = 16), will have to change if font changes
     paddingVertical: 8,
     // borderColor: 'green',

@@ -458,6 +458,7 @@ const styles = StyleSheet.create({
   restroom_image_text_wrapper: {
     flexDirection: 'row',
     alignSelf: 'flex-start',
+    alignItems: 'center',
     paddingVertical: 2,
     paddingHorizontal: 4,
     // backgroundColor: colors.WHITE,
