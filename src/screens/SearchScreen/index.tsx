@@ -162,6 +162,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       // getImageAspectRatios();
       if (data.getPlacesNearby.length === 0) {
         setNoResults(true);
+        setPlaces([]);
         return;
       }
       setPlaces(data.getPlacesNearby);
