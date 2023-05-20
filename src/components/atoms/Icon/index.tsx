@@ -12,7 +12,27 @@ interface IconProps {
   iconStyle?: any;
 }
 
-const Icon = ({ icon, iconSize = 24, isSquare = true, color, iconStyle }: IconProps) => {
+const Icon = ({
+  icon,
+  iconSize = 24,
+  isSquare = true,
+  color,
+  // color = 'orange',
+  iconStyle,
+}: IconProps) => {
+  // const isMaleIcon: boolean =
+  //   icon === 'gender_male' ||
+  //   icon === 'gender_male_accessible' ||
+  //   icon === 'gender_male_min_width' ||
+  //   icon === 'gender_male_accessible_min_width';
+  // const isFemaleIcon: boolean =
+  //   icon === 'gender_female' ||
+  //   icon === 'gender_female_accessible' ||
+  //   icon === 'gender_female_min_width' ||
+  //   icon === 'gender_female_accessible_min_width';
+  // const isUnisexIcon: boolean =
+  //   icon === 'gender_unisex' || icon === 'gender_unisex_min_width' || icon === 'gender_unisex_accessible_min_width';
+
   return (
     <Image
       source={icons[icon]}
@@ -20,6 +40,7 @@ const Icon = ({ icon, iconSize = 24, isSquare = true, color, iconStyle }: IconPr
         styles.icon,
         { height: iconSize },
         isSquare && { width: iconSize },
+        // { tintColor: isMaleIcon ? colors.BLUE : isFemaleIcon ? colors.DANGER : isUnisexIcon ? colors.PURPLE : color },
         color && { tintColor: color },
         iconStyle,
       ]}

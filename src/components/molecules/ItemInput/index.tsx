@@ -4,7 +4,7 @@ import { Badge, Icon, IconButton, Text } from '@atoms';
 import { CurrencyCode } from '@types';
 import { getCurrencySymbol } from '@utils';
 import { colors } from '@constants';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/no_image.png';
 
 interface ItemInputProps {

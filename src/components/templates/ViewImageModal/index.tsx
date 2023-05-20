@@ -4,7 +4,7 @@ import { Label } from '@atoms';
 import { OverlayModal } from '@organisms';
 import { DEVICE_WIDTH, fontColors, isProduction } from '@constants';
 import { useTranslation } from '@hooks';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 
 // todo: clear out Image.getSize promise on unmount
 

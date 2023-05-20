@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: 12, // or 8, 16 (should be the same value as BottomButton marginTop)
     paddingHorizontal: 16,
-    paddingBottom: BOTTOM_INSET,
+    paddingBottom: BOTTOM_INSET, // or BOTTOM_INSET + 12
     backgroundColor: colors.BACKGROUND, // ! delete -> unnecessary
     // borderTopColor: colors.GRAY_LINE_1,
     // borderTopWidth: 1,

@@ -7,7 +7,7 @@ import routes from '@routes';
 import { RestroomInput } from '@types';
 import { colors, defaultStyles } from '@constants';
 import { useTranslation } from '@hooks';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 
 // todo: rename component to RestroomItem
 // todo: refactor logic using isSelected and isOnlyRestroom (it's messy at the moment)
@@ -93,22 +93,24 @@ const RestItem: React.FC<RestItemProps> = ({ restroom, isSelected, isOnlyRestroo
             {!isSelected && !isOnlyRestroom && (
               <View style={styles.fixture_icons_wrapper}>
                 {(urinal.standardCount > 0 || urinal.hasStandardUrinal) && (
-                  <Icon icon={'urinal_standard'} iconStyle={styles.fixture_icon} />
+                  <Icon icon={'urinal_standard'} color={colors.DARK_GRAY} iconStyle={styles.fixture_icon} />
                 )}
-                {urinal.hasTroughUrinal && <Icon icon={'urinal_trough'} iconStyle={styles.fixture_icon} />}
+                {urinal.hasTroughUrinal && (
+                  <Icon icon={'urinal_trough'} color={colors.DARK_GRAY} iconStyle={styles.fixture_icon} />
+                )}
                 {(toilet.standardCount > 0 || toilet.hasStandardToilet) && (
-                  <Icon icon={'toilet_standard'} iconStyle={styles.fixture_icon} />
+                  <Icon icon={'toilet_standard'} color={colors.DARK_GRAY} iconStyle={styles.fixture_icon} />
                 )}
                 {(toilet.accessibleCount > 0 || toilet.hasAccessibleToilet) && (
-                  <Icon icon={'toilet_accessible'} iconStyle={styles.fixture_icon} />
+                  <Icon icon={'toilet_accessible'} color={colors.DARK_GRAY} iconStyle={styles.fixture_icon} />
                 )}
                 {/* {(toilet.squatCount > 0 || toilet.hasSquatToilet) && <Icon icon={'toilet_squat'} iconStyle={styles.fixture_icon} />} */}
                 {(sink?.faucetCount > 0 || sink?.hasFaucet) && ( // todo: get rid of '?' after deleting old places without 'sink' object
-                  <Icon icon={'sink'} iconStyle={styles.fixture_icon} />
+                  <Icon icon={'sink'} color={colors.DARK_GRAY} iconStyle={styles.fixture_icon} />
                 )}
               </View>
             )}
-            {!isOnlyRestroom && <Icon icon={isSelected ? 'chevron_up' : 'chevron_down'} />}
+            {!isOnlyRestroom && <Icon icon={isSelected ? 'chevron_up' : 'chevron_down'} color={colors.DARK_GRAY} />}
           </View>
         )}
       </Pressable>

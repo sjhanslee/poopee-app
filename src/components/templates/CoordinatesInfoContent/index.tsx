@@ -7,7 +7,7 @@ import { Coordinates } from '@types';
 import { BOTTOM_INSET, colors } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
 import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
-import BlueMapMarkerImage from '@images/blue_map_marker.png';
+import BlueMapMarkerImage from '@images/map_marker_blue.png';
 
 // // todo: the pointy part in Blue Marker seems to be significantly below the red pin (after one onRegionChangeComplete)
 // // ㄴ seems to not be a problem for real device (iPhone 7), perhaps only on simulator?
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
 
   next_button: {
     position: 'absolute',
-    bottom: BOTTOM_INSET + 30, // ! temp value
+    bottom: BOTTOM_INSET + 12, // or BOTTOM_INSET, BOTTOM_INSET + 30
     // borderColor: 'red',
     // borderWidth: 1,
   },

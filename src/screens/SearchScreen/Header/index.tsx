@@ -45,7 +45,7 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
         { paddingTop: insets.top + 8 }, // + 8 to match paddingBottom: 8
       ]}
     >
-      <IconButton icon={isMapTab ? 'list' : 'map'} buttonType={'text'} onPress={onPressTabButton} />
+      <IconButton icon={isMapTab ? 'list' : 'map'} buttonType={'text'} theme={'secondary'} onPress={onPressTabButton} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -132,7 +132,7 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           buttonStyle={styles.common_filter_button}
         />
       </ScrollView>
-      <IconButton icon={'filter'} buttonType={'text'} onPress={onPressFiltersButton} />
+      <IconButton icon={'filter'} buttonType={'text'} theme={'secondary'} onPress={onPressFiltersButton} />
     </View>
   );
 };

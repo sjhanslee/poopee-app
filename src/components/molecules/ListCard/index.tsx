@@ -7,7 +7,7 @@ import { Coordinates } from '@types';
 import { colors, defaultStyles, fontColors, isIos } from '@constants';
 import { convertDistanceFormat, getDistance, getElapsedTime, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/no_image.png';
 
 // todo: apply translations to distanceText
@@ -258,7 +258,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                     style={[
                       styles.scrollable_image_wrapper,
                       {
-                        width: isMainImage ? 300 : 200,
+                        width: isMainImage ? 300 : isSearchScreenListContent ? 200 : 150, // isMainImage ? 300 : 200
                         // width: IMAGE_HEIGHT_200 * imageAspectRatios[index],
                         // width: isSearchScreenListContent
                         //   ? IMAGE_HEIGHT_200 * imageAspectRatios[index]

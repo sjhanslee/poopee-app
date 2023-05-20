@@ -4,7 +4,7 @@ import { IconButton, Text } from '@atoms';
 import { Gender, RestroomFeature } from '@types';
 import { colors, defaultStyles } from '@constants';
 import { getPlaceFullName } from '@utils';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 import TempDefaultImage from '@images/poopee_button.png';
 
 // ! COMPONENT NOT USED AT THE MOMENT

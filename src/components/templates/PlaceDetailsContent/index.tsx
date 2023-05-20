@@ -10,9 +10,9 @@ import { Gender, RestroomType } from '@types';
 import { colors, fontColors } from '@constants';
 import { allFemaleRestroomsHaveNoFixturesInfo, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/no_image.png';
-import MarkerImage from '@images/blue_map_marker.png';
+import MarkerImage from '@images/map_marker_blue.png';
 
 // TODO: work on component
 // todo: create RestItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocItem)

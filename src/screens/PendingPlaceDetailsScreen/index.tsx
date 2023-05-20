@@ -91,6 +91,7 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
         <IconButton
           icon={'more_vertical'}
           buttonType={'text'}
+          theme={'secondary'}
           onPress={onPressMoreOptionsButton}
           // buttonStyle={{ marginRight: 4, marginBottom: 8 }}
         />
@@ -203,11 +204,11 @@ const styles = StyleSheet.create({
   review_place_button_wrapper: {
     position: 'absolute',
     right: 0,
-    bottom: BOTTOM_INSET + 30, // used to be 24 before removing HomeTab
+    bottom: BOTTOM_INSET + 12, // or BOTTOM_INSET, BOTTOM_INSET + 30 // used to be just 24 before removing HomeTab
     left: 0,
     alignItems: 'center',
     // borderColor: 'red',
-    // borderWidth: 5,
+    // borderWidth: 1,
   },
   review_place_button: {
     // position: 'absolute',

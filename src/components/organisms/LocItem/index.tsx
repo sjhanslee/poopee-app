@@ -6,7 +6,7 @@ import { RestroomFeatureIconList } from '@molecules';
 import { Gender, RestroomType } from '@types';
 import { colors, defaultStyles } from '@constants';
 import { getLocationRestroomFeatures } from '@utils';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 
 // todo: rename component to LocationItem
 // todo: make sure red underline in "onPress={() => onPressRestroom(genderAndRestroomType)}" is gone by the time React Navigation-related typescript is applied
@@ -75,7 +75,11 @@ const LocItem: React.FC<LocItemProps> = ({ location, isSelected, isSingleLocatio
       >
         <Label text={description} numberOfLines={3} wrapperStyle={styles.description_text} />
         {!isSingleLocation && (
-          <Icon icon={isSelected ? 'chevron_up' : 'chevron_down'} iconStyle={styles.chevron_icon} />
+          <Icon
+            icon={isSelected ? 'chevron_up' : 'chevron_down'}
+            color={colors.DARK_GRAY}
+            iconStyle={styles.chevron_icon}
+          />
         )}
       </Pressable>
 

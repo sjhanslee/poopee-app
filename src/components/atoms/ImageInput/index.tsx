@@ -6,7 +6,7 @@ import { LoadingModal, ViewImageModal } from '@templates';
 import { colors, isProduction } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
 import { choosePhotoFromLibrary, getPermissions, takePhoto, uploadImage } from '@utils';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 
 // todo: add translations
 // todo: fix onChangeImage (delete, replace, add) problem -> created onAddImages, onDeleteImage, onReplaceImage as temp solution -> find way to apply onChangeImage for all three actions during refactoring period
@@ -211,10 +211,10 @@ const ImageInput = ({
             imageStyle={styles.image}
             style={styles.image_background}
           >
-            <Icon icon={'clear'} iconStyle={styles.edit_icon} />
+            <Icon icon={'clear'} color={colors.DARK_GRAY} iconStyle={styles.edit_icon} />
           </ImageBackground>
         ) : (
-          <Icon icon={'add'} />
+          <Icon icon={'add'} color={colors.DARK_GRAY} />
         )}
       </Pressable>
       {imageUrl && showViewImageModal && (

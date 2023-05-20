@@ -7,7 +7,7 @@ import { ListCard } from '@molecules';
 import { Coordinates } from '@types';
 import { colors, defaultStyles, isAndroid, isProduction } from '@constants';
 // import { getPlaceFullName } from '@utils';
-import MarkerImage from '@images/blue_map_marker.png';
+import MarkerImage from '@images/map_marker_blue.png';
 
 // todo (after MVP): apply marker scale-related animation - 4/20/2023
 // todo: add MapView's initialRegion if necessary (just found out that omitting initialRegion shows South Korea as initial region)

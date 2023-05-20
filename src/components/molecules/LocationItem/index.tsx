@@ -5,7 +5,7 @@ import { RestroomFeatureIconList } from '@molecules';
 import { colors } from '@constants';
 import { RestroomInput } from '@types';
 import { getLocationRestroomFeatures } from '@utils';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/no_image.png';
 
 interface LocationItemProps {

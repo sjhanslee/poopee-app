@@ -190,7 +190,9 @@ const RestroomItem = ({
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />
-              {hasUrinalTrough && <Icon icon={'urinal_trough'} iconStyle={styles.icon_wrapper} />}
+              {hasUrinalTrough && (
+                <Icon icon={'urinal_trough'} color={colors.DARK_GRAY} iconStyle={styles.icon_wrapper} />
+              )}
               <IconText
                 icon={'toilet_standard'}
                 text={toiletStandardCount.toString()}
@@ -234,11 +236,19 @@ const RestroomItem = ({
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />
-              {hasUrinalStandard && <Icon icon={'urinal_standard'} iconStyle={styles.icon_wrapper} />}
-              {hasUrinalTrough && <Icon icon={'urinal_trough'} iconStyle={styles.icon_wrapper} />}
-              {hasToiletStandard && <Icon icon={'toilet_standard'} iconStyle={styles.icon_wrapper} />}
-              {hasToiletAccessible && <Icon icon={'toilet_accessible'} iconStyle={styles.icon_wrapper} />}
-              {hasSinkFaucet && <Icon icon={'sink'} iconStyle={styles.icon_wrapper} />}
+              {hasUrinalStandard && (
+                <Icon icon={'urinal_standard'} color={colors.DARK_GRAY} iconStyle={styles.icon_wrapper} />
+              )}
+              {hasUrinalTrough && (
+                <Icon icon={'urinal_trough'} color={colors.DARK_GRAY} iconStyle={styles.icon_wrapper} />
+              )}
+              {hasToiletStandard && (
+                <Icon icon={'toilet_standard'} color={colors.DARK_GRAY} iconStyle={styles.icon_wrapper} />
+              )}
+              {hasToiletAccessible && (
+                <Icon icon={'toilet_accessible'} color={colors.DARK_GRAY} iconStyle={styles.icon_wrapper} />
+              )}
+              {hasSinkFaucet && <Icon icon={'sink'} color={colors.DARK_GRAY} iconStyle={styles.icon_wrapper} />}
             </>
           )}
         </View>

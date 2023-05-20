@@ -4,7 +4,7 @@ import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/nati
 import { Screen } from '@organisms';
 import { colors, DEVICE_WIDTH, isProduction } from '@constants';
 import { useTranslation } from '@hooks';
-import TempLoadingImage from '@images/gray_rectangle.png';
+import TempLoadingImage from '@images/rectangle_gray.png';
 // import TempDefaultImage from '@images/poopee_button.png';
 
 // todo: don't call Image.getSize if you already got the aspect ratio from previous screen

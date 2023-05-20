@@ -61,6 +61,7 @@ const Header = ({
         <Button
           text={leftButtonText}
           buttonType={'text'}
+          theme={'secondary'}
           onPress={onPressLeftButton}
           buttonStyle={styles.button_left}
         />
@@ -87,6 +88,7 @@ const Header = ({
         <Button
           text={rightButtonText}
           buttonType={'text'}
+          theme={'secondary'}
           onPress={onPressRightButton}
           buttonStyle={styles.button_right}
         />

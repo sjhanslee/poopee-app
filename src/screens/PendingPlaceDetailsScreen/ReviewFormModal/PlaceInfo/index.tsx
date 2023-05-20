@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Icon, Label, Text } from '@atoms';
+import React from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, Label, Text } from '@atoms';
 import { BottomButton, ImageInputList, TextField } from '@molecules';
 import { PlaceCategoriesModal } from '@templates';
 import { CategoriesInput } from '@types';
 import { useToggle, useTranslation } from '@hooks';
 import { colors, fontColors, TEMP_GENERAL_CATEGORIES } from '@constants';
-import TempDefaultImage from '@images/gray_rectangle.png';
+// import TempDefaultImage from '@images/rectangle_gray.png';
 
 // todo: merge MainInfo with PlaceInfo after deciding where to put BottomButton (in form component or in each step)
 // todo: need to add checkmark or something to show that user has successfully filled in a certain information

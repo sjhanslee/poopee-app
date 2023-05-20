@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from '@atoms';
+import { colors } from '@constants';
 
 interface IconTextProps {
   icon: string;
@@ -18,7 +19,7 @@ const IconText: React.FC<IconTextProps> = ({
   isVisible = false,
   isSmallIcon = false,
   isTextOnRight = false,
-  color,
+  color = colors.DARK_GRAY,
   wrapperStyle,
 }) => {
   if (!isVisible) {
