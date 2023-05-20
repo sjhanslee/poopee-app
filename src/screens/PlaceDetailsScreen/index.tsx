@@ -54,7 +54,7 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
     // variables: { getPlaceId: placeId },
     variables: { getPlaceId: _id },
     onCompleted: () => {
-      console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
+      // console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
     },
     onError: () => {
       // console.log('PlaceDetailsScreen onError:', JSON.stringify(error, null, 4));
@@ -67,10 +67,10 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
   });
 
   const onPressTryAgain = () => {
-    console.log('onPressTryAgain:');
+    // console.log('onPressTryAgain:');
     refetch()
       .then(() => {
-        console.log('onPressTryAgain refetched');
+        // console.log('onPressTryAgain refetched');
       })
       .catch((err) => {
         Alert.alert(

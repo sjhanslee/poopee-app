@@ -35,9 +35,9 @@ const ImageInputList = gestureHandlerRootHOC(
 
     // * if there are 3 or more images, scroll to end
     const onContentSizeChange = () => {
-      console.log('onContentSizeChange imageUrls.length:', imageUrls.length);
+      // console.log('onContentSizeChange imageUrls.length:', imageUrls.length);
       if (imageUrls.length >= 3) {
-        console.log('onContentSizeChange SCROLL TO END');
+        // console.log('onContentSizeChange SCROLL TO END');
         draggableImageInputListRef?.current?.scrollToEnd();
       }
     };

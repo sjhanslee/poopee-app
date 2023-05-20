@@ -285,7 +285,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       CREATE_PLACE_START_TIME = new Date();
       await createPlace({ variables: { place: formInfo } });
     } catch (err) {
-      console.log('❌ submitForm error:', JSON.stringify(err, null, 2));
+      // console.log('❌ submitForm error:', JSON.stringify(err, null, 2));
     }
   };
 

@@ -64,7 +64,7 @@ const FloorsOverview = gestureHandlerRootHOC(
         'Delete floor?',
         "If you proceed, you will lose all the changes you've made. This cannot be undone.",
         [
-          { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+          { text: 'Cancel', style: 'cancel' },
           { text: 'Delete', onPress: () => onDeleteFloor(floorCode) }, // * close restroom modal
         ],
       );

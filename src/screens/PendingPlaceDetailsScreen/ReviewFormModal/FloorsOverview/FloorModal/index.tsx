@@ -83,7 +83,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
 
   const onPressDeleteLocation = (locationImageUrl: string) => {
     Alert.alert('Delete', 'Are you sure you want to delete this location?', [
-      { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+      { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', onPress: () => deleteLocationItem(locationImageUrl) },
     ]);
   };
@@ -147,7 +147,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
         'Discard unsaved changes?',
         "If you proceed, you will lose all the changes you've made. This cannot be undone.",
         [
-          { text: 'Keep editing', onPress: () => console.log('Keep editing Pressed'), style: 'cancel' },
+          { text: 'Keep editing', style: 'cancel' },
           { text: 'Lose changes', onPress: onClose }, // * close location modal
         ],
       );

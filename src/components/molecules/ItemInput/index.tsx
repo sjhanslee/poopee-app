@@ -30,7 +30,7 @@ const ItemInput = ({
 
   const onPressDelete = () => {
     Alert.alert('Delete', 'Are you sure you want to delete this item?', [
-      { text: 'Cancel', onPress: () => console.log('Cancel Pressed'), style: 'cancel' },
+      { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', onPress: onDelete },
     ]);
   };

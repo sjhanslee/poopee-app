@@ -14,7 +14,7 @@ import { Coordinates } from '@types';
 // };
 
 const useGeolocation = () => {
-  console.log('🌏1️⃣ useGeol LINE 1:');
+  // console.log('🌏1️⃣ useGeol LINE 1:');
   const { /*permissionStatus,*/ /*errorMessage: permissionErrorMessage,*/ /*getPermissions,*/ getPermissions2 } =
     usePermissions({ permissionType: 'location' });
 
@@ -29,83 +29,83 @@ const useGeolocation = () => {
   //   // longitude: -73.991504,
   // });
 
-  console.log(
-    '🌏2️⃣ useGeol LINE 2',
-    // 'permStatus:',
-    // permissionStatus,
-    // 'coordinates',
-    // JSON.stringify(coordinates, null, 2),
-  );
+  // console.log(
+  //   '🌏2️⃣ useGeol LINE 2',
+  //   // 'permStatus:',
+  //   // permissionStatus,
+  //   // 'coordinates',
+  //   // JSON.stringify(coordinates, null, 2),
+  // );
   // console.log('🌏3️⃣ useGeol coordinates:', JSON.stringify(coordinates, null, 2));
 
-  useEffect(() => {
-    console.log('🌏 useGeol MOUNT: call NOTHING');
-    // console.log('🌏 useGeol MOUNT: call getGeol');
-    // getGeolocation();
-    // * MOUNT
-    // const requestPermission = async () => {
-    //   console.log('requestPermission:');
-    //   try {
-    //     if (!isIos && !isAndroid) {
-    //       console.log('❌ requestPermission IS NEITHER IOS OR ANDROID, RETURN ❌');
-    //       return;
-    //     }
-    //     const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
-    //     const checkResult = await check(permission);
-    //     if (checkResult === RESULTS.GRANTED) {
-    //       getGeolocation();
-    //       return;
-    //     }
-    //     if (checkResult === RESULTS.DENIED) {
-    //       const requestResult = await request(permission);
-    //       if (requestResult === RESULTS.GRANTED) {
-    //         getGeolocation();
-    //       }
-    //       if (requestResult === RESULTS.BLOCKED) {
-    //         Alert.alert('이 앱은 위치 권한 허용이 필요합니다.', '앱 설정 화면을 열어서 항상 허용으로 바꿔주세요.', [
-    //           {
-    //             text: '네',
-    //             // 여기서는 설정을 이용하지만, url 의 스킴을 이용해서 다른 앱으로 이동하는 것도 가능하다.
-    //             // ex) tel://01000000000 혹은 sms://01000000000
-    //             //  onPress: () => Linking.openSettings(),
-    //             onPress: () => openSettings(),
-    //           },
-    //           {
-    //             text: '아니오',
-    //             onPress: () => console.log('No Pressed'),
-    //             style: 'cancel',
-    //           },
-    //         ]);
-    //       }
-    //     }
-    //   } catch (error) {
-    //     console.warn('❌ useGeolocation requestPermission error:', JSON.stringify(error, null, 2));
-    //   }
-    // };
+  // useEffect(() => {
+  //   console.log('🌏 useGeol MOUNT: call NOTHING');
+  //   // console.log('🌏 useGeol MOUNT: call getGeol');
+  //   // getGeolocation();
+  //   // * MOUNT
+  //   // const requestPermission = async () => {
+  //   //   console.log('requestPermission:');
+  //   //   try {
+  //   //     if (!isIos && !isAndroid) {
+  //   //       console.log('❌ requestPermission IS NEITHER IOS OR ANDROID, RETURN ❌');
+  //   //       return;
+  //   //     }
+  //   //     const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+  //   //     const checkResult = await check(permission);
+  //   //     if (checkResult === RESULTS.GRANTED) {
+  //   //       getGeolocation();
+  //   //       return;
+  //   //     }
+  //   //     if (checkResult === RESULTS.DENIED) {
+  //   //       const requestResult = await request(permission);
+  //   //       if (requestResult === RESULTS.GRANTED) {
+  //   //         getGeolocation();
+  //   //       }
+  //   //       if (requestResult === RESULTS.BLOCKED) {
+  //   //         Alert.alert('이 앱은 위치 권한 허용이 필요합니다.', '앱 설정 화면을 열어서 항상 허용으로 바꿔주세요.', [
+  //   //           {
+  //   //             text: '네',
+  //   //             // 여기서는 설정을 이용하지만, url 의 스킴을 이용해서 다른 앱으로 이동하는 것도 가능하다.
+  //   //             // ex) tel://01000000000 혹은 sms://01000000000
+  //   //             //  onPress: () => Linking.openSettings(),
+  //   //             onPress: () => openSettings(),
+  //   //           },
+  //   //           {
+  //   //             text: '아니오',
+  //   //             onPress: () => console.log('No Pressed'),
+  //   //             style: 'cancel',
+  //   //           },
+  //   //         ]);
+  //   //       }
+  //   //     }
+  //   //   } catch (error) {
+  //   //     console.warn('❌ useGeolocation requestPermission error:', JSON.stringify(error, null, 2));
+  //   //   }
+  //   // };
 
-    // requestPermission();
+  //   // requestPermission();
 
-    // Geolocation.getCurrentPosition(onSuccess, onError, {
-    //   enableHighAccuracy: true,
-    //   timeout: 15000, // ! temp value
-    //   maximumAge: 5000, // ! temp value
-    //   // ! (not sure if maximumAge needs to be low because we don't need the coordinates as much?
-    //   // ! We already have to location permission which is more important)
-    // });
+  //   // Geolocation.getCurrentPosition(onSuccess, onError, {
+  //   //   enableHighAccuracy: true,
+  //   //   timeout: 15000, // ! temp value
+  //   //   maximumAge: 5000, // ! temp value
+  //   //   // ! (not sure if maximumAge needs to be low because we don't need the coordinates as much?
+  //   //   // ! We already have to location permission which is more important)
+  //   // });
 
-    // const watchId = Geolocation.watchPosition(onSuccess, onError, {
-    //   enableHighAccuracy: true,
-    // });
+  //   // const watchId = Geolocation.watchPosition(onSuccess, onError, {
+  //   //   enableHighAccuracy: true,
+  //   // });
 
-    // * UNMOUNT
-    return () => {
-      console.log('🌏 useGeol UNMOUNT');
-      // Geolocation.clearWatch(watchId);
-    };
-  }, []);
+  //   // * UNMOUNT
+  //   return () => {
+  //     console.log('🌏 useGeol UNMOUNT');
+  //     // Geolocation.clearWatch(watchId);
+  //   };
+  // }, []);
 
   const getUserCoordinates = async () => {
-    console.log('getUserCoordinates:');
+    // console.log('getUserCoordinates:');
     const START_TIME = new Date(); // ! temp
     return new Promise((resolve, reject) => {
       Geolocation.getCurrentPosition(
@@ -115,9 +115,9 @@ const useGeolocation = () => {
           const longitude = roundDecimalNumber(coords.longitude);
           const END_TIME = new Date(); // ! temp
           const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000; // ! temp
-          console.log('getUserCoordinates ===========', SECONDS, 'SECONDS ==========='); // ! temp
+          // console.log('getUserCoordinates ===========', SECONDS, 'SECONDS ==========='); // ! temp
           const coordinates: Coordinates = { latitude, longitude };
-          console.log('🌏 useGeol getUserCoordinates success, coordinates:', JSON.stringify(coordinates, null, 2));
+          // console.log('🌏 useGeol getUserCoordinates success, coordinates:', JSON.stringify(coordinates, null, 2));
           resolve(coordinates);
           // console.log('AFTER RESOLVE');
           // return roundedCoordinates;

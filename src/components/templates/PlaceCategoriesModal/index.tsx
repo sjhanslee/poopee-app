@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button } from '@atoms';
 import { BottomButton } from '@molecules';
@@ -35,10 +35,10 @@ const PlaceCategoriesModal = ({
 
   const expandAllCategoryContent = type === 'filter';
 
-  useEffect(() => {
-    console.log('PlaceCategoriesModal MOUNT');
-    return () => console.log('PlaceCategoriesModal UN_MOUNT');
-  }, []);
+  // useEffect(() => {
+  //   console.log('PlaceCategoriesModal MOUNT');
+  //   return () => console.log('PlaceCategoriesModal UN_MOUNT');
+  // }, []);
 
   const onPressGeneralCategory = (generalCategory: string) => {
     // console.log('onPressGeneralCategory:', generalCategory);

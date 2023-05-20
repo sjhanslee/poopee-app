@@ -36,7 +36,7 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
     toilet: { ...initialRestroom.toilet },
     sink: { ...initialRestroom.sink },
   });
-  console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
+  // console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
 
   const isNotFemale = restroom.gender !== 'female';
   const isSharedRestroom = restroom.type === 'shared';

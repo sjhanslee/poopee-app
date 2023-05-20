@@ -232,16 +232,16 @@ export const getPermissions = async (permissionType: PermissionType) => {
 
 export const getUserCoordinates = async () => {
   // console.log('🛠 utils#2 getUserCoordinates:');
-  const START_TIME = new Date(); // ! temp
+  // const START_TIME = new Date(); // ! temp
   return new Promise((resolve, reject) => {
     Geolocation.getCurrentPosition(
       (position) => {
         const { coords } = position;
         const latitude = roundDecimalNumber(coords.latitude);
         const longitude = roundDecimalNumber(coords.longitude);
-        const END_TIME = new Date(); // ! temp
-        const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000; // ! temp
-        console.log('🛠 ⏰ utils#2 getUserCoordinates ===========', SECONDS, 'SECONDS ==========='); // ! temp
+        // const END_TIME = new Date(); // ! temp
+        // const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000; // ! temp
+        // console.log('🛠 ⏰ utils#2 getUserCoordinates ===========', SECONDS, 'SECONDS ==========='); // ! temp
         const coordinates: Coordinates = { latitude, longitude };
         // console.log('🛠 ✅ utils#2 getUserCoordinates success, coordinates:', JSON.stringify(coordinates, null, 2));
         resolve(coordinates);

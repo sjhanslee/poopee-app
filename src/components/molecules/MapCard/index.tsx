@@ -34,17 +34,17 @@ const MapCard = ({ place }: MapCardProps) => {
   };
 
   const onPressPreviousImage = () => {
-    console.log('onPressPreviousImage:');
+    // console.log('onPressPreviousImage:');
     goToPreviousImage();
   };
 
   const onPressNextImage = () => {
-    console.log('onPressNextImage:');
+    // console.log('onPressNextImage:');
     goToNextImage();
   };
 
   const onPressRestroomFeature = (gender: Gender, feature: RestroomFeature) => {
-    console.log('onPressRestroomFeature:', gender, feature);
+    // console.log('onPressRestroomFeature:', gender, feature);
   };
 
   return (

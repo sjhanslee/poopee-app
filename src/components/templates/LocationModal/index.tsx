@@ -153,7 +153,6 @@ const LocationModal = ({
       const restroom = restrooms[restroomIndex];
       const isSharedRestroom = restroomType === 'shared';
       const { imageUrls, roomCount, urinal, toilet, sink } = restroom;
-      console.log('sink:', sink);
       const noImage = imageUrls.length === 0;
       const noRoomCount = roomCount === 0;
       const noUrinalInfo = isSharedRestroom
@@ -201,7 +200,7 @@ const LocationModal = ({
 
   // * CLOSE LOCATION MODAL
   const onPressClose = () => {
-    console.log('onPressClose:');
+    // console.log('onPressClose:');
     let showAlert: boolean;
     const { description, imageUrls } = location;
     if (isNewLocation) {

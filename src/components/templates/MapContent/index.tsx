@@ -232,7 +232,7 @@ const MapContent = ({
         onMarkerSelect={(event) => {
           // console.log('onMarkerSelect', JSON.stringify(event.nativeEvent.position, null, 2));
         }}
-        onMarkerDeselect={() => console.log('marker deselect')}
+        // onMarkerDeselect={() => console.log('marker deselect')}
         // onTouchMove={() => console.log('MOVE')}
         // onPanDrag={() => console.log('DRAG')}
         // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}

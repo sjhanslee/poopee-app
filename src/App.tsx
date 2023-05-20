@@ -36,7 +36,7 @@ Sentry.init({
   // ! We recommend adjusting values below in production.
   sampleRate: 1.0, // default is 1.0 which means that 100% of error events are sent
   tracesSampleRate: 1.0, // Set tracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
-  onReady: () => console.log('😎 SENTRY READY'),
+  // onReady: () => console.log('😎 SENTRY READY'),
 });
 
 const App = () => {

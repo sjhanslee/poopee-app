@@ -40,7 +40,7 @@ interface ReviewFormModalProps {
   onClose: () => void;
 }
 
-let UPDATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
+// let UPDATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: ReviewFormModalProps) => {
   // console.log('ReviewFormModal submittedPlace:', JSON.stringify(submittedPlace, null, 2));
@@ -48,9 +48,9 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   const [updatePlace, { loading, error, data }] = useMutation(UPDATE_PLACE, {
     onCompleted: () => {
       // console.log('⭐️✅⭐️✅ UPDATE_PLACE onCompleted ⭐️✅⭐️✅');
-      const UPDATE_PLACE_END_TIME = new Date();
-      const UPDATE_PLACE_SECONDS = (UPDATE_PLACE_END_TIME.getTime() - UPDATE_PLACE_START_TIME.getTime()) / 1000;
-      console.log('UPDATE_PLACE *********', UPDATE_PLACE_SECONDS, 'SECONDS *********');
+      // const UPDATE_PLACE_END_TIME = new Date();
+      // const UPDATE_PLACE_SECONDS = (UPDATE_PLACE_END_TIME.getTime() - UPDATE_PLACE_START_TIME.getTime()) / 1000;
+      // console.log('UPDATE_PLACE *********', UPDATE_PLACE_SECONDS, 'SECONDS *********');
       // setIsSubmitted(true);
       // todo: fix text ("The submission has been approved") for 'Save' action
       // console.log('data:', JSON.stringify(data, null, 2));
@@ -111,11 +111,11 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   const saveReviewedForm = async () => {
     // console.log('📣 saveReviewedForm:');
     try {
-      UPDATE_PLACE_START_TIME = new Date();
+      // UPDATE_PLACE_START_TIME = new Date();
       const result = await updatePlace({ variables: { updatePlaceId: placeId, place: place } }); // ! temporarily commented out
-      console.log('🎉 saveReviewedForm result', JSON.stringify(result, null, 2));
+      // console.log('🎉 saveReviewedForm result', JSON.stringify(result, null, 2));
     } catch (err) {
-      console.log('❌ saveReviewedForm error', err);
+      // console.log('❌ saveReviewedForm error', err);
     }
   };
 
@@ -124,11 +124,11 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     const reviewedPlace = { ...place, reviewState: 'approved', publishState: 'published' };
     // console.log('reviewedPlace:', JSON.stringify(reviewedPlace, null, 2));
     try {
-      UPDATE_PLACE_START_TIME = new Date();
+      // UPDATE_PLACE_START_TIME = new Date();
       const result = await updatePlace({ variables: { updatePlaceId: placeId, place: reviewedPlace } }); // ! temporarily commented out
-      console.log('🎉 submitReviewedForm result', JSON.stringify(result, null, 2));
+      // console.log('🎉 submitReviewedForm result', JSON.stringify(result, null, 2));
     } catch (err) {
-      console.log('❌ submitReviewedForm error', err);
+      // console.log('❌ submitReviewedForm error', err);
     }
   };
 

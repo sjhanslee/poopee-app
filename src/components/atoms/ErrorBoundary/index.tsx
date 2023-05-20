@@ -18,14 +18,14 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
   }
 
   static getDerivedStateFromError(error) {
-    console.log('ERROR_BOUNDARY getDerivedStateFromError error:', error);
+    // console.log('ERROR_BOUNDARY getDerivedStateFromError error:', error);
     // Update state so the next render will show the fallback UI.
     return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
     // You can also log the error to an error reporting service
-    console.log('❌❌❌ ERROR_BOUNDARY componentDidCatch ❌❌❌', error, errorInfo);
+    // console.log('❌❌❌ ERROR_BOUNDARY componentDidCatch ❌❌❌', error, errorInfo);
     // logErrorToMyService(error, errorInfo);
   }
 

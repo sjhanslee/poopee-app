@@ -57,8 +57,6 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 12,
     marginHorizontal: 16,
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
 });
 

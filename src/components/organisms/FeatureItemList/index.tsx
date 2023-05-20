@@ -45,10 +45,10 @@ const FeatureItemList = ({
   // * if isViewOnly = true, onPress function won't be called
   const onPress = (name: string) => {
     if (category) {
-      console.log('FeatureItemList onPress HAHAHHAHAHAHHAHAHAHHA');
+      // console.log('FeatureItemList onPress HAHAHHAHAHAHHAHAHAHHA');
       onPressItem(category, name);
     } else {
-      console.log('FeatureItemList onPress BABABBABABABBABABAB');
+      // console.log('FeatureItemList onPress BABABBABABABBABABAB');
       onPressItem(name);
     }
   };

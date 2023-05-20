@@ -16,7 +16,7 @@ interface PendingPlaceDetailsScreenProps {
   route: RouteProp<ParamListBase>;
 }
 
-let DELETE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
+// let DELETE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ navigation, route }) => {
   const [showFormModal, toggleFormModal] = useToggle();
@@ -61,11 +61,11 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
 
   const [deletePlace, { loading: deleteLoading, error: deleteError, data: deleteData }] = useMutation(DELETE_PLACE, {
     onCompleted: () => {
-      console.log('3 🗑️✅🗑️✅ DELETE_PLACE onCompleted 🗑️✅🗑️✅');
-      const DELETE_PLACE_END_TIME = new Date();
-      const DELETE_PLACE_SECONDS = (DELETE_PLACE_END_TIME.getTime() - DELETE_PLACE_START_TIME.getTime()) / 1000;
-      console.log('4 onCompleted DELETE_PLACE *********', DELETE_PLACE_SECONDS, 'SECONDS *********');
-      console.log('5 onCompleted deleteData:', JSON.stringify(deleteData, null, 2));
+      // console.log('3 🗑️✅🗑️✅ DELETE_PLACE onCompleted 🗑️✅🗑️✅');
+      // const DELETE_PLACE_END_TIME = new Date();
+      // const DELETE_PLACE_SECONDS = (DELETE_PLACE_END_TIME.getTime() - DELETE_PLACE_START_TIME.getTime()) / 1000;
+      // console.log('4 onCompleted DELETE_PLACE *********', DELETE_PLACE_SECONDS, 'SECONDS *********');
+      // console.log('5 onCompleted deleteData:', JSON.stringify(deleteData, null, 2));
       Alert.alert('Success!', 'The submission has been deleted.', [
         {
           text: 'Close',
@@ -100,7 +100,7 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
   }, [navigation]);
 
   const onPressMoreOptionsButton = () => {
-    console.log('1 onPressMoreOptionsButton:');
+    // console.log('1 onPressMoreOptionsButton:');
     Alert.alert('What would you like to do?', 'Choose from options', [
       { text: 'Delete submission', onPress: onPressDelete },
       { text: 'Cancel', style: 'cancel' },
@@ -115,9 +115,9 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
   };
 
   const deleteSubmission = async () => {
-    console.log('2 deleteSubmission:');
+    // console.log('2 deleteSubmission:');
     try {
-      DELETE_PLACE_START_TIME = new Date();
+      // DELETE_PLACE_START_TIME = new Date();
       const result = await deletePlace({ variables: { deletePlaceId: _id } });
       // console.log('6 🎉 deleteSubmission result', JSON.stringify(result, null, 2));
     } catch (err) {

@@ -31,7 +31,7 @@ import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // todo: create template for SearchScreen/SubmissionsScreen common layout
 // todo: add Geolocation.watchPosition logic
 
-let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data
+// let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data
 // const LIMIT: number = 1;
 
 interface SearchScreenProps {
@@ -107,18 +107,18 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     fetchPolicy: 'cache-first', //'cache-first' is default
     // defaultOptions: {},
     onCompleted: () => {
-      console.log(
-        '🔍🔥 GET_PLACES_NEARBY onCompleted:',
-        // 'SEARCH_COORDS',
-        // JSON.stringify({ latitude: searchRegion?.latitude, longitude: searchRegion?.longitude }, null, 2),
-        // 'getPlacesNearby',
-        // JSON.stringify(data.getPlacesNearby, null, 2),
-        'length',
-        data.getPlacesNearby.length,
-      );
-      const FETCH_END_TIME = new Date();
-      const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
-      console.log('🔍🔥⏰ GET_PLACES_NEARBY *********', FETCH_SECONDS, 'SECONDS *********');
+      // console.log(
+      //   '🔍🔥 GET_PLACES_NEARBY onCompleted:',
+      //   // 'SEARCH_COORDS',
+      //   // JSON.stringify({ latitude: searchRegion?.latitude, longitude: searchRegion?.longitude }, null, 2),
+      //   // 'getPlacesNearby',
+      //   // JSON.stringify(data.getPlacesNearby, null, 2),
+      //   'length',
+      //   data.getPlacesNearby.length,
+      // );
+      // const FETCH_END_TIME = new Date();
+      // const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
+      // console.log('🔍🔥⏰ GET_PLACES_NEARBY *********', FETCH_SECONDS, 'SECONDS *********');
       // todo (after MVP): solve aspect ratio-related issue
       // const getImageAspectRatios = async () => {
       //   console.log('📷 getImageAspectRatios: 1️');
@@ -171,7 +171,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     },
     onError: () => {
       // Alert.alert(`GET_PLACES_NEARBY error: ${error.message}`);
-      console.log('error:', error?.networkError?.result?.errors[0].message);
+      // console.log('error:', error?.networkError?.result?.errors[0].message);
       if (error?.message) {
         setErrorMessage(
           isProduction
@@ -187,7 +187,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     // console.log('🔍1️⃣ SearchScreen fetch-related useEffect:');
     if (searchRegion) {
       // console.log('🔍1️⃣ 💦💦💦 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
-      FETCH_START_TIME = new Date();
+      // FETCH_START_TIME = new Date();
       getPlaces();
       // fetchPlaces();
     }
@@ -238,7 +238,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   useEffect(() => {
     // console.log('🔍4️⃣ SearchScreen Location permission-related useEffect MOUNT: call onLoadScreen');
     onLoadScreen();
-    return () => console.log('🔍4️⃣ SearchScreen UNMOUNT');
+    // return () => console.log('🔍4️⃣ SearchScreen UNMOUNT');
   }, []);
 
   // * AppState change event listener on mount
@@ -440,12 +440,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       ? longitudeDelta !== searchRegion?.longitudeDelta
       : latitudeDelta !== searchRegion?.latitudeDelta;
     const isDifferentRegion = isDifferentLatitude || isDifferentLongitude || isDifferentDelta;
-    isDifferentLatitude && console.log('isDiffLat:', isDifferentLatitude);
-    isDifferentLongitude && console.log('isDiffLon:', isDifferentLongitude);
+    // isDifferentLatitude && console.log('isDiffLat:', isDifferentLatitude);
+    // isDifferentLongitude && console.log('isDiffLon:', isDifferentLongitude);
     // console.log('latDeltaDividedByHeight:', latitudeDeltaDividedByHeight);
     // console.log('lonDeltaDividedByWidth:', longitudeDeltaDividedByWidth);
     // console.log('isUsingLonDelta:', isUsingLongitudeDelta);
-    isDifferentDelta && console.log('isDiffDelta:', isDifferentDelta);
+    // isDifferentDelta && console.log('isDiffDelta:', isDifferentDelta);
     // console.log('IS_DIFF_REGION:', isDifferentRegion);
     if (isDifferentRegion) {
       // console.log(

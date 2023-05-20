@@ -73,19 +73,19 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
                 // console.log(index, 'aspectRatio:', aspectRatio);
                 resolve(aspectRatio);
               } catch (error) {
-                console.log('1️⃣ ❌❌❌ error:', JSON.stringify(error, null, 2));
+                // console.log('1️⃣ ❌❌❌ error:', JSON.stringify(error, null, 2));
                 reject(error);
               }
             },
             (error) => {
-              console.log('2️⃣ ❌❌❌ error:', error.message);
+              // console.log('2️⃣ ❌❌❌ error:', error.message);
               reject(error);
             },
           );
         });
       }),
     ).catch((error) => {
-      console.log('3️⃣ ❌❌❌ error:', error.message);
+      // console.log('3️⃣ ❌❌❌ error:', error.message);
       // Alert.alert(`ListCard error: ${error.message}`);
     });
     // console.log('aspectRatios:', JSON.stringify(aspectRatios, null, 2));

@@ -34,60 +34,60 @@ const usePermissions = ({ permissionType }: usePermissionsProps) => {
   // const [permissionStatus, setPermissionStatus] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
-  console.log(
-    '😈1️⃣ usePerm permType',
-    permissionType,
-    // 'permStatus',
-    // permissionStatus,
-    'isLoading',
-    isLoading,
-    'errorMessage',
-    errorMessage,
-  );
+  // console.log(
+  //   '😈1️⃣ usePerm permType',
+  //   permissionType,
+  //   // 'permStatus',
+  //   // permissionStatus,
+  //   'isLoading',
+  //   isLoading,
+  //   'errorMessage',
+  //   errorMessage,
+  // );
 
-  useEffect(() => {
-    // console.log('😈 usePerm MOUNT: call getPerm');
-    // getPermissions();
-    console.log('😈 usePerm MOUNT: call NOTHING');
+  // useEffect(() => {
+  //   // console.log('😈 usePerm MOUNT: call getPerm');
+  //   // getPermissions();
+  //   console.log('😈 usePerm MOUNT: call NOTHING');
 
-    return () => {
-      console.log('😈 usePerm UNMOUNT');
-    };
-    // });
-  }, []); // ! not sure if I need anything inside dependency array
+  //   return () => {
+  //     console.log('😈 usePerm UNMOUNT');
+  //   };
+  //   // });
+  // }, []); // ! not sure if I need anything inside dependency array
 
-  const getPermissions2 = async () => {
-    console.log('🙏 usePerm getPermissions2 LINE_1:');
-    // setIsLoading(true); // ! delete if unnecessary
-    try {
-      // todo: check both ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION for android
-      // ㄴ const checkPermission = isIos ? await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE) : await checkMultiple(...)
-      // const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
-      const permission = PERMISSION_TYPES[permissionType][platformType];
-      console.log('permission:', permission);
-      const checkPermission = await check(permission);
-      console.log('🙏⭐️1️⃣ usePerm getPermissions2 CHECK:', checkPermission);
-      // if (checkPermission === RESULTS.UNAVAILABLE) {}; // ! HAVEN'T COME ACROSS THIS YET
-      // if (checkPermission === RESULTS.LIMITED) {}; // * ex. when user only allows access to selected photos in photo library
-      if (checkPermission === RESULTS.DENIED) {
-        const requestPermission = await request(permission);
-        console.log('🙏⭐️2️⃣ usePerm getPermissions2 REQUEST:', requestPermission);
-        // if (requestPermission === RESULTS.DENIED) {}; // ! not sure if needed (android)
-        return requestPermission === RESULTS.GRANTED;
-      } else {
-        return checkPermission === RESULTS.GRANTED || checkPermission === RESULTS.LIMITED; // todo: make sure 'limited' works (I think it's supposed to only show selected photos in the photo library)
-      }
-    } catch (error) {
-      console.warn('🙏❌ usePerm getPermissions2 error', error);
-      setErrorMessage(error); // ! testing
-      return false;
-      // todo: setErrorMessage
-      // todo: add "try again" Alert if this shows up
-    } finally {
-      console.log('🙏 usePerm getPermissions2 FINALLY');
-      // setIsLoading(false); // ! delete if unnecessary
-    }
-  };
+  // const getPermissions2 = async () => {
+  //   console.log('🙏 usePerm getPermissions2 LINE_1:');
+  //   // setIsLoading(true); // ! delete if unnecessary
+  //   try {
+  //     // todo: check both ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION for android
+  //     // ㄴ const checkPermission = isIos ? await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE) : await checkMultiple(...)
+  //     // const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+  //     const permission = PERMISSION_TYPES[permissionType][platformType];
+  //     console.log('permission:', permission);
+  //     const checkPermission = await check(permission);
+  //     console.log('🙏⭐️1️⃣ usePerm getPermissions2 CHECK:', checkPermission);
+  //     // if (checkPermission === RESULTS.UNAVAILABLE) {}; // ! HAVEN'T COME ACROSS THIS YET
+  //     // if (checkPermission === RESULTS.LIMITED) {}; // * ex. when user only allows access to selected photos in photo library
+  //     if (checkPermission === RESULTS.DENIED) {
+  //       const requestPermission = await request(permission);
+  //       console.log('🙏⭐️2️⃣ usePerm getPermissions2 REQUEST:', requestPermission);
+  //       // if (requestPermission === RESULTS.DENIED) {}; // ! not sure if needed (android)
+  //       return requestPermission === RESULTS.GRANTED;
+  //     } else {
+  //       return checkPermission === RESULTS.GRANTED || checkPermission === RESULTS.LIMITED; // todo: make sure 'limited' works (I think it's supposed to only show selected photos in the photo library)
+  //     }
+  //   } catch (error) {
+  //     console.warn('🙏❌ usePerm getPermissions2 error', error);
+  //     setErrorMessage(error); // ! testing
+  //     return false;
+  //     // todo: setErrorMessage
+  //     // todo: add "try again" Alert if this shows up
+  //   } finally {
+  //     console.log('🙏 usePerm getPermissions2 FINALLY');
+  //     // setIsLoading(false); // ! delete if unnecessary
+  //   }
+  // };
 
   // const getPermissions = async () => {
   //   console.log('😈 usePerm getPerm LINE 1 🏁');
@@ -175,7 +175,7 @@ const usePermissions = ({ permissionType }: usePermissionsProps) => {
   //   }
   // };
 
-  return { /*permissionStatus,*/ isLoading, errorMessage, /*getPermissions,*/ getPermissions2 };
+  return { /*permissionStatus,*/ isLoading, errorMessage /*getPermissions,*/ /*getPermissions2*/ };
 };
 
 export default usePermissions;
