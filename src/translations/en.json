@@ -270,9 +270,13 @@
   "login_screen": {
     "password": "Password",
     "password_placeholder": "1234",
-    "password_error_message": "Required",
+    "password_error_message": "Incorrect password",
+    "error_message_password_required": "Password required",
+    "error_message_incorrect_password": "Incorrect password",
+    "error_message_unexpected_response_status": "Oops! Something went wrong. Please try again later.",
 
-    "login": "Login"
+    "login": "Login",
+    "logging_in": "Logging in"
   },
 
   "currencies": {
