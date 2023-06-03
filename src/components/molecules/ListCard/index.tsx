@@ -34,7 +34,7 @@ const IMAGE_HEIGHT_150 = 150;
 interface ListCardProps {
   place: any;
   userCoordinates: Coordinates | null;
-  cardType: 'search_map' | 'search_list' | 'submissions_map' | 'submissions_list'; // ! delete
+  cardType: 'search_map' | 'search_list' | 'admin_map' | 'admin_list'; // ! delete
   onPress: any;
 }
 
@@ -52,10 +52,10 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     // imageUrls, // ! not needed -> same image as mainImageUrl
     mainImageUrl,
     restroomImages,
-    imageCount, // ! only in Submissions Screen ListContent
+    imageCount, // ! only in Admin Screen ListContent
     restroomFeatures,
     locationCount,
-    itemCount, // ! only in Submissions Screen ListContent
+    itemCount, // ! only in Admin Screen ListContent
     // openStatus, // * not in MVP
     // openingHours, // ! delete (replaced with openStatus) * not in MVP
     cheapestItem, // ! only in Search Screen ListContent
@@ -110,8 +110,8 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 
   const isSearchScreenListContent = cardType === 'search_list';
   // const isScreenScreen = cardType === 'search_map' || cardType === 'search_list';
-  const isSubmissionsScreen = cardType === 'submissions_map' || cardType === 'submissions_list';
-  const isMapContent = cardType === 'search_map' || cardType === 'submissions_map';
+  const isAdminScreen = cardType === 'admin_map' || cardType === 'admin_list';
+  const isMapContent = cardType === 'search_map' || cardType === 'admin_map';
   const isFree = cheapestItem === undefined || cheapestItem === null || cheapestItem.price === 0;
 
   useEffect(() => {
@@ -314,7 +314,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 
       <View style={styles.bottom_content_wrapper}>
         <View style={styles.badges_or_icon_texts_and_distance_wrapper}>
-          {isSubmissionsScreen ? (
+          {isAdminScreen ? (
             // <>
             //   <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />
             //   <Badge text={`${imageCount} photos`} wrapperStyle={styles.badge} />
@@ -401,7 +401,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
         </View> */}
         </View>
 
-        {isSubmissionsScreen && (
+        {isAdminScreen && (
           <View style={styles.created_and_updated_dates_wrapper}>
             <Text>{getElapsedTime(createdAt)}</Text>
             {createdAt !== updatedAt && (

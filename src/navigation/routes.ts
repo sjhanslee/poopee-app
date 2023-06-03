@@ -1,7 +1,7 @@
 export default Object.freeze({
   // Stacks
   MENU_STACK: 'Menu Stack',
-  SUBMISSIONS_STACK: 'Submissions Stack',
+  ADMIN_STACK: 'Admin Stack',
 
   // Tabs
   HOME_TABS: 'Home Tabs',
@@ -9,8 +9,8 @@ export default Object.freeze({
   // Menu Stack
   MENU: 'Menu',
 
-  // Submissions Stack
-  SUBMISSIONS: 'Submissions',
+  // Admin Stack
+  ADMIN: 'Admin',
   PENDING_PLACE_DETAILS: 'Pending Place Details',
 
   // Screens

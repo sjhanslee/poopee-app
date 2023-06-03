@@ -13,16 +13,16 @@ import { useTranslation } from '@hooks';
 
 // todo (after MVP): add Geolocation.watchPosition logic
 // todo (after MVP): call getPendingPlaces again on pullToRefresh
-// todo (after MVP): create template for SearchScreen/SubmissionsScreen common layout
+// todo (after MVP): create template for SearchScreen/AdminScreen common layout
 // todo (after MVP): add isLoading prop to ListContent (for conditional rendering of ListEmptyComponent, ListHeaderComponent)
 
 // const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
 
-interface SubmissionsScreenProps {
+interface AdminScreenProps {
   navigation: any;
 }
 
-const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
+const AdminScreen = ({ navigation }: AdminScreenProps) => {
   const { t } = useTranslation();
 
   const [errorMessage, setErrorMessage] = useState('');
@@ -37,7 +37,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   const hasError: boolean = errorMessage.length > 0;
 
   // console.log(
-  //   '📨1️⃣ SubmissionsScreen:',
+  //   '📨1️⃣ AdminScreen:',
   //   'adminCoords',
   //   JSON.stringify(adminCoordinates, null, 2),
   //   'isAnimating',
@@ -77,19 +77,19 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       // setPendingPlaces(data.getPendingPlaces); // ! delete (after TestFlight)
     },
     onError: () => {
-      // console.log('SubmissionsScreen onError', error);
+      // console.log('AdminScreen onError', error);
       if (error?.message) {
         setErrorMessage(
           isProduction
             ? t('common.error_alert_message')
-            : `SubmissionsScreen GET_PENDING_PLACES onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+            : `AdminScreen GET_PENDING_PLACES onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
         );
       }
     },
   });
 
   useEffect(() => {
-    // console.log('SubmissionsScreen error message-related useEffect:');
+    // console.log('AdminScreen error message-related useEffect:');
     if (errorMessage) {
       Alert.alert(errorMessage);
     }
@@ -113,16 +113,16 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
 
   // * Location permission + getPendingPlaces on mount
   useEffect(() => {
-    // console.log('📨 SubmissionsScreen MOUNT: call onLoadScreen');
+    // console.log('📨 AdminScreen MOUNT: call onLoadScreen');
     onLoadScreen();
     // console.log('🌏🌏🌏 onLoadScreen getPendingPlaces 🌏🌏🌏');
     // getPendingPlaces();
-    // return () => console.log('📨 SubmissionsScreen UNMOUNT');
+    // return () => console.log('📨 AdminScreen UNMOUNT');
   }, []);
 
   // * AppState change event listener on mount
   useEffect(() => {
-    // console.log('📨 SubmissionsScreen AppState-related useEffect MOUNT');
+    // console.log('📨 AdminScreen AppState-related useEffect MOUNT');
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current === 'background' && nextAppState === 'active') {
         // console.log('🚩📨🚩 App has come to the foreground! 🚩📨🚩');
@@ -131,7 +131,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       appStateRef.current = nextAppState;
     });
     return () => {
-      // console.log('📨 SubmissionsScreen AppState useEffect UNMOUNT');
+      // console.log('📨 AdminScreen AppState useEffect UNMOUNT');
       subscription.remove();
     };
   }, []);
@@ -145,7 +145,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       setIsAnimatingToAdminCoordinates(true);
     } else {
       // console.log('🔥🔥🔥❌❌❌ getAdminCoordinates error:', result);
-      setErrorMessage(`SubmissionsScreen getAdminCoordinates error: ${result}`);
+      setErrorMessage(`AdminScreen getAdminCoordinates error: ${result}`);
     }
   };
 
@@ -153,9 +153,9 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
 
   const onLoadScreen = async () => {
     try {
-      // console.log('📨🔥 SubmissionsScreen onLoadScreen LINE_1:');
+      // console.log('📨🔥 AdminScreen onLoadScreen LINE_1:');
       const hasPermission = await getPermissions('location');
-      // console.log('📨🔥 SubmissionsScreen onLoadScreen: hasPermission', hasPermission);
+      // console.log('📨🔥 AdminScreen onLoadScreen: hasPermission', hasPermission);
       if (hasPermission) {
         await getAdminCoordinates();
       } else {
@@ -164,16 +164,16 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
       // console.log('🌏🌏🌏 onLoadScreen getPendingPlaces 🌏🌏🌏');
       // getPendingPlaces();
     } catch (err) {
-      // console.log('SubmissionsScreen onLoadScreen error:', err);
-      setErrorMessage(`SubmissionsScreen onLoadScreen error: ${err}`);
+      // console.log('AdminScreen onLoadScreen error:', err);
+      setErrorMessage(`AdminScreen onLoadScreen error: ${err}`);
     }
   };
 
   const onReturnFromBackground = async () => {
     try {
-      // console.log('📨💦 SubmissionsScreen onReturnFromBackground LINE_1:');
+      // console.log('📨💦 AdminScreen onReturnFromBackground LINE_1:');
       const hasPermission = await getPermissions('location');
-      // console.log('📨💦 SubmissionsScreen onReturnFromBackground: hasPermission', hasPermission);
+      // console.log('📨💦 AdminScreen onReturnFromBackground: hasPermission', hasPermission);
       setIsAnimatingToAdminCoordinates(false); // * setIsAnimatingToAdminCoordinates might have to be called before setAdminCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
         const result = await getUserCoordinates();
@@ -184,13 +184,13 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
           // setErrorMessage('');
         } else {
           // console.log('🔥🔥🔥❌❌❌ onReturnFromBackground error:', result);
-          setErrorMessage(`SubmissionsScreen onReturnFromBackground error 1: ${result}`);
+          setErrorMessage(`AdminScreen onReturnFromBackground error 1: ${result}`);
         }
       } else {
         setAdminCoordinates(null);
       }
     } catch (err) {
-      setErrorMessage(`SubmissionsScreen onReturnFromBackground error 2: ${err}`);
+      setErrorMessage(`AdminScreen onReturnFromBackground error 2: ${err}`);
       // console.log('SearchScreen onReturnFromBackground error:', err);
     }
   };
@@ -204,7 +204,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
   const onPressPlaceCard = (place: any) => goToPendingPlaceDetailsScreen(place);
 
   const onPullToRefresh = () => {
-    // console.log('SUBMISSIONS SCREEN onPullToRefresh', refreshing);
+    // console.log('ADMIN SCREEN onPullToRefresh', refreshing);
     setRefreshing(true);
     // console.log('1');
     refetch().then(() => {
@@ -242,14 +242,14 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
           <ListContent
             places={data.getPendingPlaces}
             userCoordinates={adminCoordinates}
-            cardType={'submissions_list'}
+            cardType={'admin_list'}
             isVisible={currentTab === 'list'}
             refreshing={refreshing}
             loading={loading} // ! not needed
             hasError={hasError} // ! not needed
             ListHeaderComponent={() => (
               <View style={styles.list_header_wrapper}>
-                <Text type={'label'}>{data.getPendingPlaces.length} pending submissions</Text>
+                <Text type={'label'}>{data.getPendingPlaces.length} pending admin</Text>
               </View>
             )}
             onPressPlaceCard={onPressPlaceCard}
@@ -258,7 +258,7 @@ const SubmissionsScreen = ({ navigation }: SubmissionsScreenProps) => {
           <MapContent
             places={data.getPendingPlaces}
             userCoordinates={adminCoordinates}
-            cardType={'submissions_map'}
+            cardType={'admin_map'}
             isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
             isVisible={currentTab === 'map'}
             getUserCoordinates={getAdminCoordinates}
@@ -309,4 +309,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SubmissionsScreen;
+export default AdminScreen;

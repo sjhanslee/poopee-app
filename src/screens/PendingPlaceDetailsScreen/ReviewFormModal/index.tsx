@@ -61,7 +61,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             text: 'Close',
             onPress: () => {
               onClose(); // * close review form modal
-              navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+              navigation.goBack(); // * go back from PendingPlaceDetailsScreen to AdminScreen
             },
           },
         ]);
@@ -71,7 +71,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             text: 'Close',
             onPress: () => {
               onClose(); // * close review form modal
-              // navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+              // navigation.goBack(); // * go back from PendingPlaceDetailsScreen to AdminScreen
             },
           },
         ]);

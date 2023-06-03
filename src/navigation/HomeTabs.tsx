@@ -12,8 +12,8 @@ const HomeTabs = () => {
   const state = useNavigationState((state) => state);
   const focusedScreenOrStack = state.routes[state.index].name;
   const screenIndexWithinStack: number | undefined = state.routes[state.index]?.state?.index;
-  const isSubmissionsScreenFocused = focusedScreenOrStack === routes.SUBMISSIONS_STACK && screenIndexWithinStack === 1;
-  // console.log('isSubmissionsScreenFocused:', isSubmissionsScreenFocused);
+  const isAdminScreenFocused = focusedScreenOrStack === routes.ADMIN_STACK && screenIndexWithinStack === 1;
+  // console.log('isAdminScreenFocused:', isAdminScreenFocused);
 
   return (
     <Tab.Navigator
@@ -31,7 +31,7 @@ const HomeTabs = () => {
           // headerMode: 'float', // defaults to 'float' on ios, 'screen' on android
           tabBarAccessibilityLabel: 'Search',
           tabBarLabel: 'search', // * need to be all lowercase for translation
-          unmountOnBlur: isSubmissionsScreenFocused, // * conditionally set this to true when user is in 'SubmissionsScreen'
+          unmountOnBlur: isAdminScreenFocused, // * conditionally set this to true when user is in 'AdminScreen'
         }}
       />
       {/* <Tab.Screen

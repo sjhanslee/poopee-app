@@ -5,13 +5,13 @@ import { ListCard, ListCardSkeleton } from '@molecules';
 import { Coordinates } from '@types';
 import { useTranslation } from '@hooks';
 
-// todo: create ListEmptyComponent prop (different for SearchScreen and SubmissionsScreen) - 3/26/2023
+// todo: create ListEmptyComponent prop (different for SearchScreen and AdminScreen) - 3/26/2023
 // todo: fix problem where you can't press on ListCard while ScrollView containing images is scrolling
 
 interface ListContentProps {
   places: any[];
   userCoordinates: Coordinates | null;
-  cardType: 'search_list' | 'submissions_list';
+  cardType: 'search_list' | 'admin_list';
   isVisible: boolean;
   refreshing?: boolean;
   loading: boolean;

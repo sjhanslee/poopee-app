@@ -24,7 +24,7 @@ const MAP_CARD_HEIGHT = 260; // ! rough estimate (150 + 87.3 + 16 marginBottom =
 interface MapContentProps {
   places: any; // ! should pass the least amount of info to MapContent? (MapContent doesn't need every detail from places)
   userCoordinates: Coordinates | null;
-  cardType: 'search_map' | 'submissions_map';
+  cardType: 'search_map' | 'admin_map';
   isAnimatingToUserCoordinates: boolean;
   isVisible: boolean;
   getUserCoordinates: () => void;
@@ -261,15 +261,15 @@ const MapContent = ({
             generalCategory,
             specificCategory,
             coordinates,
-            reviewState, // ! SubmissionsScreen
+            reviewState, // ! AdminScreen
             imageUrls,
             mainImageUrl,
             restroomImages,
-            imageCount, // ! SubmissionsScreen
+            imageCount, // ! AdminScreen
             restroomFeatures,
             locationCount,
             cheapestItem, // ! SearchScreen
-            itemCount, // ! SubmissionsScreen
+            itemCount, // ! AdminScreen
             createdAt, // ! wip
             updatedAt,
           } = place;

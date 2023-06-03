@@ -15,18 +15,18 @@ interface MenuScreenProps {
 const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
   const { t } = useTranslation();
 
-  const goToSubmissionsStack = () => {
-    navigation.navigate(routes.SUBMISSIONS_STACK);
+  const goToAdminStack = () => {
+    navigation.navigate(routes.ADMIN_STACK);
     // ! delete
     // const isLoggedIn = false;
-    // navigation.navigate(isLoggedIn ? routes.SUBMISSIONS_STACK : routes.LOGIN);
+    // navigation.navigate(isLoggedIn ? routes.ADMIN_STACK : routes.LOGIN);
   };
 
   const onPressMenuItem = (screenCode: string) => {
     // console.log('onPressMenuItem:', screenCode);
     switch (screenCode) {
-      case 'submissions_review':
-        goToSubmissionsStack();
+      case 'admin':
+        goToAdminStack();
         break;
       case 'settings':
         Alert.alert('Go to settings (not implemented yet)');

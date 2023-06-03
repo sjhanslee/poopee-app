@@ -59,7 +59,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
         // console.log('response:', JSON.stringify(response, null, 2));
         if (response.status === 200) {
           // * Password is correct (status 200)
-          navigation.navigate(routes.SUBMISSIONS);
+          navigation.navigate(routes.ADMIN);
           setErrorMessageType(null);
         } else if (response.status === 401) {
           // * Password is incorrect (status 401)

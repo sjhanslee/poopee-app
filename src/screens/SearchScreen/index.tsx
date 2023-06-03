@@ -28,7 +28,7 @@ import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
 // ㄴ will need latitudeDelta and longitudeDelta info for this reason
 // todo: turn ListCard into a Bottom Sheet component (with or without third-party library)
-// todo: create template for SearchScreen/SubmissionsScreen common layout
+// todo: create template for SearchScreen/AdminScreen common layout
 // todo: add Geolocation.watchPosition logic
 
 // let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data

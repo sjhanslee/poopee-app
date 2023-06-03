@@ -70,7 +70,7 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
         {
           text: 'Close',
           onPress: () => {
-            navigation.goBack(); // * go back from PendingPlaceDetailsScreen to SubmissionsScreen
+            navigation.goBack(); // * go back from PendingPlaceDetailsScreen to AdminScreen
           },
         },
       ]);

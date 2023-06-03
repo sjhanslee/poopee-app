@@ -298,10 +298,9 @@
   },
 
   "menu_screen": {
-    "submissions_review": "Submissions Review",
+    "admin": "Admin",
     "settings": "Settings",
 
-    // "version": "Version"
     "version": "v"
   },
 

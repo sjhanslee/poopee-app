@@ -19,18 +19,6 @@ export const GET_PENDING_PLACE = gql`
         longitude
       }
       imageUrls
-      items {
-        name
-        price
-        currencyCode
-        imageUrls
-      }
-      cheapestItem {
-        name
-        price
-        currencyCode
-        imageUrls
-      }
       floors {
         floorCode
         order
@@ -75,6 +63,18 @@ export const GET_PENDING_PLACE = gql`
           }
         }
       }
+      items {
+        name
+        price
+        currencyCode
+        imageUrls
+      }
+      cheapestItem {
+        name
+        price
+        currencyCode
+        imageUrls
+      }
     }
   }
 `;
@@ -87,7 +87,7 @@ export const GET_PENDING_PLACE = gql`
 // _id (PrivateRestroom) // ! should not be included
 // ! took this out temporarily
 // reviewState
-// ! shouldn't use this during Submissions Review
+// ! shouldn't use this in AdminScreen (during Submissions Review)
 // restroomFeatures {
 //   gender
 //   feature

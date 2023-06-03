@@ -1,6 +1,6 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import SubmissionsStack from './SubmissionsStack';
+// import AdminStack from './AdminStack';
 import {
   MenuScreen,
   //  SettingsScreen
@@ -18,7 +18,7 @@ const Stack = createStackNavigator();
 const MenuStack = () => {
   return (
     <Stack.Navigator
-      // initialRouteName={routes.SUBMISSIONS_STACK} // ! TEMP
+      // initialRouteName={routes.ADMIN_STACK} // ! TEMP
       screenOptions={{
         headerStyle: {
           backgroundColor: colors.PRIMARY,
@@ -31,7 +31,7 @@ const MenuStack = () => {
       }}
     >
       <Stack.Screen name={routes.MENU} component={MenuScreen} />
-      {/* <Stack.Screen name={routes.SUBMISSIONS_STACK} component={SubmissionsStack} options={{ headerShown: false }} />  // ! delete */}
+      {/* <Stack.Screen name={routes.ADMIN_STACK} component={AdminStack} options={{ headerShown: false }} />  // ! delete */}
       {/* <Stack.Screen name={routes.SETTINGS} component={SettingsScreen} /> */}
     </Stack.Navigator>
   );
