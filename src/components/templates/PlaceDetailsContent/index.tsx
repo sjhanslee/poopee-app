@@ -126,6 +126,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
   return (
     <>
       <ScrollView
+        scrollIndicatorInsets={{ right: 1 }}
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
