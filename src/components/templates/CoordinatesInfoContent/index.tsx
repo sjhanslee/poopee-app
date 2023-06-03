@@ -191,11 +191,11 @@ const CoordinatesInfoContent = ({
   const alertUserToGrantPermission = () => {
     // console.log('🗺📣 MapContent alertUserToGrantPermission:');
     Alert.alert(
-      'Go to settings and turn on location services (temp text)',
-      'Please open settings to enable location services (temp text)',
+      t('map_content.no_location_permission_alert_title'),
+      t('map_content.no_location_permission_alert_message'),
       [
-        { text: 'Go to Settings', onPress: openSettings },
-        { text: 'No thanks', style: 'cancel' },
+        { text: t('common.go_to_settings'), onPress: openSettings },
+        { text: t('common.no_thanks'), style: 'cancel' },
       ],
     );
   };
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
 
   top_buttons_wrapper: {
     position: 'absolute',
-    top: 40,
+    top: 24, // 40
     flexDirection: 'row',
   },
   cancel_button: {

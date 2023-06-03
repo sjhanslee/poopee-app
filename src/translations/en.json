@@ -8,9 +8,14 @@
     "add_place_button_alert_title": "What type of place is it?",
     "add_place_button_alert_subtitle": "", // "Choose from options"
     "public_restroom": "Public restroom",
-    "place": "Place", // Place with a restroom?
+    "place_with_restrooms": "Place with restroom(s)",
 
     "error_loading": "Error loading"
+  },
+
+  "map_content": {
+    "no_location_permission_alert_title": "No location permission",
+    "no_location_permission_alert_message": "Please go to settings and turn on location services"
   },
 
   "list_content": {
@@ -86,6 +91,26 @@
 
     "restroom_features": "Restroom features", // ! naming
     "restroom_features_error_message": "Please add restrooms" // ! naming
+  },
+
+  "image_input": {
+    "add_photo_alert_title": "Select image",
+    "add_photo_alert_message": "Choose from options",
+    "take_photo": "Take photo",
+    "choose_from_library": "Choose from library",
+
+    "edit_photo_alert_title": "What would you like to do?",
+    "edit_photo_alert_message": "Choose from options",
+
+    "replace": "Replace",
+    "view_image": "View image",
+
+    "no_location_permission_alert_title": "No location permission",
+    "no_location_permission_alert_message": "Please go to settings and turn on location services",
+    "no_camera_permission_alert_title": "No camera permission",
+    "no_camera_permission_alert_message": "Please open settings to enable camera services.",
+    "no_photo_library_permission_alert_title": "No photo library permission",
+    "no_photo_library_permission_alert_message": "Please open settings to enable photo library services."
   },
 
   "restroom_item": {
@@ -228,10 +253,21 @@
     "menu": "Menu",
     // "products": "Products",
     // "offerings": "Offerings",
-    "map": "Map"
+    "map": "Map",
+
+    "more_options_button_alert_title": "What would you like to do?",
+    "more_options_button_alert_message": "Choose from options"
+  },
+
+  "place_details_screen": {
+    "suggest_an_edit": "Suggest an edit"
   },
 
   "pending_place_details_screen": {
+    "delete_submission": "Delete submission",
+    "delete_submission_alert_title": "Are you sure you want to delete this submission?",
+    "delete_submission_alert_message": "You cannot undo this.",
+
     "review_place": "Review place"
   },
 
@@ -251,7 +287,9 @@
     "private_room": "private room",
     "private_rooms": "private rooms",
 
-    "no_info": "No info"
+    "no_info": "No info",
+    "add_info": "Add info",
+    "edit_info": "Edit info"
   },
 
   "floor_guide_screen": {
@@ -400,6 +438,9 @@
     "keep_editing": "Keep editing",
     "lose_changes": "Lose changes",
 
-    "error_alert_message": "Oops! Something went wrong. Please try again later."
+    "error_alert_message": "Oops! Something went wrong. Please try again later.",
+
+    "go_to_settings": "Go to Settings",
+    "no_thanks": "No thanks"
   }
 }

@@ -394,7 +394,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
           onPress: () => onPressPlaceType('public_restroom'),
           style: 'default',
         }, // style works only on iOS
-        { text: t('search_screen.place'), onPress: () => onPressPlaceType('place'), style: 'default' }, // style works only on iOS
+        { text: t('search_screen.place_with_restrooms'), onPress: () => onPressPlaceType('place'), style: 'default' }, // style works only on iOS
         { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
       ],
       {

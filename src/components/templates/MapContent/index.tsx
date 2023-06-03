@@ -6,6 +6,7 @@ import { IconButton } from '@atoms';
 import { ListCard } from '@molecules';
 import { Coordinates } from '@types';
 import { colors, defaultStyles, isAndroid, isProduction } from '@constants';
+import { useTranslation } from '@hooks';
 // import { getPlaceFullName } from '@utils';
 import MarkerImage from '@images/map_marker_blue.png';
 
@@ -41,6 +42,8 @@ const MapContent = ({
   onPressPlaceCard,
   onRegionChangeComplete,
 }: MapContentProps) => {
+  const { t } = useTranslation();
+
   // console.log('🗺 ⭐️ MapContent userCoords:', JSON.stringify(userCoordinates, null, 2)); // ! delete
   const [selectedPlaceId, setSelectedPlaceId] = useState(''); // todo: change initial value to null instead of ''
   const [mapHeight, setMapHeight] = useState<number>(0);
@@ -159,20 +162,19 @@ const MapContent = ({
   };
 
   const alertUserToGrantPermission = () => {
-    // console.log('🗺📣 MapContent alertUserToGrantPermission:');
     Alert.alert(
-      'Go to settings and turn on location services (temp text)',
-      'Please open settings to enable location services (temp text)',
+      t('map_content.no_location_permission_alert_title'),
+      t('map_content.no_location_permission_alert_message'),
       [
         {
-          text: 'Go to Settings',
+          text: t('common.go_to_settings'),
           // 여기서는 설정을 이용하지만, url 의 스킴을 이용해서 다른 앱으로 이동하는 것도 가능하다.
           // ex) tel://01000000000 혹은 sms://01000000000
           //  onPress: () => Linking.openSettings(),
           onPress: openSettings,
         },
         {
-          text: 'No thanks',
+          text: t('common.no_thanks'),
           style: 'cancel',
         },
       ],
@@ -297,7 +299,7 @@ const MapContent = ({
               onPress={(event) => onPressMarker(event, _id)}
               onSelect={(event) => onSelectMarker(event)}
               // onCalloutPress={() => onPressPlaceCard(place)}
-              style={{ ...defaultStyles.shadow_dark }}
+              // style={{ ...defaultStyles.shadow_dark }}
             >
               <Animated.Image
                 source={MarkerImage}

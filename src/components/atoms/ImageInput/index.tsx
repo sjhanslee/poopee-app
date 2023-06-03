@@ -48,12 +48,20 @@ const ImageInput = ({
   const alertAddingPhotoOption = (action: 'add' | 'replace') => {
     // console.log('alertAddingPhotoOption:');
     Alert.alert(
-      'Select Image', // ! temp text
-      'Choose from options', // ! temp text
+      t('image_input.add_photo_alert_title'),
+      t('image_input.add_photo_alert_message'),
       [
-        { text: 'Take Photo', onPress: () => onPressOption(action, 'camera'), style: 'default' }, // style works only on iOS
-        { text: 'Choose from Library', onPress: () => onPressOption(action, 'photo_library'), style: 'default' }, // style works only on iOS
-        { text: 'Cancel', style: 'cancel' }, // style works only on iOS
+        {
+          text: t('image_input.take_photo'),
+          onPress: () => onPressOption(action, 'camera'),
+          style: 'default',
+        }, // style works only on iOS
+        {
+          text: t('image_input.choose_from_library'),
+          onPress: () => onPressOption(action, 'photo_library'),
+          style: 'default',
+        }, // style works only on iOS
+        { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
       ],
       {
         cancelable: true, // only Android
@@ -64,17 +72,18 @@ const ImageInput = ({
 
   // * EDITING
   const alertEditingPhotoOption = () => {
-    // console.log('alertEditingPhotoOption:');
     Alert.alert(
-      'What would you like to do?', // ! temp text // Delete or Replace?
-      'Choose from options', // ! temp text (Are you sure you want to delete this image?)
+      t('image_input.edit_photo_alert_title'),
+      t('image_input.edit_photo_alert_message'),
+      // 'What would you like to do?', // ! temp text // Delete or Replace?
+      // 'Choose from options', // ! temp text (Are you sure you want to delete this image?)
       [
-        { text: 'Delete', onPress: onDeleteImage, style: 'destructive' }, // style works only on iOS
+        { text: t('common.delete'), onPress: onDeleteImage, style: 'destructive' }, // style works only on iOS
         // { text: 'Delete', onPress: () => onChangeImage('delete'), style: 'destructive' }, // style works only on iOS
-        { text: 'Replace', onPress: () => alertAddingPhotoOption('replace'), style: 'default' }, // style works only on iOS
+        { text: t('image_input.replace'), onPress: () => alertAddingPhotoOption('replace'), style: 'default' }, // style works only on iOS
         // { text: 'Replace', onPress: () => onChangeImage('replace'), style: 'default' }, // style works only on iOS
-        { text: 'View Image', onPress: toggleViewImageModal, style: 'default' }, // style works only on iOS
-        { text: 'Cancel', style: 'cancel' }, // style works only on iOS
+        { text: t('image_input.view_image'), onPress: toggleViewImageModal, style: 'default' }, // style works only on iOS
+        { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
       ],
       {
         cancelable: true, // only Android
@@ -169,14 +178,12 @@ const ImageInput = ({
   };
 
   const alertUserToGrantPermission = (option: 'camera' | 'photo_library') => {
-    console.log('🗾📣 ImageInput alertUserToGrantPermission:');
     Alert.alert(
-      `NO ${option} PERMISSION`,
-      // `Go to settings and turn on ${option} services (temp text)`,
-      `Please open settings to enable ${option} services (temp text)`,
+      t(`image_input.no_${option}_permission_alert_title`),
+      t(`image_input.no_${option}_permission_alert_message`),
       [
-        { text: 'Go to Settings', onPress: openSettings },
-        { text: 'No thanks', onPress: () => console.log('No Thanks Pressed'), style: 'cancel' },
+        { text: t('common.go_to_settings'), onPress: openSettings },
+        { text: t('common.no_thanks'), style: 'cancel' },
       ],
     );
   };

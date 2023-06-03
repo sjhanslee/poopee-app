@@ -101,17 +101,25 @@ const PendingPlaceDetailsScreen: React.FC<PendingPlaceDetailsScreenProps> = ({ n
 
   const onPressMoreOptionsButton = () => {
     // console.log('1 onPressMoreOptionsButton:');
-    Alert.alert('What would you like to do?', 'Choose from options', [
-      { text: 'Delete submission', onPress: onPressDelete },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
+    Alert.alert(
+      t('place_details_content.more_options_button_alert_title'),
+      t('place_details_content.more_options_button_alert_message'),
+      [
+        { text: t('pending_place_details_screen.delete_submission'), onPress: onPressDelete },
+        { text: t('common.cancel'), style: 'cancel' },
+      ],
+    );
   };
 
   const onPressDelete = () => {
-    Alert.alert('Are you sure you want to delete this submission?', '', [
-      { text: 'Delete', onPress: deleteSubmission },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
+    Alert.alert(
+      t('pending_place_details_screen.delete_submission_alert_title'),
+      t('pending_place_details_screen.delete_submission_alert_message'),
+      [
+        { text: t('common.delete'), onPress: deleteSubmission },
+        { text: t('common.cancel'), style: 'cancel' },
+      ],
+    );
   };
 
   const deleteSubmission = async () => {
