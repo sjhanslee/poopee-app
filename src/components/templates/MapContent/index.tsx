@@ -431,7 +431,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     width: '100%',
-    ...defaultStyles.shadow_dark, // todo: fix warning "(ADVICE) View #755 of type RCTView has a shadow set but cannot calculate shadow efficiently. Consider setting a background color to fix this, or apply the shadow to a more specific component."
   },
 
   marker: {

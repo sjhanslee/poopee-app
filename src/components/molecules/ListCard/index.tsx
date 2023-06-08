@@ -420,8 +420,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     backgroundColor: colors.WHITE,
     borderRadius: 20,
-    ...defaultStyles.shadow_dark, // ! doesn't work
-    overflow: 'hidden',
+    ...defaultStyles.shadow_dark, // ! used to not work because of overflow: 'hidden'
+    // overflow: 'hidden', // ! previously added this to prevent the corners of images from sticking out of the card without giving borderTopLeftRadius/borderTopRightRadius in top_content_wrapper
   },
   list_card_wrapper: {
     backgroundColor: colors.WHITE,
@@ -433,6 +433,9 @@ const styles = StyleSheet.create({
   top_content_wrapper: {
     // borderColor: 'red',
     // borderWidth: 5,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    overflow: 'hidden',
   },
   full_width_image: {
     width: '100%',
