@@ -139,11 +139,7 @@ const FloorsOverview = gestureHandlerRootHOC(
             );
           }}
           ListEmptyComponent={() => (
-            <Label
-              text={t('floors_overview.no_floors_added')}
-              textType={'label_large'}
-              wrapperStyle={styles.no_floors_label_wrapper}
-            />
+            <Label text={t('floors_overview.no_floors_added')} wrapperStyle={styles.no_floors_label_wrapper} />
           )}
           onDragEnd={({ data }) => onDragEndFloorItem(data.reverse())} // * reverse array back to original ascending order
           contentContainerStyle={styles.vertical_scrollable_draggable_floor_items_content_wrapper}

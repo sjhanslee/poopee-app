@@ -140,13 +140,7 @@ const DraggableLocationItems = gestureHandlerRootHOC(
           );
         }}
         ListEmptyComponent={() => {
-          return (
-            <Label
-              text={'No locations added'}
-              textType={'label_large'}
-              wrapperStyle={styles.no_locations_label_wrapper}
-            />
-          );
+          return <Label text={'No locations added'} wrapperStyle={styles.no_locations_label_wrapper} />;
         }}
         onDragEnd={({ data }) => onDragEndLocationItem(data)}
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}

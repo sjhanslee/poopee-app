@@ -2,11 +2,12 @@ import React from 'react';
 import { KeyboardTypeOptions, StyleSheet, TextInput, View } from 'react-native';
 import { Label, Text } from '@atoms';
 import { colors, fontColors, fontSizes } from '@constants';
+import { LabelType } from '@types';
 
 interface TextFieldProps {
   // name: string;
   labelText?: string;
-  labelType?: 'label' | 'label_large'; // ! delete if unnecessary
+  labelType?: LabelType; // ! delete if unnecessary
   placeholder: string;
   value: string;
   currencySymbol?: string; // ! delete if unnecessary or change to iconLeft
@@ -25,7 +26,7 @@ interface TextFieldProps {
 const TextField = ({
   // name,
   labelText,
-  labelType = 'label', // 'label' (fontSize: 20) / 'label_large' (fontSize: 24) // ! delete if unnecessary
+  labelType = 'label_medium', // 'label' (fontSize: 20) / 'label_large' (fontSize: 24) // ! delete if unnecessary
   placeholder,
   value,
   currencySymbol, // ! delete if unnecessary or change to iconLeft

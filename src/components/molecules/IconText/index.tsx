@@ -27,7 +27,11 @@ const IconText: React.FC<IconTextProps> = ({
   }
   return (
     <View
-      style={[isTextOnRight ? styles.horizontal_icon_text_wrapper : styles.vertical_icon_text_wrapper, wrapperStyle]}
+      style={[
+        isTextOnRight ? styles.horizontal_icon_text_wrapper : styles.vertical_icon_text_wrapper,
+        // { width: isSmallIcon ? 80 : 110 },
+        wrapperStyle,
+      ]}
     >
       <Icon
         icon={icon}
@@ -35,7 +39,11 @@ const IconText: React.FC<IconTextProps> = ({
         color={color}
         iconStyle={isTextOnRight ? styles.left_icon : styles.top_icon}
       />
-      <Text numberOfLines={3} style={[isTextOnRight ? styles.right_text : styles.bottom_text, color && { color }]}>
+      <Text
+        numberOfLines={3}
+        type={!isSmallIcon && isTextOnRight ? 'label_medium' : 'body'}
+        style={[isTextOnRight ? styles.right_text : styles.bottom_text, color && { color }]}
+      >
         {text}
       </Text>
     </View>
@@ -49,12 +57,15 @@ const styles = StyleSheet.create({
     width: 110,
     paddingVertical: 12,
     paddingHorizontal: 6,
+    // borderColor: colors.BLACK, // ! temp
     // borderColor: colors.GRAY_LINE_1, // ! temp
     // borderWidth: 1, // ! temp
   },
   horizontal_icon_text_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
+    // borderColor: colors.BLACK, // ! temp
+    // borderWidth: 1, // ! temp
   },
 
   // * ICON

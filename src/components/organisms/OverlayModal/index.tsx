@@ -30,7 +30,7 @@ const OverlayModal = ({ title, isVisible, children, onClose }: OverlayModalProps
         <View onStartShouldSetResponder={() => true} style={styles.modal_content_wrapper}>
           {title && (
             <View style={styles.header_wrapper}>
-              <Heading text={title} textType={'heading_small'} style={styles.heading_text} />
+              <Heading text={title} textType={'heading_medium'} style={styles.heading_text} />
               <IconButton icon={'clear'} buttonType={'text'} onPress={onClose} />
             </View>
           )}

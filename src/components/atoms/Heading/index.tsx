@@ -1,15 +1,16 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import Text from '../Text';
+import { HeadingType } from '@types';
 
 interface HeadingProps {
   text: string;
-  textType?: 'heading_small' | 'heading'; // ! change to textSizeType
+  textType?: HeadingType; // ! change to textSizeType
   numberOfLines?: number;
   style?: any;
 }
 
-const Heading = ({ text, textType = 'heading', numberOfLines = 2, style }: HeadingProps) => {
+const Heading = ({ text, textType = 'heading_medium', numberOfLines = 2, style }: HeadingProps) => {
   return (
     <Text type={textType} numberOfLines={numberOfLines} style={[styles.heading, style]}>
       {text}

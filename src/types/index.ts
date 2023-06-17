@@ -23,6 +23,13 @@ export type Filters = {
 export type ButtonFilterCategory = 'genders' | 'restroomTypes' | 'restroomFeatures';
 
 export type ButtonType = 'contained' | 'outlined' | 'text';
-export type ButtonTheme = 'primary' | 'secondary' | 'light_yellow' | 'light_gray' | 'dark_gray' | 'white'; // | 'transparent';
+export type ButtonTheme = 'primary' | 'secondary' | 'light_yellow' | 'light_gray' | 'dark_gray' | 'white' | 'danger'; // | 'transparent';
 
 export type PermissionType = 'location' | 'camera' | 'photo_library';
+
+export type ReviewState = 'approved' | 'pending' | 'rejected';
+export type PublishState = 'published' | 'pending' | 'unpublished';
+
+export type HeadingType = 'heading_small' | 'heading' | 'heading_medium' | 'heading_large';
+export type LabelType = 'label' | 'label_small' | 'label_medium' | 'label_large';
+export type BodyType = 'body_small' | 'body' | 'body_medium' | 'body_large';
