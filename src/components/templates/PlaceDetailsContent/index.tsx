@@ -6,9 +6,9 @@ import { Badge, Divider, Heading, Icon, Label, Text } from '@atoms';
 import { ItemInput } from '@molecules';
 import { FloorItemList, LocItem, RestItem } from '@organisms';
 import routes from '@routes';
-import { Gender, RestroomType } from '@types';
+import { Gender, RestroomSuggestion, RestroomType } from '@types';
 import { colors, fontColors } from '@constants';
-import { allFemaleRestroomsHaveNoFixturesInfo, getPlaceFullName, getPricePoint } from '@utils';
+import { allFemaleRestroomsHaveNoFixturesInfo, getCleansedObject, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/no_image.png';
@@ -22,13 +22,16 @@ const IMAGE_HEIGHT: number = 250;
 interface PlaceDetailsContentProps {
   // route: any;
   place: any;
+  restroomSuggestions?: RestroomSuggestion[];
+  isAdmin?: boolean;
   children?: JSX.Element | JSX.Element[];
 }
 
-const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
+const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, children }: PlaceDetailsContentProps) => {
   const navigation = useNavigation();
   const { t } = useTranslation();
-  // console.log('🅰️ 🅰️ 🅰️ PlaceDetailsContent:', JSON.stringify(place, null, 2));
+  // console.log('🅰️ 🅰️ 🅰️ PlaceDetailsContent:', JSON.stringify(getCleansedObject(place), null, 2));
+  // console.log('🅰️ PlaceDetailsContent restroomSuggestions:', JSON.stringify(restroomSuggestions, null, 2));
 
   const [imageAspectRatios, setImageAspectRatios] = useState<number[]>([]); // * width/height ratio (ex. width: 1600, height: 900 -> 16/9)
 
@@ -204,11 +207,22 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
               // textStyle={!place.specificCategory && { color: 'red' }}
               wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
             />
-            {allFemaleRestroomsHaveNoFixturesInfo(place.floors, place.restroomFeatures) && (
+            {isAdmin && allFemaleRestroomsHaveNoFixturesInfo(place.floors, place.restroomFeatures) && (
               <Badge
                 text={t('place_details_content.female_fixture_info_missing')}
-                textStyle={{ color: 'red' }}
-                wrapperStyle={styles.gray_badge}
+                textStyle={{ color: fontColors.RED }}
+                // wrapperStyle={styles.badge_with_margin_right}
+                // wrapperStyle={styles.gray_badge}
+                wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
+              />
+            )}
+            {isAdmin && restroomSuggestions !== undefined && restroomSuggestions.length > 0 && (
+              <Badge
+                text={restroomSuggestions.length + ' ' + t('place_details_content.suggestions')}
+                isBoldText
+                textStyle={{ color: fontColors.PURPLE }}
+                wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
+                // wrapperStyle={styles.badge_with_margin_right}
               />
             )}
             {/* <Badge
@@ -223,24 +237,34 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
         />
 
         {isMultiFloor ? (
-          <FloorItemList placeId={place._id} floors={place.floors} />
+          <FloorItemList
+            placeId={place._id}
+            floors={place.floors}
+            restroomSuggestions={restroomSuggestions}
+            isAdmin={isAdmin}
+          />
         ) : isSingleFloor ? (
           placeIsRestroom ? (
             <View style={styles.section_wrapper}>
-              <Label
-                text={t('place_details_content.restroom_info')}
-                textType={'label_large'}
-                wrapperStyle={styles.section_label}
-              />
+              <Label text={t('place_details_content.restroom_info')} wrapperStyle={styles.section_label} />
               {place.floors[0].locations[0].restrooms.map((restroom, index, array) => {
                 const { _id, gender, type, imageUrls, roomCount, toilet, urinal } = restroom; // todo: delete _id here, a pending place doesn't have _id yet (TypeError: property is not configurable)
                 const genderAndRestroomType = `${gender}_${type}`;
+                const suggestedEdits = restroomSuggestions?.filter((suggestion) => {
+                  return suggestion.restroom.gender === gender && suggestion.restroom.type === type;
+                });
+                // console.log(gender, type, 'suggestedEdits:', JSON.stringify(suggestedEdits, null, 2));
                 return (
                   <RestItem
                     key={genderAndRestroomType}
+                    placeId={place._id}
+                    floorId={place.floors[0]._id}
+                    locationId={place.floors[0].locations[0]._id}
                     restroom={restroom}
+                    suggestedEdits={suggestedEdits}
                     isSelected={genderAndRestroomType === selectedRestroom}
                     isOnlyRestroom={array.length === 1}
+                    isAdmin={isAdmin}
                     onPress={() => onPressRestroom(genderAndRestroomType)} // todo: make sure red underline is gone by the time React Navigation-related typescript is applied
                   />
                 );
@@ -254,19 +278,26 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
                     ? `${place.floors[0].locations.length} ${t('place_details_content.restroom_locations')}`
                     : t('place_details_content.restroom_location')
                 }
-                textType={'label_large'}
                 wrapperStyle={styles.section_label}
               />
               {place.floors[0].locations.map((location, index, array) => {
+                // console.log('😎 location:', JSON.stringify(location, null, 2));
                 const locationImageUrl = location.imageUrls[0];
                 // console.log('isSelected', locationImageUrl === selectedLocationImageUrl);
+                // const suggestedEdits = restroomSuggestions?.filter((suggestion) => {
+                //   return suggestion.restroom.gender === gender && suggestion.restroom.type === type;
+                // });
                 return (
                   <View key={locationImageUrl}>
                     <LocItem
+                      placeId={place._id}
+                      floorId={place.floors[0]._id}
                       location={location}
+                      restroomSuggestions={restroomSuggestions}
                       // isSelected={array.length === 1 || locationImageUrl === selectedLocationImageUrl}
                       isSelected={locationImageUrl === selectedLocationImageUrl}
                       isSingleLocation={array.length === 1}
+                      isAdmin={isAdmin}
                       onPress={() => onPressLocationItem(locationImageUrl)}
                       onPressImage={() => onPressLocationImage(locationImageUrl)}
                     />
@@ -295,7 +326,6 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
                     : t('place_details_content.things_to_buy')
                 }
                 // text={t('place_details_content.menu')}
-                textType={'label_large'}
                 wrapperStyle={styles.section_label}
               />
               <ScrollView
@@ -324,7 +354,7 @@ const PlaceDetailsContent = ({ place, children }: PlaceDetailsContentProps) => {
         />
 
         <View style={styles.section_wrapper}>
-          <Label text={t('place_details_content.map')} textType={'label_large'} wrapperStyle={styles.section_label} />
+          <Label text={t('place_details_content.map')} wrapperStyle={styles.section_label} />
           <MapView
             region={{
               latitude: place.coordinates.latitude,

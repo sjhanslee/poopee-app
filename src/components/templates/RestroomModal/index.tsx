@@ -17,13 +17,24 @@ type CountableRestroomFeature = Exclude<AllRestroomFeature, 'trough'>;
 
 interface RestroomModalProps {
   initialRestroom: RestroomInput;
-  restroomIndex: number;
+  restroomIndex?: number; // * not needed when updating restroom info for approved places - 5/30/2023
   isVisible: boolean;
+  isApprovedPlace?: boolean; // ! probs don't need this prop, can create logic using restroomIndex (if restroomIndex is undefined, it's an approved place)
+  isSuggestion?: boolean; // todo: find out if I can make images required for suggested edits without needing this prop
   onClose: () => void;
-  onDone: (restroomIndex: number, restroom: RestroomInput) => void;
+  // onDone: (restroomIndex: number, restroom: RestroomInput) => void | ((restroom: RestroomInput) => void);
+  onDone: (restroom: RestroomInput, restroomIndex?: number) => void;
 }
 
-const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onDone }: RestroomModalProps) => {
+const RestroomModal = ({
+  initialRestroom,
+  restroomIndex,
+  isVisible,
+  isApprovedPlace = false,
+  isSuggestion = false,
+  onClose,
+  onDone,
+}: RestroomModalProps) => {
   const { t } = useTranslation();
 
   const [restroom, setRestroom] = useState<RestroomInput>({
@@ -32,14 +43,38 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
     imageUrls: [...initialRestroom.imageUrls],
     // general: { ... initialRestroom.general },
     roomCount: initialRestroom.roomCount,
-    urinal: { ...initialRestroom.urinal },
     toilet: { ...initialRestroom.toilet },
+    urinal: { ...initialRestroom.urinal },
     sink: { ...initialRestroom.sink },
   });
-  // console.log('RestroomModal restroom:', JSON.stringify(restroom, null, 2));
+  // console.log('1️⃣ RestroomModal initialRestroom:', JSON.stringify({ ...initialRestroom, _id: undefined }, null, 2));
+  // console.log('2️⃣ RestroomModal restroom:', JSON.stringify(restroom, null, 2));
 
   const isNotFemale = restroom.gender !== 'female';
   const isSharedRestroom = restroom.type === 'shared';
+
+  const { imageUrls, roomCount, urinal, toilet, sink } = restroom;
+  const noImage = imageUrls.length === 0;
+  const noRoomCount = isSharedRestroom || (!isSharedRestroom && roomCount === 0);
+  const noUrinalInfo: boolean = isSharedRestroom
+    ? urinal.standardCount === 0 && !urinal.hasTroughUrinal
+    : !urinal.hasStandardUrinal && !urinal.hasTroughUrinal;
+  const noToiletInfo: boolean = isSharedRestroom
+    ? toilet.standardCount === 0 && toilet.accessibleCount === 0
+    : !toilet.hasStandardToilet && !toilet.hasAccessibleToilet;
+  const noSinkInfo: boolean = isSharedRestroom ? sink.faucetCount === 0 : !sink.hasFaucet;
+  const noFixtureInfo: boolean = noRoomCount && noUrinalInfo && noToiletInfo && noSinkInfo;
+  const noAddedInfo: boolean = noImage && noFixtureInfo;
+  // console.log('noImage:', noImage);
+  // console.log('noRoomCount:', noRoomCount);
+  // console.log('noUrinalInfo:', noUrinalInfo);
+  // console.log('noToiletInfo:', noToiletInfo);
+  // console.log('noSinkInfo:', noSinkInfo);
+  // console.log('noFixtureInfo:', noFixtureInfo);
+  // console.log('noAddedInfo:', noAddedInfo);
+
+  const isSameInfo: boolean = JSON.stringify({ ...initialRestroom, _id: undefined }) === JSON.stringify(restroom);
+  // console.log('isSameInfo:', isSameInfo);
 
   // * SHARED RESTROOM (fixed setState ✅)
   const onUpdateFixtureCount = (fixture: Fixture, feature: CountableRestroomFeature, amount: number) => {
@@ -112,17 +147,7 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
 
   // todo: need to check if user has made any changes (only checking noAddedInfo isn't enough)
   const onPressClose = () => {
-    const { imageUrls, urinal, toilet } = restroom;
-    const noImage = imageUrls.length === 0;
-    const noUrinalInfo = isSharedRestroom
-      ? urinal.standardCount === 0 && !urinal.hasTroughUrinal
-      : !urinal.hasStandardUrinal && !urinal.hasTroughUrinal;
-    const noToiletInfo = isSharedRestroom
-      ? toilet.standardCount === 0 && toilet.accessibleCount === 0
-      : !toilet.hasStandardToilet && !toilet.hasAccessibleToilet;
-    const noAddedInfo = noImage && noUrinalInfo && noToiletInfo;
-    // * if no info has been added, close modal
-    if (noAddedInfo) {
+    if (noAddedInfo || isSameInfo) {
       onClose();
       return;
     }
@@ -134,8 +159,20 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
   };
 
   const onPressDone = () => {
-    onDone(restroomIndex, restroom); // * call function to save restroom in upper state
-    onClose(); // * close restroom modal
+    // console.log('onPressDone:');
+    if (isApprovedPlace) {
+      // * if user is adding/editing restroom info for an approved place
+      // if (isSuggestion) {
+      // }
+      // console.log('onPressDone isApprovedPlace:');
+      onDone(restroom);
+    } else {
+      // * if user/admin is adding/editing restroom info in Add Place Form or Admin Screen
+      // console.log('onPressDone isNOTApprovedPlace:');
+      // onDone(restroomIndex, restroom); // * call function to save restroom in upper state
+      onDone(restroom, restroomIndex); // * call function to save restroom in upper state
+      onClose(); // * close restroom modal
+    }
   };
 
   return (
@@ -151,7 +188,11 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
         style={styles.vertical_scrollable_wrapper}
       >
         <View style={styles.photos_section_wrapper}>
-          <Label text={t('restroom_modal.photos')} wrapperStyle={styles.photos_section_label_wrapper} />
+          <Label
+            text={t('restroom_modal.photos')}
+            isRequiredField={isSuggestion}
+            wrapperStyle={styles.photos_section_label_wrapper}
+          />
           <Text style={styles.photos_section_description_text}>{t('restroom_modal.photos_description')}</Text>
 
           <ImageInputList
@@ -166,14 +207,18 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
         <View style={styles.fixtures_section_wrapper}>
           <Label
             text={isSharedRestroom ? t('restroom_modal.fixture_details') : t('restroom_modal.room_and_fixture_details')}
-            textType={'label_large'}
+            isRequiredField={isSuggestion}
             wrapperStyle={styles.fixtures_section_label_wrapper}
           />
 
           {!isSharedRestroom && (
             <>
               <View style={styles.room_count_row_wrapper}>
-                <Label text={t('restroom_modal.private_rooms')} wrapperStyle={styles.room_label_wrapper} />
+                <Label
+                  text={t('restroom_modal.private_rooms')}
+                  textType={'label_small'}
+                  wrapperStyle={styles.room_label_wrapper}
+                />
                 <View style={styles.counter_wrapper}>
                   <IconButton
                     icon={'remove'}
@@ -192,7 +237,55 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
             </>
           )}
 
-          <Label text={t('restroom_modal.toilets')} wrapperStyle={styles.fixture_name_label_wrapper} />
+          {isNotFemale && (
+            <>
+              <Label
+                text={t('restroom_modal.urinals')}
+                textType={'label_small'}
+                wrapperStyle={styles.fixture_name_label_wrapper}
+              />
+              <View style={styles.fixture_type_and_count_rows_wrapper}>
+                <View style={styles.fixture_type_and_count_row_wrapper}>
+                  <Text style={styles.fixture_type_text}>{t('common.standard')}</Text>
+                  {isSharedRestroom ? (
+                    <View style={styles.counter_wrapper}>
+                      <IconButton
+                        icon={'remove'}
+                        isDisabled={restroom.urinal?.standardCount === 0}
+                        onPress={() => onUpdateFixtureCount('urinal', 'standard', -1)}
+                      />
+                      <Text style={styles.count_text}>{restroom.urinal?.standardCount}</Text>
+                      <IconButton
+                        icon={'add'}
+                        isDisabled={restroom.urinal?.standardCount === 10}
+                        onPress={() => onUpdateFixtureCount('urinal', 'standard', 1)}
+                      />
+                    </View>
+                  ) : (
+                    <Switch
+                      value={restroom.urinal?.hasStandardUrinal}
+                      onValueChange={() => onUpdateFixtureState('urinal', 'standard')}
+                    />
+                  )}
+                </View>
+                <Divider isTransparent />
+                <View style={styles.fixture_type_and_count_row_wrapper}>
+                  <Text style={styles.fixture_type_text}>{t('common.trough')}</Text>
+                  <Switch
+                    value={restroom.urinal?.hasTroughUrinal}
+                    onValueChange={() => onUpdateFixtureState('urinal', 'trough')}
+                  />
+                </View>
+              </View>
+              <Divider isTransparent thicknessLevel={'thick'} />
+            </>
+          )}
+
+          <Label
+            text={t('restroom_modal.toilets')}
+            textType={'label_small'}
+            wrapperStyle={styles.fixture_name_label_wrapper}
+          />
           <View style={styles.fixture_type_and_count_rows_wrapper}>
             <View style={styles.fixture_type_and_count_row_wrapper}>
               <Text style={styles.fixture_type_text}>{t('common.standard')}</Text>
@@ -243,51 +336,10 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
             </View>
           </View>
 
-          {isNotFemale && (
-            <>
-              <Divider isTransparent thicknessLevel={'thick'} />
-
-              <Label text={t('restroom_modal.urinals')} wrapperStyle={styles.fixture_name_label_wrapper} />
-              <View style={styles.fixture_type_and_count_rows_wrapper}>
-                <View style={styles.fixture_type_and_count_row_wrapper}>
-                  <Text style={styles.fixture_type_text}>{t('common.standard')}</Text>
-                  {isSharedRestroom ? (
-                    <View style={styles.counter_wrapper}>
-                      <IconButton
-                        icon={'remove'}
-                        isDisabled={restroom.urinal?.standardCount === 0}
-                        onPress={() => onUpdateFixtureCount('urinal', 'standard', -1)}
-                      />
-                      <Text style={styles.count_text}>{restroom.urinal?.standardCount}</Text>
-                      <IconButton
-                        icon={'add'}
-                        isDisabled={restroom.urinal?.standardCount === 10}
-                        onPress={() => onUpdateFixtureCount('urinal', 'standard', 1)}
-                      />
-                    </View>
-                  ) : (
-                    <Switch
-                      value={restroom.urinal?.hasStandardUrinal}
-                      onValueChange={() => onUpdateFixtureState('urinal', 'standard')}
-                    />
-                  )}
-                </View>
-                <Divider isTransparent />
-                <View style={styles.fixture_type_and_count_row_wrapper}>
-                  <Text style={styles.fixture_type_text}>{t('common.trough')}</Text>
-                  <Switch
-                    value={restroom.urinal?.hasTroughUrinal}
-                    onValueChange={() => onUpdateFixtureState('urinal', 'trough')}
-                  />
-                </View>
-              </View>
-            </>
-          )}
-
           <Divider isTransparent thicknessLevel={'thick'} />
 
           <View style={styles.fixture_type_and_count_row_wrapper}>
-            <Label text={t('restroom_modal.sinks')} wrapperStyle={styles.fixture_type_text} />
+            <Label text={t('restroom_modal.sinks')} textType={'label_small'} wrapperStyle={styles.fixture_type_text} />
             {isSharedRestroom ? (
               <View style={styles.counter_wrapper}>
                 <IconButton
@@ -308,9 +360,12 @@ const RestroomModal = ({ initialRestroom, restroomIndex, isVisible, onClose, onD
           </View>
         </View>
       </ScrollView>
+
       <BottomButton
-        text={t('common.done')}
-        // isDisabled={}
+        text={isApprovedPlace ? t('common.submit') : t('common.done')}
+        // isDisabled={isApprovedPlace ? true : false}
+        // isDisabled={isSuggestion ? noAddedInfo || isSameInfo : false} // 6/17/2023
+        isDisabled={isSuggestion ? noImage || noFixtureInfo || isSameInfo : false} // 6/17/2023
         onPress={onPressDone}
       />
     </FullscreenModal>

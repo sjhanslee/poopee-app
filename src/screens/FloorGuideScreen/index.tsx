@@ -24,6 +24,8 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
     placeId,
     initialFloorCode,
     floors,
+    restroomSuggestions,
+    isAdmin,
     //  basicFloors
   } = route.params;
 
@@ -43,6 +45,7 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
   const selectedFloor = floors[selectedFloorIndex];
   const locations = selectedFloor.locations;
   const selectedLocation = locations.findIndex((location) => location.imageUrls[0] === selectedLocationImageUrl);
+  const selectedFloorId = floors[selectedFloorIndex]._id;
   // console.log('========');
   // console.log('selectedFloorIndex:', selectedFloorIndex);
   // console.log('selectedFloor:', JSON.stringify(selectedFloor, null, 2));
@@ -292,9 +295,13 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
           return (
             <View key={locationImageUrl}>
               <LocItem
+                placeId={placeId} // ! temp
+                floorId={selectedFloorId}
                 location={location}
+                restroomSuggestions={restroomSuggestions}
                 isSelected={locationImageUrl === selectedLocationImageUrl}
                 isSingleLocation={array.length === 1}
+                isAdmin={isAdmin}
                 onPress={() => onPressLocationItem(locationImageUrl)}
                 onPressImage={() => onPressLocationImage(locationImageUrl)}
               />

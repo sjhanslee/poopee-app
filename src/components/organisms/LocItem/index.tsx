@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import RestItem from '../RestItem';
 import { Icon, Label } from '@atoms';
 import { RestroomFeatureIconList } from '@molecules';
-import { Gender, RestroomType } from '@types';
+import { Gender, RestroomSuggestion, RestroomType } from '@types';
 import { colors, defaultStyles } from '@constants';
 import { getLocationRestroomFeatures } from '@utils';
 import TempLoadingImage from '@images/rectangle_gray.png';
@@ -12,18 +12,32 @@ import TempLoadingImage from '@images/rectangle_gray.png';
 // todo: make sure red underline in "onPress={() => onPressRestroom(genderAndRestroomType)}" is gone by the time React Navigation-related typescript is applied
 
 interface LocItemProps {
+  placeId: string;
+  floorId: string;
   location: any; // todo: update type
+  restroomSuggestions?: RestroomSuggestion[];
   isSelected: boolean;
   isSingleLocation: boolean; // * need this to hide chevron icons and disable Pressable with onPressItem
+  isAdmin?: boolean;
   // todo: get rid of isSingleLocation prop and just use location.description === 'single_location'?? (but edge case is that description MIGHT not be 'single_location')
   onPress: () => void;
   onPressImage: () => void;
 }
 
-const LocItem: React.FC<LocItemProps> = ({ location, isSelected, isSingleLocation, onPress, onPressImage }) => {
+const LocItem: React.FC<LocItemProps> = ({
+  placeId,
+  floorId,
+  location,
+  restroomSuggestions,
+  isSelected,
+  isSingleLocation,
+  isAdmin = false,
+  onPress,
+  onPressImage,
+}) => {
   const [selectedRestroom, setSelectedRestroom] = useState<string | null>(null); // * 'male_shared' | 'male_private' | 'female_shared' | 'female_private' | 'unisex_shared' | 'unisex_private' | null
 
-  const { description, imageUrls, restrooms } = location;
+  const { _id: locationId, description, imageUrls, restrooms } = location;
   const locationImageUrl = imageUrls[0];
 
   const onPressItem = () => {
@@ -73,7 +87,7 @@ const LocItem: React.FC<LocItemProps> = ({ location, isSelected, isSingleLocatio
         }}
         // style={styles.description_text_and_chevron_icon_wrapper}
       >
-        <Label text={description} numberOfLines={3} wrapperStyle={styles.description_text} />
+        <Label text={description} textType={'label_small'} numberOfLines={3} wrapperStyle={styles.description_text} />
         {!isSingleLocation && (
           <Icon
             icon={isSelected ? 'chevron_up' : 'chevron_down'}
@@ -88,13 +102,21 @@ const LocItem: React.FC<LocItemProps> = ({ location, isSelected, isSingleLocatio
           {restrooms.map((restroom, index, array) => {
             const { _id, gender, type, imageUrls, roomCount, toilet, urinal } = restroom; // todo: delete _id here, a pending place doesn't have _id yet (TypeError: property is not configurable)
             const genderAndRestroomType = `${gender}_${type}`;
+            const suggestedEdits = restroomSuggestions?.filter((suggestion) => {
+              return suggestion.restroom.gender === gender && suggestion.restroom.type === type;
+            });
             return (
               <RestItem
                 key={genderAndRestroomType}
+                placeId={placeId}
+                floorId={floorId}
+                locationId={locationId}
                 restroom={restroom}
+                suggestedEdits={suggestedEdits}
                 // isSelected={array.length === 1 || genderAndRestroomType === selectedRestroom}
                 isSelected={genderAndRestroomType === selectedRestroom}
                 isOnlyRestroom={array.length === 1}
+                isAdmin={isAdmin}
                 onPress={() => onPressRestroom(genderAndRestroomType)} // todo: make sure red underline is gone by the time React Navigation-related typescript is applied
               />
             );
@@ -109,6 +131,8 @@ const styles = StyleSheet.create({
   location_item_wrapper: {
     backgroundColor: colors.WHITE,
     ...defaultStyles.shadow_light,
+    // borderColor: 'green',
+    // borderWidth: 5,
   },
 
   image_pressed: {

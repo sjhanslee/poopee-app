@@ -15,6 +15,13 @@ import { CurrencyCode } from './country';
 //   url: string;
 // }
 
+export interface RestroomSuggestion {
+  _id: string;
+  placeId: string;
+  locationId: string;
+  restroom: { _id: string } & RestroomInput;
+}
+
 export interface PlaceInput {
   name: string;
   areaName: string | null;

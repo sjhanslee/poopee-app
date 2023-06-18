@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Button, Label } from '@atoms';
 import { FloorItem } from '@molecules';
 import routes from '@routes';
-import { FloorInput } from '@types';
+import { FloorInput, RestroomSuggestion } from '@types';
 import { getFloorRestroomFeatures } from '@utils';
 import { useTranslation } from '@hooks';
 
@@ -14,9 +14,11 @@ import { useTranslation } from '@hooks';
 interface FloorItemListProps {
   placeId: number;
   floors: FloorInput[];
+  restroomSuggestions?: RestroomSuggestion[];
+  isAdmin?: boolean;
 }
 
-const FloorItemList = ({ placeId, floors }: FloorItemListProps) => {
+const FloorItemList = ({ placeId, floors, restroomSuggestions, isAdmin = false }: FloorItemListProps) => {
   const navigation = useNavigation();
   const { t } = useTranslation();
 
@@ -32,6 +34,8 @@ const FloorItemList = ({ placeId, floors }: FloorItemListProps) => {
       placeId: placeId,
       initialFloorCode: floorCode,
       floors: floors,
+      restroomSuggestions: restroomSuggestions,
+      isAdmin: isAdmin,
     });
   };
 
@@ -49,7 +53,7 @@ const FloorItemList = ({ placeId, floors }: FloorItemListProps) => {
   return (
     <View style={styles.floor_guide_wrapper}>
       <View style={styles.label_and_see_details_button_wrapper}>
-        <Label text={t('place_details_content.floor_guide')} textType={'label_large'} />
+        <Label text={t('place_details_content.floor_guide')} />
         <Button
           text={t('place_details_content.see_details')}
           iconRight={'chevron_right'}

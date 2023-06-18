@@ -8,4 +8,5 @@ export { default as MapContent } from './MapContent';
 export { default as PlaceCategoriesModal } from './PlaceCategoriesModal';
 export { default as PlaceDetailsContent } from './PlaceDetailsContent';
 export { default as RestroomModal } from './RestroomModal';
+export { default as SuggestedEditsModal } from './SuggestedEditsModal';
 export { default as ViewImageModal } from './ViewImageModal';
