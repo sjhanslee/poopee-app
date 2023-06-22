@@ -1,35 +1,38 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
+import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/native';
 import { NetworkStatus, useQuery } from '@apollo/client';
 import { Button, IconButton, Text } from '@atoms';
-import { Screen } from '@organisms';
 import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
 import { Coordinates } from '@types';
-import { GET_PENDING_PLACES } from '@gql';
-import { isProduction } from '@constants';
+import { GET_PLACES_NEARBY_FOR_ADMIN } from '@gql';
+import { colors, isProduction } from '@constants';
 import { getPermissions, getUserCoordinates } from '@utils';
 import { useTranslation } from '@hooks';
 
+// todo: change adminCoordinates to adminRegion
 // todo (after MVP): add Geolocation.watchPosition logic
 // todo (after MVP): call getPendingPlaces again on pullToRefresh
 // todo (after MVP): create template for SearchScreen/AdminScreen common layout
 // todo (after MVP): add isLoading prop to ListContent (for conditional rendering of ListEmptyComponent, ListHeaderComponent)
 
-// const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
+const FETCH_START_TIME = new Date(); // ! only used for logging time taken to fetch data
 
 interface AdminScreenProps {
-  navigation: any;
+  navigation: NavigationProp<ReactNavigation.RootParamList>;
+  route: RouteProp<ParamListBase>;
 }
 
 const AdminScreen = ({ navigation }: AdminScreenProps) => {
   const { t } = useTranslation();
 
+  const [currentTab, setCurrentTab] = useState<'list' | 'map'>('map');
+  // const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>(null); // { latitude: 40.735927, longitude: -73.990302 }
+  const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>({ latitude: 0, longitude: 0 }); // ! temp
+  const [places, setPlaces] = useState([]);
   const [errorMessage, setErrorMessage] = useState('');
-  const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>(null); // { latitude: 40.735927, longitude: -73.990302 }
   const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
-  const [currentTab, setCurrentTab] = useState<'list' | 'map'>('list');
-  // const [pendingPlaces, setPendingPlaces] = useState([]); // ! delete (after TestFlight)
   const [refreshing, setRefreshing] = useState(false);
 
   const appStateRef = useRef(AppState.currentState);
@@ -45,36 +48,33 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   // );
 
   // * fetching data
-  // const [getPendingPlaces, { loading, error, data }] = useLazyQuery(GET_PENDING_PLACES, {
-  //   onCompleted: () => {
-  //     console.log(
-  //       '⭐️ GET_PENDING_PLACES onCompleted',
-  //       data.getPendingPlaces.length,
-  //       // JSON.stringify(data, null, 2)
-  //     );
-  //     const FETCH_END_TIME = new Date();
-  //     const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
-  //     console.log('GET_PENDING_PLACES *********', FETCH_SECONDS, 'SECONDS *********');
-  //     setPendingPlaces(data.getPendingPlaces);
-  //   },
-  //   onError: () => {
-  //     console.log('⭐️ GET_PENDING_PLACES onError', error);
-  //   },
-  // });
-  const { loading, error, data, refetch, networkStatus } = useQuery(GET_PENDING_PLACES, {
+  const { loading, error, data, refetch, networkStatus } = useQuery(GET_PLACES_NEARBY_FOR_ADMIN, {
+    variables: {
+      coordinates: { latitude: adminCoordinates?.latitude, longitude: adminCoordinates?.longitude },
+      genders: [],
+      restroomTypes: [],
+      restroomFeatures: [],
+      categories: [],
+      reviewStates: [], // todo: UNCOMMENT WHEN READY
+      publishStates: [], // todo: UNCOMMENT WHEN READY
+      // reviewStates: ['pending', 'approved'], // todo: UNCOMMENT WHEN READY
+      // publishStates: ['pending', 'published'], // todo: UNCOMMENT WHEN READY
+      limit: 100,
+      offset: 0,
+    },
     // fetchPolicy: 'no-cache',
     notifyOnNetworkStatusChange: true,
     onCompleted: () => {
-      // console.log('⭐️ GET_PENDING_PLACES onCompleted', JSON.stringify(data, null, 2));
-      // const FETCH_END_TIME = new Date();
-      // const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
+      // console.log('⭐️ GET_PLACES_NEARBY_FOR_ADMIN onCompleted', JSON.stringify(data, null, 2));
+      const FETCH_END_TIME = new Date();
+      const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
       // console.log(
-      //   'GET_PENDING_PLACES *********',
+      //   'GET_PLACES_NEARBY_FOR_ADMIN *********',
       //   FETCH_SECONDS,
       //   'SECONDS *********',
-      //   data.getPendingPlaces.length + ' places',
+      //   data.getPlacesNearby.length + ' places',
       // );
-      // setPendingPlaces(data.getPendingPlaces); // ! delete (after TestFlight)
+      setPlaces(data.getPlacesNearby);
     },
     onError: () => {
       // console.log('AdminScreen onError', error);
@@ -82,7 +82,7 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
         setErrorMessage(
           isProduction
             ? t('common.error_alert_message')
-            : `AdminScreen GET_PENDING_PLACES onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+            : `AdminScreen GET_PLACES_NEARBY_FOR_ADMIN onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
         );
       }
     },
@@ -111,12 +111,10 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
     });
   }, [navigation, currentTab]);
 
-  // * Location permission + getPendingPlaces on mount
+  // * Location permission on mount
   useEffect(() => {
     // console.log('📨 AdminScreen MOUNT: call onLoadScreen');
     onLoadScreen();
-    // console.log('🌏🌏🌏 onLoadScreen getPendingPlaces 🌏🌏🌏');
-    // getPendingPlaces();
     // return () => console.log('📨 AdminScreen UNMOUNT');
   }, []);
 
@@ -161,8 +159,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
       } else {
         setAdminCoordinates(null);
       }
-      // console.log('🌏🌏🌏 onLoadScreen getPendingPlaces 🌏🌏🌏');
-      // getPendingPlaces();
     } catch (err) {
       // console.log('AdminScreen onLoadScreen error:', err);
       setErrorMessage(`AdminScreen onLoadScreen error: ${err}`);
@@ -199,7 +195,9 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   const toggleCurrentTab = () => setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
   // * PLACE CARD
   const goToPendingPlaceDetailsScreen = (place: any) => {
-    navigation.navigate(routes.PENDING_PLACE_DETAILS, { placeBasicInfo: place });
+    // ! delete + rename this function
+    // navigation.navigate(routes.PENDING_PLACE_DETAILS, { placeBasicInfo: place });
+    navigation.navigate(routes.PLACE_DEETS, { placeBasicInfo: place, isAdmin: true });
   };
   const onPressPlaceCard = (place: any) => goToPendingPlaceDetailsScreen(place);
 
@@ -224,7 +222,7 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   // if (error) return `Error! ${error}`;
 
   return (
-    <Screen style={styles.screen_wrapper}>
+    <View style={styles.screen_wrapper}>
       {networkStatus === NetworkStatus.refetch && <Text>Refetching!</Text>}
       {loading && (
         <View pointerEvents={'none'} style={styles.loading_indicator_wrapper}>
@@ -237,10 +235,43 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
         </View>
       )}
 
-      {data && (
+      <MapContent
+        // places={data.getPlacesNearby}
+        places={places}
+        userCoordinates={adminCoordinates}
+        cardType={'admin_map'}
+        isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
+        isVisible={currentTab === 'map'}
+        isAdmin
+        getUserCoordinates={getAdminCoordinates}
+        onPressPlaceCard={onPressPlaceCard}
+        // * no need for onRegionChangeComplete
+      />
+      <ListContent
+        // places={data.getPlacesNearby}
+        places={places}
+        userCoordinates={adminCoordinates}
+        cardType={'admin_list'}
+        isVisible={currentTab === 'list'}
+        refreshing={refreshing}
+        loading={loading} // ! not needed
+        hasError={hasError} // ! not needed
+        ListHeaderComponent={
+          places.length
+            ? () => (
+                <View style={styles.list_header_wrapper}>
+                  <Text type={'label'}>{places.length} places</Text>
+                </View>
+              )
+            : null
+        }
+        onPressPlaceCard={onPressPlaceCard}
+        onRefresh={onPullToRefresh}
+      />
+      {/* {data && (
         <>
           <ListContent
-            places={data.getPendingPlaces}
+            places={data.getPlacesNearby}
             userCoordinates={adminCoordinates}
             cardType={'admin_list'}
             isVisible={currentTab === 'list'}
@@ -249,14 +280,14 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
             hasError={hasError} // ! not needed
             ListHeaderComponent={() => (
               <View style={styles.list_header_wrapper}>
-                <Text type={'label'}>{data.getPendingPlaces.length} pending admin</Text>
+                <Text type={'label'}>{data.getPlacesNearby.length} places</Text>
               </View>
             )}
             onPressPlaceCard={onPressPlaceCard}
             onRefresh={onPullToRefresh}
           />
           <MapContent
-            places={data.getPendingPlaces}
+            places={data.getPlacesNearby}
             userCoordinates={adminCoordinates}
             cardType={'admin_map'}
             isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
@@ -266,15 +297,15 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
             // * no need for onRegionChangeComplete
           />
         </>
-      )}
-    </Screen>
+      )} */}
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   screen_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 5,
+    flex: 1,
+    backgroundColor: colors.BACKGROUND,
   },
 
   loading_indicator_wrapper: {
