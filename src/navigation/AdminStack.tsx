@@ -1,6 +1,6 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import { AdminScreen, LoginScreen, PendingPlaceDetailsScreen } from '@screens';
+import { AdminScreen, LoginScreen, PendingPlaceDetailsScreen, PlaceDeetsScreen } from '@screens';
 import routes from '@routes';
 import { colors } from '@constants';
 import { getPlaceFullName } from '@utils';
@@ -24,7 +24,7 @@ const AdminStack = () => {
     >
       <Stack.Screen name={routes.LOGIN} component={LoginScreen} />
       <Stack.Screen name={routes.ADMIN} component={AdminScreen} />
-      <Stack.Screen
+      <Stack.Screen // ! delete???
         name={routes.PENDING_PLACE_DETAILS}
         component={PendingPlaceDetailsScreen}
         options={({ route }) => {
@@ -43,6 +43,23 @@ const AdminStack = () => {
             // headerBackgroundContainerStyle: { borderColor: 'orange', borderWidth: 5, paddingBottom: 200 },
             // cardStyle: { borderColor: 'green', borderWidth: 5 },
 
+            // presentation: 'modal',
+          };
+        }}
+      />
+      <Stack.Screen
+        name={routes.PLACE_DEETS}
+        component={PlaceDeetsScreen}
+        options={({ route }) => {
+          // const { placeName } = route?.params;
+          const { placeBasicInfo } = route?.params;
+          const { name, areaName } = placeBasicInfo;
+          const placeName = getPlaceFullName(name, areaName);
+          return {
+            headerLeftLabelVisible: false,
+            headerTitle: placeName,
+            //   headerTitle: (props) => <LogoTitle {...props} />,
+            title: placeName, // * this acts as backup to headerTitle
             // presentation: 'modal',
           };
         }}

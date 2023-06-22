@@ -2,7 +2,7 @@ import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
 import AdminStack from './AdminStack';
-import { FloorGuideScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
+import { FloorGuideScreen, PlaceDeetsScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
 import { Icon } from '@atoms';
 import routes from '@routes';
 import {
@@ -46,9 +46,26 @@ const AppNavigator = () => {
       }}
     >
       <RootStack.Screen name={routes.HOME_TABS} component={HomeTabs} options={{ headerShown: false }} />
-      <RootStack.Screen
+      <RootStack.Screen // ! delete???
         name={routes.PLACE_DETAILS}
         component={PlaceDetailsScreen}
+        options={({ route }) => {
+          // const { placeName } = route?.params;
+          const { placeBasicInfo } = route?.params;
+          const { name, areaName } = placeBasicInfo;
+          const placeName = getPlaceFullName(name, areaName);
+          return {
+            headerLeftLabelVisible: false,
+            headerTitle: placeName,
+            //   headerTitle: (props) => <LogoTitle {...props} />,
+            title: placeName, // * this acts as backup to headerTitle
+            // presentation: 'modal',
+          };
+        }}
+      />
+      <RootStack.Screen
+        name={routes.PLACE_DEETS}
+        component={PlaceDeetsScreen}
         options={({ route }) => {
           // const { placeName } = route?.params;
           const { placeBasicInfo } = route?.params;

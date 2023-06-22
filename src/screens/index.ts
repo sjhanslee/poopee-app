@@ -3,6 +3,7 @@ export { default as FloorGuideScreen } from './FloorGuideScreen'; // * not in MV
 export { default as LoginScreen } from './LoginScreen';
 export { default as MenuScreen } from './MenuScreen';
 export { default as PendingPlaceDetailsScreen } from './PendingPlaceDetailsScreen';
+export { default as PlaceDeetsScreen } from './PlaceDeetsScreen';
 export { default as PlaceDetailsScreen } from './PlaceDetailsScreen';
 export { default as SearchScreen } from './SearchScreen';
 export { default as ViewImageScreen } from './ViewImageScreen';

@@ -16,6 +16,7 @@ export default Object.freeze({
   // Screens
   SEARCH: 'Search',
   PLACE_DETAILS: 'Place Details',
+  PLACE_DEETS: 'Place Deets',
   FLOOR_GUIDE: 'Floor Guide',
   VIEW_IMAGE: 'View Image',
   LOGIN: 'Login',
