@@ -143,7 +143,9 @@ const ImageInput = ({
             })
             .finally(() => {
               // console.log('ImageInput onPressOption Promise.all finally');
-              setLoading(false);
+              setTimeout(() => {
+                setLoading(false);
+              }, 500);
               clearTimeout(timeoutId);
             });
           // const END_TIME = new Date();
