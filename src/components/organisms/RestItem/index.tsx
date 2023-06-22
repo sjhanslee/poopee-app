@@ -55,7 +55,7 @@ const RestItem: React.FC<RestItemProps> = ({
       Alert.alert(
         isProduction
           ? t('common.error_alert_message')
-          : `ReviewFormModal onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+          : `RestItem ADD_RESTROOM_SUGGESTION onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
       );
     },
   });

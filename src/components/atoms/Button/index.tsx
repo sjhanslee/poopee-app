@@ -177,6 +177,7 @@ const styles = StyleSheet.create({
   contained_button_light_gray: { backgroundColor: colors.GRAY_LINE_1 }, // ✅
   contained_button_dark_gray: { backgroundColor: colors.DARK_GRAY }, // ✅ // ! not being used atm
   contained_button_white: { backgroundColor: colors.WHITE }, // ✅
+  contained_button_danger: { backgroundColor: colors.DANGER }, // ✅
 
   contained_button_text_primary: { color: fontColors.SECONDARY }, // ✅
   contained_button_text_secondary: { color: fontColors.PRIMARY }, // ✅
@@ -184,6 +185,7 @@ const styles = StyleSheet.create({
   contained_button_text_light_gray: { color: fontColors.DARK_GRAY }, // ✅ // ! unnecessary
   contained_button_text_dark_gray: { color: fontColors.WHITE }, // ✅
   contained_button_text_white: { color: fontColors.DARK_GRAY }, // ✅
+  contained_button_text_danger: { color: fontColors.WHITE }, // ✅
 
   contained_button_icon_primary: { tintColor: colors.SECONDARY }, // ✅
   contained_button_icon_secondary: { tintColor: colors.PRIMARY }, // ✅

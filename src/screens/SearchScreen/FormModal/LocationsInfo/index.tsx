@@ -158,7 +158,8 @@ const LocationsInfo = gestureHandlerRootHOC(
                     description={
                       floors.length === 1 && selectedFloorCode !== 'single_floor'
                         ? `${selectedFloorCode}, ${description}`
-                        : description
+                        : // ? t(`floors_abbreviation.${selectedFloorCode}`) + ', ' + description
+                          description
                     }
                     imageUrl={locationImageUrl}
                     restrooms={restrooms}

@@ -4,6 +4,7 @@ import { Label } from '@atoms';
 import { FeatureItem } from '@molecules';
 import { colors } from '@constants';
 
+// todo: delete component? It's not being used
 // ! naming (FeatureItem is vague)
 
 interface FeatureItemListProps {

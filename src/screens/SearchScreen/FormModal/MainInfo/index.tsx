@@ -33,7 +33,7 @@ interface MainInfoProps {
   onDragEndImageInput: (updatedImageUrls: string[]) => void; // * STANDARD PLACE
   onAddPublicRestroom: (gender: Gender, restroomType: RestroomType) => void; // * PUBLIC RESTROOM
   onRemovePublicRestroom: (restroomIndex: number) => void; // * PUBLIC RESTROOM
-  onEditPublicRestroom: (restroomIndex: number, restroom: RestroomInput) => void; // * PUBLIC RESTROOM
+  onEditPublicRestroom: (restroom: RestroomInput, restroomIndex: number) => void; // * PUBLIC RESTROOM
 }
 
 const MainInfo = ({

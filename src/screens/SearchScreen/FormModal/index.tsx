@@ -477,8 +477,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
             imageUrls: [],
             roomCount: 0,
             // general: {},
-            urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
+            urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             sink: { hasFaucet: false },
           }
         : {
@@ -486,8 +486,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
             type: restroomType,
             imageUrls: [],
             // general: {},
-            urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
+            urinal: { standardCount: 0, hasTroughUrinal: false },
             sink: { faucetCount: 0 },
           };
       const updatedRestrooms = [...prevFloors[0].locations[0].restrooms, newRestroom];
@@ -517,7 +517,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
 
   // * adding public restroom images, fixture counts/booleans in MainInfo
   // (fixed setState ✅)
-  const onEditPublicRestroom = (restroomIndex: number, restroom: RestroomInput) => {
+  const onEditPublicRestroom = (restroom: RestroomInput, restroomIndex: number) => {
     // console.log('onEditPublicRestroom:', restroomIndex, JSON.stringify(restroom, null, 2));
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];

@@ -25,7 +25,7 @@ const Divider = ({ isTransparent = false, isVertical = false, thicknessLevel = '
 
 const styles = StyleSheet.create({
   horizontal_divider_line: {
-    // height: 1,
+    height: 1,
   },
   horizontal_divider_thin: {
     height: 4,

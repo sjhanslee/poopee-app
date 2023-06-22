@@ -28,7 +28,7 @@ import MapIcon from '@icons/temp/map.png';
 import ListBulletedIcon from '@icons/temp/list_bulleted.png';
 import FilterIcon from '@icons/temp/filter.png';
 // import ClockIcon from '@icons/temp/clock.png';
-// import MegaphoneIcon from '@icons/temp/megaphone.png';
+import MegaphoneIcon from '@icons/temp/megaphone.png';
 import ToiletStandardIcon from '@icons/temp/toilet_standard.png';
 import ToiletAccessibleIcon from '@icons/temp/toilet_accessible.png';
 import ToiletSquatIcon from '@icons/temp/toilet_squat.png';
@@ -59,7 +59,7 @@ export default {
   // heart_empty: HeartEmptyIcon,
   // heart_filled: HeartFilledIcon,
   // clock: ClockIcon,
-  // megaphone: MegaphoneIcon,
+  megaphone: MegaphoneIcon,
   toilet_squat: ToiletSquatIcon,
   gray_square: GraySquareIcon, // ! delete
 

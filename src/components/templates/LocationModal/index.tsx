@@ -116,8 +116,8 @@ const LocationModal = ({
             imageUrls: [],
             roomCount: 0,
             // general: {},
-            urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
+            urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             sink: { hasFaucet: false },
           }
         : {
@@ -125,8 +125,8 @@ const LocationModal = ({
             type: restroomType,
             imageUrls: [],
             // general: {},
-            urinal: { standardCount: 0, hasTroughUrinal: false },
             toilet: { standardCount: 0, accessibleCount: 0 },
+            urinal: { standardCount: 0, hasTroughUrinal: false },
             sink: { faucetCount: 0 },
           };
       updatedRestrooms.push(newRestroom);
@@ -189,7 +189,7 @@ const LocationModal = ({
   };
 
   // * SAVE RESTROOM INFO IN RESTROOM MODAL (fixed setState ✅)
-  const onPressDoneRestroomModal = (restroomIndex: number, restroom: any) => {
+  const onPressDoneRestroomModal = (restroom: any, restroomIndex: number) => {
     setRestrooms((prevRestrooms) => {
       const updatedRestrooms = [...prevRestrooms];
       updatedRestrooms[restroomIndex] = { ...prevRestrooms[restroomIndex], ...restroom };

@@ -55,7 +55,17 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
       // todo: fix text ("The submission has been approved") for 'Save' action
       // console.log('data:', JSON.stringify(data, null, 2));
 
-      if (data.updatePlace.reviewState === 'approved' && data.updatePlace.publishState === 'published') {
+      if (submittedPlace.reviewState === 'approved' && submittedPlace.publishState === 'published') {
+        Alert.alert('Sweet!', 'The place has been updated.', [
+          {
+            text: 'Close',
+            onPress: () => {
+              onClose(); // * close review form modal
+              navigation.goBack(); // * go back from PendingPlaceDetailsScreen to AdminScreen
+            },
+          },
+        ]);
+      } else if (data.updatePlace.reviewState === 'approved' && data.updatePlace.publishState === 'published') {
         Alert.alert('Thank you!', 'The submission has been approved.', [
           {
             text: 'Close',
