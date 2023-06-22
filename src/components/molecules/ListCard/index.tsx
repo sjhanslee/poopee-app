@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
-import { Badge, Divider, Heading, Text } from '@atoms';
+import { Badge, Divider, Heading, Label, Text } from '@atoms';
 import { Coordinates } from '@types';
 import { colors, defaultStyles, fontColors, isIos } from '@constants';
 import { convertDistanceFormat, getDistance, getElapsedTime, getPlaceFullName, getPricePoint } from '@utils';
@@ -10,6 +10,7 @@ import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/no_image.png';
 
+// todo (after MVP): solve aspect ratio-related issue (don't need to do this actually)
 // todo: apply translations to distanceText
 // todo: rename component to PlaceCard
 // todo (after MVP): solve aspect ratio-related issue
@@ -43,14 +44,15 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 
   const {
     // _id, // ! not needed
-    // reviewState, // ! not needed
+    reviewState, // ! not needed
+    publishState, // ! not needed
     name,
     areaName,
-    generalCategory,
+    // generalCategory, // ! not needed
     specificCategory,
     // coordinates, // ! not needed
-    // imageUrls, // ! not needed -> same image as mainImageUrl
-    mainImageUrl,
+    imageUrls,
+    // mainImageUrl, // todo: not needed -> delete in GraphQL query
     restroomImages,
     imageCount, // ! only in Admin Screen ListContent
     restroomFeatures,
@@ -71,22 +73,17 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     // placeName, // ! delete * newly added // ! need to review related code
     // distance, // * newly added in 1/13/2023 -> "200m", "1.5km"
   } = place;
-  // console.log(name.toUpperCase(), 'mainImageUrl:', mainImageUrl);
-  // console.log('restroomImages:', JSON.stringify(restroomImages, null, 2));
-  // console.log('ListCard place:', JSON.stringify(place, null, 2));
-  // console.log('ListCard place.cheapestItem:', place.cheapestItem);
 
-  const [images, setImages] = useState([]);
+  const photos = [
+    ...imageUrls.map((imageUrl) => ({ gender: '', type: '', floorCode: '', url: imageUrl })),
+    ...restroomImages,
+  ];
+
+  // ! delete
   // const images = useMemo(
-  //   () => [{ gender: '', type: '', floorCode: '', url: mainImageUrl }, ...restroomImages],
-  //   [mainImageUrl, restroomImages],
+  //   () => [{ gender: '', type: '', floorCode: '', url: imageUrls[0] }, ...restroomImages],
+  //   [imageUrls, restroomImages],
   // );
-  // todo (after MVP): solve aspect ratio-related issue
-  // const [imageAspectRatios, setImageAspectRatios] = useState<number[]>([]);
-  // console.log('imageAspectRatios:', imageAspectRatios);
-  // console.log(name, 'imageAspectRatios:', JSON.stringify(imageAspectRatios, null, 2));
-  // console.log('images:', JSON.stringify(images, null, 2));
-  // console.log(cardType, name, 'images:', images.length);
 
   const distanceInKm = useMemo(() => {
     // console.log('USEMEMO 1111');
@@ -113,128 +110,17 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   const isAdminScreen = cardType === 'admin_map' || cardType === 'admin_list';
   const isMapContent = cardType === 'search_map' || cardType === 'admin_map';
   const isFree = cheapestItem === undefined || cheapestItem === null || cheapestItem.price === 0;
-
-  useEffect(() => {
-    // console.log('ListCard useEffect');
-    const mainImage = { gender: '', type: '', floorCode: '', url: mainImageUrl };
-    const cardImages = [mainImage, ...restroomImages];
-    setImages(cardImages);
-  }, [mainImageUrl, restroomImages]);
-
-  // todo (after MVP): solve aspect ratio-related issue
-  // * get dimensions of images on mount
-  // useEffect(() => {
-  //   getImageAspectRatios();
-  // }, []);
-
-  // const getImageAspectRatios = async () => {
-  //   const aspectRatios = await Promise.all(
-  //     [{ gender: '', type: '', floorCode: '', url: mainImageUrl || '' }, ...restroomImages].map((image) => {
-  //       return new Promise((resolve, reject) => {
-  //         Image.getSize(
-  //           image.url,
-  //           (width, height) => {
-  //             try {
-  //               const aspectRatio = parseFloat((width / height).toFixed(2)); // * rounded to 2 decimal places
-  //               resolve(aspectRatio);
-  //             } catch (error) {
-  //               console.log('1️⃣ ❌❌❌ error:', JSON.stringify(error, null, 2));
-  //               reject(error);
-  //             }
-  //           },
-  //           (error) => {
-  //             console.log('2️⃣ ❌❌❌ error:', error.message);
-  //             reject(error);
-  //           },
-  //         );
-  //       });
-  //     }),
-  //   ).catch((error) => {
-  //     console.log('3️⃣ ❌❌❌ error:', error.message);
-  //     // Alert.alert(`ListCard error: ${error.message}`);
-  //   });
-
-  //   console.log(name, 'aspectRatios:', JSON.stringify(aspectRatios, null, 2));
-  //   setImageAspectRatios(aspectRatios as number[]);
-  // };
+  const isPendingPlace: boolean = reviewState === 'pending' && publishState === 'pending';
+  const isApprovedPlace: boolean = reviewState === 'approved' && publishState === 'published';
+  const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
 
   return (
     <Pressable onPress={onPress} style={[isMapContent ? styles.map_card_wrapper : styles.list_card_wrapper]}>
-      <View style={styles.top_content_wrapper}>
-        {/* <Image
-            source={mainImageUrl ? { uri: mainImageUrl } : TempNoImage}
-            // source={{ uri: mainImageUrl }}
-            defaultSource={TempLoadingImage}
-            resizeMode={'cover'}
-            style={[styles.full_width_image, { height: isSearchScreenListContent ? 200 : 150 }]}
-            // style={styles.full_width_image}
-          /> */}
-        {/* {images.length > 1 && images.length === imageAspectRatios.length && (
-          <FlatList
-            // todo: create molecule component
-            data={images}
-            renderItem={({ item, index }) => {
-              const { gender, type, floorCode, url } = item;
-              return (
-                <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
-                  <ImageBackground
-                    source={url ? { uri: url } : TempNoImage}
-                    defaultSource={TempLoadingImage}
-                    resizeMode={'cover'}
-                    imageStyle={styles.scrollable_image}
-                    style={[
-                      styles.scrollable_image_wrapper,
-                      {
-                        width: IMAGE_HEIGHT_200 * imageAspectRatios[index],
-                        // width: isSearchScreenListContent
-                        //   ? IMAGE_HEIGHT_200 * imageAspectRatios[index]
-                        //   : IMAGE_HEIGHT_150 * imageAspectRatios[index],
-                        height: IMAGE_HEIGHT_200,
-                        // height: isSearchScreenListContent ? IMAGE_HEIGHT_200 : IMAGE_HEIGHT_150,
-                      },
-                    ]}
-                    // style={[styles.scrollable_image_wrapper, { height: isSearchScreenListContent ? 200 : 150 }]}
-                  >
-                    {gender.length > 0 && (
-                      <View style={styles.restroom_image_text_wrapper}>
-                        <Text
-                          type={'label'}
-                          style={{
-                            color:
-                              gender === 'male'
-                                ? fontColors.BLUE
-                                : gender === 'female'
-                                ? fontColors.DANGER
-                                : gender === 'unisex'
-                                ? fontColors.PURPLE
-                                : fontColors.LIGHT_GRAY,
-                          }}
-                        >
-                          {t(`common.${gender}_initial`)}
-                        </Text>
-                        {type === 'private' && <Text> {type}</Text>}
-                        {floorCode !== 'single_floor' && locationCount > 1 && <Text> ({floorCode})</Text>}
-                      </View>
-                    )}
-                  </ImageBackground>
-                </Pressable>
-              );
-            }}
-            ItemSeparatorComponent={() => (
-              <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
-                <Divider isTransparent isVertical thicknessLevel={'thin'} />
-              </Pressable>
-            )}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.horizontal_scrollable_images_wrapper}
-          />
-        )} */}
-        {images.length <= 1 ? (
+      <View style={isMapContent && styles.map_card_top_content_wrapper}>
+        {photos.length <= 1 ? (
           // todo: create atom component
           <Image
-            source={mainImageUrl ? { uri: mainImageUrl } : TempNoImage}
-            // source={{ uri: mainImageUrl }}
+            source={imageUrls[0] ? { uri: imageUrls[0] } : TempNoImage}
             defaultSource={TempLoadingImage}
             resizeMode={'cover'}
             style={[styles.full_width_image, { height: isSearchScreenListContent ? 200 : 150 }]}
@@ -243,11 +129,11 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
         ) : (
           <FlatList
             // todo: create molecule component
-            data={images}
+            data={photos}
             renderItem={({ item, index }) => {
               const { gender, type, floorCode, url } = item;
               // todo: refactor
-              const isMainImage: boolean = !gender;
+              const isPlaceImage: boolean = !gender;
               return (
                 <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
                   <ImageBackground
@@ -258,7 +144,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                     style={[
                       styles.scrollable_image_wrapper,
                       {
-                        width: isMainImage ? 300 : isSearchScreenListContent ? 200 : 150, // isMainImage ? 300 : 200
+                        width: isPlaceImage ? 300 : isSearchScreenListContent ? 200 : 150, // isPlaceImage ? 300 : 200
                         // width: IMAGE_HEIGHT_200 * imageAspectRatios[index],
                         // width: isSearchScreenListContent
                         //   ? IMAGE_HEIGHT_200 * imageAspectRatios[index]
@@ -314,7 +200,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 
       <View style={styles.bottom_content_wrapper}>
         <View style={styles.badges_or_icon_texts_and_distance_wrapper}>
-          {isAdminScreen ? (
+          {isAdminScreen && isPendingPlace ? (
             // <>
             //   <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />
             //   <Badge text={`${imageCount} photos`} wrapperStyle={styles.badge} />
@@ -402,11 +288,25 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
         </View>
 
         {isAdminScreen && (
-          <View style={styles.created_and_updated_dates_wrapper}>
-            <Text>{getElapsedTime(createdAt)}</Text>
-            {createdAt !== updatedAt && (
-              <Text style={styles.updated_date_text}>({t('list_card.updated') + ' ' + getElapsedTime(updatedAt)})</Text>
-            )}
+          <View style={styles.timestamps_and_place_status_wrapper}>
+            <View style={styles.created_and_updated_dates_wrapper}>
+              <Text style={styles.created_date_text}>{getElapsedTime(createdAt)}</Text>
+              {createdAt !== updatedAt && <Text>({t('list_card.updated') + ' ' + getElapsedTime(updatedAt)})</Text>}
+            </View>
+            <Label
+              text={
+                isPendingPlace ? 'PENDING' : isApprovedPlaceWithSuggestedEdits ? 'APPROVED w/ suggestions' : 'APPROVED'
+              }
+              // textType={'label_small'}
+              color={
+                isPendingPlace
+                  ? fontColors.ORANGE
+                  : isApprovedPlaceWithSuggestedEdits
+                  ? fontColors.PURPLE
+                  : fontColors.BLUE
+              }
+              wrapperStyle={styles.place_status_text}
+            />
           </View>
         )}
       </View>
@@ -421,7 +321,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.WHITE,
     borderRadius: 20,
     ...defaultStyles.shadow_dark, // ! used to not work because of overflow: 'hidden'
-    // overflow: 'hidden', // ! previously added this to prevent the corners of images from sticking out of the card without giving borderTopLeftRadius/borderTopRightRadius in top_content_wrapper
+    // overflow: 'hidden', // ! previously added this to prevent the corners of images from sticking out of the card without giving borderTopLeftRadius/borderTopRightRadius in map_card_top_content_wrapper
   },
   list_card_wrapper: {
     backgroundColor: colors.WHITE,
@@ -429,8 +329,8 @@ const styles = StyleSheet.create({
     overflow: isIos ? 'visible' : 'hidden', // ?
   },
 
-  // * TOP CONTENT
-  top_content_wrapper: {
+  // * MAP CARD TOP CONTENT
+  map_card_top_content_wrapper: {
     // borderColor: 'red',
     // borderWidth: 5,
     borderTopLeftRadius: 20,
@@ -530,12 +430,28 @@ const styles = StyleSheet.create({
   //   fontWeight: 'bold',
   // },
 
-  created_and_updated_dates_wrapper: {
-    flexDirection: 'row',
+  timestamps_and_place_status_wrapper: {
     marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    // borderColor: 'green',
+    // borderWidth: 1,
   },
-  updated_date_text: {
-    marginLeft: 8,
+  created_and_updated_dates_wrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  created_date_text: {
+    marginRight: 8,
+  },
+  place_status_text: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
 });
 
