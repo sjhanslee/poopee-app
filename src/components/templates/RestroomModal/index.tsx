@@ -9,6 +9,8 @@ import { useTranslation } from '@hooks';
 
 // todo (after MVP): get rid of TypeScript-related red underlines
 
+const MAX_FIXTURE_COUNT: number = 50;
+
 type Fixture = 'toilet' | 'urinal' | 'sink';
 type UrinalType = 'standard' | 'trough';
 type ToiletType = 'standard' | 'accessible';
@@ -228,7 +230,7 @@ const RestroomModal = ({
                   <Text style={styles.count_text}>{restroom.roomCount}</Text>
                   <IconButton
                     icon={'add'}
-                    isDisabled={restroom.roomCount === 10}
+                    isDisabled={restroom.roomCount === MAX_FIXTURE_COUNT}
                     onPress={() => onUpdateRoomCount(1)}
                   />
                 </View>
@@ -257,7 +259,7 @@ const RestroomModal = ({
                       <Text style={styles.count_text}>{restroom.urinal?.standardCount}</Text>
                       <IconButton
                         icon={'add'}
-                        isDisabled={restroom.urinal?.standardCount === 10}
+                        isDisabled={restroom.urinal?.standardCount === MAX_FIXTURE_COUNT}
                         onPress={() => onUpdateFixtureCount('urinal', 'standard', 1)}
                       />
                     </View>
@@ -299,7 +301,7 @@ const RestroomModal = ({
                   <Text style={styles.count_text}>{restroom.toilet?.standardCount}</Text>
                   <IconButton
                     icon={'add'}
-                    isDisabled={restroom.toilet?.standardCount === 10}
+                    isDisabled={restroom.toilet?.standardCount === MAX_FIXTURE_COUNT}
                     onPress={() => onUpdateFixtureCount('toilet', 'standard', 1)}
                   />
                 </View>
@@ -323,7 +325,7 @@ const RestroomModal = ({
                   <Text style={styles.count_text}>{restroom.toilet?.accessibleCount}</Text>
                   <IconButton
                     icon={'add'}
-                    isDisabled={restroom.toilet?.accessibleCount === 10}
+                    isDisabled={restroom.toilet?.accessibleCount === MAX_FIXTURE_COUNT}
                     onPress={() => onUpdateFixtureCount('toilet', 'accessible', 1)}
                   />
                 </View>
@@ -350,7 +352,7 @@ const RestroomModal = ({
                 <Text style={styles.count_text}>{restroom.sink?.faucetCount}</Text>
                 <IconButton
                   icon={'add'}
-                  isDisabled={restroom.sink?.faucetCount === 10}
+                  isDisabled={restroom.sink?.faucetCount === MAX_FIXTURE_COUNT}
                   onPress={() => onUpdateFixtureCount('sink', 'faucet', 1)}
                 />
               </View>
