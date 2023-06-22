@@ -162,7 +162,7 @@
     "unisex_private_restroom_info": "Unisex private restroom info",
 
     "photos": "Photos",
-    "photos_description": "Upload photos such as the restroom interior, toilets, urinals, sinks, and other notable amenities",
+    "photos_description": "Upload photos of the restroom interior, toilets, urinals, sinks, and other notable amenities",
     "fixture_details": "Fixture details",
     "room_and_fixture_details": "Room/Fixture Details",
     "private_rooms": "Private rooms",
@@ -242,6 +242,7 @@
   "place_details_content": {
     "specific_category_missing": "specific category missing",
     "female_fixture_info_missing": "Women's FIXTURE info missing",
+    "suggestions": "Suggestions",
 
     "floor_guide": "Floor guide",
     "see_details": "See details",
@@ -268,7 +269,8 @@
     "delete_submission_alert_title": "Are you sure you want to delete this submission?",
     "delete_submission_alert_message": "You cannot undo this.",
 
-    "review_place": "Review place"
+    "review_place": "Review place",
+    "edit_place": "Edit place"
   },
 
   "rest_item": {
@@ -286,10 +288,34 @@
 
     "private_room": "private room",
     "private_rooms": "private rooms",
+    "rooms": "rooms",
 
     "no_info": "No info",
     "add_info": "Add info",
-    "edit_info": "Edit info"
+    "suggest_an_edit": "Suggest an edit",
+    "suggested_edits": "suggested edits"
+  },
+
+  "suggested_edits_modal": {
+    "male_shared_restroom_info": "Suggested edits - M shared",
+    "male_private_restroom_info": "Suggested edits - M private",
+    "female_shared_restroom_info": "Suggested edits - W shared",
+    "female_private_restroom_info": "Suggested edits - W private",
+    "unisex_shared_restroom_info": "Suggested edits - U shared",
+    "unisex_private_restroom_info": "Suggested edits - U private",
+
+    "current_info": "Current info",
+    "suggested_edits": "Suggested edits",
+
+    "pressable_image_alert_title": "What would you like to do?",
+    "view_image": "View image",
+    "add_image_to_image_list": "Add photo to image list",
+
+    "approve": "Approve",
+    "approve_button_alert_title": "Approve",
+    "approve_button_alert_message": "Are you sure you want to approve this suggested edit?",
+    "delete_button_alert_title": "Delete",
+    "delete_button_alert_message": "Are you sure you want to delete this suggested edit?"
   },
 
   "floor_guide_screen": {
@@ -299,6 +325,7 @@
 
   "menu_screen": {
     "admin": "Admin",
+    "contact_us": "Contact Us",
     "settings": "Settings",
 
     "version": "v"
@@ -329,7 +356,16 @@
     "floor_1": "1st Floor",
     "floor_2": "2nd Floor",
     "floor_3": "3rd Floor",
-    "floor_4": "4th Floor"
+    "floor_4": "4th Floor",
+    "floor_5": "5th Floor",
+    "floor_6": "6th Floor",
+    "floor_7": "7th Floor",
+    "floor_8": "8th Floor",
+    "floor_9": "9th Floor",
+    "ground_floor": "Ground Floor",
+    "lower_level": "Lower Level",
+    "upper_level": "Upper Level",
+    "balcony_level": "Balcony Level"
   },
 
   "floors_abbreviation": {
@@ -339,7 +375,16 @@
     "floor_1": "1F",
     "floor_2": "2F",
     "floor_3": "3F",
-    "floor_4": "4F"
+    "floor_4": "4F",
+    "floor_5": "5F",
+    "floor_6": "6F",
+    "floor_7": "7F",
+    "floor_8": "8F",
+    "floor_9": "9F",
+    "ground_floor": "GF",
+    "lower_level": "LL",
+    "upper_level": "UL",
+    "balcony_level": "BL"
   },
 
   "place_general_categories": {
@@ -417,6 +462,7 @@
     "yes": "Yes",
     "no": "No",
     "try_again": "Try again",
+    "close": "Close",
 
     "male": "Men's",
     "female": "Women's",
