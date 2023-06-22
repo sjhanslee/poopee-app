@@ -15,6 +15,15 @@
   BOOL didFinish = [super application:application didFinishLaunchingWithOptions:launchOptions];
   // [super application:application didFinishLaunchingWithOptions:launchOptions]; // if using this, make sure to end with "return YES;"" instead of "return didFinish;""
 
+  // // * added to programmatically set the launch screen by environment
+  // NSString *launchScreenName = @"LaunchScreenStaging"; // Default launch screen storyboard name
+  // #ifdef PRODUCTION_DEBUG
+  //   launchScreenName = @"LaunchScreen"; // Use launch screen for Debug
+  // #elif PRODUCTION_RELEASE
+  //   launchScreenName = @"LaunchScreen"; // Use launch screen for Staging.Debug
+  // #endif
+
+  // UIStoryboard *sb = [UIStoryboard storyboardWithName:launchScreenName bundle:nil]; // straight from React Native docs
   UIStoryboard *sb = [UIStoryboard storyboardWithName:@"LaunchScreen" bundle:nil]; // straight from React Native docs
   UIViewController *vc = [sb instantiateInitialViewController]; // straight from React Native docs
   RCTRootView * rootView = (RCTRootView *) self.window.rootViewController.view; // * needs to be here 

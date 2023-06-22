@@ -97,4 +97,10 @@ post_install do |installer|
       end
     end
   end
+  # 5/3/2023 https://forums.swift.org/t/app-distributed-via-testflight-crashes-on-launch/53936/16
+  # installer.pods_project.targets.each do |target|
+  #   target.build_configurations.each do |config|
+  #       config.build_settings['ENABLE_BITCODE'] = 'NO'
+  #   end
+  # end
 end
