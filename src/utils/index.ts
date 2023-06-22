@@ -256,6 +256,7 @@ export const getUserCoordinates = async () => {
       },
       {
         // enableHighAccuracy: true, // ! delete, may be the reason why it's sometimes taking 10 seconds to get location
+        enableHighAccuracy: false, // ! default is false, delete if it still doesn't fix 10 seconds delay
         accuracy: { android: 'balanced', ios: 'nearestTenMeters' },
         // accuracy: { android: 'low', ios: 'reduced' },
         timeout: 15000, // ! temp value
@@ -266,4 +267,15 @@ export const getUserCoordinates = async () => {
     console.warn('🛠 ❌ utils#2 getUserCoordinates error', error.message);
     return error.message; // * this catch statement was crucial to eliminate unhandled Promise rejection warning
   });
+};
+
+// todo: use cleansePendingPlace function in Backup Code page in Notion if assuming that the submitted place format is correct is risky
+const omitTypename = (key: string, value: any) => (key === '__typename' ? undefined : value);
+
+export const getCleansedObject = (obj: any) => {
+  // console.log('getCleansedObject called');
+  // console.log('BEFORE getCleansedObject obj:', JSON.stringify(obj, null, 2));
+  const cleansedObject = JSON.parse(JSON.stringify(obj), omitTypename);
+  // console.log('AFTER getCleansedObject cleansedObject:', JSON.stringify(cleansedObject, null, 2));
+  return cleansedObject;
 };
