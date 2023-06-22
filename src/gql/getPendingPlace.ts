@@ -8,12 +8,12 @@ import { gql } from '@apollo/client';
 export const GET_PENDING_PLACE = gql`
   query GetPlace($getPlaceId: ID!) {
     getPlace(id: $getPlaceId) {
+      reviewState
+      publishState
       name
       areaName
       generalCategory
       specificCategory
-      reviewState
-      publishState
       coordinates {
         latitude
         longitude

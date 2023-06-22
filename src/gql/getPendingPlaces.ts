@@ -1,5 +1,7 @@
 import { gql } from '@apollo/client';
 
+// TODO: delete query
+
 export const GET_PENDING_PLACES = gql`
   query GetPendingPlaces {
     getPendingPlaces {
