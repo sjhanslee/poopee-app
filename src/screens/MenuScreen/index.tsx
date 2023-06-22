@@ -28,6 +28,9 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
       case 'admin':
         goToAdminStack();
         break;
+      case 'contact_us':
+        Alert.alert('For inquiries, please email us at heypoopee@gmail.com');
+        break;
       case 'settings':
         Alert.alert('Go to settings (not implemented yet)');
         break;
