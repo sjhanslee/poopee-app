@@ -98,9 +98,11 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       restroomTypes: filters.restroomTypes,
       restroomFeatures: filters.restroomFeatures,
       categories: filters.categories,
+      reviewStates: [], // * is empty array since approved places with suggested edits are 'pending', not 'approved')
+      publishStates: ['published'],
       // limit: LIMIT,
       // offset: offset,
-      // limit: 10,
+      limit: 100,
       // offset: 0,
     },
     // notifyOnNetworkStatusChange: true,
@@ -111,8 +113,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       //   '🔍🔥 GET_PLACES_NEARBY onCompleted:',
       //   // 'SEARCH_COORDS',
       //   // JSON.stringify({ latitude: searchRegion?.latitude, longitude: searchRegion?.longitude }, null, 2),
-      //   // 'getPlacesNearby',
-      //   // JSON.stringify(data.getPlacesNearby, null, 2),
+      //   'getPlacesNearby',
+      //   JSON.stringify(data.getPlacesNearby, null, 2),
       //   'length',
       //   data.getPlacesNearby.length,
       // );
@@ -379,7 +381,10 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * TAB
   const toggleCurrentTab = () => setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
   // * PLACE CARD
-  const goToPlaceDetailsScreen = (place: any) => navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place });
+  // ! delete
+  // const goToPlaceDetailsScreen = (place: any) => navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place });
+  const goToPlaceDetailsScreen = (place: any) =>
+    navigation.navigate(routes.PLACE_DEETS, { placeBasicInfo: place, isAdmin: false });
   const onPressPlaceCard = (place: any) => goToPlaceDetailsScreen(place);
   // * FORM MODAL
   const onPressAddPlaceButton = () => {
@@ -529,11 +534,11 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         places={places}
         userCoordinates={userCoordinates}
         cardType={'search_list'}
-        // todo: refactor
-        loading={loading}
-        hasError={hasError}
-        // loading={loading || !noResults} // * added '!noResults' state because 'loading' is initially false (for a split second)
         isVisible={!isMapTab}
+        loading={loading}
+        // todo: refactor
+        // loading={loading || !noResults} // * added '!noResults' state because 'loading' is initially false (for a split second)
+        hasError={hasError}
         ListHeaderComponent={
           places.length
             ? () => (

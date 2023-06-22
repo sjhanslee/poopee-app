@@ -7,6 +7,8 @@ export const GET_PLACES_NEARBY = gql`
     $restroomTypes: [RestroomType!]
     $restroomFeatures: [RestroomFeature!]
     $categories: [CategoriesInput!]
+    $reviewStates: [ReviewState!]
+    $publishStates: [PublishState!]
     $limit: Int
     $offset: Int
   ) {
@@ -16,10 +18,14 @@ export const GET_PLACES_NEARBY = gql`
       restroomTypes: $restroomTypes
       restroomFeatures: $restroomFeatures
       categories: $categories
+      reviewStates: $reviewStates
+      publishStates: $publishStates
       limit: $limit
       offset: $offset
     ) {
       _id
+      reviewState
+      publishState
       name
       areaName
       generalCategory
