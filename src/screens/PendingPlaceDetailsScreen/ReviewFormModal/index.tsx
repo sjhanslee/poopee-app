@@ -6,7 +6,18 @@ import { FullscreenModal } from '@organisms';
 import { AdditionalInfoContent, CoordinatesInfoContent, LoadingModal } from '@templates';
 import PlaceInfo from './PlaceInfo';
 import FloorsOverview from './FloorsOverview';
-import { Coordinates, CurrencyCode, FloorInput, ItemInput, LocationInput, PublishState, ReviewState } from '@types';
+import {
+  AccessMethod,
+  Coordinates,
+  CurrencyCode,
+  FloorInput,
+  ItemInput,
+  LocationInput,
+  Menu,
+  PaymentOption,
+  PublishState,
+  ReviewState,
+} from '@types';
 import { colors, DEVICE_WIDTH, isProduction } from '@constants';
 import { useTranslation } from '@hooks';
 
@@ -29,8 +40,12 @@ interface PendingPlaceInput {
   publishState: PublishState;
   coordinates: Coordinates;
   imageUrls: string[];
-  items: ItemInput[];
   floors: FloorInput[];
+  isFree: boolean;
+  menu: Menu;
+  items: ItemInput[];
+  paymentOption: PaymentOption;
+  accessMethods: AccessMethod[];
 }
 
 interface ReviewFormModalProps {
@@ -61,7 +76,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             text: 'Close',
             onPress: () => {
               onClose(); // * close review form modal
-              navigation.goBack(); // * go back from PendingPlaceDetailsScreen to AdminScreen
+              // navigation.goBack(); // * go back from PendingPlaceDetailsScreen to AdminScreen
             },
           },
         ]);
@@ -244,6 +259,87 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     });
   };
 
+  const onToggleFreeState = () => {
+    setPlace((prevInfo) => {
+      return { ...prevInfo, isFree: !prevInfo.isFree };
+    });
+  };
+
+  const onToggleTaxState = () => {
+    if (place.paymentOption.requiresTax === null) {
+      setPlace((prevInfo) => {
+        return {
+          ...prevInfo,
+          paymentOption: { ...prevInfo.paymentOption, requiresTax: true },
+        };
+      });
+    }
+    setPlace((prevInfo) => {
+      return {
+        ...prevInfo,
+        paymentOption: { ...prevInfo.paymentOption, requiresTax: !prevInfo.paymentOption.requiresTax },
+      };
+    });
+  };
+
+  const onToggleCashOnlyState = () => {
+    setPlace((prevInfo) => {
+      return {
+        ...prevInfo,
+        paymentOption: { ...prevInfo.paymentOption, isCashOnly: !prevInfo.paymentOption.isCashOnly },
+      };
+    });
+  };
+
+  const onAddMenuImages = (imageUrls: string[]) => {
+    // console.log('onAddMenuImages:', JSON.stringify(imageUrls, null, 2));
+    setPlace((prevInfo) => ({
+      ...prevInfo,
+      menu: { ...prevInfo.menu, imageUrls: [...prevInfo.menu.imageUrls, ...imageUrls] },
+    }));
+    // showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
+  };
+  const onDeleteMenuImage = (selectedImageUrl: string) => {
+    // console.log('onDeleteMenuImage:', selectedImageUrl);
+    setPlace((prevInfo) => {
+      return {
+        ...prevInfo,
+        menu: {
+          ...prevInfo.menu,
+          imageUrls: prevInfo.menu.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl),
+        },
+      };
+    });
+  };
+
+  // (fixed setState ✅)
+  const onReplaceMenuImage = (prevImageUrl: string, newImageUrl: string) => {
+    // console.log('onReplaceImage: FROM', prevImageUrl); // 문제없음
+    // console.log('onReplaceImage:   TO', newImageUrl); // 문제없음
+    setPlace((prevInfo) => {
+      // const updatedInfo = { ...prevInfo };
+      // const index = prevInfo.imageUrls.indexOf(prevImageUrl);
+      // console.log('onReplaceImage index:', index); // 문제없음
+      // console.log('onReplaceImage updatedInfo.imageUrls[index]: BEFORE', updatedInfo.imageUrls[index]);
+      // updatedInfo.imageUrls[index] = newImageUrl; // TODO: find out why this isn't changing the state (updatedInfo.imageUrls[index] = newImageUrl)
+      // console.log('onReplaceImage updatedInfo.imageUrls[index]:  AFTER', updatedInfo.imageUrls[index]);
+      // return updatedInfo;
+      // * will stick with this solution for now
+      const index = prevInfo.menu.imageUrls.indexOf(prevImageUrl);
+      const updatedImageUrls = [...prevInfo.menu.imageUrls];
+      updatedImageUrls.splice(index, 1, newImageUrl); // splice(start, deleteCount, item)
+      return { ...prevInfo, menu: { ...prevInfo.menu, imageUrls: updatedImageUrls } };
+    });
+  };
+
+  // todo: add logic checking if order changed
+  const onDragEndMenuImageInput = (updatedImageUrls: string[]) => {
+    // console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
+    setPlace((prevInfo) => {
+      return { ...prevInfo, menu: { ...prevInfo.menu, imageUrls: updatedImageUrls } };
+    });
+  };
+
   // * FloorsOverview
   const onAddFloor = (floorCode: string, locations: LocationInput[]) => {
     const newFloor = { floorCode, order: place.floors.length, locations };
@@ -324,6 +420,29 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     });
   };
 
+  const onChangeAccessMethod = (accessMethod: AccessMethod | 'n_a') => {
+    // console.log('onChangeAccessMethod accessMethod:', accessMethod);
+    // * if N/A is selected, empty array
+    if (accessMethod === 'n_a') {
+      setPlace((prevInfo) => {
+        return { ...prevInfo, accessMethods: [] };
+      });
+      return;
+    }
+    const isSelecting: boolean = !place.accessMethods.includes(accessMethod);
+    // * if selecting a method, add method to array
+    if (isSelecting) {
+      setPlace((prevInfo) => {
+        return { ...prevInfo, accessMethods: [...prevInfo.accessMethods, accessMethod] };
+      });
+    } else {
+      // * if deselecting a method, remove method from array
+      setPlace((prevInfo) => {
+        return { ...prevInfo, accessMethods: prevInfo.accessMethods.filter((method) => method !== accessMethod) };
+      });
+    }
+  };
+
   const renderCurrentStepScreen = () => {
     switch (currentStepIndex) {
       case 0:
@@ -367,10 +486,22 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
       case 3:
         return (
           <AdditionalInfoContent
+            isFree={place.isFree}
+            menu={place.menu}
             items={place.items}
+            paymentOption={place.paymentOption}
+            accessMethods={place.accessMethods}
+            onToggleFreeState={onToggleFreeState}
+            onAddImages={onAddMenuImages}
+            onDeleteImage={onDeleteMenuImage}
+            onReplaceImage={onReplaceMenuImage}
+            onDragEndImageInput={onDragEndMenuImageInput}
             onAddItem={onAddItem}
             onDeleteItem={onDeleteItem}
             onEditItem={onEditItem}
+            onToggleTaxState={onToggleTaxState}
+            onToggleCashOnlyState={onToggleCashOnlyState}
+            onChangeAccessMethod={onChangeAccessMethod}
             //
             hasBottomButton // !
             isSubmitting={isSubmitting} // !

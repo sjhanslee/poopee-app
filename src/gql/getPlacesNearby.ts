@@ -47,6 +47,7 @@ export const GET_PLACES_NEARBY = gql`
         feature
       }
       locationCount
+      isFree
       cheapestItem {
         price
         currencyCode
@@ -56,3 +57,8 @@ export const GET_PLACES_NEARBY = gql`
     }
   }
 `;
+
+// paymentOption {
+//   isCashOnly
+// }
+// accessMethods

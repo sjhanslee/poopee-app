@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { FlatList, Image, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Badge, Divider, Heading, Label, Text } from '@atoms';
@@ -43,7 +43,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   const { t } = useTranslation();
 
   const {
-    // _id, // ! not needed
+    _id, // ! not needed
     reviewState, // ! not needed
     publishState, // ! not needed
     name,
@@ -57,11 +57,13 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     imageCount, // ! only in Admin Screen ListContent
     restroomFeatures,
     locationCount,
+    isFree,
     itemCount, // ! only in Admin Screen ListContent
     // openStatus, // * not in MVP
     // openingHours, // ! delete (replaced with openStatus) * not in MVP
     cheapestItem, // ! only in Search Screen ListContent
-    // paymentMethods, // * not in MVP
+    paymentOption,
+    accessMethods,
     // isKeyRequired, // * not in MVP
     // isPasscodeRequired, // * not in MVP
     // rating, // * not in MVP
@@ -79,6 +81,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     ...restroomImages,
   ];
 
+  // console.log('paymentOption:', JSON.stringify(paymentOption, null, 2));
   // ! delete
   // const images = useMemo(
   //   () => [{ gender: '', type: '', floorCode: '', url: imageUrls[0] }, ...restroomImages],
@@ -109,10 +112,75 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   // const isScreenScreen = cardType === 'search_map' || cardType === 'search_list';
   const isAdminScreen = cardType === 'admin_map' || cardType === 'admin_list';
   const isMapContent = cardType === 'search_map' || cardType === 'admin_map';
-  const isFree = cheapestItem === undefined || cheapestItem === null || cheapestItem.price === 0;
+  // const isFree = cheapestItem === undefined || cheapestItem === null || cheapestItem.price === 0;
+  const hasNoItemInfo = cheapestItem === undefined || cheapestItem === null || cheapestItem.price === 0;
   const isPendingPlace: boolean = reviewState === 'pending' && publishState === 'pending';
   const isApprovedPlace: boolean = reviewState === 'approved' && publishState === 'published';
   const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
+
+  const photosFlatListRef = useRef(null);
+
+  // * scroll photos flat list back to beginning when place id changes
+  useEffect(() => {
+    photosFlatListRef.current?.scrollToOffset({ animated: false, offset: 0 });
+  }, [_id]);
+
+  const getAvailabilityText = () => {
+    if (isFree) {
+      return t('common.free');
+    }
+    switch (specificCategory) {
+      case 'public_restroom':
+        return t('list_card.pay_to_use');
+      // case 'public_atrium':
+      // case 'public_building':
+      // case 'public_library':
+      // case 'community_center':
+      case 'coffee_shop':
+      case 'juice_bar':
+      case 'bakery':
+      case 'dessert_shop':
+      case 'fast_food':
+      case 'fast_casual':
+      case 'casual_dining':
+      case 'fine_dining':
+      case 'food_court':
+      case 'bar':
+      case 'department_store':
+      case 'shopping_mall':
+      case 'discount_store':
+      case 'clothing_store':
+      case 'bookstore':
+      case 'electronics_store':
+      case 'convenience_store':
+      case 'bodega':
+      case 'grocery_store':
+      case 'drugstore':
+      case 'specialty_store':
+      case 'parking_garage':
+      case 'movie_theater':
+      case 'theater':
+      case 'marketplace':
+        return t('list_card.for_customers_only');
+      case 'airport':
+      case 'bus_terminal':
+      case 'subway_station':
+      case 'train_station':
+        return t('list_card.for_passengers_only');
+      case 'art_center':
+      case 'gallery':
+      case 'museum':
+      case 'landmark':
+        return t('list_card.for_visitors_only');
+      case 'commercial_building': // ! iffy
+      case 'hotel':
+        return t('list_card.for_guests_only');
+      case 'educational_building':
+        return t('list_card.for_students_and_faculty_only');
+      default:
+        return;
+    }
+  };
 
   return (
     <Pressable onPress={onPress} style={[isMapContent ? styles.map_card_wrapper : styles.list_card_wrapper]}>
@@ -129,6 +197,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
         ) : (
           <FlatList
             // todo: create molecule component
+            ref={photosFlatListRef}
             data={photos}
             renderItem={({ item, index }) => {
               const { gender, type, floorCode, url } = item;
@@ -238,41 +307,30 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
               />
             </View>
           ) : (
-            <View pointerEvents={'none'} style={styles.badges_wrapper}>
-              <Badge
-                text={isFree ? t('common.free') : getPricePoint(cheapestItem) + '~'}
-                // text={getPricePoint(cheapestItem)}
-                isBoldText
-                wrapperStyle={styles.badge}
-              />
-              <Badge text={t(`place_specific_categories.${specificCategory}`)} wrapperStyle={styles.badge} />
-              {locationCount > 1 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontal_scrollable_badges_content}
+              style={styles.horizontal_scrollable_badges_wrapper}
+            >
+              <View onStartShouldSetResponder={() => true} style={styles.badges_wrapper}>
+                {getAvailabilityText() && <Badge text={getAvailabilityText()} isBoldText wrapperStyle={styles.badge} />}
+                {cheapestItem && (
+                  <Badge text={getPricePoint(cheapestItem) + '~'} isBoldText wrapperStyle={styles.badge} />
+                )}
+                <Badge text={t(`place_specific_categories.${specificCategory}`)} wrapperStyle={styles.badge} />
+                {/* {locationCount > 1 && (
                 <Badge
                   text={locationCount + ' ' + t('list_card.locations')}
                   // text={`${locationCount} locations`}
                   wrapperStyle={styles.badge}
                 />
-              )}
-              {/* {locationCount > 1 && (
-                <IconText
-                  icon={'marker'}
-                  text={locationCount.toString()}
-                  isVisible
-                  isSmallIcon
-                  isTextOnRight
-                  color={colors.MEDIUM_GRAY}
-                />
               )} */}
-            </View>
+                {paymentOption?.isCashOnly && <Badge text={t('common.cash_only')} />}
+              </View>
+            </ScrollView>
           )}
-          {distanceText !== null && (
-            <Text
-              type={'body'}
-              // style={{ borderColor: 'green', borderWidth: 1 }}
-            >
-              {distanceText}
-            </Text>
-          )}
+          {distanceText !== null && <Text type={'body'}>{distanceText}</Text>}
         </View>
 
         <View style={styles.title_and_ratings_wrapper}>
@@ -317,7 +375,8 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
 const styles = StyleSheet.create({
   map_card_wrapper: {
     marginHorizontal: 16,
-    marginBottom: 16,
+    // marginBottom: 16,
+    marginBottom: 4,
     backgroundColor: colors.WHITE,
     borderRadius: 20,
     ...defaultStyles.shadow_dark, // ! used to not work because of overflow: 'hidden'
@@ -379,18 +438,21 @@ const styles = StyleSheet.create({
   // * BOTTOM CONTENT
   bottom_content_wrapper: {
     paddingVertical: 12,
-    paddingHorizontal: 8,
+    // paddingHorizontal: 8,
   },
 
   badges_or_icon_texts_and_distance_wrapper: {
     flexDirection: 'row',
     // alignItems: 'center',
+    marginRight: 8,
     // marginBottom: 12,
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
   icon_texts_wrapper: {
     flex: 1,
     flexDirection: 'row',
-    marginRight: 8,
+    marginHorizontal: 8,
     marginBottom: 12,
     // borderColor: 'blue',
     // borderWidth: 1,
@@ -398,22 +460,28 @@ const styles = StyleSheet.create({
   icon_text_divider: {
     marginHorizontal: 12,
   },
-  badges_wrapper: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  horizontal_scrollable_badges_content: {
+    paddingHorizontal: 4,
+    // borderColor: 'green',
+    // borderWidth: 1,
+  },
+  horizontal_scrollable_badges_wrapper: {
     marginRight: 8,
     // borderColor: 'red',
     // borderWidth: 1,
   },
+  badges_wrapper: {
+    flexDirection: 'row',
+  },
   badge: {
-    marginRight: 10,
+    marginHorizontal: 4,
     marginBottom: 12,
     backgroundColor: colors.GRAY_LINE_1,
   },
 
   title_and_ratings_wrapper: {
     flexDirection: 'row',
+    marginHorizontal: 8,
   },
   // * need ratings_outer_wrapper for cases where the place full name is two lines long (need to align ratings to top)
   // ratings_outer_wrapper: {
@@ -434,6 +502,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     flexDirection: 'row',
     alignItems: 'flex-end',
+    marginHorizontal: 8,
     // borderColor: 'green',
     // borderWidth: 1,
   },

@@ -13,12 +13,6 @@ export const CREATE_PLACE = gql`
       reviewState
       publishState
       imageUrls
-      items {
-        name
-        price
-        currencyCode
-        imageUrls
-      }
       coordinates {
         latitude
         longitude
@@ -72,6 +66,21 @@ export const CREATE_PLACE = gql`
           }
         }
       }
+      isFree
+      menu {
+        imageUrls
+      }
+      items {
+        name
+        price
+        currencyCode
+        imageUrls
+      }
+      paymentOption {
+        isCashOnly
+        requiresTax
+      }
+      accessMethods
     }
   }
 `;

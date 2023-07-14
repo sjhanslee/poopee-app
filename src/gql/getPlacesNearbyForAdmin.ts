@@ -48,16 +48,23 @@ export const GET_PLACES_NEARBY_FOR_ADMIN = gql`
         feature
       }
       locationCount
+      isFree
       cheapestItem {
         price
         currencyCode
       }
       itemCount
+      accessMethods
       createdAt
       updatedAt
     }
   }
 `;
+
+// paymentOption {
+//   isCashOnly
+//   requiresTax
+// }
 
 // reviewState;
 // publishState;

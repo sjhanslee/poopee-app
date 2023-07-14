@@ -11,6 +11,7 @@ interface ItemInputProps {
   name?: string;
   price?: number;
   currencyCode?: CurrencyCode;
+  requiresTax?: boolean;
   imageUrl?: string | undefined;
   isViewOnly?: boolean;
   onPress?: any;
@@ -21,6 +22,7 @@ const ItemInput = ({
   name = '',
   price = 0,
   currencyCode = 'USD',
+  requiresTax = false,
   imageUrl,
   isViewOnly = false,
   onPress,
@@ -59,6 +61,7 @@ const ItemInput = ({
             <Badge
               // text={getCurrencySymbol(currencyCode) + price.toString()}
               text={getCurrencySymbol(currencyCode) + price.toFixed(2)}
+              // text={getCurrencySymbol(currencyCode) + price.toFixed(2) + (requiresTax ? ' + tax' : '')}
               isFloating
               wrapperStyle={styles.price_badge}
             />
@@ -68,8 +71,17 @@ const ItemInput = ({
         )}
       </View>
 
+      {requiresTax && (
+        <Text type={'label_small'} style={{ textAlign: 'center' }}>
+          + tax
+        </Text>
+      )}
+
       {name.length > 0 && (
-        <Text numberOfLines={2} style={styles.name_text}>
+        <Text
+          // numberOfLines={2}
+          style={styles.name_text}
+        >
           {name}
         </Text>
       )}

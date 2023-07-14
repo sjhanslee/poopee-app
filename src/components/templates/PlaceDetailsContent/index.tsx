@@ -1,5 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActionSheetIOS,
+  Alert,
+  FlatList,
+  Image,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useNavigation } from '@react-navigation/native';
 import { Badge, Divider, Heading, Icon, Label, Text } from '@atoms';
@@ -7,7 +18,7 @@ import { ItemInput } from '@molecules';
 import { FloorItemList, LocItem, RestItem } from '@organisms';
 import routes from '@routes';
 import { Gender, RestroomSuggestion, RestroomType } from '@types';
-import { colors, fontColors } from '@constants';
+import { colors, fontColors, isIos } from '@constants';
 import { allFemaleRestroomsHaveNoFixturesInfo, getCleansedObject, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
@@ -95,7 +106,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     setImageAspectRatios(aspectRatios as number[]);
   };
 
-  const onPressTopImage = (imageUrl: string) => {
+  const onPressImage = (imageUrl: string) => {
     if (!imageUrl) {
       return Alert.alert('No imageUrl');
     }
@@ -112,11 +123,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     }
   };
 
-  // * ONLY FOR SINGLE FLOOR PLACES WITH MULTIPLE LOCATIONS
-  const onPressLocationImage = (locationImageUrl: string) => {
-    navigation.navigate(routes.VIEW_IMAGE, { imageUrl: locationImageUrl });
-  };
-
   const onPressLocationItem = (locationImageUrl: string) => {
     // console.log('onPressLocationItem:', locationImageUrl);
     if (locationImageUrl !== selectedLocationImageUrl) {
@@ -124,6 +130,114 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     } else {
       setSelectedLocationImageUrl(null); // * deselect
     }
+  };
+
+  // // * ASYNC AWAIT W/ CHATGPT
+  // const onPressMap = () => {
+  //   const options = ['Cancel', 'Google Maps'];
+  //   if (isIos) {
+  //     options.push('Apple Maps');
+  //   }
+
+  //   ActionSheetIOS.showActionSheetWithOptions(
+  //     {
+  //       options,
+  //       cancelButtonIndex: 0,
+  //       userInterfaceStyle: 'light',
+  //     },
+  //     async (buttonIndex) => {
+  //       try {
+  //         const scheme = Platform.select({ ios: 'maps://', android: 'geo:0,0' });
+  //         const latLng = `${place.coordinates.latitude},${place.coordinates.longitude}`;
+  //         const label = getPlaceFullName(place.name, place.areaName);
+  //         const url = Platform.select({
+  //           ios: `${scheme}?q=${label}&ll=${latLng}`,
+  //           // ios: `http://maps.apple.com/?daddr=${latLng}`,
+  //           // ios: `https://www.google.com/maps/search/?api=1&query=${label}&center=${latLng}`,
+  //           android: `${scheme}?q=${latLng}(${label})`,
+  //         });
+  //         console.log('url:', url);
+  //         switch (buttonIndex) {
+  //           // cancel action
+  //           case 0:
+  //             break;
+  //           case 1:
+  //             // * Open Google Maps on iOS
+  //             if (isIos) {
+  //               const isGoogleMapsSupported = await Linking.canOpenURL('comgooglemaps://');
+  //               console.log('Google Maps isSupported:', isGoogleMapsSupported);
+  //               if (isGoogleMapsSupported) {
+  //                 Linking.openURL('comgooglemaps://?q=' + label);
+  //               } else {
+  //                 Alert.alert("Can't open Google Maps");
+  //               }
+  //             } else {
+  //               // * Open Google Maps on Android
+  //               Linking.openURL(url as string);
+  //             }
+  //             break;
+  //           case 2:
+  //             // * Open Apple Maps on iOS
+  //             if (isIos) {
+  //               const isAppleMapsSupported = await Linking.canOpenURL('maps://');
+  //               console.log('Apple Maps isSupported:', isAppleMapsSupported);
+  //               if (isAppleMapsSupported) {
+  //                 Linking.openURL(url as string);
+  //               } else {
+  //                 Alert.alert("Can't open Apple Maps");
+  //               }
+  //             }
+  //             break;
+  //           default:
+  //             break;
+  //         }
+  //       } catch (error) {
+  //         Alert.alert(`onPressMap ERROR: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`);
+  //       }
+  //     },
+  //   );
+  // };
+
+  // * ASYNC AWAIT
+  const onPressMap = () => {
+    ActionSheetIOS.showActionSheetWithOptions(
+      {
+        // options: ['Cancel', 'Google Maps', 'Apple Maps'],
+        options: ['Cancel', isIos ? 'Apple Maps' : 'Google Maps'],
+        // destructiveButtonIndex: 2,
+        cancelButtonIndex: 0,
+        userInterfaceStyle: 'light',
+      },
+      async (buttonIndex) => {
+        const scheme = Platform.select({ ios: 'maps://0,0?q=', android: 'geo:0,0?q=' });
+        const latLng = `${place.coordinates.latitude},${place.coordinates.longitude}`;
+        const label = getPlaceFullName(place.name, place.areaName);
+        const url = Platform.select({
+          ios: `${scheme}${label}@${latLng}`,
+          // ios: `http://maps.apple.com/?daddr=${latLng}`,
+          android: `${scheme}${latLng}(${label})`,
+        });
+        switch (buttonIndex) {
+          // * cancel action
+          case 0:
+            break;
+          case 1:
+            // * Check if Apple Maps (iOS) or Google Maps (Android) is available
+            const isSupported = await Linking.canOpenURL(url as string);
+            if (isSupported) {
+              // * Open Apple Maps for iOS / Google Maps for Android
+              Linking.openURL(url as string);
+              // Linking.openURL('comgooglemaps://?q=Your%20Location');
+            } else {
+              // * Maps app is not available
+              Alert.alert("Can't open Maps");
+            }
+            break;
+          default:
+            break;
+        }
+      },
+    );
   };
 
   return (
@@ -139,8 +253,8 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             // data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]} // imageCategory: 'exterior' // ! delete
             renderItem={({ item, index }) => (
               <Pressable
-                onPress={() => onPressTopImage(item)}
-                // onPress={() => onPressTopImage(item.url)} // ! delete
+                onPress={() => onPressImage(item)}
+                // onPress={() => onPressImage(item.url)} // ! delete
               >
                 <Image
                   source={item ? { uri: item } : TempNoImage}
@@ -157,7 +271,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             style={styles.horizontal_scrollable_top_images_wrapper}
           />
         ) : allPlaceImageUrls.length === 1 && hasAspectRatios ? (
-          <Pressable disabled={!place.mainImageUrl} onPress={() => onPressTopImage(place.mainImageUrl)}>
+          <Pressable disabled={!place.mainImageUrl} onPress={() => onPressImage(place.mainImageUrl)}>
             <Image
               source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempNoImage}
               defaultSource={TempLoadingImage}
@@ -193,9 +307,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             style={styles.place_name_text}
           /> */}
           <View style={styles.badges_wrapper}>
-            {pricePointText != null && (
-              <Badge text={pricePointText} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
-            )}
             <Badge
               text={
                 place.specificCategory
@@ -207,6 +318,25 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
               // textStyle={!place.specificCategory && { color: 'red' }}
               wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
             />
+            {pricePointText != null && (
+              <Badge text={pricePointText} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
+            )}
+            {/* <Badge
+              text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
+              wrapperStyle={styles.gray_badge}
+            /> */}
+            {place.paymentOption.isCashOnly && (
+              <Badge text={t('common.cash_only')} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
+            )}
+            {place.accessMethods.map((accessMethod) => {
+              return (
+                <Badge
+                  key={accessMethod}
+                  text={t(`place_details_content.${accessMethod}`)}
+                  wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
+                />
+              );
+            })}
             {isAdmin && allFemaleRestroomsHaveNoFixturesInfo(place.floors, place.restroomFeatures) && (
               <Badge
                 text={t('place_details_content.female_fixture_info_missing')}
@@ -225,10 +355,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                 // wrapperStyle={styles.badge_with_margin_right}
               />
             )}
-            {/* <Badge
-              text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
-              wrapperStyle={styles.gray_badge}
-            /> */}
           </View>
         </View>
 
@@ -299,7 +425,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                       isSingleLocation={array.length === 1}
                       isAdmin={isAdmin}
                       onPress={() => onPressLocationItem(locationImageUrl)}
-                      onPressImage={() => onPressLocationImage(locationImageUrl)}
+                      onPressImage={() => onPressImage(locationImageUrl)}
                     />
                     {index !== array.length - 1 && <Divider isTransparent thicknessLevel={'thick'} />}
                   </View>
@@ -313,6 +439,51 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
           </View>
         )}
 
+        {place.menu.imageUrls.length > 0 && (
+          <>
+            <Divider
+            // style={styles.line_divider} // ! delete
+            />
+            <View style={styles.section_wrapper}>
+              <Label
+                text={t('place_details_content.menu')}
+                // text={t('place_details_content.menu')}
+                wrapperStyle={styles.section_label}
+              />
+              <ScrollView
+                // todo: create ItemInputList organism
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
+                style={styles.horizontal_scrollable_items_wrapper}
+              >
+                {place.menu.imageUrls.map((imageUrl, index) => {
+                  return (
+                    <Pressable
+                      key={imageUrl}
+                      onPress={() => onPressImage(imageUrl)}
+                      style={({ pressed }) => {
+                        return [styles.pressable_image_text_content, pressed && styles.image_pressed];
+                      }}
+                    >
+                      <Image
+                        source={{ uri: imageUrl }}
+                        defaultSource={TempLoadingImage}
+                        resizeMode={'cover'}
+                        style={[styles.image]}
+                        // style={[styles.image, { width: imageWidths[index] }]}
+                      />
+                      {/* <Text numberOfLines={3} style={{ width: 100, marginTop: 12, textAlign: 'center' }}>
+                    temp temp temp temp temp
+                  </Text> */}
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          </>
+        )}
+
         {place.items.length > 0 && (
           <>
             <Divider
@@ -320,12 +491,12 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             />
             <View style={styles.section_wrapper}>
               <Label
-                text={
-                  place.generalCategory === 'food_and_drink'
-                    ? t('place_details_content.menu')
-                    : t('place_details_content.things_to_buy')
-                }
-                // text={t('place_details_content.menu')}
+                // text={
+                //   place.generalCategory === 'food_and_drink'
+                //     ? t('place_details_content.menu')
+                //     : t('place_details_content.things_to_buy')
+                // }
+                text={t('place_details_content.items')}
                 wrapperStyle={styles.section_label}
               />
               <ScrollView
@@ -340,7 +511,14 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                   const imageUrl = imageUrls[0];
                   return (
                     <View key={index} style={styles.item_wrapper}>
-                      <ItemInput name={name} price={price} currencyCode={currencyCode} imageUrl={imageUrl} isViewOnly />
+                      <ItemInput
+                        name={name}
+                        price={price}
+                        currencyCode={currencyCode}
+                        requiresTax={place.paymentOption.requiresTax}
+                        imageUrl={imageUrl}
+                        isViewOnly
+                      />
                     </View>
                   );
                 })}
@@ -366,10 +544,11 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             showsUserLocation
             showsMyLocationButton={false}
             // * for disabling user interaction
-            // zoomEnabled={false}
-            // rotateEnabled={false}
-            // scrollEnabled={false}
+            zoomEnabled={false}
+            rotateEnabled={false}
+            scrollEnabled={false}
             // showsPointsOfInterest={false}
+            onPress={onPressMap}
             loadingIndicatorColor={colors.SECONDARY}
             loadingBackgroundColor={colors.PRIMARY}
             compassOffset={{ x: -8, y: 50 }} // { x: -8, y: 100 }
@@ -439,6 +618,19 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
+  // * MENU
+  pressable_image_text_content: {
+    marginHorizontal: 8,
+  },
+  image_pressed: {
+    opacity: 0.7,
+  },
+  image: {
+    height: 100,
+    width: 100,
+    borderRadius: 15,
+  },
+
   // * PRICE LIST
   horizontal_scrollable_items_content_wrapper: {
     paddingHorizontal: 8,
@@ -446,7 +638,7 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   horizontal_scrollable_items_wrapper: {
-    paddingTop: 12,
+    // paddingTop: 12,  // ! delete
     // borderColor: 'green',
     // borderWidth: 5,
   },

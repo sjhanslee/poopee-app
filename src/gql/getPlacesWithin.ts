@@ -25,6 +25,7 @@ export const GET_PLACES_WITHIN = gql`
         feature
       }
       locationCount
+      isFree
       cheapestItem {
         price
         currencyCode

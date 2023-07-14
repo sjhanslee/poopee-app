@@ -8,6 +8,7 @@ import { AdditionalInfoContent, CoordinatesInfoContent, LoadingModal } from '@te
 import MainInfo from './MainInfo';
 import LocationsInfo from './LocationsInfo';
 import {
+  AccessMethod,
   Coordinates,
   FloorInput,
   Gender,
@@ -62,18 +63,18 @@ import { useTranslation } from '@hooks';
   */
 
 const PLACE_FORM_HEADER_TITLES = ['drop_marker', 'place_info', 'locations_info', 'additional_info'];
-const PUBLIC_RESTROOM_FORM_HEADER_TITLES = ['drop_marker', 'restroom_info', 'additional_info'];
+const RESTROOM_BUILDING_FORM_HEADER_TITLES = ['drop_marker', 'restroom_info', 'additional_info'];
 // const PLACE_FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
-// const PUBLIC_RESTROOM_FORM_HEADER_TITLES = ['Drop Marker', 'Restroom Info', 'Additional Info'];
+// const RESTROOM_BUILDING_FORM_HEADER_TITLES = ['Drop Marker', 'Restroom Info', 'Additional Info'];
 let CREATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 interface FormModalProps {
-  isPublicRestroom: boolean;
+  isRestroomBuilding: boolean;
   isVisible: boolean;
   onClose: () => void;
 }
 
-const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => {
+const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) => {
   const { t } = useTranslation();
 
   // * ⭐️ GRAPHQL APOLLO CLIENT HOOK
@@ -110,6 +111,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     coordinates: null, // or { latitude: null, longitude: null }
     // imageUrls: ['https://via.placeholder.com/130/ffd600/?text=1', 'https://via.placeholder.com/130/ffd600/?text=2'], // ['url']
     imageUrls: [], // ['url']
+    isFree: false,
+    menu: { imageUrls: [] },
     items: [
       // {
       //   name: 'initial item blah haha yeah bro lets go initial item blah haha yeah bro lets go initial item blah haha yeah bro lets go',
@@ -118,6 +121,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       //   imageUrls: [], // only one image
       // },
     ],
+    paymentOption: {
+      isCashOnly: false,
+      requiresTax: false,
+    },
+    accessMethods: [],
   });
   const [floors, setFloors] = useState<FloorInput[]>([
     // {
@@ -231,7 +239,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   const [showRestroomsErrorMessage, setShowRestroomsErrorMessage] = useState(false);
 
   // * ⭐️ VARIABLES
-  const formHeaderTitles = isPublicRestroom ? PUBLIC_RESTROOM_FORM_HEADER_TITLES : PLACE_FORM_HEADER_TITLES;
+  const formHeaderTitles = isRestroomBuilding ? RESTROOM_BUILDING_FORM_HEADER_TITLES : PLACE_FORM_HEADER_TITLES;
   // console.log('⏰ FormModal formHeaderTitles:', formHeaderTitles);
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === formHeaderTitles.length - 1;
@@ -242,12 +250,15 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   // console.log('⭐️ FormModal place.generalCategory:', place.generalCategory);
   // console.log('⭐️ FormModal place.specificCategory:', place.specificCategory);
   // console.log('⭐️ FormModal place.items:', JSON.stringify(place.items, null, 2));
+  // console.log('⭐️ FormModal place.isFree:', JSON.stringify(place.isFree, null, 2));
+  // console.log('⭐️ FormModal place.paymentOption:', JSON.stringify(place.paymentOption, null, 2));
+  // console.log('⭐️ FormModal place.accessMethods:', JSON.stringify(place.accessMethods, null, 2));
   // console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
 
   // * ⭐️ USEEFFECTS
   // * if place is public restroom, update place category and floors state on mount
   useEffect(() => {
-    if (isPublicRestroom) {
+    if (isRestroomBuilding) {
       setPlace((prevInfo) => ({ ...prevInfo, generalCategory: 'public', specificCategory: 'public_restroom' }));
       setFloors([
         {
@@ -265,11 +276,11 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       case 0:
         return !place.coordinates; // ! don't need this line tbh
       case 1:
-        return isPublicRestroom
+        return isRestroomBuilding
           ? !(place.name && place.imageUrls.length && floors[0].locations[0].restrooms.length)
           : !(place.name && place.generalCategory);
       case 2:
-        return isPublicRestroom ? false : !floors.length;
+        return isRestroomBuilding ? false : !floors.length;
       case 3:
         return;
       default: // do nothing
@@ -284,6 +295,8 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     try {
       CREATE_PLACE_START_TIME = new Date();
       await createPlace({ variables: { place: formInfo } });
+      // const result = await createPlace({ variables: { place: formInfo } });
+      // console.log('submitForm result:', JSON.stringify(result, null, 2));
     } catch (err) {
       // console.log('❌ submitForm error:', JSON.stringify(err, null, 2));
     }
@@ -361,7 +374,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       case 0: // todo
         return;
       case 1:
-        if (isPublicRestroom) {
+        if (isRestroomBuilding) {
           if (!place.name) setShowNameErrorMessage(true);
           if (!place.imageUrls.length) setShowPlacePhotoErrorMessage(true);
           if (!floors[0].locations[0].restrooms.length) setShowRestroomsErrorMessage(true);
@@ -394,7 +407,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   //     case 1:
   //       return 'Place Info';
   //     case 2:
-  //       return isPublicRestroom ? 'Restroom Info' : 'Locations Info';
+  //       return isRestroomBuilding ? 'Restroom Info' : 'Locations Info';
   //     case 3:
   //       return 'Additional Info';
   //     default: // do nothing
@@ -457,6 +470,48 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     // console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
     setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: updatedImageUrls };
+    });
+  };
+
+  // todo: might have to refactor code for menu images-related functions -> not sure if updating state correctly (did it in a hurry)
+  const onAddMenuImages = (imageUrls: string[]) => {
+    // console.log('onAddImages:', JSON.stringify(imageUrls, null, 2));
+    setPlace((prevInfo) => {
+      return { ...prevInfo, menu: { ...prevInfo.menu, imageUrls: [...prevInfo.menu.imageUrls, ...imageUrls] } };
+    });
+    showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
+  };
+
+  // const onDeleteImage = () => setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
+  const onDeleteMenuImage = (selectedImageUrl: string) => {
+    // console.log('onDeleteImage:', selectedImageUrl);
+    setPlace((prevInfo) => {
+      return {
+        ...prevInfo,
+        menu: {
+          ...prevInfo.menu,
+          imageUrls: prevInfo.menu.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl),
+        },
+      };
+    });
+  };
+
+  // (fixed setState ✅)
+  const onReplaceMenuImage = (prevImageUrl: string, newImageUrl: string) => {
+    // console.log('onReplaceImage:', prevImageUrl, newImageUrl);
+    setPlace((prevInfo) => {
+      const index = prevInfo.menu.imageUrls.indexOf(prevImageUrl);
+      const updatedImageUrls = [...prevInfo.menu.imageUrls];
+      updatedImageUrls.splice(index, 1, newImageUrl); // splice(start, deleteCount, item)
+      return { ...prevInfo, menu: { ...prevInfo.menu, imageUrls: updatedImageUrls } };
+    });
+  };
+
+  // todo: add logic checking if order changed
+  const onDragEndMenuImageInput = (updatedImageUrls: string[]) => {
+    // console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
+    setPlace((prevInfo) => {
+      return { ...prevInfo, menu: { ...prevInfo.menu, imageUrls: updatedImageUrls } };
     });
   };
 
@@ -677,6 +732,30 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
     });
   };
 
+  const onToggleFreeState = () => {
+    setPlace((prevInfo) => {
+      return { ...prevInfo, isFree: !prevInfo.isFree };
+    });
+  };
+
+  const onToggleTaxState = () => {
+    setPlace((prevInfo) => {
+      return {
+        ...prevInfo,
+        paymentOption: { ...prevInfo.paymentOption, requiresTax: !prevInfo.paymentOption.requiresTax },
+      };
+    });
+  };
+
+  const onToggleCashOnlyState = () => {
+    setPlace((prevInfo) => {
+      return {
+        ...prevInfo,
+        paymentOption: { ...prevInfo.paymentOption, isCashOnly: !prevInfo.paymentOption.isCashOnly },
+      };
+    });
+  };
+
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   // (fixed setState ✅)
   const onAddItem = (item: ItemInput) => {
@@ -722,6 +801,29 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
   //   });
   // };
 
+  const onChangeAccessMethod = (accessMethod: AccessMethod | 'n_a') => {
+    // console.log('onChangeAccessMethod accessMethod:', accessMethod);
+    // * if N/A is selected, empty array
+    if (accessMethod === 'n_a') {
+      setPlace((prevInfo) => {
+        return { ...prevInfo, accessMethods: [] };
+      });
+      return;
+    }
+    const isSelecting: boolean = !place.accessMethods.includes(accessMethod);
+    // * if selecting a method, add method to array
+    if (isSelecting) {
+      setPlace((prevInfo) => {
+        return { ...prevInfo, accessMethods: [...prevInfo.accessMethods, accessMethod] };
+      });
+    } else {
+      // * if deselecting a method, remove method from array
+      setPlace((prevInfo) => {
+        return { ...prevInfo, accessMethods: prevInfo.accessMethods.filter((method) => method !== accessMethod) };
+      });
+    }
+  };
+
   const renderForm = () => {
     // if (isSubmitted) {
     //   return (
@@ -742,7 +844,7 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
       case 1:
         return (
           <MainInfo
-            isPublicRestroom={isPublicRestroom}
+            isRestroomBuilding={isRestroomBuilding}
             placeName={place.name}
             placeGeneralCategory={place.generalCategory}
             placeSpecificCategory={place.specificCategory}
@@ -766,12 +868,24 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           />
         );
       case 2:
-        return isPublicRestroom ? (
+        return isRestroomBuilding ? (
           <AdditionalInfoContent
+            isFree={place.isFree}
+            menu={place.menu}
             items={place.items}
+            paymentOption={place.paymentOption}
+            accessMethods={place.accessMethods}
+            onToggleFreeState={onToggleFreeState}
+            onAddImages={onAddMenuImages}
+            onDeleteImage={onDeleteMenuImage}
+            onReplaceImage={onReplaceMenuImage}
+            onDragEndImageInput={onDragEndMenuImageInput}
             onAddItem={onAddItem}
             onDeleteItem={onDeleteItem}
             onEditItem={onEditItem}
+            onToggleTaxState={onToggleTaxState}
+            onToggleCashOnlyState={onToggleCashOnlyState}
+            onChangeAccessMethod={onChangeAccessMethod}
           />
         ) : (
           <LocationsInfo
@@ -783,13 +897,25 @@ const FormModal = ({ isPublicRestroom, isVisible, onClose }: FormModalProps) => 
           />
         );
       case 3:
-        if (!isPublicRestroom) {
+        if (!isRestroomBuilding) {
           return (
             <AdditionalInfoContent
+              isFree={place.isFree}
+              menu={place.menu}
               items={place.items}
+              paymentOption={place.paymentOption}
+              accessMethods={place.accessMethods}
+              onToggleFreeState={onToggleFreeState}
+              onAddImages={onAddMenuImages}
+              onDeleteImage={onDeleteMenuImage}
+              onReplaceImage={onReplaceMenuImage}
+              onDragEndImageInput={onDragEndMenuImageInput}
               onAddItem={onAddItem}
               onDeleteItem={onDeleteItem}
               onEditItem={onEditItem}
+              onToggleTaxState={onToggleTaxState}
+              onToggleCashOnlyState={onToggleCashOnlyState}
+              onChangeAccessMethod={onChangeAccessMethod}
             />
           );
         }

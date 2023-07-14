@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import ItemModal from '../ItemModal';
-import { Label, Text } from '@atoms';
-import { BottomButton, ItemInput, TwoButtons } from '@molecules';
+import { Button, Label, Text } from '@atoms';
+import { BottomButton, ImageInputList, ItemInput, TwoButtons } from '@molecules';
 import { useToggle, useTranslation } from '@hooks';
-import { ItemInput as ItemInputType } from '@types';
+import { AccessMethod, ItemInput as ItemInputType, Menu, PaymentOption } from '@types';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: refactor hasBottomButton & onPressSubmit-related code
@@ -12,10 +12,22 @@ import { ItemInput as ItemInputType } from '@types';
 // todo: uncomment DraggableFlatlist-related code if you find a suitable key value (make sure to add gestureHandlerRootHOC for android as well)
 
 interface AdditionalInfoContentProps {
+  isFree: boolean;
+  menu: Menu;
   items: ItemInputType[];
+  paymentOption: PaymentOption;
+  accessMethods: AccessMethod[];
+  onToggleFreeState: () => void;
+  onAddImages: (imageUrls: string[]) => void;
+  onDeleteImage: (selectedImageUrl: string) => void;
+  onReplaceImage: (prevImageUrl: string, newImageUrl: string) => void;
+  onDragEndImageInput: (updatedImageUrls: string[]) => void;
   onAddItem: (item: ItemInputType) => void;
   onDeleteItem: (itemIndex: number) => void;
   onEditItem: (itemIndex: number, item: ItemInputType) => void;
+  onToggleTaxState: () => void;
+  onToggleCashOnlyState: () => void;
+  onChangeAccessMethod: (accessMethod: AccessMethod | 'n_a') => void;
   //
   hasBottomButton?: boolean; // !
   isSubmitting?: boolean; // ! delete if not used
@@ -24,10 +36,22 @@ interface AdditionalInfoContentProps {
 }
 
 const AdditionalInfoContent = ({
+  isFree,
+  menu,
   items,
+  paymentOption,
+  accessMethods,
+  onToggleFreeState,
+  onAddImages,
+  onDeleteImage,
+  onReplaceImage,
+  onDragEndImageInput,
   onAddItem,
   onDeleteItem,
   onEditItem,
+  onToggleTaxState,
+  onToggleCashOnlyState,
+  onChangeAccessMethod,
   //
   hasBottomButton = false, // !
   isSubmitting = false, // ! delete if not used
@@ -39,6 +63,7 @@ const AdditionalInfoContent = ({
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
   // console.log('AdditionalInfoContent items:', JSON.stringify(items, null, 2));
+  // console.log('AdditionalInfoContent menu:', JSON.stringify(menu, null, 2));
 
   const draggableItemsRef = useRef(null);
 
@@ -71,10 +96,28 @@ const AdditionalInfoContent = ({
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        <Label text={t('additional_info_content.things_to_buy')} wrapperStyle={{ marginHorizontal: 16 }} />
-        <Text style={styles.things_to_buy_description_text}>
-          {t('additional_info_content.things_to_buy_description')}
-        </Text>
+        <Label text={t('additional_info_content.is_free')} wrapperStyle={styles.section_label} />
+        <Switch value={isFree} onValueChange={onToggleFreeState} style={{ marginTop: 8, marginHorizontal: 16 }} />
+
+        <Label
+          text={t('additional_info_content.menu_photos')}
+          wrapperStyle={[styles.section_label, { marginTop: 24 }]}
+        />
+        <Text style={styles.section_description}>{t('additional_info_content.menu_photos_description')}</Text>
+        <ImageInputList
+          imageUrls={menu.imageUrls}
+          maxNumberOfSelectableImages={10}
+          onAddImages={onAddImages}
+          onDeleteImage={onDeleteImage}
+          onReplaceImage={onReplaceImage}
+          onDragEndImageInput={onDragEndImageInput}
+        />
+
+        <Label
+          text={t('additional_info_content.things_to_buy')}
+          wrapperStyle={[styles.section_label, { marginTop: 12 }]}
+        />
+        <Text style={styles.section_description}>{t('additional_info_content.things_to_buy_description')}</Text>
         {/* <DraggableFlatList
           ref={draggableItemsRef}
           keyExtractor={(item, index) => index} // ! need a suitable key in order to use DraggableFlatlist
@@ -130,6 +173,7 @@ const AdditionalInfoContent = ({
                   name={name}
                   price={price}
                   currencyCode={currencyCode}
+                  requiresTax={paymentOption.requiresTax}
                   imageUrl={itemImageUrl}
                   onPress={() => onPressItem(item, index)}
                   onDelete={() => onDeleteItem(index)}
@@ -149,6 +193,78 @@ const AdditionalInfoContent = ({
             onDone={selectedItemIndex === -1 ? onAddItem : onEditItem}
           />
         )}
+
+        <View style={{ flexDirection: 'row', marginTop: 12, marginBottom: 24 }}>
+          <View style={{ flex: 1, marginHorizontal: 16 }}>
+            <Label text={t('additional_info_content.requires_tax')} wrapperStyle={{ marginBottom: 12 }} />
+            <Switch value={paymentOption.requiresTax} onValueChange={onToggleTaxState} />
+          </View>
+          <View style={{ flex: 1, marginHorizontal: 16 }}>
+            <Label text={t('additional_info_content.is_cash_only')} wrapperStyle={{ marginBottom: 12 }} />
+            <Switch value={paymentOption.isCashOnly} onValueChange={onToggleCashOnlyState} />
+          </View>
+        </View>
+
+        <View
+        // style={{ borderColor: 'blue', borderWidth: 5 }}
+        >
+          <Label
+            text={t('additional_info_content.access_method')}
+            wrapperStyle={{ marginHorizontal: 16, marginBottom: 12 }}
+          />
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              marginHorizontal: 12,
+              // borderColor: 'red', borderWidth: 1
+            }}
+          >
+            <Button
+              text={t('additional_info_content.n_a')}
+              theme={accessMethods.length === 0 ? 'secondary' : 'white'}
+              isFloating
+              onPress={() => onChangeAccessMethod('n_a')}
+              buttonStyle={styles.access_method_button}
+            />
+            <Button
+              text={t('additional_info_content.ask_for_key')}
+              theme={accessMethods.includes('ask_for_key') ? 'secondary' : 'white'}
+              isFloating
+              onPress={() => onChangeAccessMethod('ask_for_key')}
+              buttonStyle={styles.access_method_button}
+            />
+            <Button
+              text={t('additional_info_content.ask_for_passcode')}
+              theme={accessMethods.includes('ask_for_passcode') ? 'secondary' : 'white'}
+              isFloating
+              onPress={() => onChangeAccessMethod('ask_for_passcode')}
+              buttonStyle={styles.access_method_button}
+            />
+            <Button
+              text={t('additional_info_content.passcode_on_receipt')}
+              theme={accessMethods.includes('passcode_on_receipt') ? 'secondary' : 'white'}
+              isFloating
+              onPress={() => onChangeAccessMethod('passcode_on_receipt')}
+              buttonStyle={styles.access_method_button}
+            />
+            {/* <Button text={t('additional_info_content.passcode_is_on_wall')} buttonStyle={styles.access_method_button} /> */}
+            <Button
+              text={t('additional_info_content.ask_to_buzz_you_in')}
+              theme={accessMethods.includes('ask_to_buzz_you_in') ? 'secondary' : 'white'}
+              isFloating
+              onPress={() => onChangeAccessMethod('ask_to_buzz_you_in')}
+              buttonStyle={styles.access_method_button}
+            />
+            <Button
+              text={t('additional_info_content.ask_to_open_door')}
+              theme={accessMethods.includes('ask_to_open_door') ? 'secondary' : 'white'}
+              isFloating
+              onPress={() => onChangeAccessMethod('ask_to_open_door')}
+              buttonStyle={styles.access_method_button}
+            />
+          </View>
+        </View>
       </ScrollView>
       {hasBottomButton && onPressSubmit != null && (
         <TwoButtons
@@ -180,10 +296,13 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
   },
 
-  things_to_buy_description_text: {
+  section_label: {
+    marginHorizontal: 16,
+  },
+  section_description: {
     marginTop: 8,
     marginHorizontal: 16,
-    marginBottom: 12,
+    // marginBottom: 12,
     // borderColor: 'black',
     // borderWidth: 1,
   },
@@ -193,6 +312,7 @@ const styles = StyleSheet.create({
   },
   horizontal_scrollable_items_content_wrapper: {
     alignItems: 'flex-start', // ! delete if DraggableFlatlist is used
+    paddingVertical: 12, // ! temp value
     paddingHorizontal: 16,
     // borderColor: 'red',
     // borderWidth: 5,
@@ -202,6 +322,10 @@ const styles = StyleSheet.create({
     marginRight: 8,
     // borderColor: 'green',
     // borderWidth: 1,
+  },
+
+  access_method_button: {
+    margin: 4,
   },
 });
 

@@ -8,7 +8,8 @@
     "add_place_button_alert_title": "What type of place is it?",
     "add_place_button_alert_subtitle": "", // "Choose from options"
     "public_restroom": "Public restroom",
-    "place_with_restrooms": "Place with restroom(s)",
+    "restroom_building": "A restroom building",
+    "place_with_restrooms": "A place with restroom(s)",
 
     "error_loading": "Error loading"
   },
@@ -24,15 +25,22 @@
   },
 
   "list_card": {
-    "locations": "locations",
+    "pay_to_use": "Pay-to-use",
+    "for_customers_only": "For customers only",
+    "for_passengers_only": "For passengers only",
+    "for_visitors_only": "For visitors only",
+    "for_guests_only": "For guests only",
+    "for_students_and_faculty_only": "For students and faculty only",
 
+    "locations": "locations",
     "updated": "updated"
   },
 
   "header": {
     "male_initial": "M",
     "female_initial": "W",
-    "accessible": "Accessible"
+    "accessible": "Accessible",
+    "public": "Public"
   },
 
   "filter_modal": {
@@ -86,7 +94,7 @@
     "restroom_photo": "Photo",
     "restroom_photo_description": "Upload a photo of the restroom exterior",
     "place_photos": "Photos",
-    "place_photos_description": "Upload representative photos of the place (building exterior, popular indoor areas, etc.)",
+    "place_photos_description": "Upload photos of the following: \n1. Storefronts or building exteriors \n2. Indoor spaces or building interior",
     "photo_error_message": "Please add a photo",
 
     "restroom_features": "Restroom features", // ! naming
@@ -133,11 +141,11 @@
   "location_modal": {
     "new_location": "New location",
     "location_photo": "Location photo",
-    "location_photo_description": "Upload a photo of the restroom location",
+    "location_photo_description": "Upload a photo of where the restroom is located within the establishment so that other users can easily locate it!",
     "location_photo_error_message": "Please add a photo",
 
     "what_floor_is_it_on": "What floor is it on?",
-    "what_floor_is_it_on_description": "Select 'N/A' if the place only has a single floor",
+    "what_floor_is_it_on_description": "Select 'Single Floor' if the place only has a single floor",
     "what_floor_is_it_on_error_message": "Please enter what floor the restroom is on",
 
     "type_floor": "Type floor",
@@ -162,7 +170,8 @@
     "unisex_private_restroom_info": "Unisex private restroom info",
 
     "photos": "Photos",
-    "photos_description": "Upload photos of the restroom interior, toilets, urinals, sinks, and other notable amenities",
+    "photos_description": "Upload photos of the following: \n1. Overall interior shot \n2. Urinals (for men's) \n3. Toilets \n4. Sinks \n5. Baby changing station(s) (if present)",
+    // "photos_description": "Upload photos of the restroom interior, toilets, urinals, sinks, and other notable amenities",
     "fixture_details": "Fixture details",
     "room_and_fixture_details": "Room/Fixture Details",
     "private_rooms": "Private rooms",
@@ -172,11 +181,28 @@
   },
 
   "additional_info_content": {
+    "is_free": "Free / Open to the public?",
+    // "is_free": "Is the restroom free to use?",
+    "menu_photos": "Menu photos",
+    "menu_photos_description": "Upload photos of the menu",
     "things_to_buy": "Things to buy",
     // "menu": "Menu",
     // "products": "Products",
     // "offerings": "Offerings",
-    "things_to_buy_description": "Add purchasable goods/services at this place",
+    "things_to_buy_description": "Add purchasable goods/services at this place (cheapest, popular, etc.)",
+    // "things_to_buy_description": "Add purchasable goods/services at this place",
+
+    "requires_tax": "Requires tax?",
+    "is_cash_only": "Cash only?",
+
+    "access_method": "How do you access the restroom?",
+    "n_a": "N/A",
+    "ask_for_key": "Ask for key",
+    "ask_for_passcode": "Ask for passcode",
+    "passcode_on_receipt": "Passcode on receipt",
+    // "passcode_is_on_wall": "Passcode is on the wall",
+    "ask_to_buzz_you_in": "Ask to buzz you in",
+    "ask_to_open_door": "Ask to open door",
 
     "submitting": "Submitting"
   },
@@ -243,15 +269,21 @@
     "specific_category_missing": "specific category missing",
     "female_fixture_info_missing": "Women's FIXTURE info missing",
     "suggestions": "Suggestions",
+    "ask_for_key": "Ask for key",
+    "ask_for_passcode": "Ask for passcode",
+    "passcode_on_receipt": "Passcode on receipt",
+    "ask_to_buzz_you_in": "Ask to buzz you in",
+    "ask_to_open_door": "Ask to open door",
 
     "floor_guide": "Floor guide",
     "see_details": "See details",
     "restroom_info": "Restroom info",
-    "restroom_location": "Restroom location",
+    "restroom_location": "The restroom is located...",
     "restroom_locations": "restroom locations",
 
     "things_to_buy": "Things to buy",
     "menu": "Menu",
+    "items": "Items",
     // "products": "Products",
     // "offerings": "Offerings",
     "map": "Map",
@@ -354,8 +386,11 @@
     "floor_b2": "Basement Level 2",
     "floor_b1": "Basement Level 1",
     "floor_1": "1st Floor",
+    "floor_1m": "1st Mezzanine Floor",
     "floor_2": "2nd Floor",
+    "floor_2m": "2nd Mezzanine Floor",
     "floor_3": "3rd Floor",
+    "floor_3m": "3rd Mezzanine Floor",
     "floor_4": "4th Floor",
     "floor_5": "5th Floor",
     "floor_6": "6th Floor",
@@ -364,8 +399,18 @@
     "floor_9": "9th Floor",
     "ground_floor": "Ground Floor",
     "lower_level": "Lower Level",
+    "subway_level": "Subway Level",
     "upper_level": "Upper Level",
-    "balcony_level": "Balcony Level"
+    "balcony_level": "Balcony Level",
+    "street_level": "Street Level",
+    "rink_level": "Rink Level",
+    "level_1": "Level 1",
+    "level_2": "Level 2",
+    "level_3": "Level 3",
+    "level_4": "Level 4",
+    "level_5": "Level 5",
+    "level_6": "Level 6",
+    "level_7": "Level 7"
   },
 
   "floors_abbreviation": {
@@ -373,8 +418,11 @@
     "floor_b2": "B2",
     "floor_b1": "B1",
     "floor_1": "1F",
+    "floor_1m": "1M",
     "floor_2": "2F",
+    "floor_2m": "2M",
     "floor_3": "3F",
+    "floor_3m": "3M",
     "floor_4": "4F",
     "floor_5": "5F",
     "floor_6": "6F",
@@ -383,8 +431,18 @@
     "floor_9": "9F",
     "ground_floor": "GF",
     "lower_level": "LL",
+    "subway_level": "SL",
     "upper_level": "UL",
-    "balcony_level": "BL"
+    "balcony_level": "BL",
+    "street_level": "SL",
+    "rink_level": "RL",
+    "level_1": "L1",
+    "level_2": "L2",
+    "level_3": "L3",
+    "level_4": "L4",
+    "level_5": "L5",
+    "level_6": "L6",
+    "level_7": "L7"
   },
 
   "place_general_categories": {
@@ -397,6 +455,7 @@
   },
   "place_specific_categories": {
     "community_center": "Community center",
+    "public_atrium": "Public atrium",
     "public_building": "Public building",
     "public_library": "Public library",
     "public_restroom": "Public restroom",
@@ -406,17 +465,21 @@
     "dessert_shop": "Dessert shop",
     "juice_bar": "Juice bar",
 
-    "casual_dining": "Casual dining",
-    "fast_casual": "Fast casual",
-    "fast_food": "Fast food",
-    "fine_dining": "Fine dining",
+    "cafe": "Cafe",
+    "deli": "Deli",
     "food_court": "Food court",
+
+    "fast_food": "Fast food",
+    "fast_casual": "Fast casual",
+    "casual_dining": "Casual dining",
+    "fine_dining": "Fine dining",
 
     "bar": "Bar",
 
     "bookstore": "Bookstore",
     "clothing_store": "Clothing store",
     "convenience_store": "Convenience store",
+    "bodega": "Bodega",
     "department_store": "Department store",
     "discount_store": "Discount store",
     "drugstore": "Drugstore",
@@ -472,11 +535,13 @@
     "unisex_initial": "U",
     "shared": "Shared",
     "private": "Private",
+    "single_occupancy": "single-occupancy",
     "standard": "Standard",
     "accessible": "Accessible",
     "trough": "Trough",
 
     "free": "Free",
+    "cash_only": "Cash only",
 
     "close_with_info_added_alert_title": "Discard unsaved changes?",
     "close_with_info_added_alert_subtitle": "If you proceed, you will lose all the changes you've made. This cannot be undone.",

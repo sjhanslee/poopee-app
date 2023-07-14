@@ -31,9 +31,25 @@ export interface PlaceInput {
   imageUrls: string[];
   // imageUrls: GraphQLUploadImages;
   // imageUrls?: string[];
+  isFree: boolean;
+  menu: Menu;
   items: ItemInput[];
+  paymentOption: PaymentOption;
+  accessMethods: AccessMethod[];
   // floors: FloorInput[];
 }
+
+export interface PaymentOption {
+  isCashOnly: boolean;
+  requiresTax: boolean;
+}
+
+export type AccessMethod =
+  | 'ask_for_key'
+  | 'ask_for_passcode'
+  | 'passcode_on_receipt'
+  | 'ask_to_buzz_you_in'
+  | 'ask_to_open_door';
 
 export interface Region {
   latitude: number;
@@ -45,6 +61,10 @@ export interface Region {
 export interface Coordinates {
   latitude: number;
   longitude: number;
+}
+
+export interface Menu {
+  imageUrls: string[];
 }
 
 export interface ItemInput {

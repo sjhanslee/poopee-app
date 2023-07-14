@@ -13,7 +13,7 @@ import { fontColors, TEMP_GENERAL_CATEGORIES, TEMP_RESTROOMS } from '@constants'
 // todo: work on onPressImage (change image or delete image)
 
 interface MainInfoProps {
-  isPublicRestroom: boolean;
+  isRestroomBuilding: boolean;
   placeName: string;
   placeGeneralCategory: string;
   placeSpecificCategory: string | null;
@@ -37,7 +37,7 @@ interface MainInfoProps {
 }
 
 const MainInfo = ({
-  isPublicRestroom,
+  isRestroomBuilding,
   placeName,
   placeGeneralCategory,
   placeSpecificCategory,
@@ -137,24 +137,24 @@ const MainInfo = ({
       style={styles.vertical_scrollable_wrapper}
     >
       <TextField
-        labelText={isPublicRestroom ? t('main_info.restroom_name') : t('main_info.place_name')}
-        // labelText={`${isPublicRestroom ? 'Restroom' : 'Place'} name`}
+        labelText={isRestroomBuilding ? t('main_info.restroom_name') : t('main_info.place_name')}
+        // labelText={`${isRestroomBuilding ? 'Restroom' : 'Place'} name`}
         placeholder={
-          isPublicRestroom ? t('main_info.restroom_name_placeholder') : t('main_info.place_name_placeholder')
+          isRestroomBuilding ? t('main_info.restroom_name_placeholder') : t('main_info.place_name_placeholder')
         }
         value={placeName}
         isRequiredField
         showErrorMessage={showNameErrorMessage}
         errorMessage={
-          isPublicRestroom ? t('main_info.restroom_name_error_message') : t('main_info.place_name_error_message')
+          isRestroomBuilding ? t('main_info.restroom_name_error_message') : t('main_info.place_name_error_message')
         }
-        // errorMessage={`Please enter a name for this ${isPublicRestroom ? 'restroom' : 'place'}`}
+        // errorMessage={`Please enter a name for this ${isRestroomBuilding ? 'restroom' : 'place'}`}
         onChangeText={onChangePlaceName}
         onBlur={onBlurPlaceNameField}
         autoCapitalize={'words'}
       />
 
-      {!isPublicRestroom && (
+      {!isRestroomBuilding && (
         <>
           <View style={styles.category_selection_and_error_message_wrapper}>
             <View style={styles.category_selection_wrapper}>
@@ -219,23 +219,23 @@ const MainInfo = ({
         </>
       )}
 
-      <View style={styles[`${isPublicRestroom ? 'public_restroom' : 'standard_place'}_photos_section_wrapper`]}>
+      <View style={styles[`${isRestroomBuilding ? 'public_restroom' : 'standard_place'}_photos_section_wrapper`]}>
         <Label
-          text={isPublicRestroom ? t('main_info.restroom_photo') : t('main_info.place_photos')}
-          // text={isPublicRestroom ? 'Photo' : 'Photos'}
-          isRequiredField={isPublicRestroom}
-          isRedText={isPublicRestroom && showPlacePhotoErrorMessage} // ! not sure if 'isPublicRestroom &&' is necessary
-          wrapperStyle={!isPublicRestroom && styles.standard_place_photos_section_label_wrapper}
+          text={isRestroomBuilding ? t('main_info.restroom_photo') : t('main_info.place_photos')}
+          // text={isRestroomBuilding ? 'Photo' : 'Photos'}
+          isRequiredField={isRestroomBuilding}
+          isRedText={isRestroomBuilding && showPlacePhotoErrorMessage} // ! not sure if 'isRestroomBuilding &&' is necessary
+          wrapperStyle={!isRestroomBuilding && styles.standard_place_photos_section_label_wrapper}
         />
-        {isPublicRestroom && showPlacePhotoErrorMessage && (
+        {isRestroomBuilding && showPlacePhotoErrorMessage && (
           <Text style={[styles.error_message, { marginHorizontal: 0 }]}>{t('main_info.photo_error_message')}</Text>
         )}
         <Text
-          style={styles[`${isPublicRestroom ? 'public_restroom' : 'standard_place'}_photos_section_description_text`]}
+          style={styles[`${isRestroomBuilding ? 'public_restroom' : 'standard_place'}_photos_section_description_text`]}
         >
-          {isPublicRestroom ? t('main_info.restroom_photo_description') : t('main_info.place_photos_description')}
+          {isRestroomBuilding ? t('main_info.restroom_photo_description') : t('main_info.place_photos_description')}
         </Text>
-        {/* {isPublicRestroom ? (
+        {/* {isRestroomBuilding ? (
           <Text style={styles.public_restroom_photos_section_description_text}>
             Upload a photo of the restroom exterior
           </Text>
@@ -245,7 +245,7 @@ const MainInfo = ({
           </Text>
         )} */}
 
-        {isPublicRestroom ? (
+        {isRestroomBuilding ? (
           <ImageInput
             imageUrl={placeImageUrls[0]}
             onAddImages={onAddImages}
@@ -270,7 +270,7 @@ const MainInfo = ({
         /> */}
       </View>
 
-      {isPublicRestroom && (
+      {isRestroomBuilding && (
         <>
           <Label
             text={t('main_info.restroom_features')}

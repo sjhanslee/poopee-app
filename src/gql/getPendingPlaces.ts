@@ -30,6 +30,7 @@ export const GET_PENDING_PLACES = gql`
         feature
       }
       locationCount
+      isFree
       itemCount
       createdAt
       updatedAt

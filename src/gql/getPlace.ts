@@ -56,12 +56,21 @@ export const GET_PLACE = gql`
           }
         }
       }
+      isFree
+      menu {
+        imageUrls
+      }
       items {
         name
         price
         currencyCode
         imageUrls
       }
+      paymentOption {
+        isCashOnly
+        requiresTax
+      }
+      accessMethods
     }
   }
 `;

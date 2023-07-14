@@ -12,9 +12,10 @@ export const TEMP_RESTROOMS: { gender: Gender; type: RestroomType }[] = [
 // todo: delete tempEngShortName, rename 'id' to floorCode
 export const TEMP_COMMON_FLOORS = [
   // { id: 'single_floor', tempEngShortName: 'N/A' },
-  { id: 'floor_b2', tempEngShortName: 'B2' },
-  { id: 'floor_b1', tempEngShortName: 'B1' },
+  // { id: 'floor_b2', tempEngShortName: 'B2' },
+  { id: 'lower_level', tempEngShortName: 'LL' },
   { id: 'floor_1', tempEngShortName: '1F' },
+  { id: 'floor_1m', tempEngShortName: '1M' },
   { id: 'floor_2', tempEngShortName: '2F' },
   { id: 'floor_3', tempEngShortName: '3F' },
   { id: 'floor_4', tempEngShortName: '4F' },
@@ -39,10 +40,11 @@ export const TEMP_GENERAL_CATEGORIES = [
     name: 'public',
     icon: 'temp_square',
     specificCategories: [
-      { name: 'community_center' },
+      { name: 'public_restroom' }, // ⭐️ 6
+      { name: 'public_atrium' },
       { name: 'public_building' },
       { name: 'public_library' },
-      { name: 'public_restroom' }, // ⭐️ 6
+      { name: 'community_center' },
     ],
   },
   {
@@ -53,11 +55,13 @@ export const TEMP_GENERAL_CATEGORIES = [
       { name: 'juice_bar' },
       { name: 'bakery' },
       { name: 'dessert_shop' }, // * includes ice_cream_shop, frozen_yogurt_shop
+      { name: 'cafe' },
+      { name: 'deli' },
       { name: 'fast_food' }, // ⭐️ 5
       { name: 'fast_casual' }, // ⭐️ 7 // * includes bagel_shop, deli (could be casual_dining), pizzeria
       { name: 'casual_dining' },
       /* The following could be either fast_casual or casual_dining:
-        - cafe, mexican, italian, chinese, thai, korean */
+      - cafe, mexican, italian, chinese, thai, korean */
       { name: 'fine_dining' },
       { name: 'food_court' }, // ⭐️ 9 // * includes food_hall
       { name: 'bar' }, // * for all types of drinking establishments (bar_or_pub, drinking_establishment, pub)
@@ -75,7 +79,8 @@ export const TEMP_GENERAL_CATEGORIES = [
       { name: 'bookstore' }, // ⭐️ 8
       { name: 'electronics_store' },
 
-      { name: 'convenience_store' }, // * includes bodega
+      { name: 'convenience_store' }, // * used to include bodega
+      { name: 'bodega' },
       { name: 'grocery_store' }, // ⭐️ 11 // * includes supermarket
       { name: 'drugstore' },
 

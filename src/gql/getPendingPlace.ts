@@ -63,6 +63,10 @@ export const GET_PENDING_PLACE = gql`
           }
         }
       }
+      isFree
+      menu {
+        imageUrls
+      }
       items {
         name
         price
@@ -75,6 +79,11 @@ export const GET_PENDING_PLACE = gql`
         currencyCode
         imageUrls
       }
+      paymentOption {
+        isCashOnly
+        requiresTax
+      }
+      accessMethods
     }
   }
 `;
