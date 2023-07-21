@@ -70,23 +70,7 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           // onPress={() => onApplyBudget([0, 0])} // !
           buttonStyle={styles.common_filter_button}
         /> */}
-        {/* {TEMP_GENDERS.map((gender) => {
-          const { code, icon } = gender;
-          return (
-            <Button
-              key={code}
-              text={code}
-              iconLeft={icon}
-              buttonSizeType={'small'}
-              theme={initialFilters.genders.includes(code) ? 'secondary' : 'white'}
-              showDefaultIconColor
-              isFloating
-              onPress={() => onApplyFilter('genders', code)}
-              buttonStyle={styles.common_filter_button}
-            />
-          );
-        })} */}
-        <Button
+        {/* <Button
           // text={'M'}
           text={t('header.male_initial')}
           iconLeft={'gender_male'}
@@ -106,7 +90,7 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           isFloating
           onPress={() => onApplyFilter('genders', 'female')}
           buttonStyle={styles.common_filter_button}
-        />
+        /> */}
         {/* {TEMP_RESTROOM_FEATURES.map((restroomFeature) => {
             const { code, icon } = restroomFeature;
             return (
@@ -122,6 +106,18 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
               />
             );
           })} */}
+        {/* <Button
+          text={t('header.public')}
+          buttonSizeType={'small'}
+          theme={
+            initialFilters.categories.findIndex((category) => category.generalCategory === 'public') !== -1
+              ? 'secondary'
+              : 'white'
+          }
+          isFloating
+          onPress={() => onApplyFilter('restroomFeatures', 'accessible')}
+          buttonStyle={styles.common_filter_button}
+        /> */}
         <Button
           text={t('header.accessible')}
           iconLeft={'toilet_accessible'}

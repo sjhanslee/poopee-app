@@ -120,8 +120,11 @@ const ImageInput = ({
               { text: 'Close', onPress: () => setLoading(false) },
             ]);
           }, TIMEOUT_DURATION);
+
           setLoading(true);
-          // const START_TIME = new Date();
+          const START_TIME = new Date();
+          // console.log('SETLOADING TRUE');
+
           const resultImageUrls = await Promise.all(
             imageFiles.map(async (imageFile, index) => {
               // if (index === 1) {
@@ -143,9 +146,13 @@ const ImageInput = ({
             })
             .finally(() => {
               // console.log('ImageInput onPressOption Promise.all finally');
+              const END_TIME = new Date();
+              const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
+              // console.log('===========', SECONDS, 'SECONDS ===========');
               setTimeout(() => {
                 setLoading(false);
-              }, 500);
+                // console.log('SETLOADING FALSE');
+              }, 1000);
               clearTimeout(timeoutId);
             });
           // const END_TIME = new Date();

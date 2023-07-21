@@ -38,17 +38,21 @@ const ItemModal = ({
   const [showPriceErrorMessage, setShowPriceErrorMessage] = useState<boolean>(false);
   // const [showPhotoErrorMessage, setShowPhotoErrorMessage] = useState<boolean>(false);
 
-  const isEditing = itemIndex !== -1;
+  const isEditing: boolean = itemIndex !== -1;
 
   // console.log('1️⃣ ItemModal INIT_ITEM:', JSON.stringify(initialItem, null, 2));
   // console.log('2️⃣ ItemModal ITEM:', JSON.stringify(item, null, 2));
   // console.log('ItemModal itemIndex:', itemIndex);
 
   const isButtonDisabled = () => {
-    const isMissingRequiredInfo = !item.name || !item.price || isNaN(item.price); //  || !item.imageUrls[0];
+    const isMissingRequiredInfo: boolean = !item.name || !item.price || isNaN(item.price); //  || !item.imageUrls[0];
     if (isEditing) {
-      // * if modifying old item, disable button if no info has changed
-      const isSameInfo = initialItem.name === item.name && initialItem.price === item.price; // && initialItem.imageUrls[0] === item.imageUrls[0];
+      // * if modifying old item, disable button if no info has changed or is missing required info
+      const isSameName: boolean = initialItem.name === item.name;
+      const isSamePrice: boolean = initialItem.price === item.price;
+      const isSameCurrency: boolean = initialItem.currencyCode === item.currencyCode;
+      const isSameImage: boolean = initialItem.imageUrls[0] === item.imageUrls[0];
+      const isSameInfo: boolean = isSameName && isSamePrice && isSameCurrency && isSameImage; // && initialItem.imageUrls[0] === item.imageUrls[0];
       return isSameInfo || isMissingRequiredInfo;
     } else {
       // * if adding a new item, disable button if name, price, or imageUrl is left blank
@@ -128,13 +132,13 @@ const ItemModal = ({
           onPress={() => onPressCurrencyButton('USD')}
           buttonStyle={styles.currency_button}
         />
-        <Button
+        {/* <Button
           text={t('currencies.KRW')}
           buttonType={item.currencyCode === 'KRW' ? 'contained' : 'outlined'}
           theme={item.currencyCode === 'KRW' ? 'secondary' : 'light_gray'}
           onPress={() => onPressCurrencyButton('KRW')}
           buttonStyle={styles.currency_button}
-        />
+        /> */}
         <Button
           text={t('currencies.CAD')}
           buttonType={item.currencyCode === 'CAD' ? 'contained' : 'outlined'}

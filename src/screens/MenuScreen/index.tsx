@@ -29,7 +29,7 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
         goToAdminStack();
         break;
       case 'contact_us':
-        Alert.alert('For inquiries, please email us at heypoopee@gmail.com');
+        Alert.alert('For inquiries, please email us at poopeeapp@gmail.com');
         break;
       case 'settings':
         Alert.alert('Go to settings (not implemented yet)');

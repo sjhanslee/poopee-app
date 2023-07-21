@@ -63,7 +63,8 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
 
   const { loading, error, data, refetch } = useQuery(isAdmin ? GET_PENDING_PLACE : GET_PLACE, {
     variables: { getPlaceId: _id },
-    fetchPolicy: isAdmin ? 'no-cache' : 'cache-first',
+    // fetchPolicy: isAdmin ? 'no-cache' : 'cache-first',
+    fetchPolicy: 'no-cache', // ! temp
     onCompleted: () => {
       // console.log(
       //   '✅✅✅ PlaceDeetsScreen GET_PENDING_PLACE or GET_PLACE onCompleted isAdmin',
@@ -156,6 +157,13 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
         : null,
     });
   }, [navigation]);
+
+  useEffect(() => {
+    if (!showFormModal) {
+      // console.log('REFETCH');
+      refetch();
+    }
+  }, [showFormModal, refetch]);
 
   const onPressMoreOptionsButton = () => {
     // console.log('1 onPressMoreOptionsButton:');

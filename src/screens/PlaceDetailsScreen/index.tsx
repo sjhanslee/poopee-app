@@ -53,6 +53,8 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
   const { loading, error, data, refetch } = useQuery(GET_PLACE, {
     // variables: { getPlaceId: placeId },
     variables: { getPlaceId: _id },
+    fetchPolicy: 'no-cache', // ! temp
+    // returnPartialData: true,
     onCompleted: () => {
       // console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
     },

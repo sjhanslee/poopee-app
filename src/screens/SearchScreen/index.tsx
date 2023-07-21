@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
-import { useLazyQuery } from '@apollo/client';
+import { useLazyQuery, useQuery } from '@apollo/client';
 import Header from './Header';
 import FilterModal from './FilterModal';
 import FormModal from './FormModal';
@@ -40,7 +40,7 @@ interface SearchScreenProps {
 
 const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * ⭐️CUSTOM HOOKS
-  const [showFormModal, toggleFormModal] = useToggle();
+  // const [showFormModal, toggleFormModal] = useToggle();
   const [showFilterModal, toggleFilterModal] = useToggle();
   const { t } = useTranslation();
 
@@ -60,9 +60,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [places, setPlaces] = useState([]); // todo: find out if I can get rid of this state (and just use data.getPlacesNearby)
   const [errorMessage, setErrorMessage] = useState('');
   const [isAnimatingToUserCoordinates, setIsAnimatingToUserCoordinates] = useState<boolean>(false); // todo: find out if I can get rid of this state
-  const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'place' | ''>('');
+  const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'restroom_building' | 'place' | ''>('');
   const [noResults, setNoResults] = useState<boolean>(false);
-
   // todo (after MVP): solve aspect ratio-related issue
   // const [imageAspectRatios, setImageAspectRatios] = useState<number[][]>([]);
 
@@ -106,13 +105,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       // offset: 0,
     },
     // notifyOnNetworkStatusChange: true,
-    fetchPolicy: 'cache-first', //'cache-first' is default
+    // fetchPolicy: 'cache-first', //'cache-first' is default
+    fetchPolicy: 'no-cache', // ! temp
     // defaultOptions: {},
     onCompleted: () => {
       // console.log(
       //   '🔍🔥 GET_PLACES_NEARBY onCompleted:',
-      //   // 'SEARCH_COORDS',
-      //   // JSON.stringify({ latitude: searchRegion?.latitude, longitude: searchRegion?.longitude }, null, 2),
+      //   'SEARCH_COORDS',
+      //   JSON.stringify({ latitude: searchRegion?.latitude, longitude: searchRegion?.longitude }, null, 2),
       //   'getPlacesNearby',
       //   JSON.stringify(data.getPlacesNearby, null, 2),
       //   'length',
@@ -189,9 +189,10 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   useEffect(() => {
     // console.log('🔍1️⃣ SearchScreen fetch-related useEffect:');
     if (searchRegion) {
+      // if (!initialRef.current) {
       // console.log('🔍1️⃣ 💦💦💦 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
-      // FETCH_START_TIME = new Date();
       getPlaces();
+      // FETCH_START_TIME = new Date();
       // fetchPlaces();
     }
   }, [searchRegion, filters]);
@@ -387,38 +388,42 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     navigation.navigate(routes.PLACE_DEETS, { placeBasicInfo: place, isAdmin: false });
   const onPressPlaceCard = (place: any) => goToPlaceDetailsScreen(place);
   // * FORM MODAL
-  const onPressAddPlaceButton = () => {
-    Alert.alert(
-      t('search_screen.add_place_button_alert_title'), // ! temp text (Is it a public restroom?)
-      // 'What type of place is it?', // ! temp text (Is it a public restroom?)
-      t('search_screen.add_place_button_alert_subtitle'),
-      // 'Choose from options', // ! temp text
-      [
-        {
-          text: t('search_screen.public_restroom'),
-          onPress: () => onPressPlaceType('public_restroom'),
-          style: 'default',
-        }, // style works only on iOS
-        { text: t('search_screen.place_with_restrooms'), onPress: () => onPressPlaceType('place'), style: 'default' }, // style works only on iOS
-        { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
-      ],
-      {
-        cancelable: true, // only Android
-        onDismiss: () => Alert.alert('This alert was dismissed by tapping outside of the alert dialog.'), // only Android
-      },
-    );
-  };
+  // const onPressAddPlaceButton = () => {
+  //   Alert.alert(
+  //     t('search_screen.add_place_button_alert_title'), // ! temp text (Is it a public restroom?)
+  //     // 'What type of place is it?', // ! temp text (Is it a public restroom?)
+  //     t('search_screen.add_place_button_alert_subtitle'),
+  //     // 'Choose from options', // ! temp text
+  //     [
+  //       {
+  //         text: t('search_screen.restroom_building'),
+  //         onPress: () => onPressPlaceType('restroom_building'),
+  //         // text: t('search_screen.public_restroom'),
+  //         // onPress: () => onPressPlaceType('public_restroom'),
+  //         style: 'default',
+  //       }, // style works only on iOS
+  //       { text: t('search_screen.place_with_restrooms'), onPress: () => onPressPlaceType('place'), style: 'default' }, // style works only on iOS
+  //       { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
+  //     ],
+  //     {
+  //       cancelable: true, // only Android
+  //       onDismiss: () => Alert.alert('This alert was dismissed by tapping outside of the alert dialog.'), // only Android
+  //     },
+  //   );
+  // };
+
   // * when PUBLIC RESTROOM or PLACE is selected after pressing 'Add place button'
-  const onPressPlaceType = (placeType: 'public_restroom' | 'place') => {
-    // todo: find out why these two state updates are happening separately
-    setFormPlaceType(placeType); // * set formPlaceType (this has to fire before toggleFormModal)
-    toggleFormModal(); // * show form modal
-  };
-  const onPressCloseFormModal = () => {
-    // todo: find out why these two state updates are happening separately
-    toggleFormModal(); // * close form modal (this has to fire before setFormPlaceType)
-    setFormPlaceType(''); // * initialize formPlaceType (not needed technically)
-  };
+  // const onPressPlaceType = (placeType: 'public_restroom' | 'restroom_building' | 'place') => {
+  //   // todo: find out why these two state updates are happening separately
+  //   setFormPlaceType(placeType); // * set formPlaceType (this has to fire before toggleFormModal)
+  //   toggleFormModal(); // * show form modal
+  // };
+
+  // const onPressCloseFormModal = () => {
+  //   // todo: find out why these two state updates are happening separately
+  //   toggleFormModal(); // * close form modal (this has to fire before setFormPlaceType)
+  //   setFormPlaceType(''); // * initialize formPlaceType (not needed technically)
+  // };
 
   // todo: change isDifferentRegion logic (choose between 6 or 7 decimals. only compare either latitudeDelta or longitudeDelta (whichever is larger/being used?)) -> currently being rendered an extra time
   const onRegionChangeComplete = (region, details) => {
@@ -460,7 +465,8 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       //   'NEW',
       //   JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
       // );
-      setSearchRegion({ latitude, longitude, latitudeDelta, longitudeDelta });
+      // todo: uncomment setSearchRegion below after https://github.com/heypoopee/poopee-server/issues/41 is implemented
+      // setSearchRegion({ latitude, longitude, latitudeDelta, longitudeDelta });
     }
   };
 
@@ -528,6 +534,9 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         getUserCoordinates={getUserCoordinatesAndSetSearchRegion}
         onPressPlaceCard={onPressPlaceCard}
         onRegionChangeComplete={onRegionChangeComplete}
+        // ! delete latitudeDelta and longitudeDelta
+        // latitudeDelta={searchRegion?.latitudeDelta}
+        // longitudeDelta={searchRegion?.longitudeDelta}
       />
       <ListContent
         // places={data.getPlacesNearby} // ! shouldn't use this logic
@@ -552,12 +561,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         // onEndReached={fetchPlaces}
       />
 
-      <IconButton
+      {/* <IconButton
         icon={'add'} //
         isFloating
         onPress={onPressAddPlaceButton}
         buttonStyle={styles.add_place_button}
-      />
+      /> */}
 
       {showFilterModal && (
         <FilterModal
@@ -567,13 +576,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
           onClose={toggleFilterModal}
         />
       )}
-      {showFormModal && (
+      {/* {showFormModal && (
         <FormModal
           isPublicRestroom={formPlaceType === 'public_restroom'}
+          isRestroomBuilding={formPlaceType === 'restroom_building'}
           isVisible={showFormModal}
           onClose={onPressCloseFormModal}
         />
-      )}
+      )} */}
     </View>
   );
 };
@@ -619,11 +629,11 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
 
-  add_place_button: {
-    position: 'absolute',
-    right: 8,
-    bottom: 8,
-  },
+  // add_place_button: {
+  //   position: 'absolute',
+  //   right: 8,
+  //   bottom: 8,
+  // },
 });
 
 export default SearchScreen;

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
-import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/native';
+import { ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, View } from 'react-native';
+import { NavigationProp, ParamListBase, RouteProp, useIsFocused } from '@react-navigation/native';
 import { NetworkStatus, useQuery } from '@apollo/client';
 import { Button, IconButton, Text } from '@atoms';
 import { ListContent, MapContent } from '@templates';
@@ -59,10 +59,10 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
       publishStates: [], // todo: UNCOMMENT WHEN READY
       // reviewStates: ['pending', 'approved'], // todo: UNCOMMENT WHEN READY
       // publishStates: ['pending', 'published'], // todo: UNCOMMENT WHEN READY
-      limit: 100,
+      limit: 200,
       offset: 0,
     },
-    // fetchPolicy: 'no-cache',
+    fetchPolicy: 'no-cache', // ! temp
     notifyOnNetworkStatusChange: true,
     onCompleted: () => {
       // console.log('⭐️ GET_PLACES_NEARBY_FOR_ADMIN onCompleted', JSON.stringify(data, null, 2));
@@ -88,6 +88,15 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
     },
   });
 
+  const isFocused: boolean = useIsFocused();
+
+  useEffect(() => {
+    if (isFocused) {
+      // console.log('isFocused -> refetch');
+      refetch();
+    }
+  }, [isFocused, refetch]);
+
   useEffect(() => {
     // console.log('AdminScreen error message-related useEffect:');
     if (errorMessage) {
@@ -99,6 +108,23 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   useEffect(() => {
     navigation.setOptions({
       // headerTitleContainerStyle: { borderColor: 'red', borderWidth: 5 },
+      // header: () => (
+      //   <ScrollView
+      //     horizontal
+      //     showsHorizontalScrollIndicator={false}
+      //     contentContainerStyle={styles.horizontal_scrollable_common_filter_buttons_content_wrapper}
+      //     style={styles.horizontal_scrollable_common_filter_buttons_wrapper}
+      //   >
+      //     <Button
+      //       text={'Pending'}
+      //       buttonSizeType={'small'}
+      //       // theme={initialFilters.restroomFeatures.includes('accessible') ? 'secondary' : 'white'}
+      //       isFloating
+      //       // onPress={() => onApplyFilter('restroomFeatures', 'accessible')}
+      //       buttonStyle={styles.common_filter_button}
+      //     />
+      //   </ScrollView>
+      // ),
       headerRight: () => (
         <IconButton
           icon={currentTab === 'map' ? 'list' : 'map'}
@@ -268,36 +294,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
         onPressPlaceCard={onPressPlaceCard}
         onRefresh={onPullToRefresh}
       />
-      {/* {data && (
-        <>
-          <ListContent
-            places={data.getPlacesNearby}
-            userCoordinates={adminCoordinates}
-            cardType={'admin_list'}
-            isVisible={currentTab === 'list'}
-            refreshing={refreshing}
-            loading={loading} // ! not needed
-            hasError={hasError} // ! not needed
-            ListHeaderComponent={() => (
-              <View style={styles.list_header_wrapper}>
-                <Text type={'label'}>{data.getPlacesNearby.length} places</Text>
-              </View>
-            )}
-            onPressPlaceCard={onPressPlaceCard}
-            onRefresh={onPullToRefresh}
-          />
-          <MapContent
-            places={data.getPlacesNearby}
-            userCoordinates={adminCoordinates}
-            cardType={'admin_map'}
-            isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
-            isVisible={currentTab === 'map'}
-            getUserCoordinates={getAdminCoordinates}
-            onPressPlaceCard={onPressPlaceCard}
-            // * no need for onRegionChangeComplete
-          />
-        </>
-      )} */}
     </View>
   );
 };
@@ -306,6 +302,23 @@ const styles = StyleSheet.create({
   screen_wrapper: {
     flex: 1,
     backgroundColor: colors.BACKGROUND,
+  },
+
+  horizontal_scrollable_common_filter_buttons_wrapper: {
+    marginHorizontal: 8,
+    borderColor: 'red',
+    borderWidth: 1,
+  },
+  horizontal_scrollable_common_filter_buttons_content_wrapper: {
+    alignItems: 'center',
+    borderColor: 'green',
+    borderWidth: 1,
+  },
+  common_filter_button: {
+    marginHorizontal: 4,
+    // backgroundColor: colors.BACKGROUND,
+    borderColor: 'blue',
+    borderWidth: 1,
   },
 
   loading_indicator_wrapper: {

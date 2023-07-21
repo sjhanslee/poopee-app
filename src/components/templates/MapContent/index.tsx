@@ -31,6 +31,9 @@ interface MapContentProps {
   getUserCoordinates: () => void;
   onPressPlaceCard: (place: any) => void;
   onRegionChangeComplete?: (region, details) => void;
+  // ! delete
+  // latitudeDelta?: number | null;
+  // longitudeDelta?: number | null;
 }
 
 const MapContent = ({
@@ -43,7 +46,10 @@ const MapContent = ({
   getUserCoordinates,
   onPressPlaceCard,
   onRegionChangeComplete,
-}: MapContentProps) => {
+}: // ! delete
+// latitudeDelta,
+// longitudeDelta,
+MapContentProps) => {
   const { t } = useTranslation();
 
   const [selectedPlaceId, setSelectedPlaceId] = useState(''); // todo: change initial value to null instead of ''
@@ -102,6 +108,7 @@ const MapContent = ({
 
   // Reset the marker's scale when it's deselected
   const resetMarker = (index: number) => {
+    // console.log('resetMarker:', index);
     Animated.spring(markerScales[index], {
       toValue: 1,
       useNativeDriver: true,
@@ -149,10 +156,18 @@ const MapContent = ({
     const { latitude, longitude }: Coordinates = event.nativeEvent.coordinate;
     const { x, y } = await mapRef.current?.pointForCoordinate({ latitude, longitude });
 
+    // const LONGITUDE_DELTA_DIVIDED_BY_WIDTH: number = longitudeDelta / DEVICE_WIDTH;
+    // console.log('LONGITUDE_DELTA_DIVIDED_BY_WIDTH:', LONGITUDE_DELTA_DIVIDED_BY_WIDTH);
+    // const LATITUDE_DELTA_DIVIDED_BY_HEIGHT: number = latitudeDelta / mapHeight;
+    // console.log('LATITUDE_DELTA_DIVIDED_BY_HEIGHT:', LATITUDE_DELTA_DIVIDED_BY_HEIGHT);
+
     // * if marker is located behind ListCard component (i.e. bottom part of screen), animate to marker coordinates
-    // if (y > mapHeight / 2) {
     if (y > mapHeight - MAP_CARD_HEIGHT) {
-      mapRef.current?.animateToRegion({ latitude, longitude }, 500);
+      mapRef.current?.animateToRegion(
+        { latitude, longitude },
+        // { latitude: latitude - latitudeDelta / 5, longitude, latitudeDelta, longitudeDelta }, // ! not sure why "latitudeDelta / 5" gives me the desired result but will keep this for now - 6/30/2023
+        500,
+      );
     }
   };
 
@@ -248,6 +263,9 @@ const MapContent = ({
         onLayout={onLayoutMap}
         onPress={(event) => onPressMap(event)}
         // onMarkerPress={(event) => onPressMapMarker(event)}
+        // onDoublePress={() => {
+        //   console.log('DOUBLE TAP');
+        // }}
         onMarkerSelect={(event) => {
           // console.log('onMarkerSelect', JSON.stringify(event.nativeEvent.position, null, 2));
         }}
@@ -325,7 +343,7 @@ const MapContent = ({
                   styles.circular_marker,
                   {
                     backgroundColor: !isAdmin
-                      ? colors.BLUE
+                      ? colors.PRIMARY
                       : isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
                       ? colors.BLUE
                       : isApprovedPlaceWithSuggestedEdits
@@ -333,6 +351,7 @@ const MapContent = ({
                       : isPendingPlace
                       ? colors.ORANGE
                       : colors.RED,
+                    borderColor: !isAdmin ? colors.SECONDARY : colors.WHITE,
                     transform: [{ scale: markerScale }],
                   },
                 ]}
@@ -478,7 +497,7 @@ const styles = StyleSheet.create({
   circular_marker: {
     width: 16,
     height: 16,
-    borderColor: colors.WHITE,
+    // borderColor: colors.SECONDARY,
     borderWidth: 1,
     borderRadius: 12,
   },

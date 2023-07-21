@@ -99,13 +99,13 @@ const ImageInputList = gestureHandlerRootHOC(
 const styles = StyleSheet.create({
   horizontal_scrollable_photos_wrapper: {
     // borderColor: 'blue',
-    // borderWidth: 10,
+    // borderWidth: 5,
   },
   horizontal_scrollable_photos_content_wrapper: {
     paddingVertical: 12, // ! temp value
     paddingHorizontal: 16,
-    // borderColor: 'blue',
-    // borderWidth: 1,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
 
   image_input_wrapper: {

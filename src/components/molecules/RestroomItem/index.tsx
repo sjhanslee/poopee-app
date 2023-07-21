@@ -83,9 +83,12 @@ const RestroomItem = ({
         >
           <Icon icon={isSelected ? 'check_box_filled' : 'check_box_empty'} iconStyle={styles.check_box_icon} />
           <Icon icon={`gender_${gender}`} iconStyle={styles.gender_icon} />
-          <Text style={styles.gender_and_type_text}>{`${t(`common.${gender}`)} ${t(
+          <Text style={styles.gender_and_type_text}>{`${
+            t(`common.${gender}`) + (type === 'private' ? ` (${t('common.single_occupancy')})` : '')
+          }`}</Text>
+          {/* <Text style={styles.gender_and_type_text}>{`${t(`common.${gender}`)} ${t(
             `common.${type}`,
-          ).toLowerCase()}`}</Text>
+          ).toLowerCase()}`}</Text> */}
         </Pressable>
 
         {isSelected && (

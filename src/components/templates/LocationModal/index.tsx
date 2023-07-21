@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label, Text } from '@atoms';
 import { BottomButton, RestroomItem, TextField } from '@molecules';
@@ -34,6 +34,7 @@ const LocationModal = ({
   const { t } = useTranslation();
 
   const [floorCode, setFloorCode] = useState(initialFloorCode);
+  // console.log('LocationModal initialFloorCode:', initialFloorCode);
   const [location, setLocation] = useState<{ description: string; imageUrls: string[] }>({
     description: initialDescription,
     imageUrls: initialImageUrls,
@@ -61,6 +62,13 @@ const LocationModal = ({
     (isUserMode && !floorCode) ||
     (isStandardPlace && (!location.description || !location.imageUrls.length)) ||
     !restrooms.length; // TODO:
+
+  // * set floor code to 'single_floor' by default
+  useEffect(() => {
+    if (!initialFloorCode) {
+      setFloorCode('single_floor');
+    }
+  }, []);
 
   // * LOCATION IMAGE (single image)
   const onAddImages = (imageUrls: string[]) => {
@@ -311,11 +319,11 @@ const LocationModal = ({
                 buttonStyle={{ backgroundColor: showFloorTextField ? colors.PRIMARY : null }}
               />
               <Button
-                text={t('floors_abbreviation.single_floor')}
+                text={t('floors_full_name.single_floor')}
                 // text={t('location_modal.not_applicable_abbreviated')}
                 theme={floorCode === 'single_floor' ? 'primary' : 'light_gray'}
                 onPress={() => onPressFloorButton('single_floor')}
-                buttonStyle={styles.floor_button_wrapper}
+                buttonStyle={{ marginHorizontal: 4, paddingVertical: 0 }}
               />
               {TEMP_COMMON_FLOORS.map((floor) => {
                 const { id /*tempEngShortName*/ } = floor;

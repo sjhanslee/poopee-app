@@ -1,7 +1,10 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Animated, StyleSheet, View } from 'react-native';
+import { IconButton } from '@atoms';
 import { TabBarItem } from '@molecules';
 import { colors, defaultStyles, DEVICE_BOTTOM_INSET, DEVICE_WIDTH, isNewIos } from '@constants';
+import { useToggle, useTranslation } from '@hooks';
+import FormModal from '../../../screens/SearchScreen/FormModal'; // todo: fix route
 // import ImagePoopeeButton from '@images/poopee_button.png';
 
 interface TabBarProps {
@@ -11,6 +14,11 @@ interface TabBarProps {
 }
 
 const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
+  const { t } = useTranslation();
+  const [showFormModal, toggleFormModal] = useToggle();
+
+  const [formPlaceType, setFormPlaceType] = useState<'restroom_building' | 'place' | ''>('');
+
   const isCurrentlyOnSearchScreen = state.index === 0;
   const poopeeButtonVerticalAnimation = useRef(new Animated.Value(0)).current;
   const poopeeButtonOpacityAnimation = useRef(new Animated.Value(0)).current;
@@ -79,6 +87,42 @@ const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
     }
   }, [isCurrentlyOnSearchScreen]);
 
+  // * FORM MODAL
+  const onPressAddPlaceButton = () => {
+    Alert.alert(
+      t('search_screen.add_place_button_alert_title'), // ! temp text (Is it a public restroom?)
+      // 'What type of place is it?', // ! temp text (Is it a public restroom?)
+      t('search_screen.add_place_button_alert_subtitle'),
+      // 'Choose from options', // ! temp text
+      [
+        {
+          text: t('search_screen.restroom_building'),
+          onPress: () => onPressPlaceType('restroom_building'),
+          style: 'default',
+        }, // style works only on iOS
+        { text: t('search_screen.place_with_restrooms'), onPress: () => onPressPlaceType('place'), style: 'default' }, // style works only on iOS
+        { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
+      ],
+      {
+        cancelable: true, // only Android
+        onDismiss: () => Alert.alert('This alert was dismissed by tapping outside of the alert dialog.'), // only Android
+      },
+    );
+  };
+
+  // * when PUBLIC RESTROOM or PLACE is selected after pressing 'Add place button'
+  const onPressPlaceType = (placeType: 'restroom_building' | 'place') => {
+    // todo: find out why these two state updates are happening separately
+    setFormPlaceType(placeType); // * set formPlaceType (this has to fire before toggleFormModal)
+    toggleFormModal(); // * show form modal
+  };
+
+  const onPressCloseFormModal = () => {
+    // todo: find out why these two state updates are happening separately
+    toggleFormModal(); // * close form modal (this has to fire before setFormPlaceType)
+    setFormPlaceType(''); // * initialize formPlaceType (not needed technically)
+  };
+
   return (
     <View style={styles.tab_bar_wrapper}>
       {state.routes.map((route, index) => {
@@ -140,6 +184,23 @@ const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
           </View>
         );
       })}
+
+      <IconButton
+        icon={'add'} //
+        isFloating
+        theme={'light_yellow'}
+        hitSlop={{ top: 4, right: 16, bottom: 16, left: 16 }}
+        onPress={onPressAddPlaceButton}
+        buttonStyle={styles.add_place_button}
+      />
+
+      {showFormModal && (
+        <FormModal
+          isRestroomBuilding={formPlaceType === 'restroom_building'}
+          isVisible={showFormModal}
+          onClose={onPressCloseFormModal}
+        />
+      )}
     </View>
   );
 };
@@ -166,11 +227,21 @@ const styles = StyleSheet.create({
     // borderColor: 'red',
     // borderWidth: 1,
   },
-  poopee_button: {
-    width: DEVICE_WIDTH / 5,
-    height: DEVICE_WIDTH / 5,
-    ...defaultStyles.shadow_dark,
+
+  add_place_button: {
+    position: 'absolute',
+    top: 4,
+    left: DEVICE_WIDTH / 2 - 24,
+    // left: DEVICE_WIDTH / 2 - 36,
+    // padding: 24,
+    borderRadius: 36,
   },
+
+  // poopee_button: {
+  //   width: DEVICE_WIDTH / 5,
+  //   height: DEVICE_WIDTH / 5,
+  //   ...defaultStyles.shadow_dark,
+  // },
 });
 
 // const risingFontAnimation = useRef(new Animated.Value(0)).current
