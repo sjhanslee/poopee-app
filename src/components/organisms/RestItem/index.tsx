@@ -176,7 +176,7 @@ const RestItem: React.FC<RestItemProps> = ({
           color={gender === 'male' ? fontColors.BLUE : gender === 'female' ? fontColors.DANGER : fontColors.PURPLE}
           wrapperStyle={styles.margin_right}
         />
-        {type === 'private' && <Text style={styles.margin_right}>{t('common.private').toLowerCase()}</Text>}
+        {type === 'private' && <Text style={styles.margin_right}>{t('common.single_occupancy').toLowerCase()}</Text>}
         {hasNoInfo ? (
           <View style={styles.no_info_wrapper}>
             {isAdmin ? (

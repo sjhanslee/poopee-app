@@ -318,8 +318,10 @@
     "faucet": "faucet",
     "faucets": "faucets",
 
-    "private_room": "private room",
-    "private_rooms": "private rooms",
+    "private_room": "room",
+    "private_rooms": "rooms",
+    // "private_room": "private room",
+    // "private_rooms": "private rooms",
     "rooms": "rooms",
 
     "no_info": "No info",

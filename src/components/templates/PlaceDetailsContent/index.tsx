@@ -22,7 +22,8 @@ import { colors, fontColors, isIos } from '@constants';
 import { allFemaleRestroomsHaveNoFixturesInfo, getCleansedObject, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
-import TempNoImage from '@images/no_image.png';
+import TempNoImage from '@images/poopee_logo.png';
+// import TempNoImage from '@images/no_image.png';
 import MarkerImage from '@images/map_marker_blue.png';
 
 // TODO: work on component
@@ -53,7 +54,8 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
   ); // * ONLY FOR SINGLE FLOOR PLACES WITH MULTIPLE LOCATIONS
 
   const restroomImageUrls: string[] = place.restroomImages.map((image) => image.url);
-  const allPlaceImageUrls: string[] = [...place.imageUrls, ...restroomImageUrls]; // todo: rename variable since it won't be all the images (in the future, at least)
+  const allPlaceImageUrls: string[] = place.imageUrls; // todo: rename variable since it won't be all the images (in the future, at least)
+  // const allPlaceImageUrls: string[] = [...place.imageUrls, ...restroomImageUrls]; // todo: rename variable since it won't be all the images (in the future, at least)
   // const allPlaceImageUrls: string[] = place.imageUrls;
   // console.log('🍔🍔🍔 🍔🍔🍔 🍔🍔🍔 allPlaceImageUrls:', JSON.stringify(allPlaceImageUrls, null, 2));
   const hasAspectRatios: boolean = allPlaceImageUrls.length === imageAspectRatios.length;
@@ -68,12 +70,71 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
   // const placeFullName = useMemo(() => getPlaceFullName(place.name, place.areaName), [place.name, place.areaName]); // todo: find out why it's still rendering twice
 
   // ! removed cheapestItem from getPendingPlaces (it's in getPendingPlace though)
-  const pricePointText = !place.cheapestItem ? t('common.free') : getPricePoint(place.cheapestItem) + '~';
+  // const pricePointText = !place.cheapestItem ? t('common.free') : getPricePoint(place.cheapestItem) + '~';
 
   // * get dimensions of images on mount
   useEffect(() => {
     getImageAspectRatios();
   }, []);
+
+  const getAvailabilityText = () => {
+    if (place.isFree) {
+      return t('common.free');
+    }
+    switch (place.specificCategory) {
+      case 'public_restroom':
+        return t('list_card.pay_to_use');
+      // case 'public_atrium':
+      // case 'public_building':
+      // case 'public_library':
+      // case 'community_center':
+      case 'coffee_shop':
+      case 'juice_bar':
+      case 'bakery':
+      case 'dessert_shop':
+      case 'cafe':
+      case 'deli':
+      case 'food_court':
+      case 'fast_food':
+      case 'fast_casual':
+      case 'casual_dining':
+      case 'fine_dining':
+      case 'bar':
+      case 'department_store':
+      case 'shopping_mall':
+      case 'discount_store':
+      case 'clothing_store':
+      case 'bookstore':
+      case 'electronics_store':
+      case 'convenience_store':
+      case 'bodega':
+      case 'grocery_store':
+      case 'drugstore':
+      case 'specialty_store':
+      case 'parking_garage':
+      case 'movie_theater':
+      case 'theater':
+      case 'marketplace':
+        return t('list_card.for_customers_only');
+      case 'airport':
+      case 'bus_terminal':
+      case 'subway_station':
+      case 'train_station':
+        return t('list_card.for_passengers_only');
+      case 'art_center':
+      case 'gallery':
+      case 'museum':
+      case 'landmark':
+        return t('list_card.for_visitors_only');
+      case 'commercial_building': // ! iffy
+      case 'hotel':
+        return t('list_card.for_guests_only');
+      case 'educational_building':
+        return t('list_card.for_students_and_faculty_only');
+      default:
+        return "this text shouldn't show";
+    }
+  };
 
   const getImageAspectRatios = async () => {
     const aspectRatios = await Promise.all(
@@ -307,6 +368,23 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             style={styles.place_name_text}
           /> */}
           <View style={styles.badges_wrapper}>
+            {getAvailabilityText() && (
+              <Badge
+                text={getAvailabilityText()}
+                isBoldText
+                wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
+              />
+            )}
+            {/* {pricePointText != null && (
+              <Badge text={pricePointText} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
+            )} */}
+            {place.cheapestItem && (
+              <Badge
+                text={getPricePoint(place.cheapestItem) + '~'}
+                isBoldText
+                wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
+              />
+            )}
             <Badge
               text={
                 place.specificCategory
@@ -318,9 +396,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
               // textStyle={!place.specificCategory && { color: 'red' }}
               wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
             />
-            {pricePointText != null && (
-              <Badge text={pricePointText} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
-            )}
             {/* <Badge
               text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
               wrapperStyle={styles.gray_badge}
@@ -543,6 +618,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             loadingEnabled
             showsUserLocation
             showsMyLocationButton={false}
+            showsCompass={false}
             // * for disabling user interaction
             zoomEnabled={false}
             rotateEnabled={false}
@@ -551,12 +627,14 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             onPress={onPressMap}
             loadingIndicatorColor={colors.SECONDARY}
             loadingBackgroundColor={colors.PRIMARY}
-            compassOffset={{ x: -8, y: 50 }} // { x: -8, y: 100 }
             style={styles.map}
             // customMapStyle={mapStyles2}
           >
             <Marker coordinate={place.coordinates}>
-              <Image source={MarkerImage} style={styles.map_marker_image} />
+              {/* <Image source={MarkerImage} style={styles.map_marker_image} /> */}
+              <View
+                style={[styles.circular_marker, { backgroundColor: colors.PRIMARY, borderColor: colors.SECONDARY }]}
+              />
             </Marker>
           </MapView>
         </View>
@@ -656,6 +734,13 @@ const styles = StyleSheet.create({
     width: 25,
     height: 33,
     bottom: 16.5, // * half of height
+  },
+  circular_marker: {
+    width: 16,
+    height: 16,
+    // borderColor: colors.SECONDARY,
+    borderWidth: 1,
+    borderRadius: 12,
   },
 
   // ! delete

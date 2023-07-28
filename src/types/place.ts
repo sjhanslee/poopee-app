@@ -364,6 +364,8 @@ export type CommonSpecificCategory =
   | 'juice_bar'
   | 'bakery'
   | 'dessert_shop'
+  | 'cafe'
+  | 'deli'
   | 'fast_food'
   | 'fast_casual'
   | 'food_court'

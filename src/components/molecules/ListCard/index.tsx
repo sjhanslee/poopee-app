@@ -8,7 +8,8 @@ import { colors, defaultStyles, fontColors, isIos } from '@constants';
 import { convertDistanceFormat, getDistance, getElapsedTime, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
-import TempNoImage from '@images/no_image.png';
+import TempNoImage from '@images/poopee_logo.png';
+// import TempNoImage from '@images/no_image.png';
 
 // todo (after MVP): solve aspect ratio-related issue (don't need to do this actually)
 // todo: apply translations to distanceText
@@ -125,6 +126,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     photosFlatListRef.current?.scrollToOffset({ animated: false, offset: 0 });
   }, [_id]);
 
+  // todo: create utils function
   const getAvailabilityText = () => {
     if (isFree) {
       return t('common.free');
@@ -140,11 +142,13 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
       case 'juice_bar':
       case 'bakery':
       case 'dessert_shop':
+      case 'cafe':
+      case 'deli':
+      case 'food_court':
       case 'fast_food':
       case 'fast_casual':
       case 'casual_dining':
       case 'fine_dining':
-      case 'food_court':
       case 'bar':
       case 'department_store':
       case 'shopping_mall':
@@ -241,7 +245,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
                         >
                           {t(`common.${gender}_initial`)}
                         </Text>
-                        {type === 'private' && <Text> {t('common.private').toLowerCase()}</Text>}
+                        {type === 'private' && <Text> {t('common.single_occupancy').toLowerCase()}</Text>}
                         {floorCode !== 'single_floor' && locationCount > 1 && (
                           <Text> ({t(`floors_abbreviation.${floorCode}`)})</Text>
                         )}

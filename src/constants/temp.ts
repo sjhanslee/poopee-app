@@ -140,18 +140,20 @@ export const TEMP_GENERAL_CATEGORIES = [
 // * need generalCategory info as well
 export const TEMP_COMMON_CATEGORIES: { generalCategory: string; specificCategory: CommonSpecificCategory }[] = [
   { generalCategory: 'food_and_drink', specificCategory: 'coffee_shop' },
-  { generalCategory: 'food_and_drink', specificCategory: 'juice_bar' },
-  { generalCategory: 'food_and_drink', specificCategory: 'bakery' },
-  { generalCategory: 'food_and_drink', specificCategory: 'dessert_shop' },
+  // { generalCategory: 'food_and_drink', specificCategory: 'juice_bar' },
+  // { generalCategory: 'food_and_drink', specificCategory: 'bakery' },
+  // { generalCategory: 'food_and_drink', specificCategory: 'dessert_shop' },
+  { generalCategory: 'food_and_drink', specificCategory: 'cafe' },
+  { generalCategory: 'food_and_drink', specificCategory: 'deli' },
   { generalCategory: 'food_and_drink', specificCategory: 'fast_food' },
   { generalCategory: 'food_and_drink', specificCategory: 'fast_casual' },
   { generalCategory: 'food_and_drink', specificCategory: 'food_court' },
   { generalCategory: 'shopping', specificCategory: 'shopping_mall' },
   { generalCategory: 'shopping', specificCategory: 'department_store' },
   { generalCategory: 'shopping', specificCategory: 'bookstore' },
-  { generalCategory: 'shopping', specificCategory: 'grocery_store' },
-  { generalCategory: 'transportation', specificCategory: 'subway_station' },
-  { generalCategory: 'other', specificCategory: 'hotel' },
+  // { generalCategory: 'shopping', specificCategory: 'grocery_store' },
+  // { generalCategory: 'transportation', specificCategory: 'subway_station' },
+  // { generalCategory: 'other', specificCategory: 'hotel' },
   { generalCategory: 'food_and_drink', specificCategory: 'bar' },
 ];
 

@@ -48,7 +48,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
   const [userCoordinates, setUserCoordinates] = useState<Coordinates | null>(null);
   // * need to use searchRegion for both GET_PLACES_NEARBY AND GET_PLACES_WITHIN since we will need latitudeDelta & longitudeDelta (zoom level info) for fetching more places in ListContent's scrollToEnd
-  const [searchRegion, setSearchRegion] = useState<Region | null>(null); // 0.011902, 0.08368
+  const [searchRegion, setSearchRegion] = useState<Region | null>(null); // 0.011902, 0.08368 // 40.741296, -73.989535 (madison square park)
   const [filters, setFilters] = useState<Filters>({
     genders: [], // 'male', 'female', 'unisex'
     restroomTypes: [], // 'shared', 'private'

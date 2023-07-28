@@ -5,7 +5,8 @@ import { CurrencyCode } from '@types';
 import { getCurrencySymbol } from '@utils';
 import { colors } from '@constants';
 import TempLoadingImage from '@images/rectangle_gray.png';
-import TempNoImage from '@images/no_image.png';
+import TempNoImage from '@images/poopee_logo.png';
+// import TempNoImage from '@images/no_image.png';
 
 interface ItemInputProps {
   name?: string;

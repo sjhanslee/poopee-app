@@ -109,6 +109,10 @@ const DraggableLocationItems = gestureHandlerRootHOC(
                       isRequiredField
                       showErrorMessage={showFloorCodeErrorMessage}
                       errorMessage={'required'}
+                      // onChangeText={(text: string) => {
+                      //   console.log('hello');
+                      //   onChangeFloorCode(text);
+                      // }}
                       onChangeText={onChangeFloorCode}
                       onBlur={onBlurFloorCodeField}
                       wrapperStyle={styles.text_field_wrapper}
@@ -196,8 +200,8 @@ const styles = StyleSheet.create({
   },
   text_field_wrapper: {
     marginHorizontal: 16,
-    borderColor: 'blue',
-    borderWidth: 1,
+    // borderColor: 'blue',
+    // borderWidth: 1,
   },
 
   locations_section_label: {
