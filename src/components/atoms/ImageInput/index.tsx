@@ -17,6 +17,7 @@ import TempLoadingImage from '@images/rectangle_gray.png';
 interface ImageInputProps {
   imageUrl?: string | undefined;
   maxNumberOfSelectableImages?: number;
+  maxWidthOrHeight?: number;
   isDisabled?: boolean;
   // onChangeImage: any;
   onAddImages?: (imageUrls: string[]) => void;
@@ -31,6 +32,7 @@ const TIMEOUT_DURATION: number = 30000; // 30 seconds
 const ImageInput = ({
   imageUrl = undefined,
   maxNumberOfSelectableImages = 1,
+  maxWidthOrHeight = 1000,
   isDisabled = false,
   // onChangeImage,
   onAddImages,
@@ -111,7 +113,9 @@ const ImageInput = ({
       // console.log('🗾 ImageInput onPressOption hasPermission:', hasPermission);
       if (hasPermission) {
         const imageFiles =
-          option === 'camera' ? await takePhoto() : await choosePhotoFromLibrary(maxNumberOfSelectableImages);
+          option === 'camera'
+            ? await takePhoto()
+            : await choosePhotoFromLibrary(maxNumberOfSelectableImages, maxWidthOrHeight);
         // TODO: add error handling code
         if (imageFiles) {
           // console.log('onPressOption imageFiles:');

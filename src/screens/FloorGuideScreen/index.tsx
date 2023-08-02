@@ -1,5 +1,11 @@
 import React, { /* useEffect, useRef, */ useState } from 'react';
-import { /* Animated, Image, ImageBackground, Pressable,*/ ScrollView, StyleSheet, View } from 'react-native';
+import {
+  /* Animated, Image, ImageBackground, Pressable,*/ ImageBackground,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 // import { PinchGestureHandler, PanGestureHandler } from 'react-native-gesture-handler';
 import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/native';
 import { Button, Divider, /* IconButton,*/ Text } from '@atoms';
@@ -8,6 +14,7 @@ import { LocItem, Screen } from '@organisms';
 import routes from '@routes';
 import { colors } from '@constants';
 import { useTranslation } from '@hooks';
+import TempLoadingImage from '@images/rectangle_gray.png';
 
 // * FloorGuideScreen is not included in MVP -> IT IS NOW
 // todo: REFACTOR
@@ -34,6 +41,8 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
   // console.log('🍔 floors:', JSON.stringify(floors, null, 2));
   const [selectedFloorCode, setSelectedFloorCode] = useState<string>(initialFloorCode);
   const [selectedLocationImageUrl, setSelectedLocationImageUrl] = useState<string | null>(null);
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
+  // console.log('selectedLocationId:', selectedLocationId);
   // const [floorMapImageDimensions, setFloorMapImageDimensions] = useState({ width: 0, height: 0 });
   // const [filters, setFilters] = useState<string[]>([]);
   // console.log('selectedFloorCode:', selectedFloorCode);
@@ -44,7 +53,11 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
   const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
   const selectedFloor = floors[selectedFloorIndex];
   const locations = selectedFloor.locations;
-  const selectedLocation = locations.findIndex((location) => location.imageUrls[0] === selectedLocationImageUrl);
+  const selectedLocationIndex = locations.findIndex((location) => location._id === selectedLocationId);
+  // console.log('selectedLocationIndex:', JSON.stringify(selectedLocationIndex, null, 2));
+  const selectedLocation = locations[selectedLocationIndex];
+  // console.log('selectedLocation:', JSON.stringify(selectedLocation, null, 2));
+  // const selectedLocation = locations.findIndex((location) => location.imageUrls[0] === selectedLocationImageUrl);
   const selectedFloorId = floors[selectedFloorIndex]._id;
   // console.log('========');
   // console.log('selectedFloorIndex:', selectedFloorIndex);
@@ -113,6 +126,9 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
 
   const onPressFloorButton = (floorCode: string) => {
     // console.log('onPressFloorButton floorCode:', floorCode);
+    if (selectedLocationId) {
+      setSelectedLocationId(null);
+    }
     // * return if already on that particular floor
     if (selectedFloorCode === floorCode) {
       // console.log('1️⃣ return if already on that particular floor');
@@ -148,9 +164,25 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
   //   useNativeDriver: true,
   // });
 
+  const onPressLocationDot = (locationId: string) => {
+    setSelectedLocationId(locationId);
+  };
+
+  const onPressOutsideLocationDot = () => {
+    setSelectedLocationId(null);
+  };
+
   return (
-    <Screen>
-      {/* {currentRestroomLocationId !== null && (
+    <Pressable
+      onPress={onPressOutsideLocationDot}
+      style={{
+        flex: 1,
+        // borderColor: 'red',
+        // borderWidth: 5,
+      }}
+    >
+      <Screen>
+        {/* {currentRestroomLocationId !== null && (
         <RestroomLocationInfoModal
           titleText={currentRestroomLocation.locationDescriptor || `near ${currentRestroomLocation.nearbyPlace}`}
           restroomLocationImageUrl={currentRestroomLocation.mainImageUrl} // ! temp value
@@ -160,37 +192,102 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
         />
       )} */}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
-        style={styles.horizontal_scrollable_floor_buttons_wrapper}
-      >
-        {floors.map((floor, index) => {
-          const { floorCode, order, locations } = floor;
-          const isSelectedFloor = floorCode === selectedFloorCode;
-          return (
-            <Button
-              key={floorCode}
-              text={t(`floors_abbreviation.${floorCode}`)}
-              // text={floorCode}
-              // buttonType={isSelectedFloor ? 'contained' : 'outlined'}
-              onPress={() => onPressFloorButton(floorCode)}
-              hitSlop={{ top: 12, right: 8, bottom: 12, left: 8 }}
-              textStyle={{ fontWeight: 'bold' }}
-              buttonStyle={[
-                styles.floor_button,
-                {
-                  backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1,
-                  opacity: !isSelectedFloor && !locations.length ? 0.4 : 1,
-                },
-              ]}
-            />
-          );
-        })}
-      </ScrollView>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.horizontal_scrollable_floor_buttons_content_wrapper}
+          style={styles.horizontal_scrollable_floor_buttons_wrapper}
+        >
+          {floors.map((floor, index) => {
+            const { floorCode, order, locations } = floor;
+            const isSelectedFloor = floorCode === selectedFloorCode;
+            return (
+              <Button
+                key={floorCode}
+                text={t(`floors_abbreviation.${floorCode}`)}
+                // text={floorCode}
+                // buttonType={isSelectedFloor ? 'contained' : 'outlined'}
+                onPress={() => onPressFloorButton(floorCode)}
+                hitSlop={{ top: 12, right: 8, bottom: 12, left: 8 }}
+                textStyle={{ fontWeight: 'bold' }}
+                buttonStyle={[
+                  styles.floor_button,
+                  {
+                    backgroundColor: isSelectedFloor ? colors.PRIMARY : colors.GRAY_LINE_1,
+                    opacity: !isSelectedFloor && !locations.length ? 0.4 : 1,
+                  },
+                ]}
+              />
+            );
+          })}
+        </ScrollView>
 
-      {/* <View style={styles.floor_map_wrapper}>
+        {selectedFloor?.floorMap?.imageUrl ? (
+          <ImageBackground
+            source={{ uri: selectedFloor?.floorMap?.imageUrl }}
+            defaultSource={TempLoadingImage}
+            resizeMode={'contain'}
+            imageStyle={styles.floor_map_image}
+            style={styles.floor_map_image_background}
+          >
+            {/* <View style={{ borderColor: 'red', borderWidth: 5 }}></View> */}
+            {locations.map((location, index) => {
+              console.log('location:', JSON.stringify(location, null, 2));
+              const { _id, floorMapCoordinates } = location;
+              // todo: fix problem where the dots don't have _id when admins are in FloorGuideScreen. Most likely has to do with the fact that we don't fetch _id in getPendingPlace query 8/2/2023
+              const isSelected = _id === selectedLocationId;
+              console.log(_id, 'isSelected:', isSelected);
+              return (
+                <Pressable
+                  key={index}
+                  onPress={() => onPressLocationDot(_id)}
+                  style={{
+                    position: 'absolute',
+                    width: isSelected ? 48 : 24,
+                    height: isSelected ? 48 : 24,
+                    left: floorMapCoordinates?.x,
+                    top: floorMapCoordinates?.y,
+                    backgroundColor: colors.RED,
+                    borderColor: colors.WHITE,
+                    borderWidth: 1,
+                    borderRadius: isSelected ? 24 : 12,
+                    transform: [{ translateX: isSelected ? -25 : -13 }, { translateY: isSelected ? -25 : -13 }],
+                  }}
+                ></Pressable>
+              );
+            })}
+          </ImageBackground>
+        ) : (
+          <ScrollView contentContainerStyle={styles.vertical_scrollable_location_items_content_wrapper}>
+            <View style={styles.location_count_wrapper}>
+              <Text>
+                {locations.length} {t(`floor_guide_screen.location${locations.length > 1 ? 's' : ''}`)}
+              </Text>
+            </View>
+            {locations.map((location, index, array) => {
+              const { description, imageUrls, restrooms } = location;
+              const locationImageUrl = imageUrls[0];
+              return (
+                <View key={locationImageUrl}>
+                  <LocItem
+                    placeId={placeId} // ! temp
+                    floorId={selectedFloorId}
+                    location={location}
+                    restroomSuggestions={restroomSuggestions}
+                    isSelected={locationImageUrl === selectedLocationImageUrl}
+                    isSingleLocation={array.length === 1}
+                    isAdmin={isAdmin}
+                    onPress={() => onPressLocationItem(locationImageUrl)}
+                    onPressImage={() => onPressLocationImage(locationImageUrl)}
+                  />
+                  {index !== array.length - 1 && <Divider isTransparent thicknessLevel={'thick'} />}
+                </View>
+              );
+            })}
+          </ScrollView>
+        )}
+
+        {/* <View style={styles.floor_map_wrapper}>
               // <Pressable // ! be careful when uncommenting
                   // onPress={({ nativeEvent }) => {
                   //   const { locationX, locationY, pageX, pageY } = nativeEvent;
@@ -260,7 +357,7 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
       // </Pressable> // ! be careful when uncommenting
       </View> */}
 
-      {/* <PanGestureHandler onGestureEvent={onPanImage}>
+        {/* <PanGestureHandler onGestureEvent={onPanImage}>
         <Animated.View
           style={{
             flex: 1,
@@ -283,38 +380,50 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
         </Animated.View>
       </PanGestureHandler> */}
 
-      <ScrollView contentContainerStyle={styles.vertical_scrollable_location_items_content_wrapper}>
-        <View style={styles.location_count_wrapper}>
-          <Text>
-            {locations.length} {t(`floor_guide_screen.location${locations.length > 1 ? 's' : ''}`)}
-          </Text>
-        </View>
-        {locations.map((location, index, array) => {
-          const { description, imageUrls, restrooms } = location;
-          const locationImageUrl = imageUrls[0];
-          return (
-            <View key={locationImageUrl}>
-              <LocItem
-                placeId={placeId} // ! temp
-                floorId={selectedFloorId}
-                location={location}
-                restroomSuggestions={restroomSuggestions}
-                isSelected={locationImageUrl === selectedLocationImageUrl}
-                isSingleLocation={array.length === 1}
-                isAdmin={isAdmin}
-                onPress={() => onPressLocationItem(locationImageUrl)}
-                onPressImage={() => onPressLocationImage(locationImageUrl)}
-              />
-              {index !== array.length - 1 && <Divider isTransparent thicknessLevel={'thick'} />}
-            </View>
-          );
-        })}
-      </ScrollView>
-    </Screen>
+        {selectedLocationId && (
+          <ScrollView contentContainerStyle={styles.vertical_scrollable_location_items_content_wrapper}>
+            <LocItem
+              placeId={placeId} // ! temp
+              floorId={selectedFloorId}
+              location={selectedLocation}
+              restroomSuggestions={restroomSuggestions}
+              // isSelected
+              isSelected={selectedLocation?.imageUrls[0] === selectedLocationImageUrl}
+              isSingleLocation={locations.length === 1}
+              isAdmin={isAdmin}
+              onPress={() => onPressLocationItem(selectedLocation?.imageUrls[0])}
+              onPressImage={() => onPressLocationImage(selectedLocation?.imageUrls[0])}
+            />
+          </ScrollView>
+        )}
+
+        {locations.length === 0 && (
+          <View style={styles.location_count_wrapper}>
+            <Text>
+              {locations.length} {t(`floor_guide_screen.location${locations.length > 1 ? 's' : ''}`)}
+            </Text>
+          </View>
+        )}
+      </Screen>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
+  floor_map_image_background: {
+    height: 300,
+    // width: '100%',
+    // marginHorizontal: 8,
+    borderColor: colors.GRAY_LINE_1,
+    borderBottomWidth: 1,
+  },
+  floor_map_image: {
+    height: '100%',
+    // borderRadius: 10,
+    // borderColor: 'green',
+    // borderWidth: 5,
+  },
+
   // * FLOOR BUTTONS
   horizontal_scrollable_floor_buttons_content_wrapper: {
     paddingHorizontal: 8,
@@ -348,7 +457,10 @@ const styles = StyleSheet.create({
 
   // * LOCATIONS
   vertical_scrollable_location_items_content_wrapper: {
+    // paddingVertical: 24,
     paddingBottom: 24,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
   location_count_wrapper: {
     alignItems: 'center',

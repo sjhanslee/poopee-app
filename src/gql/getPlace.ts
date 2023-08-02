@@ -9,6 +9,9 @@ export const GET_PLACE = gql`
         _id
         floorCode
         order
+        floorMap {
+          imageUrl
+        }
         restroomFeatures {
           gender
           feature
@@ -17,6 +20,10 @@ export const GET_PLACE = gql`
           _id
           description
           imageUrls
+          floorMapCoordinates {
+            x
+            y
+          }
           restrooms {
             ... on SharedRestroom {
               _id

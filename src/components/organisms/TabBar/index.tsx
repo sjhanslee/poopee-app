@@ -187,7 +187,7 @@ const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
 
       <IconButton
         icon={'add'} //
-        isFloating
+        // isFloating
         theme={'light_yellow'}
         hitSlop={{ top: 4, right: 16, bottom: 16, left: 16 }}
         onPress={onPressAddPlaceButton}
@@ -235,6 +235,8 @@ const styles = StyleSheet.create({
     // left: DEVICE_WIDTH / 2 - 36,
     // padding: 24,
     borderRadius: 36,
+    borderWidth: 1,
+    borderColor: colors.SECONDARY,
   },
 
   // poopee_button: {

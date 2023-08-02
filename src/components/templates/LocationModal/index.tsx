@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label, Text } from '@atoms';
 import { BottomButton, RestroomItem, TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
@@ -7,6 +7,8 @@ import { RestroomModal } from '@templates';
 import { useToggle, useTranslation } from '@hooks';
 import { Gender, LocationInput, RestroomInput, RestroomType } from '@types';
 import { colors, fontColors, TEMP_COMMON_FLOORS, TEMP_RESTROOMS } from '@constants';
+import { roundDecimalNumber } from '@utils';
+import TempLoadingImage from '@images/rectangle_gray.png'; // ! might not be necessary since there will be an image
 
 // todo: REFACTOR
 // todo (after MVP): get rid of TypeScript-related red underlines
@@ -18,6 +20,9 @@ interface LocationModalProps {
   isVisible: boolean;
   onClose: () => void;
   onDone: (floorCode: string, location: LocationInput) => void;
+  //
+  floorMapImageUrl?: string;
+  initialFloorMapCoordinates?: { x: number; y: number } | undefined;
 }
 
 const LocationModal = ({
@@ -27,6 +32,9 @@ const LocationModal = ({
   isVisible,
   onClose,
   onDone,
+  //
+  floorMapImageUrl,
+  initialFloorMapCoordinates = undefined,
 }: LocationModalProps) => {
   const { description: initialDescription, imageUrls: initialImageUrls, restrooms: initialRestrooms } = initialLocation;
   const [showFloorTextField, toggleFloorTextField] = useToggle();
@@ -34,6 +42,10 @@ const LocationModal = ({
   const { t } = useTranslation();
 
   const [floorCode, setFloorCode] = useState(initialFloorCode);
+  const [floorMapCoordinates, setFloorMapCoordinates] = useState<{ x: number; y: number } | undefined>(
+    initialFloorMapCoordinates,
+  );
+  console.log('floorMapCoordinates:', JSON.stringify(floorMapCoordinates, null, 2));
   // console.log('LocationModal initialFloorCode:', initialFloorCode);
   const [location, setLocation] = useState<{ description: string; imageUrls: string[] }>({
     description: initialDescription,
@@ -242,7 +254,7 @@ const LocationModal = ({
   };
 
   const onPressDone = () => {
-    const locationInfo = { ...location, restrooms };
+    const locationInfo = { ...location, restrooms, floorMapCoordinates };
     onDone(floorCode, locationInfo); // * update state in upper component
     onClose(); // * close location modal & set selectedLocationIndex back to -1
   };
@@ -253,6 +265,14 @@ const LocationModal = ({
     isUserMode && !floorCode && setShowFloorCodeErrorMessage(true);
     !location.description && setShowLocationDescriptionErrorMessage(true);
     !restrooms.length && setShowRestroomsErrorMessage(true);
+  };
+
+  const onPressFloorMap = (event: TouchEvent) => {
+    // console.log('onPressFloorMap event', event?.nativeEvent.locationX, event?.nativeEvent.locationY);
+    setFloorMapCoordinates({
+      x: roundDecimalNumber(event?.nativeEvent.locationX),
+      y: roundDecimalNumber(event?.nativeEvent.locationY),
+    });
   };
 
   return (
@@ -267,6 +287,39 @@ const LocationModal = ({
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
+        {floorMapImageUrl && (
+          <Pressable
+            onPress={(event) => onPressFloorMap(event)}
+            style={{
+              // borderColor: 'red',
+              // borderWidth: 1,
+              marginBottom: 24,
+            }}
+          >
+            <ImageBackground
+              source={{ uri: floorMapImageUrl }}
+              defaultSource={TempLoadingImage}
+              resizeMode={'contain'}
+              imageStyle={styles.floor_map_image}
+              style={styles.floor_map_image_background}
+            >
+              <View
+                style={{
+                  width: 24,
+                  height: 24,
+                  left: floorMapCoordinates?.x,
+                  top: floorMapCoordinates?.y,
+                  backgroundColor: colors.RED,
+                  borderColor: colors.WHITE,
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  transform: [{ translateX: -13 }, { translateY: -13 }],
+                }}
+              />
+            </ImageBackground>
+          </Pressable>
+        )}
+
         {isStandardPlace && (
           <View style={styles.photos_section_wrapper}>
             <Label
@@ -441,6 +494,22 @@ const styles = StyleSheet.create({
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
     // borderColor: 'orange',
+    // borderWidth: 5,
+  },
+
+  floor_map_image_background: {
+    height: 300,
+    // width: '100%',
+    // marginBottom: 24,
+    // marginHorizontal: 8,
+    borderColor: colors.GRAY_LINE_1,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+  },
+  floor_map_image: {
+    height: '100%',
+    // borderRadius: 10,
+    // borderColor: 'green',
     // borderWidth: 5,
   },
 

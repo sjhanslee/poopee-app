@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import DraggableLocationItems from './DraggableLocationItems'; // * created component in order to wrap draggable flatlist with gestureHandlerRootHOC (this component has FullscreenModal so can't do it here)
-import { Button } from '@atoms';
+import { Button, ImageInput, Label } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { LocationModal } from '@templates';
 import { useToggle, useTranslation } from '@hooks';
 import { LocationInput } from '@types';
-import { BOTTOM_INSET } from '@constants';
+import { BOTTOM_INSET, colors } from '@constants';
+import TempLoadingImage from '@images/rectangle_gray.png';
 
 // todo: add translations to Alerts
 // todo (after MVP): create an organism with content from ListHeaderComponent (it's also used in LocationModal)
@@ -26,18 +27,32 @@ import { BOTTOM_INSET } from '@constants';
 interface FloorModalProps {
   initialLocations: any[];
   initialFloorCode: string;
+  initialFloorMapImageUrl?: string;
+  initialFloorMapCoordinatesList?: { x: number; y: number }[];
   isVisible: boolean;
   onClose: () => void;
-  onDone: (floorCode: string, locations: LocationInput[]) => void;
+  onDone: (floorCode: string, locations: LocationInput[], floorMapImageUrl?: string) => void;
 }
 
-const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, onClose, onDone }: FloorModalProps) => {
+const FloorModal = ({
+  initialLocations = [],
+  initialFloorCode = '',
+  initialFloorMapImageUrl = '',
+  initialFloorMapCoordinatesList = [],
+  isVisible,
+  onClose,
+  onDone,
+}: FloorModalProps) => {
+  console.log('initialFloorMapImageUrl:', initialFloorMapImageUrl);
   const [showFloorTextField, toggleFloorTextField] = useToggle();
   const [showLocationModal, toggleLocationModal] = useToggle();
   const { t } = useTranslation();
 
   // * floor-related states
   const [floorCode, setFloorCode] = useState<string>(initialFloorCode); // ! needed for new floors only? aka this is a new floor modal
+  const [floorMapImageUrl, setFloorMapImageUrl] = useState<string>(initialFloorMapImageUrl);
+  const [floorMapCoordinatesList, setFloorMapCoordinatesList] =
+    useState<{ x: number; y: number }[]>(initialFloorMapCoordinatesList);
   const [locations, setLocations] = useState<LocationInput[]>(initialLocations);
   const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState<boolean>(false); // !
 
@@ -51,6 +66,19 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
   const isNewFloor = !initialFloorCode;
 
   // * FLOORS-RELATED
+  // * single image
+  const onAddImages = (imageUrls: string[]) => {
+    setFloorMapImageUrl(imageUrls[0]);
+  };
+
+  const onDeleteImage = () => {
+    setFloorMapImageUrl('');
+  };
+
+  const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
+    setFloorMapImageUrl(newImageUrl);
+  };
+
   const onPressFloorButton = (selectedFloorCode: string) => {
     setFloorCode(selectedFloorCode);
   };
@@ -103,17 +131,18 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
   };
 
   const addNewLocation = (location: LocationInput) => {
-    const { description, imageUrls, restrooms } = location; // _id, floorCode
+    const { description, imageUrls, restrooms, floorMapCoordinates } = location; // _id, floorCode
     const newLocation = {
       description,
       imageUrls,
       restrooms,
+      floorMapCoordinates,
     }; // add _id or not?
     setLocations((prevLocations) => [...prevLocations, newLocation]);
   };
 
   const editLocation = (location: LocationInput) => {
-    const { description, imageUrls, restrooms } = location; // _id, floorCode
+    const { description, imageUrls, restrooms, floorMapCoordinates } = location; // _id, floorCode
     setLocations((prevLocations) => {
       const updatedLocations = [...prevLocations];
       updatedLocations[selectedLocationIndex] = {
@@ -121,6 +150,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
         description,
         imageUrls,
         restrooms,
+        floorMapCoordinates,
       };
       return updatedLocations;
     });
@@ -157,7 +187,8 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
   };
 
   const onPressDone = () => {
-    onDone(floorCode, locations); // * call function to update floor in upper state (if isNewFloor and is trying to add an existing floorCode, will alert user)
+    console.log('FloorModal onPressDone:');
+    onDone(floorCode, locations, floorMapImageUrl); // * call function to update floor in upper state (if isNewFloor and is trying to add an existing floorCode, will alert user)
     // onClose(); // ! will add hide modal logic in FloorsOverview -> onDoneFloorModal instead
   };
 
@@ -169,6 +200,47 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
       onPressRightHeaderButton={onPressClose}
       hasMarginTop
     >
+      {floorMapImageUrl ? (
+        <ImageBackground
+          source={{ uri: floorMapImageUrl }}
+          defaultSource={TempLoadingImage}
+          resizeMode={'contain'}
+          imageStyle={styles.floor_map_image}
+          style={styles.floor_map_image_background}
+        >
+          {/* <View style={{ borderColor: 'red', borderWidth: 5 }}></View> */}
+          {locations.map((location, index) => {
+            const { floorMapCoordinates } = location;
+            return (
+              <View
+                key={index}
+                style={{
+                  width: 24,
+                  height: 24,
+                  left: floorMapCoordinates?.x,
+                  top: floorMapCoordinates?.y,
+                  backgroundColor: colors.RED,
+                  borderColor: colors.WHITE,
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  transform: [{ translateX: -13 }, { translateY: -13 }],
+                }}
+              />
+            );
+          })}
+        </ImageBackground>
+      ) : (
+        <View style={{ marginTop: 24, marginHorizontal: 16 }}>
+          <Label text={t('floor_modal.floor_map_image')} wrapperStyle={{ marginBottom: 12 }} />
+          <ImageInput
+            imageUrl={floorMapImageUrl}
+            maxWidthOrHeight={3000}
+            onAddImages={onAddImages}
+            onDeleteImage={onDeleteImage}
+            onReplaceImage={onReplaceImage}
+          />
+        </View>
+      )}
       <DraggableLocationItems
         floorCode={floorCode}
         locations={locations}
@@ -186,6 +258,7 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
 
       <Button
         text={t('floor_modal.add_a_new_location')}
+        iconLeft={'add'}
         isFloating
         onPress={onPressAddALocation}
         buttonStyle={styles.add_a_new_location_button}
@@ -202,6 +275,9 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
             isVisible={showLocationModal}
             onClose={onPressCloseLocationModal}
             onDone={onPressDoneLocationModal}
+            //
+            floorMapImageUrl={floorMapImageUrl}
+            initialFloorMapCoordinates={locations[selectedLocationIndex]?.floorMapCoordinates}
           />
         )}
       </>
@@ -210,6 +286,22 @@ const FloorModal = ({ initialLocations = [], initialFloorCode = '', isVisible, o
 };
 
 const styles = StyleSheet.create({
+  floor_map_image_background: {
+    marginTop: 12,
+    height: 300,
+    // width: '100%',
+    // marginHorizontal: 8,
+    borderColor: colors.GRAY_LINE_1,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+  },
+  floor_map_image: {
+    height: '100%',
+    // borderRadius: 10,
+    // borderColor: 'green',
+    // borderWidth: 5,
+  },
+
   add_a_new_location_button: {
     position: 'absolute',
     bottom: BOTTOM_INSET + 51 + 12 + 24, // * bottom inset + button height + marginTop (12) + 24

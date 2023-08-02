@@ -14,9 +14,9 @@ import { getFloorRestroomFeatures } from '@utils';
 
 interface FloorsOverviewProps {
   floors: FloorInput[];
-  onAddFloor: (floorCode: string, locations: LocationInput[]) => void;
+  onAddFloor: (floorCode: string, locations: LocationInput[], floorMapImageUrl?: { x: number; y: number }) => void;
   onDeleteFloor: (floorCode: string) => void;
-  onEditFloor: (floorIndex: number, locations: LocationInput[]) => void;
+  onEditFloor: (floorIndex: number, locations: LocationInput[], floorMapImageUrl?: { x: number; y: number }) => void;
   onEditFloorCode: (floorIndex: number, updatedFloorCode: string) => void;
   onDragEndFloorItem: (updatedFloorsData: FloorInput[]) => void;
   onNext: () => void;
@@ -76,7 +76,12 @@ const FloorsOverview = gestureHandlerRootHOC(
       toggleFloorModal(); // * hide floor modal
     };
 
-    const onDoneFloorModal = (floorCode: string, locations: LocationInput[]) => {
+    const onDoneFloorModal = (
+      floorCode: string,
+      locations: LocationInput[],
+      floorMapImageUrl?: { x: number; y: number },
+    ) => {
+      console.log('FloorsOverview onDoneFloorModal:');
       const isNewFloor = selectedFloorCode === '';
       // * adding a new floor
       if (isNewFloor) {
@@ -87,11 +92,11 @@ const FloorsOverview = gestureHandlerRootHOC(
           return; // * will not hide Floor Modal
         }
         // * trying to add a perfectly new floor
-        onAddFloor(floorCode, locations);
+        onAddFloor(floorCode, locations, floorMapImageUrl);
       }
       // * editing a floor
       else {
-        onEditFloor(selectedFloorIndex, locations);
+        onEditFloor(selectedFloorIndex, locations, floorMapImageUrl);
       }
       onCloseFloorModal(); // * hide Floor Modal
     };
@@ -118,7 +123,7 @@ const FloorsOverview = gestureHandlerRootHOC(
           keyExtractor={(item, index) => item.floorCode}
           data={floors.slice().reverse()} // * reverse array to descending order / .slice() prevents mutation of the floors array
           renderItem={({ item, drag, getIndex, isActive }) => {
-            const { floorCode, order, locations } = item;
+            const { floorCode, order, floorMap, locations } = item;
             return (
               <ScaleDecorator
               // activeScale={1.05}
@@ -126,6 +131,7 @@ const FloorsOverview = gestureHandlerRootHOC(
                 <FloorItem
                   floorCode={floorCode}
                   order={order}
+                  floorMapImageUrl={floorMap?.imageUrl}
                   restroomFeatures={getFloorRestroomFeatures(locations)}
                   locationCount={locations.length}
                   isViewOnly={isActive}
@@ -170,6 +176,7 @@ const FloorsOverview = gestureHandlerRootHOC(
           <FloorModal
             initialLocations={floors[selectedFloorIndex]?.locations}
             initialFloorCode={selectedFloorCode}
+            initialFloorMapImageUrl={floors[selectedFloorIndex]?.floorMap?.imageUrl}
             isVisible={showFloorModal}
             onClose={onCloseFloorModal}
             onDone={onDoneFloorModal}

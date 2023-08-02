@@ -116,6 +116,7 @@ const ItemModal = ({
         // onBlur={onBlurNameField}
         // labelType={}
         // name={'name'}
+        autoCapitalize={'words'}
       />
 
       <Label text={t('item_modal.currency')} wrapperStyle={styles.currency_section_label} />

@@ -11,6 +11,7 @@ import { useTranslation } from '@hooks';
 interface FloorItemProps {
   floorCode: string;
   order: number;
+  floorMapImageUrl?: string;
   restroomFeatures: RestroomGenderAndFeature[];
   locationCount: number;
   isViewOnly?: boolean;
@@ -24,6 +25,7 @@ interface FloorItemProps {
 const FloorItem = ({
   floorCode,
   order,
+  floorMapImageUrl,
   restroomFeatures,
   locationCount,
   isViewOnly = false,
@@ -33,6 +35,7 @@ const FloorItem = ({
   onPressDelete,
   onLongPress,
 }: FloorItemProps) => {
+  // console.log('FloorItem floorMapImageUrl:', floorMapImageUrl);
   const { t } = useTranslation();
   // console.log('🙎‍♂️ FloorItem restroomFeatures:', JSON.stringify(restroomFeatures, null, 2));
 
@@ -66,11 +69,9 @@ const FloorItem = ({
             buttonStyle={styles.floor_name_button_wrapper}
           />
         )}
-
         <View style={styles.restroom_feature_icons_wrapper}>
           <RestroomFeatureIconList restroomFeatures={restroomFeatures} />
         </View>
-
         {locationCount > 0 && (
           <View style={styles.location_icon_and_count_wrapper}>
             <Icon icon={'marker'} iconStyle={styles.location_icon} />
@@ -78,6 +79,7 @@ const FloorItem = ({
             <Text>{locationCount}</Text>
           </View>
         )}
+        {floorMapImageUrl && <Icon icon={'map'} iconStyle={{ marginLeft: 4 }} />}
       </View>
 
       {isAdminMode && (

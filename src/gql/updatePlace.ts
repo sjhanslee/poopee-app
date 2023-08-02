@@ -22,10 +22,17 @@ export const UPDATE_PLACE = gql`
         _id
         floorCode
         order
+        floorMap {
+          imageUrl
+        }
         locations {
           _id
           description
           imageUrls
+          floorMapCoordinates {
+            x
+            y
+          }
           restrooms {
             ... on SharedRestroom {
               _id

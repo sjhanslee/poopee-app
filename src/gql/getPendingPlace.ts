@@ -22,10 +22,16 @@ export const GET_PENDING_PLACE = gql`
       floors {
         floorCode
         order
-
+        floorMap {
+          imageUrl
+        }
         locations {
           description
           imageUrls
+          floorMapCoordinates {
+            x
+            y
+          }
           restrooms {
             ... on SharedRestroom {
               gender

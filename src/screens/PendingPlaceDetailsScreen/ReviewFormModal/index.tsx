@@ -138,7 +138,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     try {
       // UPDATE_PLACE_START_TIME = new Date();
       const result = await updatePlace({ variables: { updatePlaceId: placeId, place: place } }); // ! temporarily commented out
-      // console.log('🎉 saveReviewedForm result', JSON.stringify(result, null, 2));
+      console.log('🎉 saveReviewedForm result', JSON.stringify(result, null, 2));
     } catch (err) {
       // console.log('❌ saveReviewedForm error', err);
     }
@@ -341,8 +341,8 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   };
 
   // * FloorsOverview
-  const onAddFloor = (floorCode: string, locations: LocationInput[]) => {
-    const newFloor = { floorCode, order: place.floors.length, locations };
+  const onAddFloor = (floorCode: string, locations: LocationInput[], floorMapImageUrl?: { x: number; y: number }) => {
+    const newFloor = { floorCode, order: place.floors.length, floorMap: { imageUrl: floorMapImageUrl }, locations };
     setPlace((prevInfo) => {
       const updatedFloors = [...prevInfo.floors, newFloor];
       return { ...prevInfo, floors: updatedFloors };
@@ -358,11 +358,13 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     });
   };
 
-  const onEditFloor = (floorIndex: number, locations: LocationInput[]) => {
+  const onEditFloor = (floorIndex: number, locations: LocationInput[], floorMapImageUrl?: { x: number; y: number }) => {
+    // console.log('ReviewFormModal onEditFloor:', JSON.stringify(floorMapImageUrl, null, 2));
     setPlace((prevInfo) => {
       const updatedFloors = [...prevInfo.floors];
-      const updatedFloor = { ...prevInfo.floors[floorIndex], locations };
+      const updatedFloor = { ...prevInfo.floors[floorIndex], floorMap: { imageUrl: floorMapImageUrl }, locations };
       updatedFloors[floorIndex] = updatedFloor;
+      // console.log('✅ ReviewFormModal onEditFloor updatedFloors:', JSON.stringify(updatedFloors, null, 2));
       return { ...prevInfo, floors: updatedFloors };
     });
   };

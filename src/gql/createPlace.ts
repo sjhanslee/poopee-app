@@ -22,11 +22,18 @@ export const CREATE_PLACE = gql`
         __typename
         floorCode
         order
+        floorMap {
+          imageUrl
+        }
         locations {
           _id
           __typename
           description
           imageUrls
+          floorMapCoordinates {
+            x
+            y
+          }
           restrooms {
             ... on SharedRestroom {
               __typename

@@ -81,6 +81,9 @@ export interface FloorInput {
   floorCode: string;
   order: number;
   locations: LocationInput[];
+  floorMap?: {
+    imageUrl: string;
+  };
 }
 
 export interface LocationInput {
@@ -89,6 +92,7 @@ export interface LocationInput {
   // images: GraphQLUploadImages;
   // imageUrls?: string[];
   restrooms: RestroomInput[];
+  floorMapCoordinates?: { x: number; y: number };
 }
 
 export interface RestroomGenderAndFeature {

@@ -44,13 +44,14 @@ export const takePhoto = async () => {
   }
 };
 
-export const choosePhotoFromLibrary = async (maxNumberOfSelectableImages: number) => {
+export const choosePhotoFromLibrary = async (maxNumberOfSelectableImages: number, maxWidthOrHeight: number) => {
+  // console.log('maxWidthOrHeight:', maxWidthOrHeight);
   // console.log('📸 imageUtils choosePhotoFromLibrary', maxNumberOfSelectableImages);
   try {
     const options: ImageLibraryOptions = {
       mediaType: 'photo', // 'mixed' only supported for launchImageLibrary
-      maxWidth: IMAGE_MAX_WIDTH,
-      maxHeight: IMAGE_MAX_HEIGHT,
+      maxWidth: maxWidthOrHeight,
+      maxHeight: maxWidthOrHeight,
       quality: 0.5, // photo
       selectionLimit: maxNumberOfSelectableImages, // Only iOS version >= 14 & Android version >= 13 support 0 and also it supports providing any integer value
       presentationStyle: 'currentContext',
