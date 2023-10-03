@@ -30,6 +30,7 @@ import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // todo: turn ListCard into a Bottom Sheet component (with or without third-party library)
 // todo: create template for SearchScreen/AdminScreen common layout
 // todo: add Geolocation.watchPosition logic
+// todo: change marker design -> users should be able to tell what type of place it is before pressing on marker (10/2/2023)
 
 // let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data
 // const LIMIT: number = 1;
