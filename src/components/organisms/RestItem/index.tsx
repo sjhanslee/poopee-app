@@ -15,6 +15,7 @@ import { ADD_RESTROOM_SUGGESTION } from '@gql';
 
 // todo: rename component to RestroomItem
 // todo: refactor logic using isSelected and isOnlyRestroom (it's messy at the moment)
+// todo: change design (10/4/2023)
 
 const IMAGE_HEIGHT = 150;
 
