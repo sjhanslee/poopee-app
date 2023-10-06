@@ -11,6 +11,7 @@ import TempLoadingImage from '@images/rectangle_gray.png';
 // todo: clear out Image.getSize promise on unmount
 // ㄴ for situations where the user leaves the screen before the Image.getSize function is resolved
 // todo: work on onError function
+// todo: install third-party library to implement horizontal scrollview of images (10/5/2023)
 
 interface ViewImageScreenProps {
   navigation: NavigationProp<ReactNavigation.RootParamList>;
