@@ -22,6 +22,7 @@ import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // // open_status needs to update when toggling currentTab (not sure about this actually) -> it shouldn't actually (marked this todo as done)
 // // see if you can get things to work without needing both isLocationDisabled and isAnimationEnabled (delete one ideally)
 // // todo: work on FilterModal
+// // todo: change query limit from 100 to 200 (10/10/2023)
 // * MAIN
 // todo: when current location is far from New York (initial coordinates), screen focuses on current location right away but animateToCurrentLocation seems to not be completed so can't touch screen for 2000ms (setTimeout time)
 // * AFTER MVP
@@ -31,7 +32,7 @@ import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // todo: create template for SearchScreen/AdminScreen common layout
 // todo: add Geolocation.watchPosition logic
 // todo: change marker design -> users should be able to tell what type of place it is before pressing on marker (10/2/2023)
-// todo: change query limit from 100 to 200 (10/10/2023)
+// todo: provide distance in imperial units as well
 
 // let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data
 // const LIMIT: number = 1;
@@ -103,7 +104,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       publishStates: ['published'],
       // limit: LIMIT,
       // offset: offset,
-      limit: 100,
+      limit: 200,
       // offset: 0,
     },
     // notifyOnNetworkStatusChange: true,
