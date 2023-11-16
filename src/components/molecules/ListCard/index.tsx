@@ -25,9 +25,10 @@ import TempNoImage from '@images/poopee_logo.png';
 // todo (after MVP): uncomment heart icon button-related code when ready
 // todo (after MVP): uncomment ratings-related code and work on implementing ratings
 // todo: translate createdAt into text form (sec, min, hour, day, week, year ago)
-// todo: install momentjs and calculate time since submission (sec, min, hour, days, weeks, years ago)
+// // todo: install momentjs and calculate time since submission (sec, min, hour, days, weeks, years ago)
 // todo: find out why icons load slowly when not setting images as state
 // todo: add badges array prop ?
+// // todo: change card design -> get rid of ScrollView badges, also move badges below the place name (10/3/2023)
 
 const IMAGE_WIDTH = 300;
 const IMAGE_HEIGHT_200 = 200;
@@ -272,6 +273,18 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
       </View>
 
       <View style={styles.bottom_content_wrapper}>
+        <View style={styles.title_and_ratings_wrapper}>
+          <Heading text={getPlaceFullName(name, areaName)} textType={'heading_small'} />
+          {/* <View style={styles.ratings_outer_wrapper}>
+          <View style={styles.ratings_inner_wrapper}>
+            <Image source={icons[`rating_${getRatingIconAndColor()[0]}`]} style={styles.rating_icon} />
+            <Text style={[styles.rating_number, { color: fontColors[getRatingIconAndColor()[1]] }]}>
+              {rating?.toFixed(1)}
+            </Text>
+          </View>
+        </View> */}
+        </View>
+
         <View style={styles.badges_or_icon_texts_and_distance_wrapper}>
           {isAdminScreen && isPendingPlace ? (
             // <>
@@ -311,42 +324,27 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
               />
             </View>
           ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontal_scrollable_badges_content}
-              style={styles.horizontal_scrollable_badges_wrapper}
-            >
-              <View onStartShouldSetResponder={() => true} style={styles.badges_wrapper}>
-                {getAvailabilityText() && <Badge text={getAvailabilityText()} isBoldText wrapperStyle={styles.badge} />}
-                {cheapestItem && (
-                  <Badge text={getPricePoint(cheapestItem) + '~'} isBoldText wrapperStyle={styles.badge} />
-                )}
-                <Badge text={t(`place_specific_categories.${specificCategory}`)} wrapperStyle={styles.badge} />
-                {/* {locationCount > 1 && (
+            <View style={styles.badges_wrapper}>
+              {getAvailabilityText() && <Badge text={getAvailabilityText()} isBoldText wrapperStyle={styles.badge} />}
+              {cheapestItem && (
+                <Badge text={getPricePoint(cheapestItem) + '~'} isBoldText wrapperStyle={styles.badge} />
+              )}
+              <Badge text={t(`place_specific_categories.${specificCategory}`)} wrapperStyle={styles.badge} />
+              {/* {locationCount > 1 && (
                 <Badge
                   text={locationCount + ' ' + t('list_card.locations')}
                   // text={`${locationCount} locations`}
                   wrapperStyle={styles.badge}
                 />
               )} */}
-                {paymentOption?.isCashOnly && <Badge text={t('common.cash_only')} />}
-              </View>
-            </ScrollView>
+              {paymentOption?.isCashOnly && <Badge text={t('common.cash_only')} />}
+            </View>
           )}
-          {distanceText !== null && <Text type={'body'}>{distanceText}</Text>}
-        </View>
-
-        <View style={styles.title_and_ratings_wrapper}>
-          <Heading text={getPlaceFullName(name, areaName)} textType={'heading_small'} />
-          {/* <View style={styles.ratings_outer_wrapper}>
-          <View style={styles.ratings_inner_wrapper}>
-            <Image source={icons[`rating_${getRatingIconAndColor()[0]}`]} style={styles.rating_icon} />
-            <Text style={[styles.rating_number, { color: fontColors[getRatingIconAndColor()[1]] }]}>
-              {rating?.toFixed(1)}
+          {distanceText !== null && (
+            <Text type={'body'} style={styles.distance_text}>
+              {distanceText}
             </Text>
-          </View>
-        </View> */}
+          )}
         </View>
 
         {isAdminScreen && (
@@ -443,49 +441,15 @@ const styles = StyleSheet.create({
   bottom_content_wrapper: {
     paddingVertical: 12,
     // paddingHorizontal: 8,
-  },
-
-  badges_or_icon_texts_and_distance_wrapper: {
-    flexDirection: 'row',
-    // alignItems: 'center',
-    marginRight: 8,
-    // marginBottom: 12,
-    // borderColor: 'blue',
-    // borderWidth: 1,
-  },
-  icon_texts_wrapper: {
-    flex: 1,
-    flexDirection: 'row',
-    marginHorizontal: 8,
-    marginBottom: 12,
-    // borderColor: 'blue',
-    // borderWidth: 1,
-  },
-  icon_text_divider: {
-    marginHorizontal: 12,
-  },
-  horizontal_scrollable_badges_content: {
-    paddingHorizontal: 4,
-    // borderColor: 'green',
-    // borderWidth: 1,
-  },
-  horizontal_scrollable_badges_wrapper: {
-    marginRight: 8,
     // borderColor: 'red',
     // borderWidth: 1,
-  },
-  badges_wrapper: {
-    flexDirection: 'row',
-  },
-  badge: {
-    marginHorizontal: 4,
-    marginBottom: 12,
-    backgroundColor: colors.GRAY_LINE_1,
   },
 
   title_and_ratings_wrapper: {
     flexDirection: 'row',
     marginHorizontal: 8,
+    // borderColor: 'green',
+    // borderWidth: 1,
   },
   // * need ratings_outer_wrapper for cases where the place full name is two lines long (need to align ratings to top)
   // ratings_outer_wrapper: {
@@ -502,10 +466,51 @@ const styles = StyleSheet.create({
   //   fontWeight: 'bold',
   // },
 
-  timestamps_and_place_status_wrapper: {
+  badges_or_icon_texts_and_distance_wrapper: {
+    flexDirection: 'row',
+    // alignItems: 'center',
+    marginHorizontal: 8,
+    // marginRight: 8,
+    // marginBottom: 12,
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  // isAdminScreen && isPendingPlace
+  icon_texts_wrapper: {
+    flex: 1,
+    flexDirection: 'row',
     marginTop: 12,
+    // marginHorizontal: 8,
+    marginRight: 8,
+    // marginBottom: 12,
+    // borderColor: 'dodgerblue',
+    // borderWidth: 1,
+  },
+  icon_text_divider: {
+    marginHorizontal: 12,
+  },
+
+  badges_wrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    // borderColor: 'orange',
+    // borderWidth: 5,
+  },
+  badge: {
+    marginTop: 12,
+    // marginHorizontal: 4,
+    marginRight: 8,
+    backgroundColor: colors.GRAY_LINE_1,
+  },
+  distance_text: {
+    alignSelf: 'flex-end',
+  },
+
+  timestamps_and_place_status_wrapper: {
     flexDirection: 'row',
     alignItems: 'flex-end',
+    marginTop: 12,
     marginHorizontal: 8,
     // borderColor: 'green',
     // borderWidth: 1,
