@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Animated, StyleSheet, View } from 'react-native';
 import { openSettings } from 'react-native-permissions';
 import MapView, { MapPressEvent, Marker, MarkerPressEvent } from 'react-native-maps';
-import { IconButton } from '@atoms';
+import { IconButton, Text } from '@atoms';
 import { ListCard } from '@molecules';
 import { Coordinates } from '@types';
-import { colors, isAndroid, isProduction } from '@constants';
+import { colors, defaultStyles, isAndroid, isProduction } from '@constants';
 import { useTranslation } from '@hooks';
 // import { getPlaceFullName } from '@utils';
 // import BlueMarkerImage from '@images/map_marker_blue.png';
@@ -93,6 +93,35 @@ MapContentProps) => {
   // const getUserLocation = () => {
   //   console.log('🧭 getUserLocation:');
   // };
+
+  const getCircularMarkerColor = (placeGeneralCategory: string) => {
+    switch (placeGeneralCategory) {
+      case 'public':
+        // return colors.GREEN;
+        // return '#66ff66';
+        // return '#00cc00';
+        return '#85e085';
+      // return '#00e600';
+      case 'food_and_drink':
+        return '#33ccff';
+      // return colors.PRIMARY;
+      // return colors.DANGER;
+      case 'shopping':
+        return '#ff6666';
+      // return colors.RED;
+      // return colors.PRIMARY;
+      case 'transportation':
+        return colors.MEDIUM_GRAY;
+      // return colors.BLUE;
+      case 'arts_and_entertainment':
+        return colors.PURPLE;
+      case 'other':
+        // return colors.WHITE;
+        return colors.MEDIUM_GRAY;
+      default:
+        return colors.SECONDARY;
+    }
+  };
 
   const animateMarker = (index: number) => {
     Animated.spring(markerScales[index], {
@@ -293,7 +322,7 @@ MapContentProps) => {
             _id,
             // name,
             // areaName,
-            // generalCategory,
+            generalCategory,
             // specificCategory,
             coordinates,
             reviewState, // ! AdminScreen
@@ -341,17 +370,21 @@ MapContentProps) => {
               <Animated.View
                 style={[
                   styles.circular_marker,
+
                   {
                     backgroundColor: !isAdmin
-                      ? colors.PRIMARY
-                      : isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
+                      ? getCircularMarkerColor(generalCategory)
+                      : // ? colors.PRIMARY
+                      isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
                       ? colors.BLUE
                       : isApprovedPlaceWithSuggestedEdits
                       ? colors.PURPLE
                       : isPendingPlace
                       ? colors.ORANGE
                       : colors.RED,
-                    borderColor: !isAdmin ? colors.SECONDARY : colors.WHITE,
+                    borderColor: colors.WHITE,
+                    ...defaultStyles.shadow_light,
+                    // borderColor: !isAdmin ? colors.SECONDARY : colors.WHITE,
                     transform: [{ scale: markerScale }],
                   },
                 ]}
@@ -499,7 +532,7 @@ const styles = StyleSheet.create({
     height: 16,
     // borderColor: colors.SECONDARY,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 8,
   },
 });
 
