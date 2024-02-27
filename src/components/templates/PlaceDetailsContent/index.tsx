@@ -26,6 +26,8 @@ import TempNoImage from '@images/poopee_logo.png';
 // import TempNoImage from '@images/no_image.png';
 import MarkerImage from '@images/map_marker_blue.png';
 
+import OpeningHours from './DELETE_OpeningHours';
+
 // TODO: work on component
 // todo: create RestItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocItem)
 
@@ -431,6 +433,8 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
               />
             )}
           </View>
+
+          <OpeningHours openingHours={place.openingHours} />
         </View>
 
         <Divider
@@ -648,7 +652,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
 const styles = StyleSheet.create({
   vertical_scrollable_wrapper: {
     // backgroundColor: colors.BACKGROUND,
-    // backgroundColor: colors.WHITE,
+    backgroundColor: colors.WHITE,
   },
   vertical_scrollable_content_wrapper: {
     paddingBottom: 100, // ! don't remember why I added this

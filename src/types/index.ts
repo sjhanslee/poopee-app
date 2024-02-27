@@ -3,7 +3,7 @@ import { CategoriesInput, Gender, RestroomFeature, RestroomType } from './place'
 export * from './country';
 export * from './place';
 
-export type OpenStatus = 'open' | 'closed' | 'opens_soon'; // 'closes_soon', 'temporarily_closed', 'permanently_closed'
+export type OpenStatus = 'opens_soon' | 'open' | 'closes_soon' | 'closed'; // 'temporarily_closed', 'permanently_closed'
 export type Filters = {
   genders: Gender[];
   restroomTypes: RestroomType[];

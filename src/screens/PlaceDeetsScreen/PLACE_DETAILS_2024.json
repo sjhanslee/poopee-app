@@ -1,0 +1,176 @@
+{
+  "success": true,
+  "data": {
+    "reviewState": "approved",
+    "publishState": "published",
+    "floors": [
+      {
+        "_id": "64cabd8ccc5c0b9f07e2ae39",
+        "floorCode": "floor_1",
+        "order": 0,
+        "floorMap": {
+          "imageUrl": "https://pp-images-staging.s3.us-east-1.amazonaws.com/18%3A56%3A25.240Z-129500253.jpeg",
+          "__typename": "FloorMap"
+        },
+        "restroomFeatures": [
+          {
+            "gender": "male",
+            "feature": "standard",
+            "__typename": "RestroomGenderAndFeature"
+          }
+        ],
+        "locations": [
+          {
+            "_id": "64cabd8ccc5c0b9f07e2ae3b",
+            "description": "To the right",
+            "imageUrls": ["https://pp-images-staging.s3.us-east-1.amazonaws.com/17%3A17%3A08.023Z-468672995.jpeg"],
+            "floorMapCoordinates": {
+              "x": 227,
+              "y": 160,
+              "__typename": "FloorMapCoordinates"
+            },
+            "restrooms": [
+              {
+                "_id": "64cabd8ccc5c0b9f07e2ae3d",
+                "gender": "male",
+                "type": "shared",
+                "imageUrls": [],
+                "toilet": {
+                  "standardCount": 0,
+                  "accessibleCount": 0,
+                  "__typename": "SharedToilet"
+                },
+                "urinal": {
+                  "standardCount": 0,
+                  "hasTroughUrinal": false,
+                  "__typename": "SharedUrinal"
+                },
+                "sink": {
+                  "faucetCount": 0,
+                  "__typename": "SharedSink"
+                },
+                "__typename": "SharedRestroom"
+              }
+            ],
+            "__typename": "Location"
+          },
+          {
+            "_id": "64cabd8ccc5c0b9f07e2ae3e",
+            "description": "Dkjnfkjdf",
+            "imageUrls": ["https://pp-images-staging.s3.us-east-1.amazonaws.com/19%3A01%3A59.123Z-664146672.jpeg"],
+            "floorMapCoordinates": {
+              "x": 331,
+              "y": 182,
+              "__typename": "FloorMapCoordinates"
+            },
+            "restrooms": [
+              {
+                "_id": "64cabd8ccc5c0b9f07e2ae40",
+                "gender": "male",
+                "type": "shared",
+                "imageUrls": [],
+                "toilet": {
+                  "standardCount": 0,
+                  "accessibleCount": 0,
+                  "__typename": "SharedToilet"
+                },
+                "urinal": {
+                  "standardCount": 0,
+                  "hasTroughUrinal": false,
+                  "__typename": "SharedUrinal"
+                },
+                "sink": {
+                  "faucetCount": 0,
+                  "__typename": "SharedSink"
+                },
+                "__typename": "SharedRestroom"
+              }
+            ],
+            "__typename": "Location"
+          }
+        ],
+        "__typename": "Floor"
+      },
+      {
+        "_id": "64cabd8ccc5c0b9f07e2ae41",
+        "floorCode": "floor_1m",
+        "order": 1,
+        "floorMap": {
+          "imageUrl": "",
+          "__typename": "FloorMap"
+        },
+        "restroomFeatures": [],
+        "locations": [],
+        "__typename": "Floor"
+      },
+      {
+        "_id": "64cabd8ccc5c0b9f07e2ae43",
+        "floorCode": "floor_2",
+        "order": 2,
+        "floorMap": {
+          "imageUrl": "https://pp-images-staging.s3.us-east-1.amazonaws.com/19%3A02%3A32.115Z-155528292.jpeg",
+          "__typename": "FloorMap"
+        },
+        "restroomFeatures": [],
+        "locations": [],
+        "__typename": "Floor"
+      }
+    ],
+    "openingHours": [
+      {
+        "dayNumber": 0,
+        "timeRanges": [
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "19:00", "closeTime": "18:00" }
+        ]
+      },
+      {
+        "dayNumber": 1,
+        // "timeRanges": [{ "openTime": "10:00", "closeTime": "22:00" }]
+        "timeRanges": [
+          { "openTime": "12:30", "closeTime": "13:30" },
+          { "openTime": "18:30", "closeTime": "02:30" }
+        ]
+      },
+      {
+        "dayNumber": 2,
+        "timeRanges": [
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "04:00" }
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "timeRanges": [
+          { "openTime": "10:00", "closeTime": "15:30" },
+          { "openTime": "17:00", "closeTime": "00:05" }
+        ]
+      },
+      {
+        "dayNumber": 4,
+        "timeRanges": []
+      },
+      {
+        "dayNumber": 5,
+        "timeRanges": []
+      },
+      {
+        "dayNumber": 6,
+        "timeRanges": [{ "openTime": "11:00", "closeTime": "19:00" }]
+      }
+    ],
+    "isFree": true,
+    "menu": {
+      "imageUrls": [],
+      "__typename": "Menu"
+    },
+    "items": [],
+    "paymentOption": {
+      "isCashOnly": false,
+      "requiresTax": false,
+      "__typename": "PaymentOption"
+    },
+    "accessMethods": [],
+    "__typename": "Place"
+  }
+}

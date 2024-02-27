@@ -27,7 +27,7 @@ import GenderUnisexAccessibleMinWidthIcon from '@icons/temp/gender_unisex_access
 import MapIcon from '@icons/temp/map.png';
 import ListBulletedIcon from '@icons/temp/list_bulleted.png';
 import FilterIcon from '@icons/temp/filter.png';
-// import ClockIcon from '@icons/temp/clock.png';
+import ClockIcon from '@icons/temp/clock.png';
 import MegaphoneIcon from '@icons/temp/megaphone.png';
 import ToiletStandardIcon from '@icons/temp/toilet_standard.png';
 import ToiletAccessibleIcon from '@icons/temp/toilet_accessible.png';
@@ -58,7 +58,7 @@ export default {
   // rating_satisfied: RatingSatisfiedIcon,
   // heart_empty: HeartEmptyIcon,
   // heart_filled: HeartFilledIcon,
-  // clock: ClockIcon,
+  clock: ClockIcon,
   megaphone: MegaphoneIcon,
   toilet_squat: ToiletSquatIcon,
   gray_square: GraySquareIcon, // ! delete
