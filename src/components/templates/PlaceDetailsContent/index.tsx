@@ -26,7 +26,7 @@ import TempNoImage from '@images/poopee_logo.png';
 // import TempNoImage from '@images/no_image.png';
 import MarkerImage from '@images/map_marker_blue.png';
 
-import OpeningHours from './DELETE_OpeningHours';
+import OpeningHours from './OpeningHours';
 
 // TODO: work on component
 // todo: create RestItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocItem)
