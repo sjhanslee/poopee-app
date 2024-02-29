@@ -31,12 +31,18 @@ export interface PlaceInput {
   imageUrls: string[];
   // imageUrls: GraphQLUploadImages;
   // imageUrls?: string[];
+  openingHours: DailyOpeningHours[];
   isFree: boolean;
   menu: Menu;
   items: ItemInput[];
   paymentOption: PaymentOption;
   accessMethods: AccessMethod[];
   // floors: FloorInput[];
+}
+
+export interface DailyOpeningHours {
+  dayNumber: number;
+  timeRanges: { openTime: string; closeTime: string }[];
 }
 
 export interface PaymentOption {

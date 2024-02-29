@@ -111,6 +111,15 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     coordinates: null, // or { latitude: null, longitude: null }
     // imageUrls: ['https://via.placeholder.com/130/ffd600/?text=1', 'https://via.placeholder.com/130/ffd600/?text=2'], // ['url']
     imageUrls: [], // ['url']
+    openingHours: [
+      { dayNumber: 0, timeRanges: [] },
+      { dayNumber: 1, timeRanges: [] },
+      { dayNumber: 2, timeRanges: [] },
+      { dayNumber: 3, timeRanges: [] },
+      { dayNumber: 4, timeRanges: [] },
+      { dayNumber: 5, timeRanges: [] },
+      { dayNumber: 6, timeRanges: [] },
+    ],
     isFree: false,
     menu: { imageUrls: [] },
     items: [
@@ -770,6 +779,59 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   };
 
   // * AdditionalInfoContent
+  const onAddOpeningHours = (dayNum: number) => {
+    // console.log('onAddOpeningHours:', dayNum);
+    setPlace((prevInfo) => {
+      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      const updatedOpeningHours = [...prevInfo.openingHours];
+      updatedOpeningHours[dayNum] = {
+        ...prevInfo.openingHours[dayNum],
+        timeRanges: [...prevInfo.openingHours[dayNum].timeRanges, { openTime: '', closeTime: '' }],
+      };
+      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      return { ...prevInfo, openingHours: updatedOpeningHours };
+    });
+  };
+
+  const onDeleteOpeningHours = (dayNum: number, timeRangeIndex: number) => {
+    setPlace((prevInfo) => {
+      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      const updatedOpeningHours = [...prevInfo.openingHours];
+      const updatedDay = {
+        ...prevInfo.openingHours[dayNum],
+        timeRanges: prevInfo.openingHours[dayNum].timeRanges.filter((timeRange, index) => timeRangeIndex !== index),
+      };
+      updatedOpeningHours[dayNum] = updatedDay;
+      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      return { ...prevInfo, openingHours: updatedOpeningHours };
+    });
+  };
+
+  const onEditOpeningHours = (
+    dayNum: number,
+    timeRangeIndex: number,
+    timeType: 'openTime' | 'closeTime',
+    timeInput: string,
+  ) => {
+    setPlace((prevInfo) => {
+      // console.log('prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      const updatedOpeningHours = [...prevInfo.openingHours];
+      const updatedTimeRanges = [...prevInfo.openingHours[dayNum].timeRanges];
+      const updatedTimeRange = { ...prevInfo.openingHours[dayNum].timeRanges[timeRangeIndex], [timeType]: timeInput };
+      // console.log('updatedTimeRange:', JSON.stringify(updatedTimeRange, null, 2));
+      updatedTimeRanges[timeRangeIndex] = updatedTimeRange;
+      const updatedDay = {
+        ...prevInfo.openingHours[dayNum],
+        timeRanges: updatedTimeRanges,
+      };
+      updatedOpeningHours[dayNum] = updatedDay;
+      // console.log('updatedDay:', JSON.stringify(updatedDay, null, 2));
+      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
+      // console.log('prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      return { ...prevInfo, openingHours: updatedOpeningHours };
+    });
+  };
+
   // (fixed setState ✅)
   const onDeleteItem = (itemIndex: number) => {
     // console.log('onDeleteItem itemIndex:', itemIndex);
@@ -870,11 +932,15 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       case 2:
         return isRestroomBuilding ? (
           <AdditionalInfoContent
+            openingHours={place.openingHours}
             isFree={place.isFree}
             menu={place.menu}
             items={place.items}
             paymentOption={place.paymentOption}
             accessMethods={place.accessMethods}
+            onAddOpeningHours={onAddOpeningHours}
+            onDeleteOpeningHours={onDeleteOpeningHours}
+            onEditOpeningHours={onEditOpeningHours}
             onToggleFreeState={onToggleFreeState}
             onAddImages={onAddMenuImages}
             onDeleteImage={onDeleteMenuImage}
@@ -900,11 +966,15 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
         if (!isRestroomBuilding) {
           return (
             <AdditionalInfoContent
+              openingHours={place.openingHours}
               isFree={place.isFree}
               menu={place.menu}
               items={place.items}
               paymentOption={place.paymentOption}
               accessMethods={place.accessMethods}
+              onAddOpeningHours={onAddOpeningHours}
+              onDeleteOpeningHours={onDeleteOpeningHours}
+              onEditOpeningHours={onEditOpeningHours}
               onToggleFreeState={onToggleFreeState}
               onAddImages={onAddMenuImages}
               onDeleteImage={onDeleteMenuImage}

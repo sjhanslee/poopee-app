@@ -181,6 +181,7 @@
   },
 
   "additional_info_content": {
+    "opening_hours": "Opening hours",
     "is_free": "Free / Open to the public?",
     // "is_free": "Is the restroom free to use?",
     "menu_photos": "Menu photos",

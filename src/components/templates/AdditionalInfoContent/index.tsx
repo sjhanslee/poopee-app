@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import ItemModal from '../ItemModal';
-import { Button, Label, Text } from '@atoms';
-import { BottomButton, ImageInputList, ItemInput, TwoButtons } from '@molecules';
+import { Button, Divider, IconButton, Label, Text } from '@atoms';
+import { BottomButton, ImageInputList, ItemInput, TextField, TwoButtons } from '@molecules';
 import { useToggle, useTranslation } from '@hooks';
-import { AccessMethod, ItemInput as ItemInputType, Menu, PaymentOption } from '@types';
+import { AccessMethod, DailyOpeningHours, ItemInput as ItemInputType, Menu, PaymentOption } from '@types';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: refactor hasBottomButton & onPressSubmit-related code
@@ -12,11 +12,20 @@ import { AccessMethod, ItemInput as ItemInputType, Menu, PaymentOption } from '@
 // todo: uncomment DraggableFlatlist-related code if you find a suitable key value (make sure to add gestureHandlerRootHOC for android as well)
 
 interface AdditionalInfoContentProps {
+  openingHours?: DailyOpeningHours[];
   isFree: boolean;
   menu: Menu;
   items: ItemInputType[];
   paymentOption: PaymentOption;
   accessMethods: AccessMethod[];
+  onAddOpeningHours: (dayNumber: number) => void;
+  onDeleteOpeningHours: (dayNumber: number, timeRangeIndex: number) => void;
+  onEditOpeningHours: (
+    dayNumber: number,
+    timeRangeIndex: number,
+    timeType: 'openTime' | 'closeTime',
+    timeInput: string,
+  ) => void;
   onToggleFreeState: () => void;
   onAddImages: (imageUrls: string[]) => void;
   onDeleteImage: (selectedImageUrl: string) => void;
@@ -36,11 +45,15 @@ interface AdditionalInfoContentProps {
 }
 
 const AdditionalInfoContent = ({
+  openingHours,
   isFree,
   menu,
   items,
   paymentOption,
   accessMethods,
+  onAddOpeningHours,
+  onDeleteOpeningHours,
+  onEditOpeningHours,
   onToggleFreeState,
   onAddImages,
   onDeleteImage,
@@ -62,6 +75,7 @@ const AdditionalInfoContent = ({
   const { t } = useTranslation();
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
+  // console.log('AdditionalInfoContent openingHours:', JSON.stringify(openingHours, null, 2));
   // console.log('AdditionalInfoContent items:', JSON.stringify(items, null, 2));
   // console.log('AdditionalInfoContent menu:', JSON.stringify(menu, null, 2));
 
@@ -96,8 +110,94 @@ const AdditionalInfoContent = ({
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
+        <Label text={t('additional_info_content.opening_hours')} wrapperStyle={styles.section_label} />
+        <View style={styles.opening_hours_wrapper}>
+          {openingHours?.map((day) => {
+            const { dayNumber, timeRanges } = day;
+            const isClosed = timeRanges.length === 0;
+            return (
+              <View key={dayNumber}>
+                <View style={styles.day_wrapper}>
+                  <Text style={styles.day_text}>{t(`opening_hours.days.${dayNumber}`)}</Text>
+                  <View style={styles.day_time_ranges_wrapper}>
+                    {timeRanges?.map((timeRange, index: number) => {
+                      const { openTime, closeTime } = timeRange;
+                      return (
+                        <View style={styles.time_range_wrapper}>
+                          <TextField
+                            value={openTime}
+                            placeholder="00:00"
+                            onChangeText={(timeText: string) => {
+                              onEditOpeningHours(
+                                dayNumber,
+                                index,
+                                'openTime',
+                                openTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
+                                  ? timeText + ':'
+                                  : openTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
+                                  ? timeText[0] // timeText.substring(0, 1)
+                                  : timeText,
+                              );
+                              // ! delete
+                              // // if entering the second digit, automatically add the ':' after it
+                              // if (openTime.length === 1 && timeText.length === 2) {
+                              //   onEditOpeningHours(dayNumber, index, 'openTime', timeText + ':');
+                              // } else if (openTime.length === 3 && timeText.length === 2) {
+                              //   // if deleting the ':', automatically delete the second digit as well
+                              //   onEditOpeningHours(dayNumber, index, 'openTime', timeText[0]);
+                              //   // onEditOpeningHours(dayNumber, index, 'openTime', timeText.substring(0, 1));
+                              // } else {
+                              //   onEditOpeningHours(dayNumber, index, 'openTime', timeText);
+                              // }
+                            }}
+                            keyboardType="number-pad"
+                            wrapperStyle={styles.time_text_field_wrapper}
+                          />
+                          <TextField
+                            value={closeTime}
+                            placeholder="00:00"
+                            onChangeText={(timeText: string) => {
+                              onEditOpeningHours(
+                                dayNumber,
+                                index,
+                                'closeTime',
+                                closeTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
+                                  ? timeText + ':'
+                                  : closeTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
+                                  ? timeText[0] // timeText.substring(0, 1)
+                                  : timeText,
+                              );
+                            }}
+                            keyboardType="number-pad"
+                            wrapperStyle={styles.time_text_field_wrapper}
+                          />
+                          <IconButton
+                            icon="remove"
+                            buttonType="outlined"
+                            // theme="secondary"
+                            onPress={() => onDeleteOpeningHours(dayNumber, index)}
+                          />
+                        </View>
+                      );
+                    })}
+                    <View style={styles.closed_status_text_and_add_button_wrapper}>
+                      {isClosed && <Text style={styles.closed_status_text}>{t('opening_hours.closed')}</Text>}
+                      <IconButton
+                        icon="add"
+                        isDisabled={timeRanges.length === 4}
+                        onPress={() => onAddOpeningHours(dayNumber)}
+                      />
+                    </View>
+                  </View>
+                </View>
+                <Divider thicknessLevel="line" style={styles.divider} />
+              </View>
+            );
+          })}
+        </View>
+
         <Label text={t('additional_info_content.is_free')} wrapperStyle={styles.section_label} />
-        <Switch value={isFree} onValueChange={onToggleFreeState} style={{ marginTop: 8, marginHorizontal: 16 }} />
+        <Switch value={isFree} onValueChange={onToggleFreeState} style={styles.switch} />
 
         <Label
           text={t('additional_info_content.menu_photos')}
@@ -294,6 +394,61 @@ const styles = StyleSheet.create({
   },
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
+  },
+
+  opening_hours_wrapper: {
+    marginTop: 8,
+    marginHorizontal: 16,
+    marginBottom: 24,
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  day_wrapper: {
+    flexDirection: 'row',
+    // borderColor: 'orange',
+    // borderWidth: 5,
+  },
+  day_text: {
+    flex: 1,
+    marginTop: 12,
+    fontWeight: 800,
+  },
+  day_time_ranges_wrapper: {
+    flex: 2,
+    // borderColor: 'purple',
+    // borderWidth: 1,
+  },
+  time_range_wrapper: {
+    flexDirection: 'row',
+    marginBottom: 8,
+    // borderColor: 'blue',
+    // borderWidth: 5,
+  },
+  time_text_field_wrapper: {
+    flex: 1,
+    marginRight: 16,
+    marginBottom: 0,
+    marginLeft: 0,
+    // borderColor: 'green',
+    // borderWidth: 1,
+  },
+  closed_status_text_and_add_button_wrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    // borderColor: 'red',
+    // borderWidth: 5,
+  },
+  closed_status_text: {
+    flex: 1,
+  },
+  divider: {
+    marginVertical: 12,
+  },
+
+  switch: {
+    marginTop: 8,
+    marginHorizontal: 16,
   },
 
   section_label: {

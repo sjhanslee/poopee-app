@@ -21,8 +21,8 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
   const [openStatus, setOpenStatus] = useState<OpenStatus | ''>('');
   const [shownDayAndTimeRange, setShownDayAndTimeRange] = useState({
     dayNumber: 0,
-    openTime: '00:00',
-    closeTime: '00:00',
+    openTime: '00:00', // '10:00', if closed -> '', if open 24 hours -> '00:00'
+    closeTime: '00:00', // '22:00' if closed -> '' if open 24 hours -> '00:00' or '24:00'
   });
 
   const currentDate = new Date();
@@ -86,6 +86,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
   };
 
   // todo: refactor 2/26/2024
+  // todo: add logic for places open 24 hours a day
   const getOpenStatus = () => {
     // * if place is open past midnight from yesterday's final time range & isn't closed yet
     if (isPlaceOpenPastMidnightFromYesterday && currentTime < finalTimeRangeForYesterday.closeTime) {
@@ -105,7 +106,8 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
 
     // * if place is closed for the day
     if (isClosedToday) {
-      setShownDayAndTimeRange((prev) => ({ ...prev, dayNumber: currentDay }));
+      setShownDayAndTimeRange({ dayNumber: currentDay, openTime: '', closeTime: '' });
+      // setShownDayAndTimeRange((prev) => ({ ...prev, dayNumber: currentDay })); // ! delete
       return setOpenStatus('closed');
     }
 
@@ -335,7 +337,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
           text={
             t(`opening_hours.days_abbreviated.${shownDayAndTimeRange.dayNumber}`) +
             ' ' +
-            (shownDayAndTimeRange.openTime === shownDayAndTimeRange.closeTime // openTime: '00:00', closeTime: '00:00' aka default shownDayAndTimeRange state
+            (!shownDayAndTimeRange.openTime && !shownDayAndTimeRange.closeTime // openTime: '', closeTime: '' aka place is closed
               ? t('opening_hours.closed')
               : shownDayAndTimeRange.openTime + ' – ' + shownDayAndTimeRange.closeTime)
           }
