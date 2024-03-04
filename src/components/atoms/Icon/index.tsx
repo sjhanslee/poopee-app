@@ -1,6 +1,7 @@
 import React from 'react';
-import { Image, StyleSheet } from 'react-native';
-import { colors, icons } from '@constants';
+import { StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { icons } from '@constants';
 
 // ! delete component if unneccesary
 
@@ -10,6 +11,7 @@ interface IconProps {
   isSquare?: boolean;
   color?: string;
   iconStyle?: any;
+  iconAnimatedStyle?: any;
 }
 
 const Icon = ({
@@ -19,6 +21,7 @@ const Icon = ({
   color,
   // color = 'orange',
   iconStyle,
+  iconAnimatedStyle,
 }: IconProps) => {
   // const isMaleIcon: boolean =
   //   icon === 'gender_male' ||
@@ -34,7 +37,7 @@ const Icon = ({
   //   icon === 'gender_unisex' || icon === 'gender_unisex_min_width' || icon === 'gender_unisex_accessible_min_width';
 
   return (
-    <Image
+    <Animated.Image
       source={icons[icon]}
       style={[
         styles.icon,
@@ -43,6 +46,7 @@ const Icon = ({
         // { tintColor: isMaleIcon ? colors.BLUE : isFemaleIcon ? colors.DANGER : isUnisexIcon ? colors.PURPLE : color },
         color && { tintColor: color },
         iconStyle,
+        iconAnimatedStyle,
       ]}
     />
   );

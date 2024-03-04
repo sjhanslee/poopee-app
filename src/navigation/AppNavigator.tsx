@@ -3,14 +3,15 @@ import { createStackNavigator } from '@react-navigation/stack';
 import HomeTabs from './HomeTabs';
 import AdminStack from './AdminStack';
 import { FloorGuideScreen, PlaceDeetsScreen, PlaceDetailsScreen, ViewImageScreen } from '@screens';
-import { Icon } from '@atoms';
+import { Icon, IconButton } from '@atoms';
 import routes from '@routes';
 import {
   colors,
+  defaultStyles,
   fontColors,
   // STATUS_BAR_HEIGHT
 } from '@constants';
-import { getPlaceFullName } from '@utils';
+// import { getPlaceFullName } from '@utils'; // ! delete
 
 // todo: remove comments
 
@@ -46,7 +47,7 @@ const AppNavigator = () => {
       }}
     >
       <RootStack.Screen name={routes.HOME_TABS} component={HomeTabs} options={{ headerShown: false }} />
-      <RootStack.Screen // ! delete???
+      {/* <RootStack.Screen // ! delete???
         name={routes.PLACE_DETAILS}
         component={PlaceDetailsScreen}
         options={({ route }) => {
@@ -62,20 +63,34 @@ const AppNavigator = () => {
             // presentation: 'modal',
           };
         }}
-      />
+      /> */}
       <RootStack.Screen
         name={routes.PLACE_DEETS}
         component={PlaceDeetsScreen}
-        options={({ route }) => {
+        options={({ navigation, route }) => {
           // const { placeName } = route?.params;
-          const { placeBasicInfo } = route?.params;
-          const { name, areaName } = placeBasicInfo;
-          const placeName = getPlaceFullName(name, areaName);
+          // const { placeBasicInfo } = route?.params; // ! delete
+          // const { name, areaName } = placeBasicInfo; // ! delete
+          // const placeName = getPlaceFullName(name, areaName); // ! delete
           return {
-            headerLeftLabelVisible: false,
-            headerTitle: placeName,
+            // headerBackground: () => <Animated.View style={[styles.place_details_screen_header]} />,
+            // headerLeftLabelVisible: false,
+            headerLeft: () => (
+              <IconButton
+                icon="chevron_left"
+                theme="light_gray"
+                hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
+                onPress={navigation.goBack}
+                buttonStyle={[{ padding: 6, opacity: 0 }]}
+                pressableStyle={{ marginLeft: 8 }}
+              />
+            ),
+            // headerTitle: placeName,  // ! delete -> shows up for a split second during initial render
+            headerTitle: '',
             //   headerTitle: (props) => <LogoTitle {...props} />,
-            title: placeName, // * this acts as backup to headerTitle
+            headerTransparent: true,
+            // title: placeName, // ! delete // * this acts as backup to headerTitle
+            title: '', // * this acts as backup to headerTitle
             // presentation: 'modal',
           };
         }}

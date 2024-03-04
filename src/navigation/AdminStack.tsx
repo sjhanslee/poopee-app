@@ -59,6 +59,7 @@ const AdminStack = () => {
             headerLeftLabelVisible: false,
             headerTitle: placeName,
             //   headerTitle: (props) => <LogoTitle {...props} />,
+            headerTransparent: true,
             title: placeName, // * this acts as backup to headerTitle
             // presentation: 'modal',
           };

@@ -6,13 +6,11 @@ import { Button, Divider, IconButton, Text } from '@atoms';
 import { Screen } from '@organisms';
 import { LoadingModal, PlaceDetailsContent } from '@templates';
 import ReviewFormModal from '../PendingPlaceDetailsScreen/ReviewFormModal'; // todo: fix routing
-import { BOTTOM_INSET, colors, defaultStyles, isProduction } from '@constants';
+import { BOTTOM_INSET, colors, isProduction } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
 import { DELETE_PLACE, GET_PENDING_PLACE, GET_PLACE, GET_RESTROOM_SUGGESTIONS } from '@gql';
 import { getCleansedObject } from '@utils';
 import { RestroomSuggestion } from '@types';
-
-import TEMP_PLACE_DETAILS from './PLACE_DETAILS_2024.json'; // ! temp
 
 // todo: fix import routing for ReviewFormModal
 // todo: fix GraphQL queries (caching, delete lines related to passing previously fetched info via props AKA placeBasicInfo)
@@ -42,9 +40,11 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
     // restroomImages,
     // restroomFeatures,
     // locationCount,
+    openingHours,
     // createdAt,
     // updatedAt,
   } = placeBasicInfo;
+  // console.log('PlaceDeetsScreen openingHours:', JSON.stringify(openingHours, null, 2));
   /* stuff I can also pass through route.params
       _id,
       name,
@@ -154,6 +154,8 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
               theme={'secondary'}
               onPress={onPressMoreOptionsButton}
               // buttonStyle={{ marginRight: 4, marginBottom: 8 }}
+              buttonStyle={[{ padding: 6, opacity: 0.7 }]}
+              pressableStyle={{ marginRight: 8 }}
             />
           )
         : null,
@@ -162,13 +164,11 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
 
   useEffect(() => {
     if (!showFormModal) {
-      // console.log('REFETCH');
       refetch();
     }
   }, [showFormModal, refetch]);
 
   const onPressMoreOptionsButton = () => {
-    // console.log('1 onPressMoreOptionsButton:');
     Alert.alert(
       t('place_details_content.more_options_button_alert_title'),
       t('place_details_content.more_options_button_alert_message'),
@@ -211,11 +211,8 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
   };
 
   const onPressTryAgain = () => {
-    // console.log('onPressTryAgain:');
     refetch()
-      .then(() => {
-        // console.log('onPressTryAgain refetched');
-      })
+      .then(() => {})
       .catch((err) => {
         Alert.alert(
           isProduction
@@ -227,7 +224,7 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
 
   if (loading || loadingRestroomSuggestions) {
     return (
-      <Screen>
+      <View>
         <View style={[styles.skeleton, { height: 250 }]} />
         <View style={styles.skeleton_place_name_and_badges_wrapper}>
           <View style={[styles.skeleton, { height: 33.3, marginBottom: 16 }]} />
@@ -237,7 +234,7 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
         <Divider />
         <View style={[styles.skeleton, { height: 27.7, marginTop: 24, marginHorizontal: 16, marginBottom: 16 }]} />
         <View style={{ height: 150, backgroundColor: colors.LIGHTEST_GRAY }} />
-      </Screen>
+      </View>
     );
   }
 
@@ -259,35 +256,20 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
     JSON.stringify({
       ...data.getPlace,
       cheapestItem: undefined,
-      openingHours: TEMP_PLACE_DETAILS.data.openingHours,
+      openingHours,
     }),
     omitTypename,
   ); // todo: refactor or find a better way to implement this logic (we need cheapestItem in PlaceDetailsContent but not for ReviewFormModal)
 
   const { reviewState, publishState } = data.getPlace;
-
   // const isApprovedPlace: boolean = reviewState === 'approved' && publishState === 'published';
   // const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
   const isPendingPlace: boolean = reviewState === 'pending' && publishState === 'pending';
 
-  // * from PlaceDetailsScreen
-  // const { specificCategory, imageUrls, floors, items } = data.getPlace;
-  // const mainImageUrl = imageUrls[0];
-  const { floors, items } = data.getPlace;
-  const tempCheapestItem = { price: 3.5, currencyCode: 'USD' };
-  const tempPricePoint = '$999';
-
-  const tempPlace = { ...placeBasicInfo, ...data.getPlace, openingHours: TEMP_PLACE_DETAILS.data.openingHours };
-  // console.log(
-  //   '{ ...placeBasicInfo, ...data.getPlace }:',
-  //   JSON.stringify({ ...placeBasicInfo, ...data.getPlace }, null, 2),
-  // );
-
   return (
     <PlaceDetailsContent
       // place={data.getPlace}
-      // place={{ ...placeBasicInfo, ...data.getPlace }} // ! temporarily commented out
-      place={tempPlace} // ! temp
+      place={{ ...placeBasicInfo, ...data.getPlace }}
       restroomSuggestions={cleansedRestroomSuggestions}
       isAdmin={isAdmin}
     >

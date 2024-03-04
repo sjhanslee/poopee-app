@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import Icon from '../Icon';
 import { ButtonTheme, ButtonType } from '@types';
 import { colors, defaultStyles, isAndroid } from '@constants';
@@ -19,6 +20,9 @@ interface IconButtonProps {
   iconSize?: number; // ! bad code
   iconStyle?: any; // ! delete if not used
   buttonStyle?: any;
+  pressableStyle?: any;
+  iconAnimatedStyle?: any;
+  buttonAnimatedStyle?: any;
 }
 
 const IconButton = ({
@@ -36,6 +40,9 @@ const IconButton = ({
   iconSize = 24, // ! delete iconSize if not needed
   iconStyle,
   buttonStyle,
+  pressableStyle,
+  iconAnimatedStyle,
+  buttonAnimatedStyle,
 }: IconButtonProps) => {
   // console.log('⭐️ IconButton:', icon);
 
@@ -45,24 +52,41 @@ const IconButton = ({
       disabled={isDisabled && !showErrorMessageOnPress} // ! commented out
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => {
-        const showOpacityChange = buttonType === 'text' && !hideColorChange && !isDisabled && pressed;
-        return [
-          styles.default_button,
-          styles[buttonType],
-          styles[buttonShapeType],
-          styles[`${buttonType}_button_${theme}`],
-          isFloating && styles.floating,
-          isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
-          showOpacityChange && styles.pressed_button_opacity,
-          buttonStyle,
-        ];
-      }}
+      style={pressableStyle}
+      // ! delete
+      // style={({ pressed }) => {
+      //   console.log('pressed 1:', pressed);
+      //   const showOpacityChange = buttonType === 'text' && !hideColorChange && !isDisabled && pressed;
+      //   return [
+      //     styles.default_button,
+      //     styles[buttonType],
+      //     styles[buttonShapeType],
+      //     styles[`${buttonType}_button_${theme}`],
+      //     isFloating && styles.floating,
+      //     isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
+      //     showOpacityChange && styles.pressed_button_opacity,
+      //     buttonStyle,
+      //     // buttonAnimatedStyle,
+      //   ];
+      // }}
     >
       {({ pressed }) => {
+        const showOpacityChange = buttonType === 'text' && !hideColorChange && !isDisabled && pressed;
         const showColorChange = buttonType !== 'text' && !hideColorChange && !isDisabled && pressed;
         return (
-          <>
+          <Animated.View
+            style={[
+              styles.default_button,
+              styles[buttonType],
+              styles[buttonShapeType],
+              styles[`${buttonType}_button_${theme}`],
+              isFloating && styles.floating,
+              isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
+              showOpacityChange && styles.pressed_button_opacity,
+              buttonStyle,
+              buttonAnimatedStyle,
+            ]}
+          >
             <View
               style={[styles.default_button_overlay, styles[buttonShapeType], showColorChange && styles.button_overlay]}
             />
@@ -76,9 +100,10 @@ const IconButton = ({
                 styles[`${buttonType}_button_icon_${theme}`],
                 isDisabled && styles.disabled_icon,
                 iconStyle,
+                iconAnimatedStyle,
               ]}
             />
-          </>
+          </Animated.View>
         );
       }}
     </Pressable>
