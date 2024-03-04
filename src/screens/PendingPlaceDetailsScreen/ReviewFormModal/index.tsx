@@ -10,11 +10,12 @@ import {
   AccessMethod,
   Coordinates,
   CurrencyCode,
-  DailyOpeningHours,
+  DayNumber,
   FloorInput,
   ItemInput,
   LocationInput,
   Menu,
+  OpeningHours,
   PaymentOption,
   PublishState,
   ReviewState,
@@ -42,12 +43,12 @@ interface PendingPlaceInput {
   coordinates: Coordinates;
   imageUrls: string[];
   floors: FloorInput[];
+  openingHours: OpeningHours;
   isFree: boolean;
   menu: Menu;
   items: ItemInput[];
   paymentOption: PaymentOption;
   accessMethods: AccessMethod[];
-  openingHours: DailyOpeningHours[];
 }
 
 interface ReviewFormModalProps {
@@ -390,54 +391,87 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
   };
 
   // * AdditionalInfoContent
-  const onAddOpeningHours = (dayNum: number) => {
+  // (openingHours[dayNumber].timeRanges ?? []).push(newTimeRange) // -> Josh's code
+  const onAddOpeningHours = (dayNum: DayNumber) => {
     setPlace((prevInfo) => {
       // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
-      const updatedOpeningHours = [...prevInfo.openingHours];
-      updatedOpeningHours[dayNum] = {
-        ...prevInfo.openingHours[dayNum],
-        timeRanges: [...prevInfo.openingHours[dayNum].timeRanges, { openTime: '', closeTime: '' }],
+      const updatedOpeningHours = { ...prevInfo.openingHours };
+      const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
+      const updatedDay = {
+        ...updatedWeeklyOpeningHours[dayNum],
+        timeRanges:
+          updatedWeeklyOpeningHours[dayNum].timeRanges !== null
+            ? [...updatedWeeklyOpeningHours[dayNum].timeRanges, { openTime: '', closeTime: '' }]
+            : [{ openTime: '', closeTime: '' }],
       };
+      updatedWeeklyOpeningHours[dayNum] = updatedDay;
+      updatedOpeningHours.days = updatedWeeklyOpeningHours;
+      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
       // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
       return { ...prevInfo, openingHours: updatedOpeningHours };
     });
   };
 
-  const onDeleteOpeningHours = (dayNum: number, timeRangeIndex: number) => {
+  const onDeleteOpeningHours = (dayNum: DayNumber, timeRangeIndex: number) => {
     setPlace((prevInfo) => {
       // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
-      const updatedOpeningHours = [...prevInfo.openingHours];
+      const updatedOpeningHours = { ...prevInfo.openingHours };
+      const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
       const updatedDay = {
-        ...prevInfo.openingHours[dayNum],
-        timeRanges: prevInfo.openingHours[dayNum].timeRanges.filter((timeRange, index) => timeRangeIndex !== index),
+        ...updatedWeeklyOpeningHours[dayNum],
+        timeRanges:
+          updatedWeeklyOpeningHours[dayNum].timeRanges.length === 1
+            ? null
+            : updatedWeeklyOpeningHours[dayNum].timeRanges?.filter((timeRange, index) => timeRangeIndex !== index),
       };
-      updatedOpeningHours[dayNum] = updatedDay;
+      updatedWeeklyOpeningHours[dayNum] = updatedDay;
+      updatedOpeningHours.days = updatedWeeklyOpeningHours;
+      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
       // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
       return { ...prevInfo, openingHours: updatedOpeningHours };
     });
   };
 
   const onEditOpeningHours = (
-    dayNum: number,
+    dayNum: DayNumber,
     timeRangeIndex: number,
     timeType: 'openTime' | 'closeTime',
     timeInput: string,
   ) => {
+    // console.log('onEditOpeningHours:', 'dayNum', dayNum, 'timeRangeIndex', timeRangeIndex, timeType, timeInput);
     setPlace((prevInfo) => {
-      // console.log('prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
-      const updatedOpeningHours = [...prevInfo.openingHours];
-      const updatedTimeRanges = [...prevInfo.openingHours[dayNum].timeRanges];
-      const updatedTimeRange = { ...prevInfo.openingHours[dayNum].timeRanges[timeRangeIndex], [timeType]: timeInput };
+      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      const updatedOpeningHours = { ...prevInfo.openingHours };
+      const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
+      const updatedTimeRanges = [...updatedWeeklyOpeningHours[dayNum].timeRanges];
+      const updatedTimeRange = { ...updatedTimeRanges[timeRangeIndex], [timeType]: timeInput };
       // console.log('updatedTimeRange:', JSON.stringify(updatedTimeRange, null, 2));
       updatedTimeRanges[timeRangeIndex] = updatedTimeRange;
       const updatedDay = {
-        ...prevInfo.openingHours[dayNum],
+        ...updatedWeeklyOpeningHours[dayNum],
         timeRanges: updatedTimeRanges,
       };
-      updatedOpeningHours[dayNum] = updatedDay;
-      // console.log('updatedDay:', JSON.stringify(updatedDay, null, 2));
+      updatedWeeklyOpeningHours[dayNum] = updatedDay;
+      updatedOpeningHours.days = updatedWeeklyOpeningHours;
       // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
-      // console.log('prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      return { ...prevInfo, openingHours: updatedOpeningHours };
+    });
+  };
+
+  const onToggleOpeningHoursClosedState = (dayNum: DayNumber) => {
+    setPlace((prevInfo) => {
+      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      const updatedOpeningHours = { ...prevInfo.openingHours };
+      const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
+      const updatedDay = {
+        ...updatedWeeklyOpeningHours[dayNum],
+        timeRanges: updatedWeeklyOpeningHours[dayNum].timeRanges !== null ? null : [],
+      };
+      updatedWeeklyOpeningHours[dayNum] = updatedDay;
+      updatedOpeningHours.days = updatedWeeklyOpeningHours;
+      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
+      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
       return { ...prevInfo, openingHours: updatedOpeningHours };
     });
   };
@@ -551,6 +585,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             onAddOpeningHours={onAddOpeningHours}
             onDeleteOpeningHours={onDeleteOpeningHours}
             onEditOpeningHours={onEditOpeningHours}
+            onToggleOpeningHoursClosedState={onToggleOpeningHoursClosedState}
             onToggleFreeState={onToggleFreeState}
             onAddImages={onAddMenuImages}
             onDeleteImage={onDeleteMenuImage}

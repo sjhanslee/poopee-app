@@ -1,11 +1,18 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Badge, Divider, Heading, Label, Text } from '@atoms';
-import { Coordinates } from '@types';
-import { colors, defaultStyles, fontColors, isIos } from '@constants';
-import { convertDistanceFormat, getDistance, getElapsedTime, getPlaceFullName, getPricePoint } from '@utils';
+import { Coordinates, OpenStatus } from '@types';
+import { FIFTEEN_MINUTES, TWENTY_FOUR_HOURS, colors, defaultStyles, fontColors, isIos } from '@constants';
+import {
+  convertDistanceFormat,
+  getDistance,
+  getElapsedTime,
+  getPlaceFullName,
+  getPricePoint,
+  getTimeDifference,
+} from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/poopee_logo.png';
@@ -42,7 +49,10 @@ interface ListCardProps {
 }
 
 const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) => {
+  // console.log('ListCard place:', JSON.stringify(place, null, 2));
   const { t } = useTranslation();
+
+  const [openStatus, setOpenStatus] = useState<OpenStatus | null>(null);
 
   const {
     _id, // ! not needed
@@ -50,7 +60,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     publishState, // ! not needed
     name,
     areaName,
-    // generalCategory, // ! not needed
+    generalCategory, // ! not needed
     specificCategory,
     // coordinates, // ! not needed
     imageUrls,
@@ -61,8 +71,7 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     locationCount,
     isFree,
     itemCount, // ! only in Admin Screen ListContent
-    // openStatus, // * not in MVP
-    // openingHours, // ! delete (replaced with openStatus) * not in MVP
+    openingHours,
     cheapestItem, // ! only in Search Screen ListContent
     paymentOption,
     accessMethods,
@@ -72,7 +81,6 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     // reviewCount, // * not in MVP
     createdAt, // ! WIP by Josh (need to delete previously created places)
     updatedAt,
-    // openStatus, // ! delete * newly added // ! need to review related code
     // pricePoint, // ! delete * newly added // ! need to review related code
     // placeName, // ! delete * newly added // ! need to review related code
     // distance, // * newly added in 1/13/2023 -> "200m", "1.5km"
@@ -120,12 +128,143 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   const isApprovedPlace: boolean = reviewState === 'approved' && publishState === 'published';
   const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
 
+  const currentDate = new Date();
+  const currentDay = currentDate.getDay();
+  const currentHour = currentDate.getHours().toString().padStart(2, '0');
+  const currentMinute = currentDate.getMinutes().toString().padStart(2, '0');
+  const currentTime = `${currentHour}:${currentMinute}`;
+
+  const timeRangesForYesterday = openingHours.days[currentDay === 0 ? 6 : currentDay - 1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  // const timeRangesForYesterday = openingHours.days[1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  const finalTimeRangeForYesterday =
+    timeRangesForYesterday !== null ? timeRangesForYesterday[timeRangesForYesterday.length - 1] : null;
+  const isPlaceOpenPastMidnightFromYesterday =
+    finalTimeRangeForYesterday?.openTime > finalTimeRangeForYesterday?.closeTime;
+
+  const timeRangesForToday = openingHours?.days[currentDay]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  const isClosedToday = timeRangesForToday !== null && timeRangesForToday.length === 0;
+  const hasTwoOrMoreTimeRangesForToday = timeRangesForToday !== null && timeRangesForToday.length > 1;
+  const firstTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[0] : null;
+  const secondTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[1] : null;
+
   const photosFlatListRef = useRef(null);
+
+  useEffect(() => {
+    if (timeRangesForYesterday !== null && timeRangesForToday !== null) {
+      getOpenStatusText();
+    }
+  }, []);
 
   // * scroll photos flat list back to beginning when place id changes
   useEffect(() => {
     photosFlatListRef.current?.scrollToOffset({ animated: false, offset: 0 });
   }, [_id]);
+
+  // todo: combine with same getOpenStatusText function in OpeningHours file if possible 2/29/2024
+  // todo: add logic for places open 24 hours a day
+  const getOpenStatusText = () => {
+    // * if place is open past midnight from yesterday's final time range & isn't closed yet
+    if (isPlaceOpenPastMidnightFromYesterday && currentTime < finalTimeRangeForYesterday.closeTime) {
+      // console.log('MEEEEE 000'); // ! delete
+      if (getTimeDifference(currentTime, finalTimeRangeForYesterday.closeTime) <= FIFTEEN_MINUTES) {
+        // if place closes within 15min
+        // console.log('🔥'); // ! delete
+        return setOpenStatus('closes_soon');
+      }
+      return setOpenStatus('open'); // if place doesn't close within 15min
+    }
+
+    // * if place is closed for the day
+    if (isClosedToday) {
+      // console.log('closed 🔥'); // ! delete
+      return setOpenStatus('closed');
+    }
+
+    // * if place is open more than once for the day
+    if (hasTwoOrMoreTimeRangesForToday) {
+      // * 1️⃣ before first openTime
+      if (currentTime < firstTimeRangeForToday.openTime) {
+        // console.log('MEEEE 1'); // ! delete
+        // if place opens within 15min
+        if (getTimeDifference(currentTime, firstTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
+          return setOpenStatus('opens_soon');
+        }
+        return setOpenStatus('closed'); // if place doesn't open within 15min
+      } else if (firstTimeRangeForToday.openTime <= currentTime && currentTime < firstTimeRangeForToday.closeTime) {
+        // * 2️⃣ during first opening hours
+        // console.log('MEEEE 2'); // ! delete
+        if (getTimeDifference(currentTime, firstTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
+          // if place closes within 15min
+          return setOpenStatus('closes_soon');
+        }
+        return setOpenStatus('open'); // if place doesn't close within 15min
+      } else if (firstTimeRangeForToday.closeTime <= currentTime && currentTime < secondTimeRangeForToday.openTime) {
+        // * 3️⃣ after first closeTime, before second openTime
+        // console.log('MEEEE 3'); // ! delete
+        // if place opens again within 15min
+        if (getTimeDifference(currentTime, secondTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
+          return setOpenStatus('opens_soon');
+        }
+        return setOpenStatus('closed'); // if place doesn't open again within 15min
+      } else if (secondTimeRangeForToday.openTime <= currentTime && currentTime < secondTimeRangeForToday.closeTime) {
+        // * 4️⃣ during second opening hours
+        // console.log('MEEEE 4'); // ! delete
+        if (getTimeDifference(currentTime, secondTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
+          // if place closes again within 15min
+          return setOpenStatus('closes_soon');
+        }
+        return setOpenStatus('open'); // if place doesn't close again within 15min
+      } else if (secondTimeRangeForToday.openTime > secondTimeRangeForToday.closeTime) {
+        // * 5️⃣ if place is open past midnight
+        // console.log('MEEEE 5'); // ! delete
+        const closeHourPlusTwentyFourHours =
+          Number(secondTimeRangeForToday.closeTime.split(':')[0]) + TWENTY_FOUR_HOURS;
+        const reformattedCloseTime =
+          closeHourPlusTwentyFourHours + ':' + secondTimeRangeForToday.closeTime.split(':')[1]; // closeTime + 24
+        // console.log('reformattedCloseTime:', reformattedCloseTime); // ! delete
+        if (getTimeDifference(currentTime, reformattedCloseTime) <= FIFTEEN_MINUTES) {
+          // if place closes again within 15min
+          return setOpenStatus('closes_soon');
+        }
+        return setOpenStatus('open'); // if place doesn't close again within 15min
+      } else {
+        // * 6️⃣ after second closeTime
+        // console.log('MEEEE 6'); // ! delete
+        return setOpenStatus('closed'); // closed for the day
+      }
+    }
+
+    // * standard, place has one time range for the day
+    // * 1️⃣ before openTime
+    if (currentTime < firstTimeRangeForToday.openTime) {
+      // if place opens within 15min
+      if (getTimeDifference(currentTime, firstTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
+        return setOpenStatus('opens_soon');
+      }
+      return setOpenStatus('closed'); // if place doesn't open within 15min
+    } else if (firstTimeRangeForToday.openTime <= currentTime && currentTime < firstTimeRangeForToday.closeTime) {
+      // * 2️⃣ during opening hours
+      if (getTimeDifference(currentTime, firstTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
+        // if place closes within 15min
+        return setOpenStatus('closes_soon');
+      }
+      return setOpenStatus('open'); // if place doesn't close within 15min
+    } else if (firstTimeRangeForToday.openTime > firstTimeRangeForToday.closeTime) {
+      // * 3️⃣ if place is open past midnight
+      const closeHourPlusTwentyFourHours = Number(firstTimeRangeForToday.closeTime.split(':')[0]) + TWENTY_FOUR_HOURS;
+      const reformattedCloseTime = closeHourPlusTwentyFourHours + ':' + firstTimeRangeForToday.closeTime.split(':')[1]; // closeTime + 24
+      if (getTimeDifference(currentTime, reformattedCloseTime) <= FIFTEEN_MINUTES) {
+        // if place closes within 15min
+        return setOpenStatus('closes_soon');
+      }
+      return setOpenStatus('open'); // if place doesn't close within 15min
+    } else {
+      // * 4️⃣ after closeTime
+      return setOpenStatus('closed'); // closed for the day
+    }
+    // if (isClosedToday) return 'temporarily_closed';
+    // if (isClosedToday) return 'permanently_closed';
+  };
 
   // todo: create utils function
   const getAvailabilityText = () => {
@@ -257,8 +396,12 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
               );
             }}
             ItemSeparatorComponent={() => (
-              <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
-                <Divider isTransparent isVertical thicknessLevel={'thin'} />
+              <Pressable
+                onStartShouldSetResponder={() => true}
+                onPress={onPress}
+                style={{ backgroundColor: colors.WHITE }}
+              >
+                <Divider isVertical thicknessLevel={'thin'} />
               </Pressable>
             )}
             horizontal
@@ -325,6 +468,21 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
             </View>
           ) : (
             <View style={styles.badges_wrapper}>
+              {openStatus !== null && (
+                <Badge
+                  text={t(`opening_hours.${openStatus}`)}
+                  isBoldText
+                  textStyle={{
+                    color:
+                      openStatus === 'open'
+                        ? colors.GREEN
+                        : openStatus === 'opens_soon' || openStatus === 'closes_soon'
+                        ? colors.ORANGE
+                        : colors.RED,
+                  }}
+                  wrapperStyle={styles.badge}
+                />
+              )}
               {getAvailabilityText() && <Badge text={getAvailabilityText()} isBoldText wrapperStyle={styles.badge} />}
               {cheapestItem && (
                 <Badge text={getPricePoint(cheapestItem) + '~'} isBoldText wrapperStyle={styles.badge} />
@@ -405,6 +563,7 @@ const styles = StyleSheet.create({
     // borderWidth: 2,
   },
   horizontal_scrollable_images_wrapper: {
+    backgroundColor: colors.SECONDARY,
     // borderColor: 'orange',
     // borderWidth: 5,
   },
@@ -501,7 +660,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     // marginHorizontal: 4,
     marginRight: 8,
-    backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.LIGHTEST_GRAY,
   },
   distance_text: {
     alignSelf: 'flex-end',

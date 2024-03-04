@@ -2,27 +2,37 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@atoms';
 import { useTranslation } from '@hooks';
+import { fontColors } from '@constants';
+import { DayNumber, TimeRanges } from '@types';
 
 type DailyOpeningHoursProps = {
-  dayNumber: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  dayNumber: DayNumber;
   // dayName: 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';  // ! delete
-  timeRanges: any[];
+  timeRanges: TimeRanges;
   isToday?: boolean;
 };
 
 const DailyOpeningHours = ({ dayNumber, timeRanges, isToday = false }: DailyOpeningHoursProps) => {
   const { t } = useTranslation();
 
-  const hasTimeRange = timeRanges.length > 0;
+  const isTimeRangeNull = timeRanges === null;
+  const isClosed = !isTimeRangeNull && timeRanges.length === 0;
 
   return (
     <View style={styles.daily_opening_hours_wrapper}>
-      <Text style={[styles.day_text, isToday && { fontWeight: 800 }]}>{t(`opening_hours.days.${dayNumber}`)}</Text>
+      <Text style={[styles.day_text, isToday && { fontWeight: 800 }, isTimeRangeNull && { color: fontColors.RED }]}>
+        {t(`opening_hours.days.${dayNumber}`)}
+      </Text>
       <View style={styles.daily_time_ranges_wrapper}>
-        {!hasTimeRange && (
+        {isTimeRangeNull && (
+          <Text style={[styles.time_range_text, isToday && { fontWeight: 800 }, { color: fontColors.RED }]}>
+            {t('opening_hours.null')}
+          </Text>
+        )}
+        {isClosed && (
           <Text style={[styles.time_range_text, isToday && { fontWeight: 800 }]}>{t('opening_hours.closed')}</Text>
         )}
-        {timeRanges.map((timeRange, index) => {
+        {timeRanges?.map((timeRange, index) => {
           const { openTime, closeTime } = timeRange;
           return (
             <Text key={index} style={[styles.time_range_text, isToday && { fontWeight: 800 }]}>

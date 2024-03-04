@@ -175,3 +175,40 @@ export const getElapsedTime = (dateString: string) => {
       return years + ' ' + (years === 1 ? 'year ago' : 'years ago');
   }
 };
+
+export const getTimeDifference = (time1: string, time2: string): string => {
+  const t1 = new Date(`1970-01-01T${time1}`).getTime();
+  const t2 = new Date(`1970-01-01T${time2}`).getTime();
+  const diffInMilliseconds = t2 - t1;
+
+  // Create a new Date object from milliseconds
+  const date = new Date(diffInMilliseconds);
+
+  // Extract hours and minutes
+  const hours = date.getUTCHours().toString().padStart(2, '0');
+  const minutes = date.getUTCMinutes().toString().padStart(2, '0');
+
+  const RESULT = `${hours}:${minutes}`;
+  // Return the time string in 'hh:mm' format
+  return RESULT;
+};
+
+// ! delete
+// time1 = current time, time2 = openTime/closeTime
+// NOTE: time2 must be later than time1
+// const getTimeDifference = (time1: string, time2: string) => {
+//   // https://stackoverflow.com/a/12193453
+//   var ary1 = time1.split(':'),
+//     ary2 = time2.split(':');
+//   var minsdiff =
+//     parseInt(ary2[0], 10) * 60 + parseInt(ary2[1], 10) - parseInt(ary1[0], 10) * 60 - parseInt(ary1[1], 10);
+//   const result = String(100 + Math.floor(minsdiff / 60)).substr(1) + ':' + String(100 + (minsdiff % 60)).substr(1);
+//   console.log('RESULT:', result);
+//   return result;
+
+//   // var t1 = '12:04'.split(':'),
+//   //   t2 = '3:45'.split(':');
+//   // var d1 = new Date(0, 0, 0, t1[0], t1[1]),
+//   //   d2 = new Date(0, 0, 0, t2[0], t2[1]);
+//   // var diff = new Date(d1 - d2);
+// };

@@ -2,15 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Badge, Button, Icon } from '@atoms';
 import DailyOpeningHours from './DailyOpeningHours';
-import { colors, MIDNIGHT, ONE_MINUTE_BEFORE_MIDNIGHT } from '@constants';
+import { colors, FIFTEEN_MINUTES, /* MIDNIGHT, ONE_MINUTE_BEFORE_MIDNIGHT, */ TWENTY_FOUR_HOURS } from '@constants';
 import { useTranslation } from '@hooks';
-import { OpenStatus } from '@types';
-
-const TWENTY_FOUR_HOURS: number = 24;
-const FIFTEEN_MINUTES: string = '00:15';
+import { OpenStatus, OpeningHours as OpeningHoursType } from '@types';
+import { getTimeDifference } from '@utils';
 
 type OpeningHoursProps = {
-  openingHours: any[];
+  openingHours: OpeningHoursType;
   // openingHours: {openTime: string, closeTime: string}[];
 };
 
@@ -18,7 +16,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
   const { t } = useTranslation();
 
   const [showWeeklyOpeningHours, setShowWeeklyOpeningHours] = useState(false);
-  const [openStatus, setOpenStatus] = useState<OpenStatus | ''>('');
+  const [openStatus, setOpenStatus] = useState<OpenStatus | null>(null);
   const [shownDayAndTimeRange, setShownDayAndTimeRange] = useState({
     dayNumber: 0,
     openTime: '00:00', // '10:00', if closed -> '', if open 24 hours -> '00:00'
@@ -30,18 +28,22 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
   const currentHour = currentDate.getHours().toString().padStart(2, '0');
   const currentMinute = currentDate.getMinutes().toString().padStart(2, '0');
   const currentTime = `${currentHour}:${currentMinute}`;
-  const timeRangesForToday = openingHours[currentDay].timeRanges;
-  const timeRangesForYesterday = openingHours[currentDay === 0 ? 6 : currentDay - 1].timeRanges;
-  const finalTimeRangeForYesterday = timeRangesForYesterday[timeRangesForYesterday.length - 1];
+  const timeRangesForYesterday = openingHours.days[currentDay === 0 ? 6 : currentDay - 1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null;
+  const finalTimeRangeForYesterday =
+    timeRangesForYesterday !== null ? timeRangesForYesterday[timeRangesForYesterday.length - 1] : null;
   const isPlaceOpenPastMidnightFromYesterday =
-    finalTimeRangeForYesterday.openTime > finalTimeRangeForYesterday.closeTime;
-  const isClosedToday = timeRangesForToday.length === 0;
-  const hasTwoOrMoreTimeRangesForToday = timeRangesForToday.length > 1;
-  const firstTimeRangeForToday = timeRangesForToday[0];
-  const secondTimeRangeForToday = timeRangesForToday[1];
+    finalTimeRangeForYesterday?.openTime > finalTimeRangeForYesterday?.closeTime;
+
+  const timeRangesForToday = openingHours?.days[currentDay]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  const isClosedToday = timeRangesForToday !== null && timeRangesForToday.length === 0;
+  const hasTwoOrMoreTimeRangesForToday = timeRangesForToday !== null && timeRangesForToday.length > 1;
+  const firstTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[0] : null;
+  const secondTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[1] : null;
 
   useEffect(() => {
-    getOpenStatus();
+    if (timeRangesForYesterday !== null && timeRangesForToday !== null) {
+      getOpenStatus();
+    }
   }, []);
 
   const toggleWeeklyOpeningHoursVisibilityState = () => {
@@ -68,29 +70,29 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
   //   // var diff = new Date(d1 - d2);
   // };
 
-  const getTimeDifference = (time1: string, time2: string): string => {
-    const t1 = new Date(`1970-01-01T${time1}`).getTime();
-    const t2 = new Date(`1970-01-01T${time2}`).getTime();
-    const diffInMilliseconds = t2 - t1;
+  // const getTimeDifference = (time1: string, time2: string): string => {
+  //   const t1 = new Date(`1970-01-01T${time1}`).getTime();
+  //   const t2 = new Date(`1970-01-01T${time2}`).getTime();
+  //   const diffInMilliseconds = t2 - t1;
 
-    // Create a new Date object from milliseconds
-    const date = new Date(diffInMilliseconds);
+  //   // Create a new Date object from milliseconds
+  //   const date = new Date(diffInMilliseconds);
 
-    // Extract hours and minutes
-    const hours = date.getUTCHours().toString().padStart(2, '0');
-    const minutes = date.getUTCMinutes().toString().padStart(2, '0');
+  //   // Extract hours and minutes
+  //   const hours = date.getUTCHours().toString().padStart(2, '0');
+  //   const minutes = date.getUTCMinutes().toString().padStart(2, '0');
 
-    const RESULT = `${hours}:${minutes}`;
-    // Return the time string in 'hh:mm' format
-    return RESULT;
-  };
+  //   const RESULT = `${hours}:${minutes}`;
+  //   // Return the time string in 'hh:mm' format
+  //   return RESULT;
+  // };
 
   // todo: refactor 2/26/2024
   // todo: add logic for places open 24 hours a day
   const getOpenStatus = () => {
     // * if place is open past midnight from yesterday's final time range & isn't closed yet
     if (isPlaceOpenPastMidnightFromYesterday && currentTime < finalTimeRangeForYesterday.closeTime) {
-      // console.log('MEEEEE 000');  // ! delete
+      // console.log('MEEEEE 000'); // ! delete
       setShownDayAndTimeRange({
         dayNumber: currentDay === 0 ? 6 : currentDay - 1,
         openTime: finalTimeRangeForYesterday.openTime,
@@ -98,7 +100,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
       });
       if (getTimeDifference(currentTime, finalTimeRangeForYesterday.closeTime) <= FIFTEEN_MINUTES) {
         // if place closes within 15min
-        // console.log('🔥');  // ! delete
+        // console.log('closes soon 🔥'); // ! delete
         return setOpenStatus('closes_soon');
       }
       return setOpenStatus('open'); // if place doesn't close within 15min
@@ -106,6 +108,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
 
     // * if place is closed for the day
     if (isClosedToday) {
+      // console.log('closed 🔥'); // ! delete
       setShownDayAndTimeRange({ dayNumber: currentDay, openTime: '', closeTime: '' });
       // setShownDayAndTimeRange((prev) => ({ ...prev, dayNumber: currentDay })); // ! delete
       return setOpenStatus('closed');
@@ -115,7 +118,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
     if (hasTwoOrMoreTimeRangesForToday) {
       // * 1️⃣ before first openTime
       if (currentTime < firstTimeRangeForToday.openTime) {
-        // console.log('MEEEE 1');  // ! delete
+        // console.log('MEEEE 1'); // ! delete
         setShownDayAndTimeRange({
           dayNumber: currentDay,
           openTime: firstTimeRangeForToday.openTime,
@@ -128,7 +131,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
         return setOpenStatus('closed'); // if place doesn't open within 15min
       } else if (firstTimeRangeForToday.openTime <= currentTime && currentTime < firstTimeRangeForToday.closeTime) {
         // * 2️⃣ during first opening hours
-        // console.log('MEEEE 2');  // ! delete
+        // console.log('MEEEE 2'); // ! delete
         setShownDayAndTimeRange({
           dayNumber: currentDay,
           openTime: firstTimeRangeForToday.openTime,
@@ -141,7 +144,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
         return setOpenStatus('open'); // if place doesn't close within 15min
       } else if (firstTimeRangeForToday.closeTime <= currentTime && currentTime < secondTimeRangeForToday.openTime) {
         // * 3️⃣ after first closeTime, before second openTime
-        // console.log('MEEEE 3');  // ! delete
+        // console.log('MEEEE 3'); // ! delete
         setShownDayAndTimeRange({
           dayNumber: currentDay,
           openTime: secondTimeRangeForToday.openTime,
@@ -154,7 +157,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
         return setOpenStatus('closed'); // if place doesn't open again within 15min
       } else if (secondTimeRangeForToday.openTime <= currentTime && currentTime < secondTimeRangeForToday.closeTime) {
         // * 4️⃣ during second opening hours
-        // console.log('MEEEE 4');  // ! delete
+        // console.log('MEEEE 4'); // ! delete
         setShownDayAndTimeRange({
           dayNumber: currentDay,
           openTime: secondTimeRangeForToday.openTime,
@@ -167,7 +170,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
         return setOpenStatus('open'); // if place doesn't close again within 15min
       } else if (secondTimeRangeForToday.openTime > secondTimeRangeForToday.closeTime) {
         // * 5️⃣ if place is open past midnight
-        // console.log('MEEEE 5');  // ! delete
+        // console.log('MEEEE 5'); // ! delete
         setShownDayAndTimeRange({
           dayNumber: currentDay,
           openTime: secondTimeRangeForToday.openTime,
@@ -177,7 +180,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
           Number(secondTimeRangeForToday.closeTime.split(':')[0]) + TWENTY_FOUR_HOURS;
         const reformattedCloseTime =
           closeHourPlusTwentyFourHours + ':' + secondTimeRangeForToday.closeTime.split(':')[1]; // closeTime + 24
-        // console.log('reformattedCloseTime:', reformattedCloseTime);  // ! delete
+        // console.log('reformattedCloseTime:', reformattedCloseTime); // ! delete
         if (getTimeDifference(currentTime, reformattedCloseTime) <= FIFTEEN_MINUTES) {
           // if place closes again within 15min
           return setOpenStatus('closes_soon');
@@ -185,7 +188,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
         return setOpenStatus('open'); // if place doesn't close again within 15min
       } else {
         // * 6️⃣ after second closeTime
-        // console.log('MEEEE 6');  // ! delete
+        // console.log('MEEEE 6'); // ! delete
         setShownDayAndTimeRange({
           dayNumber: currentDay,
           openTime: secondTimeRangeForToday.openTime,
@@ -232,88 +235,11 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
     // if (isClosedToday) return 'permanently_closed';
   };
 
-  // ! delete
-  // const getDay = (dayNumber: number) => {
-  //   switch (dayNumber) {
-  //     case 0:
-  //       return 'sunday';
-  //     case 1:
-  //       return 'monday';
-  //     case 2:
-  //       return 'tuesday';
-  //     case 3:
-  //       return 'wednesday';
-  //     case 4:
-  //       return 'thursday';
-  //     case 5:
-  //       return 'friday';
-  //     case 6:
-  //       return 'saturday';
-  //     default: // do nothing
-  //       break;
-  //   }
-  // };
-
   // ! delete?
   // todo: need to make this function more advanced (consider 24-hour time, am/pm, language, etc.)
   // const getFormattedOpeningHours = (openTime: string, closeTime: string) => {
   //   // const amOrPm =
   //   return `${openTime} - ${closeTime}`;
-  // };
-
-  // ! delete
-  // const getFormattedDayAndOpeningHours = () => {
-  //   // console.log('✅ getFormattedDayAndOpeningHours');
-  //   const formattedDayAndOpeningHours = openingHours?.map((day, dayIndex, daysArray) => {
-  //     const { dayNumber, timeRanges } = day;
-
-  //     // * formatting time ranges for each day
-  //     const formattedTimeRanges = timeRanges.map((timeRange, timeRangeIndex, timeRangesArray) => {
-  //       const { openTime, closeTime } = timeRange;
-
-  //       // * opens at midnight, but also was open until midnight the previous day (i.e. opens all night)
-  //       const opensAtMidnight = openTime === MIDNIGHT;
-  //       if (opensAtMidnight) {
-  //         const previousDayIndex = dayIndex === 0 ? 6 : dayIndex - 1;
-  //         const timeRangesForPreviousDay = daysArray[previousDayIndex]?.timeRanges;
-  //         const lastCloseTimeForPreviousDay = timeRangesForPreviousDay[timeRangesForPreviousDay?.length - 1]?.closeTime;
-  //         const wasOpenPreviousDayUntilMidnight = lastCloseTimeForPreviousDay === ONE_MINUTE_BEFORE_MIDNIGHT;
-  //         if (wasOpenPreviousDayUntilMidnight) {
-  //           const isOnlyTimeRangeOfDay = timeRangesArray.length === 1;
-  //           if (isOnlyTimeRangeOfDay) {
-  //             return 'closed_1';
-  //           }
-  //           return; // * timeRange becomes 'null' (still in the array)
-  //         }
-  //       }
-
-  //       // * is open until midnight, but also opens at midnight the next day (i.e. opens all night)
-  //       const isOpenUntilMidnight = closeTime === ONE_MINUTE_BEFORE_MIDNIGHT;
-  //       if (isOpenUntilMidnight) {
-  //         const nextDayIndex = dayIndex === 6 ? 0 : dayIndex + 1;
-  //         const firstTimeRangeForNextDay = daysArray[nextDayIndex]?.timeRanges[0];
-  //         const opensNextDayAtMidnight = firstTimeRangeForNextDay?.openTime === MIDNIGHT;
-  //         if (opensNextDayAtMidnight) {
-  //           return getFormattedOpeningHours(openTime, firstTimeRangeForNextDay?.closeTime);
-  //         }
-  //       }
-
-  //       // * default
-  //       return getFormattedOpeningHours(openTime, closeTime);
-  //     });
-
-  //     // console.log('formattedTimeRanges:', JSON.stringify(formattedTimeRanges, null, 2));
-  //     // todo: refactor this object
-  //     return {
-  //       dayName: t(`opening_hours.days.${dayNumber}`),
-  //       // dayName: getDay(dayNumber),
-  //       timeRanges: formattedTimeRanges,
-  //       // timeRanges: !timeRanges.length ? ['closed_2'] : formattedTimeRanges,
-  //     };
-  //   });
-
-  //   // console.log('formattedDayAndOpeningHours:', JSON.stringify(formattedDayAndOpeningHours, null, 2));
-  //   return formattedDayAndOpeningHours;
   // };
 
   return (
@@ -330,7 +256,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
                 : openStatus === 'opens_soon' || openStatus === 'closes_soon'
                 ? colors.ORANGE
                 : colors.RED,
-          }} // ! change text color dynamically
+          }}
           wrapperStyle={styles.badge_open_status}
         />
         <Button
@@ -351,7 +277,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
 
       {showWeeklyOpeningHours && (
         <View style={styles.weekly_opening_hours_wrapper}>
-          {openingHours?.map((day) => {
+          {openingHours?.days?.map((day) => {
             const { dayNumber, timeRanges } = day;
             return (
               <DailyOpeningHours
@@ -362,11 +288,6 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
               />
             );
           })}
-          {/* {getFormattedDayAndOpeningHours()?.map((day) => { // ! delete
-            // console.log('day:', JSON.stringify(day, null, 2));
-            const { dayName, timeRanges } = day;
-            return <DailyOpeningHours key={dayName} dayName={dayName} timeRanges={timeRanges} />;
-          })} */}
         </View>
       )}
     </View>

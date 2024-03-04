@@ -409,7 +409,9 @@
     "closes_soon": "Closes soon",
     "closed": "Closed",
     "temporarily_closed": "Temporarily closed",
-    "permanently_closed": "Permanently closed"
+    "permanently_closed": "Permanently closed",
+    "null": "???",
+    "add_hours": "Add hours"
   },
 
   "floors_full_name": {
