@@ -49,7 +49,8 @@ const styles = StyleSheet.create({
     width: 24,
   },
   gray_divider: {
-    backgroundColor: colors.GRAY_LINE_1,
+    // backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.LIGHTEST_GRAY,
   },
 });
 

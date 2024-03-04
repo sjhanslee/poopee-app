@@ -72,6 +72,7 @@ const Header = ({
           buttonType={'text'}
           onPress={onPressLeftButton}
           buttonStyle={styles.icon_button_left}
+          pressableStyle={styles.icon_button_left_pressable}
         />
       )}
       {leftText && <Text style={styles.side_text}>{leftText}</Text>}
@@ -100,6 +101,7 @@ const Header = ({
           theme={'secondary'}
           onPress={onPressRightButton}
           buttonStyle={styles.icon_button_right}
+          pressableStyle={styles.icon_button_right_presssable}
         />
       )}
       {rightText && <Text style={styles.side_text}>{rightText}</Text>}
@@ -148,16 +150,18 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
   },
   icon_button_left: {
-    marginHorizontal: 8,
     padding: 8,
     // borderColor: 'red',
     // borderWidth: 1,
   },
-  icon_button_right: {
+  icon_button_left_pressable: {
     marginHorizontal: 8,
+  },
+  icon_button_right: {
     padding: 8,
-    // borderColor: 'red',
-    // borderWidth: 1,
+  },
+  icon_button_right_presssable: {
+    marginHorizontal: 8,
   },
   side_text: {
     marginHorizontal: 16,

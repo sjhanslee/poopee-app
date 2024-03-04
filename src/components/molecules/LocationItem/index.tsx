@@ -47,7 +47,7 @@ const LocationItem = ({
         <Text numberOfLines={2} style={styles.description_text}>
           {description}
         </Text>
-        <IconButton icon={'clear'} buttonType={'text'} onPress={onPressDelete} buttonStyle={styles.delete_button} />
+        <IconButton icon={'clear'} buttonType={'text'} onPress={onPressDelete} pressableStyle={styles.delete_button} />
         <RestroomFeatureIconList restroomFeatures={getLocationRestroomFeatures(restrooms)} />
       </View>
     </Pressable>

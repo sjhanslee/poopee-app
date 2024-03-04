@@ -356,14 +356,14 @@ const CoordinatesInfoContent = ({
             isFloating
             onPress={onPressLocationButton}
             iconStyle={{ tintColor: userCoordinates ? colors.DARK_GRAY : colors.DANGER }}
-            buttonStyle={styles.user_location_button}
+            pressableStyle={styles.user_location_button}
           />
           {initialPlaceCoordinates && showBackToDroppedMarkerButton && (
             <IconButton
               icon={'marker'}
               isFloating
               onPress={onPressBackToDroppedMarker}
-              buttonStyle={styles.back_to_dropped_marker_button}
+              pressableStyle={styles.back_to_dropped_marker_button}
             />
           )}
 

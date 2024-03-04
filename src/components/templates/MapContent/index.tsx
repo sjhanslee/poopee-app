@@ -480,6 +480,7 @@ MapContentProps) => {
         onPress={onPressLocationButton}
         iconStyle={{ tintColor: userCoordinates ? colors.DARK_GRAY : colors.DANGER }}
         buttonStyle={styles.user_location_button}
+        pressableStyle={styles.user_location_button_pressable}
       />
 
       {isPlaceSelected && (
@@ -510,10 +511,12 @@ const styles = StyleSheet.create({
   },
 
   user_location_button: {
+    backgroundColor: colors.WHITE,
+  },
+  user_location_button_pressable: {
     position: 'absolute',
     top: 120, // 180
     right: 8,
-    backgroundColor: colors.WHITE,
   },
   map_card_wrapper: {
     position: 'absolute',

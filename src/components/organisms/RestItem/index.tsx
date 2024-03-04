@@ -364,6 +364,7 @@ const RestItem: React.FC<RestItemProps> = ({
               </View>
             )}
           </View>
+          <Divider thicknessLevel="line" />
         </>
       )}
 
@@ -411,7 +412,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderColor: colors.GRAY_LINE_1,
-    borderTopWidth: 1,
     borderBottomWidth: 1,
   },
   top_pressable_content_pressed: {

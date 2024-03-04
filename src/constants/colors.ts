@@ -4,6 +4,7 @@ const palettes = {
   brown: '#5D4037',
   black: '#000',
   white: '#fff',
+  lightest_gray: '#eaeaea',
   light_gray: '#c1bebe', //f8f4f4 f2f2f2 eaeaea e5e5e5(youtube skeleton color)
   medium_gray: '#333333b3', // ! TEMP #333333 70% //c1bebe #6e6969
   dark_gray: '#333333', //#0c0c0c #1C1B1B
@@ -29,6 +30,7 @@ export const colors = {
   LIGHT_YELLOWISH: '#fef6d3', // ! TEMP
   BLACK: palettes.black,
   WHITE: palettes.white,
+  LIGHTEST_GRAY: palettes.lightest_gray,
   LIGHT_GRAY: palettes.light_gray, //f8f4f4 f2f2f2
   MEDIUM_GRAY: palettes.medium_gray, //c1bebe
   DARK_GRAY: palettes.dark_gray, //#0c0c0c #1C1B1B
@@ -48,6 +50,7 @@ export const fontColors = {
   LIGHT_YELLOW: palettes.light_yellow, // banana
   BLACK: palettes.black,
   WHITE: palettes.white,
+  LIGHTEST_GRAY: palettes.lightest_gray,
   LIGHT_GRAY: palettes.light_gray, //f8f4f4 f2f2f2
   MEDIUM_GRAY: palettes.medium_gray, //c1bebe
   DARK_GRAY: palettes.dark_gray, //#0c0c0c

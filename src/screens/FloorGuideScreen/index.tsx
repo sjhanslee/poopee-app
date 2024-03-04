@@ -339,6 +339,7 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
                     borderColor: colors.RED,
                     borderWidth: 3,
                   }}
+                  // pressableStyle
                 />
               </View>
               // <IconButton
@@ -350,6 +351,7 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
               //     transform: [{ translateX: x }, { translateY: y }],
               //     backgroundColor: 'red',
               //   }}
+              //   pressableStyle
               // />
             );
           })}

@@ -191,7 +191,7 @@ const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
         theme={'light_yellow'}
         hitSlop={{ top: 4, right: 16, bottom: 16, left: 16 }}
         onPress={onPressAddPlaceButton}
-        buttonStyle={styles.add_place_button}
+        pressableStyle={styles.add_place_button}
       />
 
       {showFormModal && (
@@ -235,8 +235,8 @@ const styles = StyleSheet.create({
     // left: DEVICE_WIDTH / 2 - 36,
     // padding: 24,
     borderRadius: 36,
-    borderWidth: 1,
-    borderColor: colors.SECONDARY,
+    // borderWidth: 1,
+    // borderColor: colors.SECONDARY,
   },
 
   // poopee_button: {

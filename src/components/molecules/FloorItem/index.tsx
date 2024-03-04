@@ -115,8 +115,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderColor: colors.GRAY_LINE_1,
-    borderTopWidth: 1,
-    borderBottomWidth: 1, // ! temp?
+    borderBottomWidth: 1,
   },
   floor_item_pressed: {
     opacity: 0.4,

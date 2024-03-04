@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   contained_button_primary: { backgroundColor: colors.PRIMARY }, // ✅
   contained_button_secondary: { backgroundColor: colors.SECONDARY }, // ✅
   contained_button_light_yellow: { backgroundColor: colors.LIGHT_YELLOW }, // ✅
-  contained_button_light_gray: { backgroundColor: colors.GRAY_LINE_1 }, // ✅
+  contained_button_light_gray: { backgroundColor: colors.LIGHTEST_GRAY }, // ✅
   contained_button_dark_gray: { backgroundColor: colors.DARK_GRAY }, // ✅ // ! not being used atm
   contained_button_white: { backgroundColor: colors.WHITE }, // ✅
   contained_button_danger: { backgroundColor: colors.DANGER }, // ✅

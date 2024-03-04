@@ -57,6 +57,7 @@ const ItemInput = ({
                 onPress={onPressDelete}
                 iconStyle={styles.edit_icon}
                 buttonStyle={styles.edit_button}
+                pressableStyle={styles.edit_button_pressable}
               />
             )}
             <Badge
@@ -121,10 +122,14 @@ const styles = StyleSheet.create({
     // ...defaultStyles.shadow_dark,
   },
   edit_button: {
+    padding: 4,
+    // borderColor: 'blue',
+    // borderWidth: 1,
+  },
+  edit_button_pressable: {
     position: 'absolute',
     top: 0,
     right: 0,
-    padding: 4,
     // borderColor: 'blue',
     // borderWidth: 1,
   },

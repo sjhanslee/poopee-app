@@ -45,7 +45,7 @@ const LocationModal = ({
   const [floorMapCoordinates, setFloorMapCoordinates] = useState<{ x: number; y: number } | undefined>(
     initialFloorMapCoordinates,
   );
-  console.log('floorMapCoordinates:', JSON.stringify(floorMapCoordinates, null, 2));
+  // console.log('floorMapCoordinates:', JSON.stringify(floorMapCoordinates, null, 2));
   // console.log('LocationModal initialFloorCode:', initialFloorCode);
   const [location, setLocation] = useState<{ description: string; imageUrls: string[] }>({
     description: initialDescription,

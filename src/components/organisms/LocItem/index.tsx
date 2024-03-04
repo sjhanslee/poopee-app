@@ -130,7 +130,7 @@ const LocItem: React.FC<LocItemProps> = ({
 const styles = StyleSheet.create({
   location_item_wrapper: {
     backgroundColor: colors.WHITE,
-    ...defaultStyles.shadow_light,
+    // ...defaultStyles.shadow_light,
     // borderColor: 'green',
     // borderWidth: 5,
   },
