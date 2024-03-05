@@ -141,7 +141,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     try {
       // UPDATE_PLACE_START_TIME = new Date();
       const result = await updatePlace({ variables: { updatePlaceId: placeId, place: place } }); // ! temporarily commented out
-      console.log('🎉 saveReviewedForm result', JSON.stringify(result, null, 2));
+      // console.log('🎉 saveReviewedForm result', JSON.stringify(result, null, 2));
     } catch (err) {
       // console.log('❌ saveReviewedForm error', err);
     }

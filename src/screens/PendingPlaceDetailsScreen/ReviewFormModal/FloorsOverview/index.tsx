@@ -81,7 +81,7 @@ const FloorsOverview = gestureHandlerRootHOC(
       locations: LocationInput[],
       floorMapImageUrl?: { x: number; y: number },
     ) => {
-      console.log('FloorsOverview onDoneFloorModal:');
+      // console.log('FloorsOverview onDoneFloorModal:');
       const isNewFloor = selectedFloorCode === '';
       // * adding a new floor
       if (isNewFloor) {

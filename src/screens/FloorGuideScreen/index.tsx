@@ -232,11 +232,11 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
           >
             {/* <View style={{ borderColor: 'red', borderWidth: 5 }}></View> */}
             {locations.map((location, index) => {
-              console.log('location:', JSON.stringify(location, null, 2));
+              // console.log('location:', JSON.stringify(location, null, 2));
               const { _id, floorMapCoordinates } = location;
               // todo: fix problem where the dots don't have _id when admins are in FloorGuideScreen. Most likely has to do with the fact that we don't fetch _id in getPendingPlace query 8/2/2023
               const isSelected = _id === selectedLocationId;
-              console.log(_id, 'isSelected:', isSelected);
+              // console.log(_id, 'isSelected:', isSelected);
               return (
                 <Pressable
                   key={index}

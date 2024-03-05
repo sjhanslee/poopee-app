@@ -101,7 +101,7 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
   // console.log('restroom:', JSON.stringify(restroom, null, 2));
 
   const onPressImage = (imageUrl: string) => {
-    console.log('onPressImage:', imageUrl);
+    // console.log('onPressImage:', imageUrl);
     setSelectedImageUrl(imageUrl);
     toggleViewImageModal(); // * show view image modal
   };
@@ -118,12 +118,12 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
   };
 
   const approveSuggestion = async (suggestionId: string) => {
-    console.log('approveSuggestion: LINE 1');
+    // console.log('approveSuggestion: LINE 1');
     try {
       const result = await approveRestroomSuggestion({
         variables: { approveRestroomSuggestionId: suggestionId },
       });
-      console.log('🎉 approveSuggestion result', JSON.stringify(result, null, 2));
+      // console.log('🎉 approveSuggestion result', JSON.stringify(result, null, 2));
       if (result.data.approveRestroomSuggestion.msg === 'success') {
         // const deleteResult
       }
@@ -153,7 +153,7 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
     try {
       // DELETE_PLACE_START_TIME = new Date();
       const result = await removeRestroomSuggestion({ variables: { removeRestroomSuggestionId: suggestionId } });
-      console.log('6 🎉 deleteSuggestion result', JSON.stringify(result, null, 2));
+      // console.log('6 🎉 deleteSuggestion result', JSON.stringify(result, null, 2));
     } catch (err) {
       if (isProduction) {
         Alert.alert(t('common.error_alert_message'));
