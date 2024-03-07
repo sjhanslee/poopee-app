@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActionSheetIOS, Alert, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   interpolate,
   interpolateColor,
@@ -16,12 +17,12 @@ import OpeningHours from './OpeningHours';
 import routes from '@routes';
 import { Gender, RestroomSuggestion, RestroomType } from '@types';
 import { colors, fontColors, isIos } from '@constants';
-import { allFemaleRestroomsHaveNoFixturesInfo, getCleansedObject, getPlaceFullName, getPricePoint } from '@utils';
+import { allFemaleRestroomsHaveNoFixturesInfo, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/poopee_logo.png';
 // import TempNoImage from '@images/no_image.png';
-import MarkerImage from '@images/map_marker_blue.png';
+// import MarkerImage from '@images/map_marker_blue.png';
 
 // TODO: work on component
 // todo: create RestItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocItem)
@@ -38,6 +39,7 @@ interface PlaceDetailsContentProps {
 
 const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, children }: PlaceDetailsContentProps) => {
   const navigation = useNavigation();
+  const { top: topInset } = useSafeAreaInsets();
   const { t } = useTranslation();
   // console.log('🅰️ 🅰️ 🅰️ PlaceDetailsContent:', JSON.stringify(getCleansedObject(place), null, 2));
   // console.log('🅰️ PlaceDetailsContent restroomSuggestions:', JSON.stringify(restroomSuggestions, null, 2));
@@ -123,7 +125,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
   useEffect(() => {
     navigation.setOptions({
       // headerTransparent: true,
-      headerBackground: () => <Animated.View style={[styles.header, headerAnimatedStyle]} />,
+      headerBackground: () => <Animated.View style={[styles.header, { height: topInset + 48 }, headerAnimatedStyle]} />,
       headerLeft: () => (
         <IconButton
           icon="chevron_left"
@@ -755,7 +757,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
 const styles = StyleSheet.create({
   header: {
     backgroundColor: colors.PRIMARY,
-    height: 108, // 100, 103?
+    // height: 108, // 100, 103?
     // height: 120,
   },
 
