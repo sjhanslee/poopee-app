@@ -19,6 +19,15 @@ export const GET_PENDING_PLACE = gql`
         longitude
       }
       imageUrls
+      openingHours {
+        days {
+          dayNumber
+          timeRanges {
+            openTime
+            closeTime
+          }
+        }
+      }
       floors {
         floorCode
         order

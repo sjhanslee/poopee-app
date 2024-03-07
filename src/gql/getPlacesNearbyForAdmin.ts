@@ -36,6 +36,15 @@ export const GET_PLACES_NEARBY_FOR_ADMIN = gql`
       }
       imageUrls
       mainImageUrl
+      openingHours {
+        days {
+          dayNumber
+          timeRanges {
+            openTime
+            closeTime
+          }
+        }
+      }
       restroomImages {
         gender
         type

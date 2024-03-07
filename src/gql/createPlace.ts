@@ -17,6 +17,15 @@ export const CREATE_PLACE = gql`
         latitude
         longitude
       }
+      openingHours {
+        days {
+          dayNumber
+          timeRanges {
+            openTime
+            closeTime
+          }
+        }
+      }
       floors {
         _id
         __typename

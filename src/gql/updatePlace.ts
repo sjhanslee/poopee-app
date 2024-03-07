@@ -18,6 +18,15 @@ export const UPDATE_PLACE = gql`
       reviewState
       publishState
       imageUrls
+      openingHours {
+        days {
+          dayNumber
+          timeRanges {
+            openTime
+            closeTime
+          }
+        }
+      }
       floors {
         _id
         floorCode
