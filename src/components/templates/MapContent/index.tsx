@@ -4,22 +4,21 @@ import { openSettings } from 'react-native-permissions';
 import MapView, { MapPressEvent, Marker, MarkerPressEvent } from 'react-native-maps';
 import { IconButton, Text } from '@atoms';
 import { ListCard } from '@molecules';
-import { Coordinates } from '@types';
-import { colors, defaultStyles, isAndroid, isProduction } from '@constants';
+import { Coordinates, CurrentTime } from '@types';
+import { DEVICE_HEIGHT, colors, defaultStyles, isAndroid, isProduction } from '@constants';
 import { useTranslation } from '@hooks';
 // import { getPlaceFullName } from '@utils';
 // import BlueMarkerImage from '@images/map_marker_blue.png';
 
-// todo (after MVP): apply marker scale-related animation - 4/20/2023
 // todo: add MapView's initialRegion if necessary (just found out that omitting initialRegion shows South Korea as initial region)
 // todo: uncomment timeout-related code in onPressLocationButton if necessary in preventing spamming press action
 // todo: add timeout & clearout to animateToCurrentLocation for situations where the user wants to stop animation by touching on the screen
-// todo (stretch): animate marker to center area when it's initially on the bottom portion of the screen when it's pressed (so that the ListCard doesn't hide the marker)
-// todo (stretch): make the selected place marker look different from the rest (make it bigger, change color, etc.)
 
 // let timeoutId: NodeJS.Timeout;
 // const MARKER_HEIGHT = 26.4; // 66 // ! delete
-const MAP_CARD_HEIGHT = 260; // ! rough estimate (150 + 87.3 + 16 marginBottom = 253.3)
+// const MAP_CARD_HEIGHT = 260; // ! rough estimate (150 + 87.3 + 16 marginBottom = 253.3)
+// const MAP_CARD_HEIGHT = 275;
+const isLongScreen = DEVICE_HEIGHT > 750;
 
 interface MapContentProps {
   places: any; // ! should pass the least amount of info to MapContent? (MapContent doesn't need every detail from places)
@@ -28,11 +27,12 @@ interface MapContentProps {
   isAnimatingToUserCoordinates: boolean;
   isVisible: boolean;
   isAdmin?: boolean;
+  currentTime: CurrentTime;
+  latitudeDelta?: number | null;
   getUserCoordinates: () => void;
   onPressPlaceCard: (place: any) => void;
   onRegionChangeComplete?: (region, details) => void;
   // ! delete
-  // latitudeDelta?: number | null;
   // longitudeDelta?: number | null;
 }
 
@@ -43,11 +43,12 @@ const MapContent = ({
   isAnimatingToUserCoordinates,
   isVisible,
   isAdmin,
+  currentTime,
+  latitudeDelta = 0, // AdminScreen won't have latitudeDelta
   getUserCoordinates,
   onPressPlaceCard,
   onRegionChangeComplete,
 }: // ! delete
-// latitudeDelta,
 // longitudeDelta,
 MapContentProps) => {
   const { t } = useTranslation();
@@ -185,15 +186,14 @@ MapContentProps) => {
     const { latitude, longitude }: Coordinates = event.nativeEvent.coordinate;
     const { x, y } = await mapRef.current?.pointForCoordinate({ latitude, longitude });
 
-    // const LONGITUDE_DELTA_DIVIDED_BY_WIDTH: number = longitudeDelta / DEVICE_WIDTH;
-    // console.log('LONGITUDE_DELTA_DIVIDED_BY_WIDTH:', LONGITUDE_DELTA_DIVIDED_BY_WIDTH);
-    // const LATITUDE_DELTA_DIVIDED_BY_HEIGHT: number = latitudeDelta / mapHeight;
-    // console.log('LATITUDE_DELTA_DIVIDED_BY_HEIGHT:', LATITUDE_DELTA_DIVIDED_BY_HEIGHT);
+    // Calculate new latitude and longitude for the center of the map - 3/5/2024
+    const newLatitude = latitude - latitudeDelta / (isLongScreen ? 5 : 4);
 
     // * if marker is located behind ListCard component (i.e. bottom part of screen), animate to marker coordinates
-    if (y > mapHeight - MAP_CARD_HEIGHT) {
+    if (y > mapHeight / 2) {
+      // if (y > mapHeight - MAP_CARD_HEIGHT) {
       mapRef.current?.animateToRegion(
-        { latitude, longitude },
+        { latitude: newLatitude, longitude },
         // { latitude: latitude - latitudeDelta / 5, longitude, latitudeDelta, longitudeDelta }, // ! not sure why "latitudeDelta / 5" gives me the desired result but will keep this for now - 6/30/2023
         500,
       );
@@ -489,6 +489,7 @@ MapContentProps) => {
             place={selectedPlace}
             userCoordinates={userCoordinates}
             cardType={cardType}
+            time={currentTime}
             onPress={() => onPressPlaceCard(selectedPlace)}
           />
         </View>

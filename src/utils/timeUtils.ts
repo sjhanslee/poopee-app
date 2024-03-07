@@ -1,12 +1,16 @@
 import { FIFTEEN_MINUTES, FIFTEEN_MINUTES_BEFORE_MIDNIGHT, MIDNIGHT, ONE_MINUTE_BEFORE_MIDNIGHT } from '@constants';
 
-export const getCurrentTime = () => {
-  // console.log('⏰ ⏰ ⏰ ⏰ ⏰');
+export const getCurrentTime = (where: string) => {
   const now = new Date();
-  const currentHours = String(now.getHours()).padStart(2, '0');
-  const currentMinutes = String(now.getMinutes()).padStart(2, '0');
+  const currentDay = now.getDay();
+  const currentHour = now.getHours().toString().padStart(2, '0');
+  const currentMinute = now.getMinutes().toString().padStart(2, '0');
+  const currentTime = `${currentHour}:${currentMinute}`;
 
-  return `${currentHours}:${currentMinutes}`;
+  const currentSecond = now.getSeconds().toString().padStart(2, '0');
+  console.log(where, 'getCurrentTime CURRENT TIME:', currentTime + ':' + currentSecond);
+
+  return { day: currentDay, time: currentTime };
 };
 
 export const isOpeningOrClosingSoon = (currentTime: string, openOrCloseTime: string) => {

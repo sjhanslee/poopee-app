@@ -2,7 +2,7 @@ import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { Divider, Text } from '@atoms';
 import { ListCard, ListCardSkeleton } from '@molecules';
-import { Coordinates } from '@types';
+import { Coordinates, CurrentTime } from '@types';
 import { useTranslation } from '@hooks';
 
 // todo: create ListEmptyComponent prop (different for SearchScreen and AdminScreen) - 3/26/2023
@@ -16,6 +16,7 @@ interface ListContentProps {
   refreshing?: boolean;
   loading: boolean;
   hasError: boolean;
+  currentTime: CurrentTime;
   ListHeaderComponent?:
     | React.ComponentType<any>
     | React.ReactElement<any, string | React.JSXElementConstructor<any>>
@@ -34,6 +35,7 @@ const ListContent = ({
   refreshing = false,
   loading,
   hasError,
+  currentTime,
   ListHeaderComponent,
   onPressPlaceCard,
   onRefresh,
@@ -57,6 +59,7 @@ ListContentProps) => {
             place={item}
             userCoordinates={userCoordinates}
             cardType={cardType}
+            time={currentTime}
             onPress={() => onPressPlaceCard(item)}
           />
         );

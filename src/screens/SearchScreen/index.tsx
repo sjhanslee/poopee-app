@@ -1,17 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
-import { useLazyQuery, useQuery } from '@apollo/client';
+import { useLazyQuery } from '@apollo/client';
 import Header from './Header';
 import FilterModal from './FilterModal';
-import FormModal from './FormModal';
-import { Button, Heading, IconButton, Text } from '@atoms';
+import { Button, Heading, Text } from '@atoms';
 import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
-import { ButtonFilterCategory, Coordinates, Filters, Gender, Region, RestroomFeature, RestroomType } from '@types';
+import {
+  ButtonFilterCategory,
+  Coordinates,
+  CurrentTime,
+  Filters,
+  Gender,
+  Region,
+  RestroomFeature,
+  RestroomType,
+} from '@types';
 import { GET_PLACES_NEARBY } from '@gql';
 import { colors, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors, isProduction } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
-import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
+import { getCurrentTime, getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // import { BASE_URL, TEMP_LOG_ON_BUILD } from '@env'; // ! delete
 // console.log('BASE_URL:', BASE_URL); // ! delete
 // console.log('TEMP_LOG_ON_BUILD:', TEMP_LOG_ON_BUILD); // ! delete
@@ -28,11 +36,14 @@ import { getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // * AFTER MVP
 // todo: should fetch different info depending on map zoom level -> if it's too zoomed out, we'll show the clustered markers, and for ListContent we'll alert the users to zoom in closer to see lists
 // ㄴ will need latitudeDelta and longitudeDelta info for this reason
-// todo: turn ListCard into a Bottom Sheet component (with or without third-party library)
 // todo: create template for SearchScreen/AdminScreen common layout
 // todo: add Geolocation.watchPosition logic
+
 // todo: change marker design -> users should be able to tell what type of place it is before pressing on marker (10/2/2023)
 // todo: provide distance in imperial units as well
+// todo: decide whether to get rid of horizontal scrollview at top in MapContent
+// todo: turn ListCard into a Bottom Sheet component (with or without third-party library)
+// todo: install third-party library to implement horizontal scrollview of images in ViewImageScreen (10/5/2023)
 
 // let FETCH_START_TIME: Date; // ! only used for logging time taken to fetch data
 // const LIMIT: number = 1;
@@ -63,8 +74,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const [places, setPlaces] = useState([]); // todo: find out if I can get rid of this state (and just use data.getPlacesNearby)
   const [errorMessage, setErrorMessage] = useState('');
   const [isAnimatingToUserCoordinates, setIsAnimatingToUserCoordinates] = useState<boolean>(false); // todo: find out if I can get rid of this state
-  const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'restroom_building' | 'place' | ''>('');
+  // const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'restroom_building' | 'place' | ''>('');
   const [noResults, setNoResults] = useState<boolean>(false);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [currentTime, setCurrentTime] = useState<CurrentTime>({ day: null, time: null });
+  // console.log('SearchScreen currentTime:', JSON.stringify(currentTime, null, 2));
+
   // todo (after MVP): solve aspect ratio-related issue
   // const [imageAspectRatios, setImageAspectRatios] = useState<number[][]>([]);
 
@@ -93,7 +108,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // );
 
   // * ⭐️GRAPHQL APOLLO CLIENT HOOK
-  const [getPlaces, { loading, error, data }] = useLazyQuery(GET_PLACES_NEARBY, {
+  const [getPlaces, { loading, error, data, refetch }] = useLazyQuery(GET_PLACES_NEARBY, {
     variables: {
       coordinates: { latitude: searchRegion?.latitude, longitude: searchRegion?.longitude },
       genders: filters.genders,
@@ -167,7 +182,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       // getImageAspectRatios();
       if (data.getPlacesNearby.length === 0) {
         setNoResults(true);
-        setPlaces([]);
+        setPlaces([]); // ! not sure if necessary
         return;
       }
       setPlaces(data.getPlacesNearby);
@@ -187,6 +202,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       }
     },
   });
+
+  // * get current time
+  useEffect(() => {
+    const { day, time } = getCurrentTime('search1');
+    setCurrentTime({ day, time });
+  }, []);
 
   // * fetch-related useEffect
   useEffect(() => {
@@ -389,6 +410,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // const goToPlaceDetailsScreen = (place: any) => navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place });
   const goToPlaceDetailsScreen = (place: any) =>
     navigation.navigate(routes.PLACE_DEETS, { placeBasicInfo: place, isAdmin: false });
+  // navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place, isAdmin: false });
   const onPressPlaceCard = (place: any) => goToPlaceDetailsScreen(place);
   // * FORM MODAL
   // const onPressAddPlaceButton = () => {
@@ -461,6 +483,10 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     // console.log('isUsingLonDelta:', isUsingLongitudeDelta);
     // isDifferentDelta && console.log('isDiffDelta:', isDifferentDelta);
     // console.log('IS_DIFF_REGION:', isDifferentRegion);
+    if (isDifferentDelta) {
+      setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta }));
+      // setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta, longitudeDelta }));
+    }
     if (isDifferentRegion) {
       // console.log(
       //   '🔍🔧4️⃣ 🌏 ✅ 😈 DIFF REGION, INIT:',
@@ -509,6 +535,19 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     getPlaces();
   };
 
+  const onPullToRefresh = () => {
+    // console.log('SEARCH SCREEN onPullToRefresh', refreshing);
+    setRefreshing(true);
+    const { day, time } = getCurrentTime('search2');
+    // setCurrentTime({ day, time });
+    // console.log('1');
+    refetch().then(() => {
+      // console.log('1.5');
+      setCurrentTime({ day, time });
+      setRefreshing(false);
+    });
+  };
+
   return (
     <View style={styles.screen_wrapper}>
       {loading && <ActivityIndicator pointerEvents={'none'} style={styles.loading_indicator} />}
@@ -534,11 +573,13 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         cardType={'search_map'}
         isAnimatingToUserCoordinates={isAnimatingToUserCoordinates}
         isVisible={isMapTab}
+        currentTime={currentTime}
         getUserCoordinates={getUserCoordinatesAndSetSearchRegion}
         onPressPlaceCard={onPressPlaceCard}
         onRegionChangeComplete={onRegionChangeComplete}
         // ! delete latitudeDelta and longitudeDelta
-        // latitudeDelta={searchRegion?.latitudeDelta}
+        // latitudeDelta={currentLatitudeDelta}
+        latitudeDelta={searchRegion?.latitudeDelta}
         // longitudeDelta={searchRegion?.longitudeDelta}
       />
       <ListContent
@@ -547,10 +588,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         userCoordinates={userCoordinates}
         cardType={'search_list'}
         isVisible={!isMapTab}
+        refreshing={refreshing}
         loading={loading}
         // todo: refactor
         // loading={loading || !noResults} // * added '!noResults' state because 'loading' is initially false (for a split second)
         hasError={hasError}
+        currentTime={currentTime}
         ListHeaderComponent={
           places.length
             ? () => (
@@ -561,6 +604,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
             : null
         }
         onPressPlaceCard={onPressPlaceCard}
+        onRefresh={onPullToRefresh}
         // onEndReached={fetchPlaces}
       />
 
@@ -569,6 +613,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         isFloating
         onPress={onPressAddPlaceButton}
         buttonStyle={styles.add_place_button}
+        // pressableStyle
       /> */}
 
       {showFilterModal && (

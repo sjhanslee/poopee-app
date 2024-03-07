@@ -70,8 +70,8 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
     onCompleted: () => {
       // console.log(
       //   '✅✅✅ PlaceDeetsScreen GET_PENDING_PLACE or GET_PLACE onCompleted isAdmin',
-      //   isAdmin,
-      //   JSON.stringify(data, null, 2),
+      // isAdmin,
+      // JSON.stringify(data, null, 2),
       // );
       // console.log('✅ PlaceDeetsScreen GET_PENDING_PLACE or GET_PLACE onCompleted floors', JSON.stringify(data.getPlace.floors, null, 2));
     },
@@ -162,12 +162,6 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
     });
   }, [navigation]);
 
-  useEffect(() => {
-    if (!showFormModal) {
-      refetch();
-    }
-  }, [showFormModal, refetch]);
-
   const onPressMoreOptionsButton = () => {
     Alert.alert(
       t('place_details_content.more_options_button_alert_title'),
@@ -222,6 +216,22 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
       });
   };
 
+  const onCloseFormModal = () => {
+    // console.log('onCloseFormModal:');
+    refetch()
+      .then(() => {
+        // console.log('REFETCHED');
+      })
+      .catch((err) => {
+        Alert.alert(
+          isProduction
+            ? t('common.error_alert_message')
+            : `PlaceDeetsScreen onCloseFormModal refetch error: ${err?.message} | ${err?.networkError?.result?.errors[0].message}`,
+        );
+      });
+    toggleFormModal();
+  };
+
   if (loading || loadingRestroomSuggestions) {
     return (
       <View>
@@ -254,9 +264,9 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
   // ! delete
   const cleansedPendingPlace = JSON.parse(
     JSON.stringify({
+      openingHours, // getPendingPlace has openingHours; getPlace doesn't
       ...data.getPlace,
       cheapestItem: undefined,
-      openingHours,
     }),
     omitTypename,
   ); // todo: refactor or find a better way to implement this logic (we need cheapestItem in PlaceDetailsContent but not for ReviewFormModal)
@@ -294,7 +304,7 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
               placeId={_id}
               submittedPlace={cleansedPendingPlace} // data.getPlace
               isVisible={showFormModal}
-              onClose={toggleFormModal}
+              onClose={onCloseFormModal}
             />
           )}
         </>

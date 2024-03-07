@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, View } from 'react-native';
-import { NavigationProp, ParamListBase, RouteProp, useIsFocused } from '@react-navigation/native';
+import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
+import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/native';
 import { NetworkStatus, useQuery } from '@apollo/client';
 import { Button, IconButton, Text } from '@atoms';
 import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
-import { Coordinates } from '@types';
+import { Coordinates, CurrentTime } from '@types';
 import { GET_PLACES_NEARBY_FOR_ADMIN } from '@gql';
 import { colors, isProduction } from '@constants';
-import { getPermissions, getUserCoordinates } from '@utils';
+import { getCurrentTime, getPermissions, getUserCoordinates } from '@utils';
 import { useTranslation } from '@hooks';
 
 // todo: change adminCoordinates to adminRegion
@@ -34,6 +34,8 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   const [errorMessage, setErrorMessage] = useState('');
   const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [currentTime, setCurrentTime] = useState<CurrentTime>({ day: null, time: null });
+  // console.log('AdminScreen currentTime:', JSON.stringify(currentTime, null, 2));
 
   const appStateRef = useRef(AppState.currentState);
 
@@ -88,15 +90,13 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
     },
   });
 
-  const isFocused: boolean = useIsFocused();
-
+  // * get current time on mount
   useEffect(() => {
-    if (isFocused) {
-      // console.log('isFocused -> refetch');
-      refetch();
-    }
-  }, [isFocused, refetch]);
+    const { day, time } = getCurrentTime('admin1');
+    setCurrentTime({ day, time });
+  }, []);
 
+  // * alert admin with error message
   useEffect(() => {
     // console.log('AdminScreen error message-related useEffect:');
     if (errorMessage) {
@@ -224,15 +224,18 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
     // ! delete + rename this function
     // navigation.navigate(routes.PENDING_PLACE_DETAILS, { placeBasicInfo: place });
     navigation.navigate(routes.PLACE_DEETS, { placeBasicInfo: place, isAdmin: true });
+    // navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place, isAdmin: true });
   };
   const onPressPlaceCard = (place: any) => goToPendingPlaceDetailsScreen(place);
 
   const onPullToRefresh = () => {
     // console.log('ADMIN SCREEN onPullToRefresh', refreshing);
     setRefreshing(true);
+    const { day, time } = getCurrentTime('admin3');
     // console.log('1');
     refetch().then(() => {
       // console.log('1.5');
+      setCurrentTime({ day, time });
       setRefreshing(false);
     });
   };
@@ -257,7 +260,7 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
       )}
       {error && (
         <View style={styles.try_again_button_wrapper}>
-          <Button text={t('search_screen.try_again')} isFloating onPress={onPressTryAgain} />
+          <Button text={t('common.try_again')} isFloating onPress={onPressTryAgain} />
         </View>
       )}
 
@@ -269,6 +272,7 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
         isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
         isVisible={currentTab === 'map'}
         isAdmin
+        currentTime={currentTime}
         getUserCoordinates={getAdminCoordinates}
         onPressPlaceCard={onPressPlaceCard}
         // * no need for onRegionChangeComplete
@@ -282,6 +286,7 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
         refreshing={refreshing}
         loading={loading} // ! not needed
         hasError={hasError} // ! not needed
+        currentTime={currentTime}
         ListHeaderComponent={
           places.length
             ? () => (

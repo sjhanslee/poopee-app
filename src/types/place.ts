@@ -15,6 +15,11 @@ import { CurrencyCode } from './country';
 //   url: string;
 // }
 
+export interface CurrentTime {
+  day: number | null;
+  time: string | null;
+}
+
 export interface RestroomSuggestion {
   _id: string;
   placeId: string;

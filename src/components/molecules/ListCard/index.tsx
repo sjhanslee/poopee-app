@@ -3,7 +3,7 @@ import { FlatList, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Vi
 import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Badge, Divider, Heading, Label, Text } from '@atoms';
-import { Coordinates, OpenStatus } from '@types';
+import { Coordinates, CurrentTime, OpenStatus } from '@types';
 import { FIFTEEN_MINUTES, TWENTY_FOUR_HOURS, colors, defaultStyles, fontColors, isIos } from '@constants';
 import {
   convertDistanceFormat,
@@ -45,14 +45,16 @@ interface ListCardProps {
   place: any;
   userCoordinates: Coordinates | null;
   cardType: 'search_map' | 'search_list' | 'admin_map' | 'admin_list'; // ! delete
+  time: CurrentTime;
   onPress: any;
 }
 
-const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) => {
+const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardProps) => {
   // console.log('ListCard place:', JSON.stringify(place, null, 2));
   const { t } = useTranslation();
 
   const [openStatus, setOpenStatus] = useState<OpenStatus | null>(null);
+  // console.log('ListCard openStatus:', openStatus);
 
   const {
     _id, // ! not needed
@@ -91,7 +93,6 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     ...restroomImages,
   ];
 
-  // console.log('paymentOption:', JSON.stringify(paymentOption, null, 2));
   // ! delete
   // const images = useMemo(
   //   () => [{ gender: '', type: '', floorCode: '', url: imageUrls[0] }, ...restroomImages],
@@ -128,13 +129,11 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
   const isApprovedPlace: boolean = reviewState === 'approved' && publishState === 'published';
   const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
 
-  const currentDate = new Date();
-  const currentDay = currentDate.getDay();
-  const currentHour = currentDate.getHours().toString().padStart(2, '0');
-  const currentMinute = currentDate.getMinutes().toString().padStart(2, '0');
-  const currentTime = `${currentHour}:${currentMinute}`;
+  const { day: currentDay, time: currentTime } = time;
+  // console.log('ListCard currentTime:', currentDay, currentTime);
 
   const timeRangesForYesterday = openingHours.days[currentDay === 0 ? 6 : currentDay - 1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  // console.log('ListCard timeRangesForYesterday:', timeRangesForYesterday);
   // const timeRangesForYesterday = openingHours.days[1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
   const finalTimeRangeForYesterday =
     timeRangesForYesterday !== null ? timeRangesForYesterday[timeRangesForYesterday.length - 1] : null;
@@ -142,18 +141,47 @@ const ListCard = ({ place, userCoordinates, cardType, onPress }: ListCardProps) 
     finalTimeRangeForYesterday?.openTime > finalTimeRangeForYesterday?.closeTime;
 
   const timeRangesForToday = openingHours?.days[currentDay]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  // console.log('ListCard timeRangesForToday:', timeRangesForToday);
   const isClosedToday = timeRangesForToday !== null && timeRangesForToday.length === 0;
   const hasTwoOrMoreTimeRangesForToday = timeRangesForToday !== null && timeRangesForToday.length > 1;
   const firstTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[0] : null;
   const secondTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[1] : null;
 
   const photosFlatListRef = useRef(null);
+  // console.log('refreshing:', refreshing);
 
+  // * get open status text on mount for ListContent
   useEffect(() => {
-    if (timeRangesForYesterday !== null && timeRangesForToday !== null) {
+    // console.log('ListCard useEffect 1 line 1');
+    if (!isMapContent && timeRangesForYesterday !== null && timeRangesForToday !== null) {
+      // console.log('ListCard useEffect 1 line 2');
       getOpenStatusText();
     }
   }, []);
+
+  // * get open status text again when user pulls to refresh
+  useEffect(() => {
+    // console.log('ListCard useEffect 2 line 1');
+    if (openStatus && currentTime) {
+      // console.log('ListCard useEffect 2 line 2');
+      // console.log(name, 'openStatus:', openStatus);
+      // console.log('ListCard getOpenStatusText AGAIN since time changed');
+      getOpenStatusText();
+    }
+  }, [currentTime]);
+
+  useEffect(() => {
+    // console.log('ListCard useEffect 3 line 1 isMapContent', isMapContent);
+    // if (isMapContent) {
+    if (isMapContent) {
+      // console.log('ListCard useEffect 3 line 2 CHANGE CARD');
+      if (timeRangesForYesterday === null || timeRangesForToday === null) {
+        setOpenStatus(null);
+      } else {
+        getOpenStatusText();
+      }
+    }
+  }, [_id]);
 
   // * scroll photos flat list back to beginning when place id changes
   useEffect(() => {
