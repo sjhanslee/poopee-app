@@ -10,6 +10,7 @@ import { AccessMethod, DayNumber, ItemInput as ItemInputType, Menu, OpeningHours
 // todo: refactor hasBottomButton & onPressSubmit-related code
 // ㄴ remove them if deciding to use a single BottomButton in FormModal/ReviewFormModal component
 // todo: uncomment DraggableFlatlist-related code if you find a suitable key value (make sure to add gestureHandlerRootHOC for android as well)
+// todo: fix scroll problem where the ScrollView is not scrollable when touching the ImageInputList part - 3/5/2024
 
 interface AdditionalInfoContentProps {
   openingHours?: OpeningHours;

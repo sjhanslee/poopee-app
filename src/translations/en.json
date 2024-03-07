@@ -8,7 +8,7 @@
     "add_place_button_alert_title": "What type of place is it?",
     "add_place_button_alert_subtitle": "", // "Choose from options"
     "public_restroom": "Public restroom",
-    "restroom_building": "A restroom building",
+    "restroom_building": "A restroom facility",
     "place_with_restrooms": "A place with restroom(s)",
 
     "error_loading": "Error loading"
