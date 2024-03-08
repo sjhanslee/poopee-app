@@ -6,4 +6,4 @@ export { default as PendingPlaceDetailsScreen } from './PendingPlaceDetailsScree
 export { default as PlaceDeetsScreen } from './PlaceDeetsScreen';
 export { default as PlaceDetailsScreen } from './PlaceDetailsScreen';
 export { default as SearchScreen } from './SearchScreen';
-export { default as ViewImageScreen } from './ViewImageScreen';
+export { default as ViewImagesScreen } from './ViewImagesScreen';

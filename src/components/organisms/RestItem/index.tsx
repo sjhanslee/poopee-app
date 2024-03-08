@@ -115,8 +115,8 @@ const RestItem: React.FC<RestItemProps> = ({
     setImageWidths(widths as number[]);
   };
 
-  const onPressImage = (imageUrl: string) => {
-    navigation.navigate(routes.VIEW_IMAGE, { imageUrl });
+  const onPressImage = (images: string[], initialIndex: number) => {
+    navigation.navigate(routes.VIEW_IMAGES, { images, initialIndex });
   };
 
   const onPressAddRestroomInfo = () => {
@@ -335,11 +335,11 @@ const RestItem: React.FC<RestItemProps> = ({
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.horizontal_scrollable_images_content_wrapper}
               >
-                {imageUrls.map((imageUrl, index) => {
+                {imageUrls.map((imageUrl, index, array) => {
                   return (
                     <Pressable
                       key={imageUrl}
-                      onPress={() => onPressImage(imageUrl)}
+                      onPress={() => onPressImage(array, index)}
                       style={({ pressed }) => {
                         return [styles.pressable_image_text_content, pressed && styles.image_pressed];
                       }}

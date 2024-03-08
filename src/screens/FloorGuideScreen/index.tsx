@@ -142,8 +142,8 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
     setSelectedFloorCode(floorCode);
   };
 
-  const onPressLocationImage = (locationImageUrl: string) => {
-    navigation.navigate(routes.VIEW_IMAGE, { imageUrl: locationImageUrl });
+  const onPressLocationImage = (locationImageUrls: string[], initialIndex: number) => {
+    navigation.navigate(routes.VIEW_IMAGES, { images: locationImageUrls, initialIndex });
   };
 
   const onPressLocationItem = (locationImageUrl: string) => {
@@ -278,7 +278,7 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
                     isSingleLocation={array.length === 1}
                     isAdmin={isAdmin}
                     onPress={() => onPressLocationItem(locationImageUrl)}
-                    onPressImage={() => onPressLocationImage(locationImageUrl)}
+                    onPressImage={() => onPressLocationImage(imageUrls, 0)}
                   />
                   {index !== array.length - 1 && <Divider isTransparent thicknessLevel={'thick'} />}
                 </View>
@@ -394,7 +394,7 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
               isSingleLocation={locations.length === 1}
               isAdmin={isAdmin}
               onPress={() => onPressLocationItem(selectedLocation?.imageUrls[0])}
-              onPressImage={() => onPressLocationImage(selectedLocation?.imageUrls[0])}
+              onPressImage={() => onPressLocationImage(selectedLocation?.imageUrls, 0)}
             />
           </ScrollView>
         )}

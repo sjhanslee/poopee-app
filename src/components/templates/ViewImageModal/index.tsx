@@ -47,7 +47,7 @@ const ViewImageModal: React.FC<ViewImageModalProps> = ({ imageUrl, isVisible, on
       setErrorMessage(
         isProduction
           ? t('common.error_alert_message')
-          : `ViewImageScreen error: ${err.message}. Most likely an invalid URL`,
+          : `ViewImageModal error: ${err.message}. Most likely an invalid URL`,
       );
     };
     Image.getSize(imageUrl, onSuccess, onError);

@@ -18,6 +18,6 @@ export default Object.freeze({
   PLACE_DETAILS: 'Place Details',
   PLACE_DEETS: 'Place Deets',
   FLOOR_GUIDE: 'Floor Guide',
-  VIEW_IMAGE: 'View Image',
+  VIEW_IMAGES: 'View Images',
   LOGIN: 'Login',
 });

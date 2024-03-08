@@ -258,11 +258,11 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     setImageAspectRatios(aspectRatios as number[]);
   };
 
-  const onPressImage = (imageUrl: string) => {
-    if (!imageUrl) {
-      return Alert.alert('No imageUrl');
+  const onPressImage = (images: string[], initialIndex: number) => {
+    if (!images.length) {
+      return Alert.alert('No images');
     }
-    navigation.navigate(routes.VIEW_IMAGE, { imageUrl });
+    navigation.navigate(routes.VIEW_IMAGES, { images, initialIndex });
   };
 
   // * ONLY FOR PLACE = RESTROOM
@@ -410,20 +410,31 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             data={allPlaceImageUrls} // imageCategory: 'exterior'
             // data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]} // imageCategory: 'exterior' // ! delete
             renderItem={({ item, index }) => (
-              <Pressable
-                onPress={() => onPressImage(item)}
-                // onPress={() => onPressImage(item.url)} // ! delete
-              >
+              <Pressable onPress={() => onPressImage(allPlaceImageUrls, index)} style={{ flexDirection: 'row' }}>
                 <Image
                   source={item ? { uri: item } : TempNoImage}
-                  // source={item.url ? { uri: item.url } : TempNoImage} // ! delete
                   defaultSource={TempLoadingImage}
                   resizeMode={'cover'}
                   style={[styles.top_image, { width: IMAGE_HEIGHT * imageAspectRatios[index] }]}
                 />
+                {index !== allPlaceImageUrls.length - 1 && (
+                  <Divider isVertical thicknessLevel="thin" style={{ backgroundColor: colors.WHITE }} />
+                )}
               </Pressable>
             )}
-            ItemSeparatorComponent={() => <Divider isTransparent isVertical thicknessLevel={'thin'} />}
+            // TODO: ItemSeparatorComponent not working as expected in Animated.FlatList -> update react-native-reanimated? 3/7/2024
+            // ItemSeparatorComponent={() => (
+            //   <Divider
+            //     //  isTransparent
+            //     isVertical
+            //     thicknessLevel={'thick'}
+            //     // thicknessLevel={'thin'}
+            //     style={{
+            //       backgroundColor: colors.RED,
+            //       height: IMAGE_HEIGHT,
+            //     }}
+            //   />
+            // )}
             horizontal
             showsHorizontalScrollIndicator={false}
             // bounces={false}
@@ -431,7 +442,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             style={[styles.horizontal_scrollable_top_images_wrapper, imageYAnimatedStyle]}
           />
         ) : allPlaceImageUrls.length === 1 && hasAspectRatios ? (
-          <Pressable disabled={!place.mainImageUrl} onPress={() => onPressImage(place.mainImageUrl)}>
+          <Pressable disabled={!place.mainImageUrl} onPress={() => onPressImage([place.mainImageUrl], 0)}>
             <Animated.Image
               source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempNoImage}
               defaultSource={TempLoadingImage}
@@ -608,7 +619,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                         isSingleLocation={array.length === 1}
                         isAdmin={isAdmin}
                         onPress={() => onPressLocationItem(locationImageUrl)}
-                        onPressImage={() => onPressImage(locationImageUrl)}
+                        onPressImage={() => onPressImage(location.imageUrls, 0)}
                       />
                       {index !== array.length - 1 && <Divider isTransparent thicknessLevel={'thick'} />}
                     </View>
@@ -640,11 +651,11 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                   contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
                   style={styles.horizontal_scrollable_items_wrapper}
                 >
-                  {place.menu.imageUrls.map((imageUrl, index) => {
+                  {place.menu.imageUrls.map((imageUrl, index, array) => {
                     return (
                       <Pressable
                         key={imageUrl}
-                        onPress={() => onPressImage(imageUrl)}
+                        onPress={() => onPressImage(array, index)}
                         style={({ pressed }) => {
                           return [styles.pressable_image_text_content, pressed && styles.image_pressed];
                         }}

@@ -21,7 +21,7 @@ interface LocItemProps {
   isAdmin?: boolean;
   // todo: get rid of isSingleLocation prop and just use location.description === 'single_location'?? (but edge case is that description MIGHT not be 'single_location')
   onPress: () => void;
-  onPressImage: () => void;
+  onPressImage: (images: string[], initialIndex: number) => void;
 }
 
 const LocItem: React.FC<LocItemProps> = ({

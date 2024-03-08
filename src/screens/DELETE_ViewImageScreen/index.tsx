@@ -7,6 +7,8 @@ import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
 // import TempDefaultImage from '@images/poopee_button.png';
 
+// TODO: not being used... delete file -> replaced with ViewImagesScreen 3/7/2024
+
 // todo: don't call Image.getSize if you already got the aspect ratio from previous screen
 // todo: clear out Image.getSize promise on unmount
 // ㄴ for situations where the user leaves the screen before the Image.getSize function is resolved

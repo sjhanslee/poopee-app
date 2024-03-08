@@ -69,10 +69,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
     setImageWidths(widths as number[]);
   };
 
-  // const onPressImage = (imageUrl: string) => {
-  //   navigation.navigate(routes.VIEW_IMAGE, { imageUrl });
-  // };
-
   return (
     <View
     // style={{ borderColor: 'red', borderWidth: 1 }}
