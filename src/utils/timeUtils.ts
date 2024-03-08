@@ -7,8 +7,8 @@ export const getCurrentTime = (where: string) => {
   const currentMinute = now.getMinutes().toString().padStart(2, '0');
   const currentTime = `${currentHour}:${currentMinute}`;
 
-  const currentSecond = now.getSeconds().toString().padStart(2, '0');
-  console.log(where, 'getCurrentTime CURRENT TIME:', currentTime + ':' + currentSecond);
+  // const currentSecond = now.getSeconds().toString().padStart(2, '0');
+  // console.log(where, 'getCurrentTime CURRENT TIME:', currentTime + ':' + currentSecond);
 
   return { day: currentDay, time: currentTime };
 };
@@ -173,7 +173,8 @@ export const getElapsedTime = (dateString: string) => {
       return days + ' ' + (days === 1 ? 'day ago' : 'days ago');
     case weeks < 4:
       return weeks + ' ' + (weeks === 1 ? 'week ago' : 'weeks ago');
-    case months < 12:
+    case months < 24:
+      // case months < 12:
       return months + ' ' + (months === 1 ? 'month ago' : 'months ago');
     default:
       return years + ' ' + (years === 1 ? 'year ago' : 'years ago');

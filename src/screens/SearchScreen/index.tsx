@@ -219,7 +219,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       // FETCH_START_TIME = new Date();
       // fetchPlaces();
     }
-  }, [searchRegion, filters]);
+  }, [searchRegion?.latitude, searchRegion?.longitude, searchRegion?.longitudeDelta, filters]);
 
   // useEffect(() => {
   //   console.log('💯💯💯 OFFSET + 1 💯💯💯');
@@ -484,7 +484,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     // isDifferentDelta && console.log('isDiffDelta:', isDifferentDelta);
     // console.log('IS_DIFF_REGION:', isDifferentRegion);
     if (isDifferentDelta) {
-      setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta }));
+      setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta })); // update latitudeDelta -> need it for positioning selected marker at top area of map
       // setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta, longitudeDelta }));
     }
     if (isDifferentRegion) {

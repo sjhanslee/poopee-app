@@ -363,6 +363,9 @@
     "admin": "Admin",
     "contact_us": "Contact Us",
     "settings": "Settings",
+    "distance_measurement_system": "Distance measurement system",
+    "metric": "Metric\n(m, km)",
+    "imperial": "Imperial\n(ft, mi)",
 
     "version": "v"
   },

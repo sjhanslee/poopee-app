@@ -383,7 +383,13 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
             source={imageUrls[0] ? { uri: imageUrls[0] } : TempNoImage}
             defaultSource={TempLoadingImage}
             resizeMode={'cover'}
-            style={[styles.full_width_image, { height: isSearchScreenListContent ? 200 : 150 }]}
+            style={[
+              styles.full_width_image,
+              {
+                // height: isSearchScreenListContent ? 200 : 150
+                height: IMAGE_HEIGHT_200,
+              },
+            ]}
             // style={styles.full_width_image}
           />
         ) : (
@@ -405,13 +411,14 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
                     style={[
                       styles.scrollable_image_wrapper,
                       {
-                        width: isPlaceImage ? 300 : isSearchScreenListContent ? 200 : 150, // isPlaceImage ? 300 : 200
+                        width: isPlaceImage ? 300 : 200,
+                        // width: isPlaceImage ? 300 : isSearchScreenListContent ? 200 : 150, // isPlaceImage ? 300 : 200
                         // width: IMAGE_HEIGHT_200 * imageAspectRatios[index],
                         // width: isSearchScreenListContent
                         //   ? IMAGE_HEIGHT_200 * imageAspectRatios[index]
                         //   : IMAGE_HEIGHT_150 * imageAspectRatios[index],
-                        // height: IMAGE_HEIGHT_200,
-                        height: isSearchScreenListContent ? IMAGE_HEIGHT_200 : IMAGE_HEIGHT_150,
+                        height: IMAGE_HEIGHT_200,
+                        // height: isSearchScreenListContent ? IMAGE_HEIGHT_200 : IMAGE_HEIGHT_150,
                       },
                     ]}
                     // style={[styles.scrollable_image_wrapper, { height: isSearchScreenListContent ? 200 : 150 }]}

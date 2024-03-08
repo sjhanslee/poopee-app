@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button } from '@atoms';
-import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
+import { BOTTOM_INSET, colors } from '@constants';
 
 interface BottomButtonProps {
   text: string;
