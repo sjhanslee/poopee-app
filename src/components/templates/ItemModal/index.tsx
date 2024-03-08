@@ -117,6 +117,7 @@ const ItemModal = ({
         // labelType={}
         // name={'name'}
         autoCapitalize={'words'}
+        autoFocus={item.name.length === 0}
       />
 
       <Label text={t('item_modal.currency')} wrapperStyle={styles.currency_section_label} />

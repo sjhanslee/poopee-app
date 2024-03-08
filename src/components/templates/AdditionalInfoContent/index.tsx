@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import ItemModal from '../ItemModal';
 import { Button, Divider, IconButton, Label, Text } from '@atoms';
 import { BottomButton, ImageInputList, ItemInput, TextField, TwoButtons } from '@molecules';
@@ -109,123 +109,130 @@ const AdditionalInfoContent = ({
 
   return (
     <>
-      <ScrollView
-        contentContainerStyle={styles.vertical_scrollable_content_wrapper}
-        style={styles.vertical_scrollable_wrapper}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={'padding'}
+        keyboardVerticalOffset={116} // 12 + headerHeight
       >
-        <Label text={t('additional_info_content.opening_hours')} wrapperStyle={styles.section_label} />
-        <View style={styles.opening_hours_wrapper}>
-          {openingHours?.days?.map((day, dayIndex) => {
-            const { dayNumber, timeRanges } = day;
-            const isTimeRangeNull = timeRanges === null;
-            const isClosed = !isTimeRangeNull && timeRanges.length === 0;
-            const hasTimeRanges = !isTimeRangeNull && timeRanges.length > 0;
-            return (
-              <View key={dayNumber}>
-                <View style={styles.day_wrapper}>
-                  <Text style={styles.day_text}>{t(`opening_hours.days.${dayNumber}`)}</Text>
-                  <View style={styles.day_time_ranges_wrapper}>
-                    {timeRanges?.map((timeRange, timeRangeIndex: number) => {
-                      const { openTime, closeTime } = timeRange;
-                      return (
-                        <View key={timeRangeIndex} style={styles.time_range_wrapper}>
-                          <TextField
-                            // labelText="Open time"
-                            // labelType="label_small"
-                            value={openTime}
-                            placeholder="00:00"
-                            onChangeText={(timeText: string) => {
-                              onEditOpeningHours(
-                                dayNumber,
-                                timeRangeIndex,
-                                'openTime',
-                                openTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
-                                  ? timeText + ':'
-                                  : openTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
-                                  ? timeText[0] // timeText.substring(0, 1)
-                                  : timeText,
-                              );
-                            }}
-                            keyboardType="number-pad"
-                            wrapperStyle={styles.time_text_field_wrapper}
+        <ScrollView
+          contentContainerStyle={styles.vertical_scrollable_content_wrapper}
+          style={styles.vertical_scrollable_wrapper}
+        >
+          <Label text={t('additional_info_content.opening_hours')} wrapperStyle={styles.section_label} />
+          <View style={styles.opening_hours_wrapper}>
+            {openingHours?.days?.map((day, dayIndex) => {
+              const { dayNumber, timeRanges } = day;
+              const isTimeRangeNull = timeRanges === null;
+              const isClosed = !isTimeRangeNull && timeRanges.length === 0;
+              const hasTimeRanges = !isTimeRangeNull && timeRanges.length > 0;
+              return (
+                <View key={dayNumber}>
+                  <View style={styles.day_wrapper}>
+                    <Text style={styles.day_text}>{t(`opening_hours.days.${dayNumber}`)}</Text>
+                    <View style={styles.day_time_ranges_wrapper}>
+                      {timeRanges?.map((timeRange, timeRangeIndex: number) => {
+                        const { openTime, closeTime } = timeRange;
+                        return (
+                          <View key={timeRangeIndex} style={styles.time_range_wrapper}>
+                            <TextField
+                              // labelText="Open time"
+                              // labelType="label_small"
+                              value={openTime}
+                              placeholder="00:00"
+                              onChangeText={(timeText: string) => {
+                                onEditOpeningHours(
+                                  dayNumber,
+                                  timeRangeIndex,
+                                  'openTime',
+                                  openTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
+                                    ? timeText + ':'
+                                    : openTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
+                                    ? timeText[0] // timeText.substring(0, 1)
+                                    : timeText,
+                                );
+                              }}
+                              autoFocus={openTime.length === 0}
+                              keyboardType="number-pad"
+                              wrapperStyle={styles.time_text_field_wrapper}
+                            />
+                            <TextField
+                              // labelText="Close time"
+                              // labelType="label_small"
+                              value={closeTime}
+                              placeholder="00:00"
+                              onChangeText={(timeText: string) => {
+                                onEditOpeningHours(
+                                  dayNumber,
+                                  timeRangeIndex,
+                                  'closeTime',
+                                  closeTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
+                                    ? timeText + ':'
+                                    : closeTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
+                                    ? timeText[0] // timeText.substring(0, 1)
+                                    : timeText,
+                                );
+                              }}
+                              autoFocus={openTime.length === 5}
+                              keyboardType="number-pad"
+                              wrapperStyle={styles.time_text_field_wrapper}
+                            />
+                            <IconButton
+                              icon="remove"
+                              buttonType="outlined"
+                              // theme="secondary"
+                              onPress={() => onDeleteOpeningHours(dayNumber, timeRangeIndex)}
+                            />
+                          </View>
+                        );
+                      })}
+                      <View style={styles.closed_button_and_add_button_wrapper}>
+                        {/* {isTimeRangeNull && <Text style={styles.add_hours_text}>{t('opening_hours.add_hours')}</Text>} */}
+                        {!hasTimeRanges && (
+                          <Button
+                            text={t('opening_hours.closed')}
+                            theme="secondary"
+                            buttonType={isClosed ? 'contained' : 'outlined'}
+                            onPress={() => onToggleOpeningHoursClosedState(dayNumber)}
+                            buttonStyle={styles.closed_button}
                           />
-                          <TextField
-                            // labelText="Close time"
-                            // labelType="label_small"
-                            value={closeTime}
-                            placeholder="00:00"
-                            onChangeText={(timeText: string) => {
-                              onEditOpeningHours(
-                                dayNumber,
-                                timeRangeIndex,
-                                'closeTime',
-                                closeTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
-                                  ? timeText + ':'
-                                  : closeTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
-                                  ? timeText[0] // timeText.substring(0, 1)
-                                  : timeText,
-                              );
-                            }}
-                            keyboardType="number-pad"
-                            wrapperStyle={styles.time_text_field_wrapper}
-                          />
-                          <IconButton
-                            icon="remove"
-                            buttonType="outlined"
-                            // theme="secondary"
-                            onPress={() => onDeleteOpeningHours(dayNumber, timeRangeIndex)}
-                          />
-                        </View>
-                      );
-                    })}
-                    <View style={styles.closed_button_and_add_button_wrapper}>
-                      {/* {isTimeRangeNull && <Text style={styles.add_hours_text}>{t('opening_hours.add_hours')}</Text>} */}
-                      {!hasTimeRanges && (
-                        <Button
-                          text={t('opening_hours.closed')}
-                          theme="secondary"
-                          buttonType={isClosed ? 'contained' : 'outlined'}
-                          onPress={() => onToggleOpeningHoursClosedState(dayNumber)}
-                          buttonStyle={styles.closed_button}
+                        )}
+                        <IconButton
+                          icon="add"
+                          isDisabled={(!isTimeRangeNull && timeRanges.length === 3) || isClosed}
+                          onPress={() => onAddOpeningHours(dayNumber)}
                         />
-                      )}
-                      <IconButton
-                        icon="add"
-                        isDisabled={(!isTimeRangeNull && timeRanges.length === 4) || isClosed}
-                        onPress={() => onAddOpeningHours(dayNumber)}
-                      />
+                      </View>
                     </View>
                   </View>
+                  <Divider thicknessLevel="line" style={styles.divider} />
                 </View>
-                <Divider thicknessLevel="line" style={styles.divider} />
-              </View>
-            );
-          })}
-        </View>
+              );
+            })}
+          </View>
 
-        <Label text={t('additional_info_content.is_free')} wrapperStyle={styles.section_label} />
-        <Switch value={isFree} onValueChange={onToggleFreeState} style={styles.switch} />
+          <Label text={t('additional_info_content.is_free')} wrapperStyle={styles.section_label} />
+          <Switch value={isFree} onValueChange={onToggleFreeState} style={styles.switch} />
 
-        <Label
-          text={t('additional_info_content.menu_photos')}
-          wrapperStyle={[styles.section_label, { marginTop: 24 }]}
-        />
-        <Text style={styles.section_description}>{t('additional_info_content.menu_photos_description')}</Text>
-        <ImageInputList
-          imageUrls={menu.imageUrls}
-          maxNumberOfSelectableImages={10}
-          onAddImages={onAddImages}
-          onDeleteImage={onDeleteImage}
-          onReplaceImage={onReplaceImage}
-          onDragEndImageInput={onDragEndImageInput}
-        />
+          <Label
+            text={t('additional_info_content.menu_photos')}
+            wrapperStyle={[styles.section_label, { marginTop: 24 }]}
+          />
+          <Text style={styles.section_description}>{t('additional_info_content.menu_photos_description')}</Text>
+          <ImageInputList
+            imageUrls={menu.imageUrls}
+            maxNumberOfSelectableImages={10}
+            onAddImages={onAddImages}
+            onDeleteImage={onDeleteImage}
+            onReplaceImage={onReplaceImage}
+            onDragEndImageInput={onDragEndImageInput}
+          />
 
-        <Label
-          text={t('additional_info_content.things_to_buy')}
-          wrapperStyle={[styles.section_label, { marginTop: 12 }]}
-        />
-        <Text style={styles.section_description}>{t('additional_info_content.things_to_buy_description')}</Text>
-        {/* <DraggableFlatList
+          <Label
+            text={t('additional_info_content.things_to_buy')}
+            wrapperStyle={[styles.section_label, { marginTop: 12 }]}
+          />
+          <Text style={styles.section_description}>{t('additional_info_content.things_to_buy_description')}</Text>
+          {/* <DraggableFlatList
           ref={draggableItemsRef}
           keyExtractor={(item, index) => index} // ! need a suitable key in order to use DraggableFlatlist
           data={items}
@@ -262,117 +269,118 @@ const AdditionalInfoContent = ({
           containerStyle={styles.horizontal_scrollable_items_wrapper}
         /> */}
 
-        <ScrollView
-          ref={draggableItemsRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          onContentSizeChange={scrollToEnd} // todo: change scrolling logic (only scroll to end when size is increased)
-          contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
-          style={styles.horizontal_scrollable_items_wrapper}
-        >
-          {items.map((item, index) => {
-            const { name, price, currencyCode, imageUrls } = item;
-            // console.log(index, 'item:', JSON.stringify(item, null, 2));
-            const itemImageUrl = imageUrls[0];
-            return (
-              <View key={index} style={styles.item_input_wrapper}>
-                <ItemInput
-                  name={name}
-                  price={price}
-                  currencyCode={currencyCode}
-                  requiresTax={paymentOption.requiresTax}
-                  imageUrl={itemImageUrl}
-                  onPress={() => onPressItem(item, index)}
-                  onDelete={() => onDeleteItem(index)}
-                />
-              </View>
-            );
-          })}
-          <ItemInput onPress={onPressNewItem} />
-        </ScrollView>
-
-        {showItemModal && (
-          <ItemModal
-            initialItem={items[selectedItemIndex]}
-            itemIndex={selectedItemIndex}
-            isVisible={showItemModal}
-            onClose={onPressItemModalClose}
-            onDone={selectedItemIndex === -1 ? onAddItem : onEditItem}
-          />
-        )}
-
-        <View style={{ flexDirection: 'row', marginTop: 12, marginBottom: 24 }}>
-          <View style={{ flex: 1, marginHorizontal: 16 }}>
-            <Label text={t('additional_info_content.requires_tax')} wrapperStyle={{ marginBottom: 12 }} />
-            <Switch value={paymentOption.requiresTax} onValueChange={onToggleTaxState} />
-          </View>
-          <View style={{ flex: 1, marginHorizontal: 16 }}>
-            <Label text={t('additional_info_content.is_cash_only')} wrapperStyle={{ marginBottom: 12 }} />
-            <Switch value={paymentOption.isCashOnly} onValueChange={onToggleCashOnlyState} />
-          </View>
-        </View>
-
-        <View
-        // style={{ borderColor: 'blue', borderWidth: 5 }}
-        >
-          <Label
-            text={t('additional_info_content.access_method')}
-            wrapperStyle={{ marginHorizontal: 16, marginBottom: 12 }}
-          />
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              marginHorizontal: 12,
-              // borderColor: 'red', borderWidth: 1
-            }}
+          <ScrollView
+            ref={draggableItemsRef}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            onContentSizeChange={scrollToEnd} // todo: change scrolling logic (only scroll to end when size is increased)
+            contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
+            style={styles.horizontal_scrollable_items_wrapper}
           >
-            <Button
-              text={t('additional_info_content.n_a')}
-              theme={accessMethods.length === 0 ? 'secondary' : 'white'}
-              isFloating
-              onPress={() => onChangeAccessMethod('n_a')}
-              buttonStyle={styles.access_method_button}
+            {items.map((item, index) => {
+              const { name, price, currencyCode, imageUrls } = item;
+              // console.log(index, 'item:', JSON.stringify(item, null, 2));
+              const itemImageUrl = imageUrls[0];
+              return (
+                <View key={index} style={styles.item_input_wrapper}>
+                  <ItemInput
+                    name={name}
+                    price={price}
+                    currencyCode={currencyCode}
+                    requiresTax={paymentOption.requiresTax}
+                    imageUrl={itemImageUrl}
+                    onPress={() => onPressItem(item, index)}
+                    onDelete={() => onDeleteItem(index)}
+                  />
+                </View>
+              );
+            })}
+            <ItemInput onPress={onPressNewItem} />
+          </ScrollView>
+
+          {showItemModal && (
+            <ItemModal
+              initialItem={items[selectedItemIndex]}
+              itemIndex={selectedItemIndex}
+              isVisible={showItemModal}
+              onClose={onPressItemModalClose}
+              onDone={selectedItemIndex === -1 ? onAddItem : onEditItem}
             />
-            <Button
-              text={t('additional_info_content.ask_for_key')}
-              theme={accessMethods.includes('ask_for_key') ? 'secondary' : 'white'}
-              isFloating
-              onPress={() => onChangeAccessMethod('ask_for_key')}
-              buttonStyle={styles.access_method_button}
-            />
-            <Button
-              text={t('additional_info_content.ask_for_passcode')}
-              theme={accessMethods.includes('ask_for_passcode') ? 'secondary' : 'white'}
-              isFloating
-              onPress={() => onChangeAccessMethod('ask_for_passcode')}
-              buttonStyle={styles.access_method_button}
-            />
-            <Button
-              text={t('additional_info_content.passcode_on_receipt')}
-              theme={accessMethods.includes('passcode_on_receipt') ? 'secondary' : 'white'}
-              isFloating
-              onPress={() => onChangeAccessMethod('passcode_on_receipt')}
-              buttonStyle={styles.access_method_button}
-            />
-            {/* <Button text={t('additional_info_content.passcode_is_on_wall')} buttonStyle={styles.access_method_button} /> */}
-            <Button
-              text={t('additional_info_content.ask_to_buzz_you_in')}
-              theme={accessMethods.includes('ask_to_buzz_you_in') ? 'secondary' : 'white'}
-              isFloating
-              onPress={() => onChangeAccessMethod('ask_to_buzz_you_in')}
-              buttonStyle={styles.access_method_button}
-            />
-            <Button
-              text={t('additional_info_content.ask_to_open_door')}
-              theme={accessMethods.includes('ask_to_open_door') ? 'secondary' : 'white'}
-              isFloating
-              onPress={() => onChangeAccessMethod('ask_to_open_door')}
-              buttonStyle={styles.access_method_button}
-            />
+          )}
+
+          <View style={{ flexDirection: 'row', marginTop: 12, marginBottom: 24 }}>
+            <View style={{ flex: 1, marginHorizontal: 16 }}>
+              <Label text={t('additional_info_content.requires_tax')} wrapperStyle={{ marginBottom: 12 }} />
+              <Switch value={paymentOption.requiresTax} onValueChange={onToggleTaxState} />
+            </View>
+            <View style={{ flex: 1, marginHorizontal: 16 }}>
+              <Label text={t('additional_info_content.is_cash_only')} wrapperStyle={{ marginBottom: 12 }} />
+              <Switch value={paymentOption.isCashOnly} onValueChange={onToggleCashOnlyState} />
+            </View>
           </View>
-        </View>
-      </ScrollView>
+
+          <View
+          // style={{ borderColor: 'blue', borderWidth: 5 }}
+          >
+            <Label
+              text={t('additional_info_content.access_method')}
+              wrapperStyle={{ marginHorizontal: 16, marginBottom: 12 }}
+            />
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                marginHorizontal: 12,
+                // borderColor: 'red', borderWidth: 1
+              }}
+            >
+              <Button
+                text={t('additional_info_content.n_a')}
+                theme={accessMethods.length === 0 ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onChangeAccessMethod('n_a')}
+                buttonStyle={styles.access_method_button}
+              />
+              <Button
+                text={t('additional_info_content.ask_for_key')}
+                theme={accessMethods.includes('ask_for_key') ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onChangeAccessMethod('ask_for_key')}
+                buttonStyle={styles.access_method_button}
+              />
+              <Button
+                text={t('additional_info_content.ask_for_passcode')}
+                theme={accessMethods.includes('ask_for_passcode') ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onChangeAccessMethod('ask_for_passcode')}
+                buttonStyle={styles.access_method_button}
+              />
+              <Button
+                text={t('additional_info_content.passcode_on_receipt')}
+                theme={accessMethods.includes('passcode_on_receipt') ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onChangeAccessMethod('passcode_on_receipt')}
+                buttonStyle={styles.access_method_button}
+              />
+              {/* <Button text={t('additional_info_content.passcode_is_on_wall')} buttonStyle={styles.access_method_button} /> */}
+              <Button
+                text={t('additional_info_content.ask_to_buzz_you_in')}
+                theme={accessMethods.includes('ask_to_buzz_you_in') ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onChangeAccessMethod('ask_to_buzz_you_in')}
+                buttonStyle={styles.access_method_button}
+              />
+              <Button
+                text={t('additional_info_content.ask_to_open_door')}
+                theme={accessMethods.includes('ask_to_open_door') ? 'secondary' : 'white'}
+                isFloating
+                onPress={() => onChangeAccessMethod('ask_to_open_door')}
+                buttonStyle={styles.access_method_button}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
       {hasBottomButton && onPressSubmit != null && (
         <TwoButtons
           leftButtonText={t('common.save')}
@@ -436,7 +444,7 @@ const styles = StyleSheet.create({
     marginRight: 16,
     marginBottom: 0,
     marginLeft: 0,
-    // borderColor: 'green',
+    // borderColor: 'red',
     // borderWidth: 1,
   },
   closed_button_and_add_button_wrapper: {

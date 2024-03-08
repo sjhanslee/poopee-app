@@ -19,6 +19,7 @@ interface TextFieldProps {
   onBlur?: any;
   onSubmitEditing?: () => void;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters' | undefined;
+  autoFocus?: boolean;
   keyboardType?: KeyboardTypeOptions;
   wrapperStyle?: any;
 }
@@ -38,6 +39,7 @@ const TextField = ({
   onBlur,
   onSubmitEditing,
   autoCapitalize = 'sentences',
+  autoFocus = false,
   keyboardType = 'default',
   wrapperStyle,
 }: TextFieldProps) => {
@@ -58,6 +60,7 @@ const TextField = ({
           onSubmitEditing={onSubmitEditing}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
+          autoFocus={autoFocus}
           secureTextEntry={secureTextEntry}
           keyboardType={keyboardType}
           placeholderTextColor={fontColors.GRAY_PLACEHOLDER}

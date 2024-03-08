@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { useHeaderHeight } from '@react-navigation/elements';
 import Config from 'react-native-config';
@@ -111,6 +111,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           // onBlur={onBlurPlaceNameField}
           onSubmitEditing={onLogin}
           autoCapitalize={'none'}
+          autoFocus // ! delete?
         />
       </ScrollView>
       <KeyboardAvoidingView

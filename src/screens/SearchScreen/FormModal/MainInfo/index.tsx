@@ -152,6 +152,7 @@ const MainInfo = ({
         onChangeText={onChangePlaceName}
         onBlur={onBlurPlaceNameField}
         autoCapitalize={'words'}
+        autoFocus={placeName.length === 0}
       />
 
       {!isRestroomBuilding && (
