@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Badge, Divider, Heading, Label, Text } from '@atoms';
 import { Coordinates, CurrentTime, OpenStatus } from '@types';
 import { FIFTEEN_MINUTES, TWENTY_FOUR_HOURS, colors, defaultStyles, fontColors, isIos } from '@constants';
 import {
-  convertDistanceFormat,
-  getDistance,
+  reformatImperialDistance,
+  reformatMetricDistance,
+  getDistanceInKmOrMiles,
   getElapsedTime,
   getPlaceFullName,
   getPricePoint,
@@ -18,26 +20,21 @@ import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/poopee_logo.png';
 // import TempNoImage from '@images/no_image.png';
 
+import { useIsFocused } from '@react-navigation/native';
+
 // todo (after MVP): solve aspect ratio-related issue (don't need to do this actually)
 // todo: apply translations to distanceText
 // todo: rename component to PlaceCard
-// todo (after MVP): solve aspect ratio-related issue
 // todo: REFACTOR COMPONENT
 // todo: refactor distanceInKm, distanceText part where userCoordinates is null
-// todo (stretch): zoom in first & last images when bouncing
-// todo: make currentTime a global variable
 // todo (after MVP): liking/favoriting feature
-// todo: find out a way to enable scrolling and pressing for TopContent FlatList without passing 'onPress' prop
-// todo (after MVP?): uncomment openStatus and pricePoint-related code when ready
 // todo (after MVP): uncomment heart icon button-related code when ready
+// todo: find out a way to enable scrolling and pressing for TopContent FlatList without passing 'onPress' prop
 // todo (after MVP): uncomment ratings-related code and work on implementing ratings
-// todo: translate createdAt into text form (sec, min, hour, day, week, year ago)
-// // todo: install momentjs and calculate time since submission (sec, min, hour, days, weeks, years ago)
+// todo: install momentjs and calculate time since submission (sec, min, hour, days, weeks, years ago) (don't need to do this actually)
 // todo: find out why icons load slowly when not setting images as state
 // todo: add badges array prop ?
-// // todo: change card design -> get rid of ScrollView badges, also move badges below the place name (10/3/2023)
 
-const IMAGE_WIDTH = 300;
 const IMAGE_HEIGHT_200 = 200;
 const IMAGE_HEIGHT_150 = 150;
 
@@ -50,21 +47,25 @@ interface ListCardProps {
 }
 
 const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardProps) => {
-  // console.log('ListCard place:', JSON.stringify(place, null, 2));
   const { t } = useTranslation();
+  const isFocused = useIsFocused();
 
   const [openStatus, setOpenStatus] = useState<OpenStatus | null>(null);
+  const [selectedMeasurementSystem, setSelectedMeasurementSystem] = useState<'metric' | 'imperial' | null>(null);
+  // console.log('ListCard place:', JSON.stringify(place, null, 2));
   // console.log('ListCard openStatus:', openStatus);
+  // console.log('ListCard selectedMeasurementSystem:', selectedMeasurementSystem);
+  // console.log('ListCard isFocused:', isFocused);
 
   const {
-    _id, // ! not needed
-    reviewState, // ! not needed
-    publishState, // ! not needed
+    _id,
+    reviewState,
+    publishState,
     name,
     areaName,
-    generalCategory, // ! not needed
+    // generalCategory, // ! not needed
     specificCategory,
-    // coordinates, // ! not needed
+    coordinates: placeCoordinates,
     imageUrls,
     // mainImageUrl, // todo: not needed -> delete in GraphQL query
     restroomImages,
@@ -76,18 +77,16 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
     openingHours,
     cheapestItem, // ! only in Search Screen ListContent
     paymentOption,
-    accessMethods,
-    // isKeyRequired, // * not in MVP
-    // isPasscodeRequired, // * not in MVP
+    // accessMethods,
     // rating, // * not in MVP
     // reviewCount, // * not in MVP
     createdAt, // ! WIP by Josh (need to delete previously created places)
     updatedAt,
-    // pricePoint, // ! delete * newly added // ! need to review related code
     // placeName, // ! delete * newly added // ! need to review related code
     // distance, // * newly added in 1/13/2023 -> "200m", "1.5km"
   } = place;
 
+  // array of place main images & restroomImages
   const photos = [
     ...imageUrls.map((imageUrl) => ({ gender: '', type: '', floorCode: '', url: imageUrl })),
     ...restroomImages,
@@ -99,25 +98,46 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
   //   [imageUrls, restroomImages],
   // );
 
-  const distanceInKm = useMemo(() => {
+  const distanceInKmOrMiles = useMemo(() => {
     // console.log('USEMEMO 1111');
-    if (!userCoordinates) {
+    if (!userCoordinates || !selectedMeasurementSystem) {
       return null;
     }
-    return getDistance(
+    return getDistanceInKmOrMiles(
       [userCoordinates.latitude, userCoordinates.longitude],
-      [place.coordinates.latitude, place.coordinates.longitude],
+      [placeCoordinates.latitude, placeCoordinates.longitude],
+      selectedMeasurementSystem,
     );
-  }, [userCoordinates, place.coordinates.latitude, place.coordinates.longitude]);
-  // }, [userCoordinates.latitude, userCoordinates.longitude, place.coordinates.latitude, place.coordinates.longitude]);
+  }, [userCoordinates, placeCoordinates.latitude, placeCoordinates.longitude, selectedMeasurementSystem]);
+  // }, [userCoordinates.latitude, userCoordinates.longitude, placeCoordinates.latitude, placeCoordinates.longitude]);
+
   // * distance in text form (ex. "100m", "1.4km")
   const distanceText = useMemo(() => {
     // console.log('USEMEMO 2222');
-    if (!distanceInKm) {
+    if (!distanceInKmOrMiles) {
       return null;
     }
-    return convertDistanceFormat(distanceInKm);
-  }, [distanceInKm]);
+    if (selectedMeasurementSystem === 'metric') {
+      return reformatMetricDistance(distanceInKmOrMiles);
+    } else {
+      return reformatImperialDistance(distanceInKmOrMiles);
+    }
+  }, [distanceInKmOrMiles, selectedMeasurementSystem]);
+
+  useEffect(() => {
+    getStoredMeasurementSystem();
+  }, [isFocused]);
+
+  const getStoredMeasurementSystem = async () => {
+    try {
+      const currentlyStoredMeasurementSystem = await AsyncStorage.getItem('measurement_system');
+      if (currentlyStoredMeasurementSystem !== null) {
+        setSelectedMeasurementSystem(currentlyStoredMeasurementSystem);
+      }
+    } catch (error) {
+      console.warn('getStoredMeasurementSystem error:', error);
+    }
+  };
 
   const isSearchScreenListContent = cardType === 'search_list';
   // const isScreenScreen = cardType === 'search_map' || cardType === 'search_list';
@@ -732,14 +752,8 @@ export default ListCard;
           /> */
 }
 {
-  /* <Badge text={pricePoint} isBoldText isFloating wrapperStyle={styles.floating_badge} /> */
-}
-{
   /* <Badge text={getPricePoint(cheapestItem)} isBoldText isFloating wrapperStyle={styles.floating_badge} /> */
 }
 {
   /* <Badge text={'Newly added'} isFloating wrapperStyle={styles.floating_badge} /> */
-}
-{
-  /* {isKeyRequired && <Badge text={'🔑'} isFloating textStyle={{ fontSize: 13 }} />} */
 }
