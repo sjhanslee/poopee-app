@@ -184,7 +184,7 @@ const LocationsInfo = gestureHandlerRootHOC(
           text={t('locations_info.add_a_new_location')}
           iconLeft={'add'}
           // buttonType={'outlined'}
-          isFloating
+          // isFloating // ! delete
           onPress={onPressAddANewLocation}
           buttonStyle={styles.add_a_floor_button}
         />

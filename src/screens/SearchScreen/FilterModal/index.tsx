@@ -315,7 +315,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             text={t('filter_modal.any')}
             buttonSizeType={'small'}
             theme={showingAnyCategory ? 'secondary' : 'white'}
-            isFloating
+            isFloating // ! delete
             onPress={() => onPressCategory('any')}
             buttonStyle={styles.rounded_button}
           />
@@ -323,7 +323,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             text={t('place_general_categories.public')}
             buttonSizeType={'small'}
             theme={isPublicSelected ? 'secondary' : 'white'}
-            isFloating
+            isFloating // ! delete
             onPress={() => onPressCategory('public')}
             buttonStyle={styles.rounded_button}
           />
@@ -340,7 +340,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
                 text={t(`place_specific_categories.${specificCategory}`)}
                 buttonSizeType={'small'}
                 theme={isSelected ? 'secondary' : 'white'}
-                isFloating
+                isFloating // ! delete
                 onPress={() => onPressCategory(specificCategory, generalCategory)}
                 buttonStyle={styles.rounded_button}
               />

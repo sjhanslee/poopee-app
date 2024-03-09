@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import Header from './Header';
-import { colors, STATUS_BAR_HEIGHT } from '@constants';
+import { colors } from '@constants';
 
 // todo: find out if memo works here
 // todo: move Header content here and delete Header?

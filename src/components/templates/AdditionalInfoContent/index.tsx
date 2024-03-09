@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ItemModal from '../ItemModal';
 import { Button, Divider, IconButton, Label, Text } from '@atoms';
-import { BottomButton, ImageInputList, ItemInput, TextField, TwoButtons } from '@molecules';
+import { ImageInputList, ItemInput, TextField, TwoButtons } from '@molecules';
 import { useToggle, useTranslation } from '@hooks';
 import { AccessMethod, DayNumber, ItemInput as ItemInputType, Menu, OpeningHours, PaymentOption } from '@types';
 // import TempDefaultItemImage from '@images/poopee_button.png';
@@ -76,6 +77,7 @@ const AdditionalInfoContent = ({
 }: AdditionalInfoContentProps) => {
   const [showItemModal, toggleItemModal] = useToggle();
   const { t } = useTranslation();
+  const { top: topInset } = useSafeAreaInsets();
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
   // console.log('AdditionalInfoContent openingHours:', JSON.stringify(openingHours, null, 2));
@@ -112,7 +114,7 @@ const AdditionalInfoContent = ({
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={'padding'}
-        keyboardVerticalOffset={116} // 12 + headerHeight
+        keyboardVerticalOffset={57 + topInset} // 12 + headerHeight
       >
         <ScrollView
           contentContainerStyle={styles.vertical_scrollable_content_wrapper}
@@ -337,28 +339,28 @@ const AdditionalInfoContent = ({
               <Button
                 text={t('additional_info_content.n_a')}
                 theme={accessMethods.length === 0 ? 'secondary' : 'white'}
-                isFloating
+                // isFloating
                 onPress={() => onChangeAccessMethod('n_a')}
                 buttonStyle={styles.access_method_button}
               />
               <Button
                 text={t('additional_info_content.ask_for_key')}
                 theme={accessMethods.includes('ask_for_key') ? 'secondary' : 'white'}
-                isFloating
+                // isFloating
                 onPress={() => onChangeAccessMethod('ask_for_key')}
                 buttonStyle={styles.access_method_button}
               />
               <Button
                 text={t('additional_info_content.ask_for_passcode')}
                 theme={accessMethods.includes('ask_for_passcode') ? 'secondary' : 'white'}
-                isFloating
+                // isFloating
                 onPress={() => onChangeAccessMethod('ask_for_passcode')}
                 buttonStyle={styles.access_method_button}
               />
               <Button
                 text={t('additional_info_content.passcode_on_receipt')}
                 theme={accessMethods.includes('passcode_on_receipt') ? 'secondary' : 'white'}
-                isFloating
+                // isFloating
                 onPress={() => onChangeAccessMethod('passcode_on_receipt')}
                 buttonStyle={styles.access_method_button}
               />
@@ -366,14 +368,14 @@ const AdditionalInfoContent = ({
               <Button
                 text={t('additional_info_content.ask_to_buzz_you_in')}
                 theme={accessMethods.includes('ask_to_buzz_you_in') ? 'secondary' : 'white'}
-                isFloating
+                // isFloating
                 onPress={() => onChangeAccessMethod('ask_to_buzz_you_in')}
                 buttonStyle={styles.access_method_button}
               />
               <Button
                 text={t('additional_info_content.ask_to_open_door')}
                 theme={accessMethods.includes('ask_to_open_door') ? 'secondary' : 'white'}
-                isFloating
+                // isFloating
                 onPress={() => onChangeAccessMethod('ask_to_open_door')}
                 buttonStyle={styles.access_method_button}
               />

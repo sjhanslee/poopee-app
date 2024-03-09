@@ -27,7 +27,7 @@ const BottomButton = ({
       <Button
         text={text}
         buttonShapeType={'rounded_corners'}
-        isFloating={!isDisabled}
+        // isFloating={!isDisabled} // ! delete
         isDisabled={isDisabled}
         showErrorMessageOnPress={showErrorMessageOnPress}
         onPress={onPress}

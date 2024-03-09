@@ -123,7 +123,7 @@ const Header = ({ initialFilters, isMapTab, onPressTabButton, onPressFiltersButt
           iconLeft={'toilet_accessible'}
           buttonSizeType={'small'}
           theme={initialFilters.restroomFeatures.includes('accessible') ? 'secondary' : 'white'}
-          isFloating
+          // isFloating // ! delete
           onPress={() => onApplyFilter('restroomFeatures', 'accessible')}
           buttonStyle={styles.common_filter_button}
         />

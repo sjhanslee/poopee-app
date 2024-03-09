@@ -197,7 +197,7 @@ const ItemModal = ({
       <Button
         text={isEditing ? t('common.modify') : t('common.add')}
         buttonShapeType={'rounded_corners'}
-        isFloating={!isButtonDisabled()}
+        // isFloating={!isButtonDisabled()} // ! delete
         isDisabled={isButtonDisabled()}
         showErrorMessageOnPress
         onPress={isButtonDisabled() ? onPressAddOrModifyDisabled : onPressAddOrModify}

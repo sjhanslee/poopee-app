@@ -49,7 +49,7 @@ const FilterItemList = ({
           buttonShapeType={'rectangle'}
           buttonSizeType={'small'}
           theme={showingAny ? 'secondary' : 'white'}
-          isFloating
+          isFloating // ! delete
           onPress={() => onPressItem(filterCategory, 'any')}
           buttonStyle={styles.any_button}
           overlayStyle={styles.any_button}
@@ -68,7 +68,7 @@ const FilterItemList = ({
               buttonSizeType={'small'}
               theme={!showingAny && initialFilters.includes(code) ? 'secondary' : 'white'}
               showDefaultIconColor={filterCategory === 'genders'}
-              isFloating
+              isFloating // ! delete
               onPress={() => onPressItem(filterCategory, code)}
               buttonStyle={isLastFilter && styles.last_button}
               overlayStyle={isLastFilter && styles.last_button}
