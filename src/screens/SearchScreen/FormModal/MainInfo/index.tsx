@@ -224,7 +224,7 @@ const MainInfo = ({
         <Label
           text={isRestroomBuilding ? t('main_info.restroom_photo') : t('main_info.place_photos')}
           // text={isRestroomBuilding ? 'Photo' : 'Photos'}
-          isRequiredField={isRestroomBuilding}
+          // isRequiredField={isRestroomBuilding} // todo: uncomment code if we decide to make more fields required.
           isRedText={isRestroomBuilding && showPlacePhotoErrorMessage} // ! not sure if 'isRestroomBuilding &&' is necessary
           wrapperStyle={!isRestroomBuilding && styles.standard_place_photos_section_label_wrapper}
         />
@@ -275,7 +275,7 @@ const MainInfo = ({
         <>
           <Label
             text={t('main_info.restroom_features')}
-            isRequiredField
+            // isRequiredField // todo: uncomment code if we decide to make more fields required.
             isRedText={showRestroomsErrorMessage}
             wrapperStyle={styles.restrooms_label_wrapper}
           />

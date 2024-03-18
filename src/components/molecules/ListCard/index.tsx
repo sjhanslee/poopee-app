@@ -114,7 +114,7 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
   // * distance in text form (ex. "100m", "1.4km")
   const distanceText = useMemo(() => {
     // console.log('USEMEMO 2222');
-    if (!distanceInKmOrMiles) {
+    if (typeof distanceInKmOrMiles !== 'number') {
       return null;
     }
     if (selectedMeasurementSystem === 'metric') {

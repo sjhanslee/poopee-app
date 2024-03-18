@@ -65,8 +65,6 @@ import { useTranslation } from '@hooks';
 
 const PLACE_FORM_HEADER_TITLES = ['drop_marker', 'place_info', 'locations_info', 'additional_info'];
 const RESTROOM_BUILDING_FORM_HEADER_TITLES = ['drop_marker', 'restroom_info', 'additional_info'];
-// const PLACE_FORM_HEADER_TITLES = ['Drop Marker', 'Place Info', 'Locations Info', 'Additional Info'];
-// const RESTROOM_BUILDING_FORM_HEADER_TITLES = ['Drop Marker', 'Restroom Info', 'Additional Info'];
 let CREATE_PLACE_START_TIME: Date; // ! only used for logging time taken to fetch data
 
 interface FormModalProps {
@@ -288,11 +286,15 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       case 0:
         return !place.coordinates; // ! don't need this line tbh
       case 1:
-        return isRestroomBuilding
-          ? !(place.name && place.imageUrls.length && floors[0].locations[0].restrooms.length)
-          : !(place.name && place.generalCategory);
+        return isRestroomBuilding ? !place.name : !(place.name && place.generalCategory);
+      // todo: uncomment code below if we decide to make more fields required.
+      // return isRestroomBuilding
+      //   ? !(place.name && place.imageUrls.length && floors[0].locations[0].restrooms.length)
+      //   : !(place.name && place.generalCategory);
       case 2:
-        return isRestroomBuilding ? false : !floors.length;
+        return false;
+      // todo: uncomment code below if we decide to make more fields required.
+      // return isRestroomBuilding ? false : !floors.length;
       case 3:
         return;
       default: // do nothing
@@ -388,8 +390,9 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       case 1:
         if (isRestroomBuilding) {
           if (!place.name) setShowNameErrorMessage(true);
-          if (!place.imageUrls.length) setShowPlacePhotoErrorMessage(true);
-          if (!floors[0].locations[0].restrooms.length) setShowRestroomsErrorMessage(true);
+          // todo: uncomment code below if we decide to make more fields required.
+          // if (!place.imageUrls.length) setShowPlacePhotoErrorMessage(true);
+          // if (!floors[0].locations[0].restrooms.length) setShowRestroomsErrorMessage(true);
         } else {
           !place.name && setShowNameErrorMessage(true);
           !place.generalCategory && setShowCategoryErrorMessage(true);
@@ -411,21 +414,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       { text: t('add_place_form.leave'), onPress: onClose }, // * close form modal
     ]);
   };
-
-  // const getHeaderTitles = () => {
-  //   switch (currentStepIndex) {
-  //     case 0:
-  //       return 'Drop Marker';
-  //     case 1:
-  //       return 'Place Info';
-  //     case 2:
-  //       return isRestroomBuilding ? 'Restroom Info' : 'Locations Info';
-  //     case 3:
-  //       return 'Additional Info';
-  //     default: // do nothing
-  //       return 'THIS SHOULDNT SHOW EITHER';
-  //   }
-  // };
 
   // * CoordinatesInfoContent
   const onUpdatePlaceCoordinates = (coordinates: Coordinates) => {
@@ -1035,7 +1023,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   return (
     <FullscreenModal
-      // headerTitleText={getHeaderTitles()}
       headerTitleText={t(`add_place_form.${formHeaderTitles[currentStepIndex]}`)}
       headerRightButtonIcon={'clear'}
       // headerTitleText={isSubmitted ? 'Thank You' : formHeaderTitles[currentStepIndex]}
@@ -1059,6 +1046,7 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
             // rightButtonText={isSubmitted ? 'Close' : isLastStep ? 'Submit' : 'Next'}
             isRightButtonDisabled={isButtonDisabled()}
             onPressLeftButton={onPressLeftButton}
+            // onPressRightButton={onPressRightButton}
             onPressRightButton={isButtonDisabled() ? onPressRightButtonDisabled : onPressRightButton}
           />
         )}

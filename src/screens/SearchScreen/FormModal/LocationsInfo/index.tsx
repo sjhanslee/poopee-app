@@ -7,7 +7,6 @@ import { LocationItem } from '@molecules';
 import { LocationModal } from '@templates';
 import { useToggle, useTranslation } from '@hooks';
 import { FloorInput, LocationInput } from '@types';
-import { BOTTOM_INSET, colors, defaultStyles } from '@constants';
 
 // TODO: work on component
 // todo: rename gender_male icon to gender_male_standard
@@ -42,9 +41,10 @@ const LocationsInfo = gestureHandlerRootHOC(
     const hasMultipleFloors = floors.length > 1;
 
     // * if there's no added location yet, automatically show LocationModal
-    useEffect(() => {
-      !hasAddedLocation && setTimeout(() => toggleLocationModal(), 300);
-    }, []);
+    // todo: ! commented out for v0.7.0 -> uncomment code below if we decide to make more fields required.
+    // useEffect(() => {
+    //   !hasAddedLocation && setTimeout(() => toggleLocationModal(), 300);
+    // }, []);
 
     // * if there are already floors/locations added, set the first floor in floors array as the selected floor
     useEffect(() => {
