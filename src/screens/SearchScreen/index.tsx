@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-nati
 import { useLazyQuery } from '@apollo/client';
 import Header from './Header';
 import FilterModal from './FilterModal';
-import { Button, Heading, Text } from '@atoms';
+import { Button, Heading, IconButton, Text } from '@atoms';
 import { ListContent, MapContent } from '@templates';
 import routes from '@routes';
 import {
@@ -19,7 +19,7 @@ import {
 import { GET_PLACES_NEARBY } from '@gql';
 import { colors, DEVICE_HEIGHT, DEVICE_WIDTH, fontColors, isProduction } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
-import { getCurrentTime, getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
+import { getCurrentTime, getOpenStatus, getPermissions, getUserCoordinates, roundDecimalNumber } from '@utils';
 // import { BASE_URL, TEMP_LOG_ON_BUILD } from '@env'; // ! delete
 // console.log('BASE_URL:', BASE_URL); // ! delete
 // console.log('TEMP_LOG_ON_BUILD:', TEMP_LOG_ON_BUILD); // ! delete
@@ -54,7 +54,6 @@ interface SearchScreenProps {
 
 const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * ⭐️CUSTOM HOOKS
-  // const [showFormModal, toggleFormModal] = useToggle();
   const [showFilterModal, toggleFilterModal] = useToggle();
   const { t } = useTranslation();
 
@@ -72,9 +71,10 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // const [offset, setOffset] = useState<number>(0);
   // console.log('🤥 offset:', offset);
   const [places, setPlaces] = useState([]); // todo: find out if I can get rid of this state (and just use data.getPlacesNearby)
+  const [showOpenPlacesOnly, setShowOpenPlacesOnly] = useState<boolean>(false);
+  const [showFreePlacesOnly, setShowFreePlacesOnly] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [isAnimatingToUserCoordinates, setIsAnimatingToUserCoordinates] = useState<boolean>(false); // todo: find out if I can get rid of this state
-  // const [formPlaceType, setFormPlaceType] = useState<'public_restroom' | 'restroom_building' | 'place' | ''>('');
   const [noResults, setNoResults] = useState<boolean>(false);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<CurrentTime>({ day: null, time: null });
@@ -90,19 +90,51 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * ⭐️VARIABLES
   const isMapTab: boolean = currentTab === 'map';
   const hasError: boolean = errorMessage.length > 0;
+  // const noFilters: boolean =
+  //   !filters.genders.length &&
+  //   !filters.restroomTypes.length &&
+  //   !filters.restroomFeatures.length &&
+  //   !filters.categories.length;
+
+  useEffect(() => {
+    if (data?.getPlacesNearby === undefined) return;
+    if (showOpenPlacesOnly && showFreePlacesOnly) {
+      // console.log('1️⃣');
+      const newPlaces = data.getPlacesNearby.filter((place) => {
+        const { openingHours, isFree } = place;
+        const openStatus = getOpenStatus(openingHours);
+        return (openStatus === 'open' || openStatus === 'closes_soon') && isFree;
+      });
+      setPlaces(newPlaces);
+    } else if (showOpenPlacesOnly) {
+      // console.log('2️⃣');
+      const newPlaces = data.getPlacesNearby.filter((place) => {
+        const openStatus = getOpenStatus(place.openingHours);
+        return openStatus === 'open' || openStatus === 'closes_soon';
+      });
+      setPlaces(newPlaces);
+    } else if (showFreePlacesOnly) {
+      // console.log('3️⃣');
+      const newPlaces = data.getPlacesNearby.filter((place) => {
+        return place.isFree;
+      });
+      setPlaces(newPlaces);
+    } else {
+      // console.log('4️⃣');
+      setPlaces(data.getPlacesNearby);
+    }
+  }, [showOpenPlacesOnly, showFreePlacesOnly]);
 
   // console.log(
-  //   '🔍⭐️ SearchScreen:',
-  //   'USER_COORDS',
-  //   JSON.stringify(userCoordinates, null, 2),
-  //   'SEARCH_REGION',
-  //   JSON.stringify(searchRegion, null, 2),
-  //   'IS_ANIMATING',
-  //   isAnimatingToUserCoordinates,
-  //   'SHOW_FORM_MODAL',
-  //   showFormModal,
-  //   'FILTERS',
-  //   JSON.stringify(filters, null, 2),
+  //   // '🔍⭐️ SearchScreen:',
+  //   // 'USER_COORDS',
+  //   // JSON.stringify(userCoordinates, null, 2),
+  //   // 'SEARCH_REGION',
+  //   // JSON.stringify(searchRegion, null, 2),
+  //   // 'IS_ANIMATING',
+  //   // isAnimatingToUserCoordinates,
+  //   // 'FILTERS',
+  //   // JSON.stringify(filters, null, 2),
   //   'PLACES',
   //   JSON.stringify(places, null, 2),
   // );
@@ -249,18 +281,34 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   useEffect(() => {
     // console.log('🔍3️⃣ SearchScreen Header-related useEffect:');
     navigation.setOptions({
-      // headerTransparent: isMapTab, // ! delete if unstable
+      headerTransparent: isMapTab, // ! delete if unstable
       header: () => (
         <Header
           initialFilters={filters}
           isMapTab={isMapTab}
+          showOpenPlacesOnly={showOpenPlacesOnly}
+          showFreePlacesOnly={showFreePlacesOnly}
           onPressTabButton={toggleCurrentTab}
+          onPressOpen={toggleOpenPlacesOnlyState}
+          onPressFree={toggleFreePlacesOnlyState}
           onApplyFilter={onApplyHeaderFilter}
           onPressFiltersButton={toggleFilterModal}
         />
       ),
     });
-  }, [navigation, filters, isMapTab, toggleFilterModal]);
+  }, [navigation, filters, isMapTab, showOpenPlacesOnly, showFreePlacesOnly, toggleFilterModal]);
+
+  // const onPressOpen = () => {
+  //   toggleOpenPlacesOnlyState()
+  // }
+
+  const toggleOpenPlacesOnlyState = () => {
+    setShowOpenPlacesOnly((prevState) => !prevState);
+  };
+
+  const toggleFreePlacesOnlyState = () => {
+    setShowFreePlacesOnly((prevState) => !prevState);
+  };
 
   // * Location permission on mount
   useEffect(() => {
@@ -412,43 +460,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     navigation.navigate(routes.PLACE_DEETS, { placeBasicInfo: place, isAdmin: false });
   // navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place, isAdmin: false });
   const onPressPlaceCard = (place: any) => goToPlaceDetailsScreen(place);
-  // * FORM MODAL
-  // const onPressAddPlaceButton = () => {
-  //   Alert.alert(
-  //     t('search_screen.add_place_button_alert_title'), // ! temp text (Is it a public restroom?)
-  //     // 'What type of place is it?', // ! temp text (Is it a public restroom?)
-  //     t('search_screen.add_place_button_alert_subtitle'),
-  //     // 'Choose from options', // ! temp text
-  //     [
-  //       {
-  //         text: t('search_screen.restroom_building'),
-  //         onPress: () => onPressPlaceType('restroom_building'),
-  //         // text: t('search_screen.public_restroom'),
-  //         // onPress: () => onPressPlaceType('public_restroom'),
-  //         style: 'default',
-  //       }, // style works only on iOS
-  //       { text: t('search_screen.place_with_restrooms'), onPress: () => onPressPlaceType('place'), style: 'default' }, // style works only on iOS
-  //       { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
-  //     ],
-  //     {
-  //       cancelable: true, // only Android
-  //       onDismiss: () => Alert.alert('This alert was dismissed by tapping outside of the alert dialog.'), // only Android
-  //     },
-  //   );
-  // };
-
-  // * when PUBLIC RESTROOM or PLACE is selected after pressing 'Add place button'
-  // const onPressPlaceType = (placeType: 'public_restroom' | 'restroom_building' | 'place') => {
-  //   // todo: find out why these two state updates are happening separately
-  //   setFormPlaceType(placeType); // * set formPlaceType (this has to fire before toggleFormModal)
-  //   toggleFormModal(); // * show form modal
-  // };
-
-  // const onPressCloseFormModal = () => {
-  //   // todo: find out why these two state updates are happening separately
-  //   toggleFormModal(); // * close form modal (this has to fire before setFormPlaceType)
-  //   setFormPlaceType(''); // * initialize formPlaceType (not needed technically)
-  // };
 
   // todo: change isDifferentRegion logic (choose between 6 or 7 decimals. only compare either latitudeDelta or longitudeDelta (whichever is larger/being used?)) -> currently being rendered an extra time
   const onRegionChangeComplete = (region, details) => {
@@ -569,6 +580,15 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       <MapContent
         // places={data.getPlacesNearby} // ! shouldn't use this logic
         places={places}
+        // places={
+        //   showOpenPlacesOnly
+        //     ? places.filter((place) => {
+        //         const openStatus = getOpenStatus(place.openingHours);
+        //         console.log('MapContent openStatus:', openStatus);
+        //         return openStatus === 'open' || openStatus === 'closes_soon';
+        //       })
+        //     : places
+        // }
         userCoordinates={userCoordinates}
         cardType={'search_map'}
         isAnimatingToUserCoordinates={isAnimatingToUserCoordinates}
@@ -608,13 +628,21 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         // onEndReached={fetchPlaces}
       />
 
-      {/* <IconButton
-        icon={'add'} //
+      <IconButton
+        icon={isMapTab ? 'list' : 'map'}
         isFloating
-        onPress={onPressAddPlaceButton}
-        buttonStyle={styles.add_place_button}
-        // pressableStyle
-      /> */}
+        onPress={toggleCurrentTab}
+        // buttonStyle={styles.button}
+        pressableStyle={styles.tab_button_pressable}
+      />
+      <IconButton
+        icon="filter"
+        // theme={noFilters ? 'primary' : 'secondary'}
+        isFloating
+        onPress={toggleFilterModal}
+        // buttonStyle={styles.button}
+        pressableStyle={styles.filter_button_pressable}
+      />
 
       {showFilterModal && (
         <FilterModal
@@ -624,14 +652,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
           onClose={toggleFilterModal}
         />
       )}
-      {/* {showFormModal && (
-        <FormModal
-          isPublicRestroom={formPlaceType === 'public_restroom'}
-          isRestroomBuilding={formPlaceType === 'restroom_building'}
-          isVisible={showFormModal}
-          onClose={onPressCloseFormModal}
-        />
-      )} */}
     </View>
   );
 };
@@ -677,11 +697,20 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
 
-  // add_place_button: {
-  //   position: 'absolute',
-  //   right: 8,
-  //   bottom: 8,
+  // button: {
+  // backgroundColor: colors.WHITE,
+  // backgroundColor: colors.BACKGROUND,
   // },
+  tab_button_pressable: {
+    position: 'absolute',
+    bottom: 24,
+    right: 8,
+  },
+  filter_button_pressable: {
+    position: 'absolute',
+    bottom: 96,
+    right: 8,
+  },
 });
 
 export default SearchScreen;

@@ -4,9 +4,10 @@ import { openSettings } from 'react-native-permissions';
 import MapView, { MapPressEvent, Marker, MarkerPressEvent } from 'react-native-maps';
 import { IconButton, Text } from '@atoms';
 import { ListCard } from '@molecules';
-import { Coordinates, CurrentTime } from '@types';
-import { DEVICE_HEIGHT, colors, defaultStyles, isAndroid, isProduction } from '@constants';
+import { Coordinates, CurrentTime, OpeningHours } from '@types';
+import { DEVICE_HEIGHT, colors, defaultStyles, isAndroid } from '@constants';
 import { useTranslation } from '@hooks';
+import { getOpenStatus } from '@utils';
 // import { getPlaceFullName } from '@utils';
 // import BlueMarkerImage from '@images/map_marker_blue.png';
 
@@ -95,34 +96,34 @@ MapContentProps) => {
   //   console.log('🧭 getUserLocation:');
   // };
 
-  const getCircularMarkerColor = (placeGeneralCategory: string) => {
-    switch (placeGeneralCategory) {
-      case 'public':
-        // return colors.GREEN;
-        // return '#66ff66';
-        // return '#00cc00';
-        return '#85e085';
-      // return '#00e600';
-      case 'food_and_drink':
-        return '#33ccff';
-      // return colors.PRIMARY;
-      // return colors.DANGER;
-      case 'shopping':
-        return '#ff6666';
-      // return colors.RED;
-      // return colors.PRIMARY;
-      case 'transportation':
-        return colors.MEDIUM_GRAY;
-      // return colors.BLUE;
-      case 'arts_and_entertainment':
-        return colors.PURPLE;
-      case 'other':
-        // return colors.WHITE;
-        return colors.MEDIUM_GRAY;
-      default:
-        return colors.SECONDARY;
-    }
-  };
+  // const getCircularMarkerColor = (placeGeneralCategory: string) => {
+  //   switch (placeGeneralCategory) {
+  //     case 'public':
+  //       // return colors.GREEN;
+  //       // return '#66ff66';
+  //       // return '#00cc00';
+  //       return '#85e085';
+  //     // return '#00e600';
+  //     case 'food_and_drink':
+  //       return '#33ccff';
+  //     // return colors.PRIMARY;
+  //     // return colors.DANGER;
+  //     case 'shopping':
+  //       return '#ff6666';
+  //     // return colors.RED;
+  //     // return colors.PRIMARY;
+  //     case 'transportation':
+  //       return colors.MEDIUM_GRAY;
+  //     // return colors.BLUE;
+  //     case 'arts_and_entertainment':
+  //       return colors.PURPLE;
+  //     case 'other':
+  //       // return colors.WHITE;
+  //       return colors.MEDIUM_GRAY;
+  //     default:
+  //       return colors.SECONDARY;
+  //   }
+  // };
 
   const animateMarker = (index: number) => {
     Animated.spring(markerScales[index], {
@@ -261,6 +262,84 @@ MapContentProps) => {
     // mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }, 1000); // ! temporarily commented out // latitudeDelta: 0.011902, longitudeDelta: 0.08368
   }, [userCoordinates]);
 
+  // const getOpenClosedState = (openingHours: OpeningHours) => {
+  //   console.log('getOpenClosedState currentTime?.time:', currentTime?.time);
+  //   const timeRangesForYesterday =
+  //     openingHours.days[currentTime?.day === 0 ? 6 : currentTime?.day - 1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  //   // console.log('ListCard timeRangesForYesterday:', timeRangesForYesterday);
+  //   // const timeRangesForYesterday = openingHours.days[1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  //   const finalTimeRangeForYesterday =
+  //     timeRangesForYesterday !== null ? timeRangesForYesterday[timeRangesForYesterday.length - 1] : null;
+  //   const isPlaceOpenPastMidnightFromYesterday =
+  //     finalTimeRangeForYesterday?.openTime > finalTimeRangeForYesterday?.closeTime;
+
+  //   const timeRangesForToday = openingHours?.days[currentTime?.day]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  //   // console.log('ListCard timeRangesForToday:', timeRangesForToday);
+  //   const isClosedToday = timeRangesForToday !== null && timeRangesForToday.length === 0;
+  //   const hasTwoOrMoreTimeRangesForToday = timeRangesForToday !== null && timeRangesForToday.length > 1;
+  //   const firstTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[0] : null;
+  //   const secondTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[1] : null;
+
+  //   // * for places where timeRanges are null, just return 'open' since we want the marker to have opacity of 1
+  //   if (timeRangesForYesterday === null || timeRangesForToday === null) return 'null';
+  //   // * if place is open past midnight from yesterday's final time range & isn't closed yet
+  //   if (isPlaceOpenPastMidnightFromYesterday && currentTime?.time < finalTimeRangeForYesterday.closeTime) return 'open';
+  //   // * if place is closed for the day
+  //   if (isClosedToday) return 'closed';
+  //   // * if place is open more than once for the day
+  //   if (hasTwoOrMoreTimeRangesForToday) {
+  //     // * 1️⃣ before first openTime
+  //     if (currentTime?.time < firstTimeRangeForToday.openTime) {
+  //       return 'closed';
+  //     } else if (
+  //       firstTimeRangeForToday.openTime <= currentTime?.time &&
+  //       currentTime?.time < firstTimeRangeForToday.closeTime
+  //     ) {
+  //       // * 2️⃣ during first opening hours
+  //       return 'open';
+  //     } else if (
+  //       firstTimeRangeForToday.closeTime <= currentTime?.time &&
+  //       currentTime?.time < secondTimeRangeForToday.openTime
+  //     ) {
+  //       // * 3️⃣ after first closeTime, before second openTime
+  //       return 'closed';
+  //     } else if (
+  //       secondTimeRangeForToday.openTime <= currentTime?.time &&
+  //       currentTime?.time < secondTimeRangeForToday.closeTime
+  //     ) {
+  //       // * 4️⃣ during second opening hours
+  //       return 'open';
+  //     } else if (secondTimeRangeForToday.openTime > secondTimeRangeForToday.closeTime) {
+  //       // * 5️⃣ if place is open past midnight
+  //       return 'open';
+  //     } else {
+  //       // * 6️⃣ after second closeTime
+  //       return 'closed';
+  //     }
+  //   }
+
+  //   // * standard, place has one time range for the day
+  //   // * 1️⃣ before openTime
+  //   if (currentTime?.time < firstTimeRangeForToday.openTime) {
+  //     // if place opens within 15min
+  //     return 'closed';
+  //   } else if (
+  //     firstTimeRangeForToday.openTime <= currentTime?.time &&
+  //     currentTime?.time < firstTimeRangeForToday.closeTime
+  //   ) {
+  //     // * 2️⃣ during opening hours
+  //     return 'open';
+  //   } else if (firstTimeRangeForToday.openTime > firstTimeRangeForToday.closeTime) {
+  //     // * 3️⃣ if place is open past midnight
+  //     return 'open';
+  //   } else {
+  //     // * 4️⃣ after closeTime
+  //     return 'closed';
+  //   }
+  //   // if (isClosedToday) return 'temporarily_closed';
+  //   // if (isClosedToday) return 'permanently_closed';
+  // };
+
   return (
     <View
       // style={[styles.map_content_wrapper, { display: 'none', zIndex: isPlaceSelected ? 1 : 0 }]} // ! delete
@@ -304,31 +383,34 @@ MapContentProps) => {
         // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}
         // onRegionChangeComplete={(region, details) => onRegionChangeComplete(region, details)}
         onRegionChangeComplete={onRegionChangeComplete}
-        loadingIndicatorColor={colors.SECONDARY}
-        loadingBackgroundColor={colors.PRIMARY}
-        compassOffset={{ x: -8, y: 50 }} // { x: -8, y: 100 }
+        loadingIndicatorColor={colors.PRIMARY}
+        loadingBackgroundColor={colors.BLUE}
+        // loadingIndicatorColor={colors.SECONDARY}
+        // loadingBackgroundColor={colors.BACKGROUND}
+        compassOffset={{ x: -8, y: 130 }} // { x: -8, y: 50 } // y: 100
         style={styles.map}
         // customMapStyle={mapStyles2}
       >
-        {!isProduction && userCoordinates && (
+        {/* {!isProduction && userCoordinates && (
           <Marker // * TEMP MARKER
             coordinate={userCoordinates}
             // pinColor={colors.SECONDARY}
           />
-        )}
+        )} */}
         {places.map((place, index) => {
           // console.log('place:', index, 'markerScales[index]', markerScales, markerScales[index]);
           const {
             _id,
             // name,
             // areaName,
-            generalCategory,
+            // generalCategory,
             // specificCategory,
             coordinates,
             reviewState, // ! AdminScreen
             publishState, // ! AdminScreen
             // imageUrls,
             // mainImageUrl,
+            openingHours,
             // restroomImages,
             // imageCount, // ! AdminScreen
             // restroomFeatures,
@@ -348,6 +430,8 @@ MapContentProps) => {
           // console.log(placeName, '_id:', _id);
 
           const markerScale = markerScales.length > 0 ? markerScales[index] : new Animated.Value(1);
+          // const openStatus = getOpenClosedState(openingHours);
+          const openStatus = getOpenStatus(openingHours);
 
           return (
             <Marker // ! I wanna use this one
@@ -370,22 +454,47 @@ MapContentProps) => {
               <Animated.View
                 style={[
                   styles.circular_marker,
-
                   {
                     backgroundColor: !isAdmin
-                      ? getCircularMarkerColor(generalCategory)
-                      : // ? colors.PRIMARY
-                      isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
+                      ? colors.PRIMARY
+                      : isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
                       ? colors.BLUE
                       : isApprovedPlaceWithSuggestedEdits
                       ? colors.PURPLE
                       : isPendingPlace
                       ? colors.ORANGE
                       : colors.RED,
-                    borderColor: colors.WHITE,
+                    // backgroundColor:
+                    //   !isAdmin && index % 2 === 0
+                    //     ? colors.PRIMARY
+                    //     : index % 2 !== 0
+                    //     ? colors.SECONDARY
+                    //     : isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
+                    //     ? colors.BLUE
+                    //     : isApprovedPlaceWithSuggestedEdits
+                    //     ? colors.PURPLE
+                    //     : isPendingPlace
+                    //     ? colors.ORANGE
+                    //     : colors.RED,
+                    // backgroundColor: !isAdmin
+                    //   ? getCircularMarkerColor(generalCategory)
+                    //   : // ? colors.PRIMARY
+                    //   isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
+                    //   ? colors.BLUE
+                    //   : isApprovedPlaceWithSuggestedEdits
+                    //   ? colors.PURPLE
+                    //   : isPendingPlace
+                    //   ? colors.ORANGE
+                    //   : colors.RED,
+                    // borderColor: colors.WHITE,
+                    // borderColor: !isAdmin && openStatus === 'open' ? colors.SECONDARY : colors.WHITE,
+                    // borderColor: !isAdmin && index % 2 === 0 ? colors.SECONDARY : colors.MEDIUM_GRAY,
+                    borderColor: !isAdmin ? colors.SECONDARY : colors.WHITE,
                     ...defaultStyles.shadow_light,
-                    // borderColor: !isAdmin ? colors.SECONDARY : colors.WHITE,
-                    transform: [{ scale: markerScale }],
+                    transform: [{ scale: markerScale || 1 }],
+                    // opacity: index % 2 === 0 ? 1 : 0.3,
+                    opacity:
+                      openStatus === 'opens_soon' || openStatus === 'open' || openStatus === 'closes_soon' ? 1 : 0.4,
                   },
                 ]}
               />
@@ -516,7 +625,7 @@ const styles = StyleSheet.create({
   },
   user_location_button_pressable: {
     position: 'absolute',
-    top: 120, // 180
+    top: DEVICE_HEIGHT / 3, // 180, 120
     right: 8,
   },
   map_card_wrapper: {

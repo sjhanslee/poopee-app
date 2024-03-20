@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Badge, Divider, Heading, Label, Text } from '@atoms';
 import { Coordinates, CurrentTime, OpenStatus } from '@types';
-import { FIFTEEN_MINUTES, TWENTY_FOUR_HOURS, colors, defaultStyles, fontColors, isIos } from '@constants';
+import { colors, defaultStyles, fontColors, isIos } from '@constants';
 import {
   reformatImperialDistance,
   reformatMetricDistance,
@@ -13,14 +14,12 @@ import {
   getElapsedTime,
   getPlaceFullName,
   getPricePoint,
-  getTimeDifference,
+  getOpenStatus,
 } from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/poopee_logo.png';
 // import TempNoImage from '@images/no_image.png';
-
-import { useIsFocused } from '@react-navigation/native';
 
 // todo (after MVP): solve aspect ratio-related issue (don't need to do this actually)
 // todo: apply translations to distanceText
@@ -124,21 +123,6 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
     }
   }, [distanceInKmOrMiles, selectedMeasurementSystem]);
 
-  useEffect(() => {
-    getStoredMeasurementSystem();
-  }, [isFocused]);
-
-  const getStoredMeasurementSystem = async () => {
-    try {
-      const currentlyStoredMeasurementSystem = await AsyncStorage.getItem('measurement_system');
-      if (currentlyStoredMeasurementSystem !== null) {
-        setSelectedMeasurementSystem(currentlyStoredMeasurementSystem);
-      }
-    } catch (error) {
-      console.warn('getStoredMeasurementSystem error:', error);
-    }
-  };
-
   const isSearchScreenListContent = cardType === 'search_list';
   // const isScreenScreen = cardType === 'search_map' || cardType === 'search_list';
   const isAdminScreen = cardType === 'admin_map' || cardType === 'admin_list';
@@ -149,169 +133,47 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
   const isApprovedPlace: boolean = reviewState === 'approved' && publishState === 'published';
   const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
 
-  const { day: currentDay, time: currentTime } = time;
-  // console.log('ListCard currentTime:', currentDay, currentTime);
-
-  const timeRangesForYesterday = openingHours.days[currentDay === 0 ? 6 : currentDay - 1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
-  // console.log('ListCard timeRangesForYesterday:', timeRangesForYesterday);
-  // const timeRangesForYesterday = openingHours.days[1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
-  const finalTimeRangeForYesterday =
-    timeRangesForYesterday !== null ? timeRangesForYesterday[timeRangesForYesterday.length - 1] : null;
-  const isPlaceOpenPastMidnightFromYesterday =
-    finalTimeRangeForYesterday?.openTime > finalTimeRangeForYesterday?.closeTime;
-
-  const timeRangesForToday = openingHours?.days[currentDay]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
-  // console.log('ListCard timeRangesForToday:', timeRangesForToday);
-  const isClosedToday = timeRangesForToday !== null && timeRangesForToday.length === 0;
-  const hasTwoOrMoreTimeRangesForToday = timeRangesForToday !== null && timeRangesForToday.length > 1;
-  const firstTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[0] : null;
-  const secondTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[1] : null;
-
   const photosFlatListRef = useRef(null);
   // console.log('refreshing:', refreshing);
 
-  // * get open status text on mount for ListContent
+  // * get stored measurement system ('metric' or 'imperial') in AsyncStorage
   useEffect(() => {
-    // console.log('ListCard useEffect 1 line 1');
-    if (!isMapContent && timeRangesForYesterday !== null && timeRangesForToday !== null) {
-      // console.log('ListCard useEffect 1 line 2');
-      getOpenStatusText();
-    }
-  }, []);
+    getStoredMeasurementSystem();
+  }, [isFocused]);
+
+  // * get open status text on mount AND also when _id changes for both MapContent and ListContent
+  useEffect(() => {
+    const result = getOpenStatus(openingHours);
+    // console.log('result:', result);
+    setOpenStatus(result);
+  }, [_id]);
 
   // * get open status text again when user pulls to refresh
   useEffect(() => {
     // console.log('ListCard useEffect 2 line 1');
-    if (openStatus && currentTime) {
+    if (openStatus && time.time) {
       // console.log('ListCard useEffect 2 line 2');
       // console.log(name, 'openStatus:', openStatus);
       // console.log('ListCard getOpenStatusText AGAIN since time changed');
-      getOpenStatusText();
+      const result = getOpenStatus(openingHours);
+      setOpenStatus(result);
     }
-  }, [currentTime]);
-
-  useEffect(() => {
-    // console.log('ListCard useEffect 3 line 1 isMapContent', isMapContent);
-    // if (isMapContent) {
-    if (isMapContent) {
-      // console.log('ListCard useEffect 3 line 2 CHANGE CARD');
-      if (timeRangesForYesterday === null || timeRangesForToday === null) {
-        setOpenStatus(null);
-      } else {
-        getOpenStatusText();
-      }
-    }
-  }, [_id]);
+  }, [time.time]);
 
   // * scroll photos flat list back to beginning when place id changes
   useEffect(() => {
-    photosFlatListRef.current?.scrollToOffset({ animated: false, offset: 0 });
+    photosFlatListRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, [_id]);
 
-  // todo: combine with same getOpenStatusText function in OpeningHours file if possible 2/29/2024
-  // todo: add logic for places open 24 hours a day
-  const getOpenStatusText = () => {
-    // * if place is open past midnight from yesterday's final time range & isn't closed yet
-    if (isPlaceOpenPastMidnightFromYesterday && currentTime < finalTimeRangeForYesterday.closeTime) {
-      // console.log('MEEEEE 000'); // ! delete
-      if (getTimeDifference(currentTime, finalTimeRangeForYesterday.closeTime) <= FIFTEEN_MINUTES) {
-        // if place closes within 15min
-        // console.log('🔥'); // ! delete
-        return setOpenStatus('closes_soon');
+  const getStoredMeasurementSystem = async () => {
+    try {
+      const currentlyStoredMeasurementSystem = await AsyncStorage.getItem('measurement_system');
+      if (currentlyStoredMeasurementSystem !== null) {
+        setSelectedMeasurementSystem(currentlyStoredMeasurementSystem);
       }
-      return setOpenStatus('open'); // if place doesn't close within 15min
+    } catch (error) {
+      console.warn('getStoredMeasurementSystem error:', error);
     }
-
-    // * if place is closed for the day
-    if (isClosedToday) {
-      // console.log('closed 🔥'); // ! delete
-      return setOpenStatus('closed');
-    }
-
-    // * if place is open more than once for the day
-    if (hasTwoOrMoreTimeRangesForToday) {
-      // * 1️⃣ before first openTime
-      if (currentTime < firstTimeRangeForToday.openTime) {
-        // console.log('MEEEE 1'); // ! delete
-        // if place opens within 15min
-        if (getTimeDifference(currentTime, firstTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
-          return setOpenStatus('opens_soon');
-        }
-        return setOpenStatus('closed'); // if place doesn't open within 15min
-      } else if (firstTimeRangeForToday.openTime <= currentTime && currentTime < firstTimeRangeForToday.closeTime) {
-        // * 2️⃣ during first opening hours
-        // console.log('MEEEE 2'); // ! delete
-        if (getTimeDifference(currentTime, firstTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
-          // if place closes within 15min
-          return setOpenStatus('closes_soon');
-        }
-        return setOpenStatus('open'); // if place doesn't close within 15min
-      } else if (firstTimeRangeForToday.closeTime <= currentTime && currentTime < secondTimeRangeForToday.openTime) {
-        // * 3️⃣ after first closeTime, before second openTime
-        // console.log('MEEEE 3'); // ! delete
-        // if place opens again within 15min
-        if (getTimeDifference(currentTime, secondTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
-          return setOpenStatus('opens_soon');
-        }
-        return setOpenStatus('closed'); // if place doesn't open again within 15min
-      } else if (secondTimeRangeForToday.openTime <= currentTime && currentTime < secondTimeRangeForToday.closeTime) {
-        // * 4️⃣ during second opening hours
-        // console.log('MEEEE 4'); // ! delete
-        if (getTimeDifference(currentTime, secondTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
-          // if place closes again within 15min
-          return setOpenStatus('closes_soon');
-        }
-        return setOpenStatus('open'); // if place doesn't close again within 15min
-      } else if (secondTimeRangeForToday.openTime > secondTimeRangeForToday.closeTime) {
-        // * 5️⃣ if place is open past midnight
-        // console.log('MEEEE 5'); // ! delete
-        const closeHourPlusTwentyFourHours =
-          Number(secondTimeRangeForToday.closeTime.split(':')[0]) + TWENTY_FOUR_HOURS;
-        const reformattedCloseTime =
-          closeHourPlusTwentyFourHours + ':' + secondTimeRangeForToday.closeTime.split(':')[1]; // closeTime + 24
-        // console.log('reformattedCloseTime:', reformattedCloseTime); // ! delete
-        if (getTimeDifference(currentTime, reformattedCloseTime) <= FIFTEEN_MINUTES) {
-          // if place closes again within 15min
-          return setOpenStatus('closes_soon');
-        }
-        return setOpenStatus('open'); // if place doesn't close again within 15min
-      } else {
-        // * 6️⃣ after second closeTime
-        // console.log('MEEEE 6'); // ! delete
-        return setOpenStatus('closed'); // closed for the day
-      }
-    }
-
-    // * standard, place has one time range for the day
-    // * 1️⃣ before openTime
-    if (currentTime < firstTimeRangeForToday.openTime) {
-      // if place opens within 15min
-      if (getTimeDifference(currentTime, firstTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
-        return setOpenStatus('opens_soon');
-      }
-      return setOpenStatus('closed'); // if place doesn't open within 15min
-    } else if (firstTimeRangeForToday.openTime <= currentTime && currentTime < firstTimeRangeForToday.closeTime) {
-      // * 2️⃣ during opening hours
-      if (getTimeDifference(currentTime, firstTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
-        // if place closes within 15min
-        return setOpenStatus('closes_soon');
-      }
-      return setOpenStatus('open'); // if place doesn't close within 15min
-    } else if (firstTimeRangeForToday.openTime > firstTimeRangeForToday.closeTime) {
-      // * 3️⃣ if place is open past midnight
-      const closeHourPlusTwentyFourHours = Number(firstTimeRangeForToday.closeTime.split(':')[0]) + TWENTY_FOUR_HOURS;
-      const reformattedCloseTime = closeHourPlusTwentyFourHours + ':' + firstTimeRangeForToday.closeTime.split(':')[1]; // closeTime + 24
-      if (getTimeDifference(currentTime, reformattedCloseTime) <= FIFTEEN_MINUTES) {
-        // if place closes within 15min
-        return setOpenStatus('closes_soon');
-      }
-      return setOpenStatus('open'); // if place doesn't close within 15min
-    } else {
-      // * 4️⃣ after closeTime
-      return setOpenStatus('closed'); // closed for the day
-    }
-    // if (isClosedToday) return 'temporarily_closed';
-    // if (isClosedToday) return 'permanently_closed';
   };
 
   // todo: create utils function

@@ -1,4 +1,5 @@
-import { FIFTEEN_MINUTES, FIFTEEN_MINUTES_BEFORE_MIDNIGHT, MIDNIGHT, ONE_MINUTE_BEFORE_MIDNIGHT } from '@constants';
+import { FIFTEEN_MINUTES, TWENTY_FOUR_HOURS } from '@constants';
+import { OpeningHours } from '@types';
 
 export const getCurrentTime = (where: string) => {
   const now = new Date();
@@ -8,7 +9,7 @@ export const getCurrentTime = (where: string) => {
   const currentTime = `${currentHour}:${currentMinute}`;
 
   // const currentSecond = now.getSeconds().toString().padStart(2, '0');
-  // console.log(where, 'getCurrentTime CURRENT TIME:', currentTime + ':' + currentSecond);
+  // console.log('getCurrentTime', where, 'CURRENT TIME:', currentTime + ':' + currentSecond);
 
   return { day: currentDay, time: currentTime };
 };
@@ -35,92 +36,92 @@ export const isOpeningOrClosingSoon = (currentTime: string, openOrCloseTime: str
 };
 
 // todo: refactor or delete (if not used)
-export const getOpenStatus = (currentTime: string, openingHoursForTodayAndTomorrow: any) => {
-  let openStatus = '';
-  const todaysIndex = 0;
-  const tomorrowsIndex = 1;
-  const todaysTimeRanges = openingHoursForTodayAndTomorrow[todaysIndex].timeRanges;
-  const tomorrowsTimeRanges = openingHoursForTodayAndTomorrow[tomorrowsIndex].timeRanges;
+// export const getOpenStatus = (currentTime: string, openingHoursForTodayAndTomorrow: any) => {
+//   let openStatus = '';
+//   const todaysIndex = 0;
+//   const tomorrowsIndex = 1;
+//   const todaysTimeRanges = openingHoursForTodayAndTomorrow[todaysIndex].timeRanges;
+//   const tomorrowsTimeRanges = openingHoursForTodayAndTomorrow[tomorrowsIndex].timeRanges;
 
-  todaysTimeRanges.some((timeRange, index, array) => {
-    const { openTime, closeTime } = timeRange;
-    const isWithinTimeRange = openTime <= currentTime && currentTime < closeTime; // ! delete isWithinTimeRange-related code?
-    // console.log('==================');
-    // console.log(index, 'isWithinTimeRange:', isWithinTimeRange);
-    // * OPEN
-    if (isWithinTimeRange) {
-      const isClosingSoon = isOpeningOrClosingSoon(currentTime, closeTime);
-      // console.log('🔥 isClosingSoon:', isClosingSoon);
-      // * closes soon
-      if (isClosingSoon) {
-        // console.log('currentTime >= 23:45', currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT);
-        // * current time is 11:45pm or later
-        if (currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT) {
-          const isOpenUntilMidnight = array[array.length - 1].closeTime === ONE_MINUTE_BEFORE_MIDNIGHT;
-          const isOpenTomorrowAtMidnight = tomorrowsTimeRanges[0].openTime === MIDNIGHT;
-          const isOpenPastMidnight = isOpenUntilMidnight && isOpenTomorrowAtMidnight; // ! need better name since places closing at midnight also count
-          // console.log('🔥 isOpenPastMidnight:', isOpenPastMidnight);
-          // * place is open past midnight (or closes at 00:00)
-          if (isOpenPastMidnight) {
-            const tomorrowsCloseTime = tomorrowsTimeRanges[0].closeTime;
-            const isClosingSoonAfterMidnight = isOpeningOrClosingSoon(currentTime, tomorrowsCloseTime);
-            // console.log('🔥 isClosingSoonAfterMidnight:', isClosingSoonAfterMidnight);
-            if (isClosingSoonAfterMidnight) {
-              // console.log(index, '✅ PAST 11:45 AND OPEN BUT CLOSES IN 15 MINUTES');
-              openStatus = 'closes_soon';
-              return true;
-            } else {
-              // console.log(index, '✅ PAST 11:45 AND OPEN !!!!!');
-              openStatus = 'open';
-              return true;
-            }
-          } else {
-            // console.log(index, '✅ PAST 11:45 AND CLOSES BEFORE MIDNIGHT'); // ! delete else statement, don't need this
-          }
-        }
-        // console.log(index, '✅ OPEN BUT CLOSES IN 15 MINUTES');
-        openStatus = 'closes_soon';
-        // console.log('openStatus:', openStatus);
-        return true; // !
-      }
-      // * open
-      else {
-        // console.log(index, '✅ 그냥 OPEN !!!!!');
-        openStatus = 'open';
-        // console.log('openStatus:', openStatus);
-        return true; // !
-      }
-    }
-    // * CLOSED
-    else {
-      // * rare case when it's 00:00 and the place closes at 00:00
-      // ! messy
-      if (currentTime === MIDNIGHT && openTime === closeTime) {
-        // console.log('ITS MIDNIGHT AND THE PLACE CLOSES AT MIDNIGHT');
-        openStatus = 'closed';
-        return true;
-      }
-      // * opens soon
-      const isOpeningSoon = isOpeningOrClosingSoon(currentTime, openTime);
-      // console.log('🔥 isOpeningSoon:', isOpeningSoon, currentTime, openTime);
-      if (isOpeningSoon) {
-        // console.log(index, '✅ CLOSED BUT OPENS IN 15 MINUTES');
-        openStatus = 'opens_soon';
-        // console.log('openStatus:', openStatus);
-        // return true; // !
-      }
-      // * closed
-      else {
-        // console.log(index, '✅ 그냥 CLOSED !!!!!');
-        openStatus = 'closed';
-        // console.log('openStatus:', openStatus);
-        // return true; // !
-      }
-    }
-  });
-  // console.log('✅✅✅ openStatus:', openStatus);
-  return openStatus;
-};
+//   todaysTimeRanges.some((timeRange, index, array) => {
+//     const { openTime, closeTime } = timeRange;
+//     const isWithinTimeRange = openTime <= currentTime && currentTime < closeTime; // ! delete isWithinTimeRange-related code?
+//     // console.log('==================');
+//     // console.log(index, 'isWithinTimeRange:', isWithinTimeRange);
+//     // * OPEN
+//     if (isWithinTimeRange) {
+//       const isClosingSoon = isOpeningOrClosingSoon(currentTime, closeTime);
+//       // console.log('🔥 isClosingSoon:', isClosingSoon);
+//       // * closes soon
+//       if (isClosingSoon) {
+//         // console.log('currentTime >= 23:45', currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT);
+//         // * current time is 11:45pm or later
+//         if (currentTime >= FIFTEEN_MINUTES_BEFORE_MIDNIGHT) {
+//           const isOpenUntilMidnight = array[array.length - 1].closeTime === ONE_MINUTE_BEFORE_MIDNIGHT;
+//           const isOpenTomorrowAtMidnight = tomorrowsTimeRanges[0].openTime === MIDNIGHT;
+//           const isOpenPastMidnight = isOpenUntilMidnight && isOpenTomorrowAtMidnight; // ! need better name since places closing at midnight also count
+//           // console.log('🔥 isOpenPastMidnight:', isOpenPastMidnight);
+//           // * place is open past midnight (or closes at 00:00)
+//           if (isOpenPastMidnight) {
+//             const tomorrowsCloseTime = tomorrowsTimeRanges[0].closeTime;
+//             const isClosingSoonAfterMidnight = isOpeningOrClosingSoon(currentTime, tomorrowsCloseTime);
+//             // console.log('🔥 isClosingSoonAfterMidnight:', isClosingSoonAfterMidnight);
+//             if (isClosingSoonAfterMidnight) {
+//               // console.log(index, '✅ PAST 11:45 AND OPEN BUT CLOSES IN 15 MINUTES');
+//               openStatus = 'closes_soon';
+//               return true;
+//             } else {
+//               // console.log(index, '✅ PAST 11:45 AND OPEN !!!!!');
+//               openStatus = 'open';
+//               return true;
+//             }
+//           } else {
+//             // console.log(index, '✅ PAST 11:45 AND CLOSES BEFORE MIDNIGHT'); // ! delete else statement, don't need this
+//           }
+//         }
+//         // console.log(index, '✅ OPEN BUT CLOSES IN 15 MINUTES');
+//         openStatus = 'closes_soon';
+//         // console.log('openStatus:', openStatus);
+//         return true; // !
+//       }
+//       // * open
+//       else {
+//         // console.log(index, '✅ 그냥 OPEN !!!!!');
+//         openStatus = 'open';
+//         // console.log('openStatus:', openStatus);
+//         return true; // !
+//       }
+//     }
+//     // * CLOSED
+//     else {
+//       // * rare case when it's 00:00 and the place closes at 00:00
+//       // ! messy
+//       if (currentTime === MIDNIGHT && openTime === closeTime) {
+//         // console.log('ITS MIDNIGHT AND THE PLACE CLOSES AT MIDNIGHT');
+//         openStatus = 'closed';
+//         return true;
+//       }
+//       // * opens soon
+//       const isOpeningSoon = isOpeningOrClosingSoon(currentTime, openTime);
+//       // console.log('🔥 isOpeningSoon:', isOpeningSoon, currentTime, openTime);
+//       if (isOpeningSoon) {
+//         // console.log(index, '✅ CLOSED BUT OPENS IN 15 MINUTES');
+//         openStatus = 'opens_soon';
+//         // console.log('openStatus:', openStatus);
+//         // return true; // !
+//       }
+//       // * closed
+//       else {
+//         // console.log(index, '✅ 그냥 CLOSED !!!!!');
+//         openStatus = 'closed';
+//         // console.log('openStatus:', openStatus);
+//         // return true; // !
+//       }
+//     }
+//   });
+//   // console.log('✅✅✅ openStatus:', openStatus);
+//   return openStatus;
+// };
 
 // ! rename to timeAgo?
 export const getElapsedTime = (dateString: string) => {
@@ -217,3 +218,135 @@ export const getTimeDifference = (time1: string, time2: string): string => {
 //   //   d2 = new Date(0, 0, 0, t2[0], t2[1]);
 //   // var diff = new Date(d1 - d2);
 // };
+
+// todo: combine with same getOpenStatusText function in OpeningHours file if possible 2/29/2024
+// todo: add logic for places open 24 hours a day
+export const getOpenStatus = (openingHours: OpeningHours) => {
+  // console.log('timeUtils getOpenStatus:');
+  const { day: currentDay, time: currentTime } = getCurrentTime('timeUtils_getOpenStatus');
+
+  const timeRangesForYesterday = openingHours.days[currentDay === 0 ? 6 : currentDay - 1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  // console.log('ListCard timeRangesForYesterday:', timeRangesForYesterday);
+  // const timeRangesForYesterday = openingHours.days[1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  const finalTimeRangeForYesterday =
+    timeRangesForYesterday !== null ? timeRangesForYesterday[timeRangesForYesterday.length - 1] : null;
+  const isPlaceOpenPastMidnightFromYesterday =
+    finalTimeRangeForYesterday?.openTime > finalTimeRangeForYesterday?.closeTime;
+
+  const timeRangesForToday = openingHours?.days[currentDay]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '00:00' } OR null
+  // console.log('ListCard timeRangesForToday:', timeRangesForToday);
+  const isClosedToday = timeRangesForToday !== null && timeRangesForToday.length === 0;
+  const hasTwoOrMoreTimeRangesForToday = timeRangesForToday !== null && timeRangesForToday.length > 1;
+  const firstTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[0] : null;
+  const secondTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[1] : null;
+
+  if (
+    timeRangesForYesterday === null ||
+    timeRangesForToday === null ||
+    finalTimeRangeForYesterday === null ||
+    firstTimeRangeForToday === null ||
+    secondTimeRangeForToday === null
+  ) {
+    return null;
+  }
+
+  // * if place is open past midnight from yesterday's final time range & isn't closed yet
+  if (isPlaceOpenPastMidnightFromYesterday && currentTime < finalTimeRangeForYesterday.closeTime) {
+    // console.log('MEEEEE 000'); // ! delete
+    if (getTimeDifference(currentTime, finalTimeRangeForYesterday.closeTime) <= FIFTEEN_MINUTES) {
+      // if place closes within 15min
+      // console.log('🔥'); // ! delete
+      return 'closes_soon';
+    }
+    return 'open'; // if place doesn't close within 15min
+  }
+
+  // * if place is closed for the day
+  if (isClosedToday) {
+    // console.log('closed 🔥'); // ! delete
+    return 'closed';
+  }
+
+  // * if place is open more than once for the day
+  if (hasTwoOrMoreTimeRangesForToday) {
+    // * 1️⃣ before first openTime
+    if (currentTime < firstTimeRangeForToday.openTime) {
+      // console.log('MEEEE 1'); // ! delete
+      // if place opens within 15min
+      if (getTimeDifference(currentTime, firstTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
+        return 'opens_soon';
+      }
+      return 'closed'; // if place doesn't open within 15min
+    } else if (firstTimeRangeForToday.openTime <= currentTime && currentTime < firstTimeRangeForToday.closeTime) {
+      // * 2️⃣ during first opening hours
+      // console.log('MEEEE 2'); // ! delete
+      if (getTimeDifference(currentTime, firstTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
+        // if place closes within 15min
+        return 'closes_soon';
+      }
+      return 'open'; // if place doesn't close within 15min
+    } else if (firstTimeRangeForToday.closeTime <= currentTime && currentTime < secondTimeRangeForToday.openTime) {
+      // * 3️⃣ after first closeTime, before second openTime
+      // console.log('MEEEE 3'); // ! delete
+      // if place opens again within 15min
+      if (getTimeDifference(currentTime, secondTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
+        return 'opens_soon';
+      }
+      return 'closed'; // if place doesn't open again within 15min
+    } else if (secondTimeRangeForToday.openTime <= currentTime && currentTime < secondTimeRangeForToday.closeTime) {
+      // * 4️⃣ during second opening hours
+      // console.log('MEEEE 4'); // ! delete
+      if (getTimeDifference(currentTime, secondTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
+        // if place closes again within 15min
+        return 'closes_soon';
+      }
+      return 'open'; // if place doesn't close again within 15min
+    } else if (secondTimeRangeForToday.openTime > secondTimeRangeForToday.closeTime) {
+      // * 5️⃣ if place is open past midnight
+      // console.log('MEEEE 5'); // ! delete
+      const closeHourPlusTwentyFourHours = Number(secondTimeRangeForToday.closeTime.split(':')[0]) + TWENTY_FOUR_HOURS;
+      const reformattedCloseTime = closeHourPlusTwentyFourHours + ':' + secondTimeRangeForToday.closeTime.split(':')[1]; // closeTime + 24
+      // console.log('reformattedCloseTime:', reformattedCloseTime); // ! delete
+      if (getTimeDifference(currentTime, reformattedCloseTime) <= FIFTEEN_MINUTES) {
+        // if place closes again within 15min
+        return 'closes_soon';
+      }
+      return 'open'; // if place doesn't close again within 15min
+    } else {
+      // * 6️⃣ after second closeTime
+      // console.log('MEEEE 6'); // ! delete
+      return 'closed'; // closed for the day
+    }
+  }
+
+  // * standard, place has one time range for the day
+  // * 1️⃣ before openTime
+  if (currentTime < firstTimeRangeForToday.openTime) {
+    // if place opens within 15min
+    if (getTimeDifference(currentTime, firstTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
+      return 'opens_soon';
+    }
+    return 'closed'; // if place doesn't open within 15min
+  } else if (firstTimeRangeForToday.openTime <= currentTime && currentTime < firstTimeRangeForToday.closeTime) {
+    // * 2️⃣ during opening hours
+    if (getTimeDifference(currentTime, firstTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
+      // if place closes within 15min
+      return 'closes_soon';
+    }
+    return 'open'; // if place doesn't close within 15min
+  } else if (firstTimeRangeForToday.openTime > firstTimeRangeForToday.closeTime) {
+    // * 3️⃣ if place is open past midnight
+    const closeHourPlusTwentyFourHours = Number(firstTimeRangeForToday.closeTime.split(':')[0]) + TWENTY_FOUR_HOURS;
+    const reformattedCloseTime = closeHourPlusTwentyFourHours + ':' + firstTimeRangeForToday.closeTime.split(':')[1]; // closeTime + 24
+    if (getTimeDifference(currentTime, reformattedCloseTime) <= FIFTEEN_MINUTES) {
+      // if place closes within 15min
+      return 'closes_soon';
+    }
+    return 'open'; // if place doesn't close within 15min
+  } else {
+    // * 4️⃣ after closeTime
+    return 'closed'; // closed for the day
+  }
+  // if (isClosedToday) return 'temporarily_closed';
+  // if (isClosedToday) return 'permanently_closed';
+};
