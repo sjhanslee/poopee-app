@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Animated, StyleSheet, View } from 'react-native';
 import { useMutation } from '@apollo/client';
 import { Text } from '@atoms';
 import { TwoButtons } from '@molecules';
@@ -264,6 +264,20 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   // console.log('⭐️ FormModal place.paymentOption:', JSON.stringify(place.paymentOption, null, 2));
   // console.log('⭐️ FormModal place.accessMethods:', JSON.stringify(place.accessMethods, null, 2));
   // console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
+
+  const progressBarAnimation = useRef(new Animated.Value(0)).current;
+
+  // * animate progress bar
+  useEffect(() => {
+    const newWidth = ((currentStepIndex + 1) / formHeaderTitles.length) * DEVICE_WIDTH;
+
+    Animated.timing(progressBarAnimation, {
+      toValue: newWidth,
+      useNativeDriver: false, // Required for width animation
+      duration: 300, // Adjust duration as needed
+      delay: 200,
+    }).start();
+  }, [currentStepIndex]);
 
   // * ⭐️ USEEFFECTS
   // * if place is public restroom, update place category and floors state on mount
@@ -838,6 +852,24 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     });
   };
 
+  const onToggleOpeningHoursOpenAllDayState = (dayNum: DayNumber) => {
+    setPlace((prevInfo) => {
+      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      const updatedOpeningHours = { ...prevInfo.openingHours };
+      const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
+      const updatedDay = {
+        ...updatedWeeklyOpeningHours[dayNum],
+        timeRanges:
+          updatedWeeklyOpeningHours[dayNum].timeRanges !== null ? null : [{ openTime: '00:00', closeTime: '24:00' }],
+      };
+      updatedWeeklyOpeningHours[dayNum] = updatedDay;
+      updatedOpeningHours.days = updatedWeeklyOpeningHours;
+      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
+      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      return { ...prevInfo, openingHours: updatedOpeningHours };
+    });
+  };
+
   const onToggleOpeningHoursClosedState = (dayNum: DayNumber) => {
     setPlace((prevInfo) => {
       // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
@@ -964,6 +996,7 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
             onAddOpeningHours={onAddOpeningHours}
             onDeleteOpeningHours={onDeleteOpeningHours}
             onEditOpeningHours={onEditOpeningHours}
+            onToggleOpeningHoursOpenAllDayState={onToggleOpeningHoursOpenAllDayState}
             onToggleOpeningHoursClosedState={onToggleOpeningHoursClosedState}
             onToggleFreeState={onToggleFreeState}
             onAddImages={onAddMenuImages}
@@ -999,6 +1032,7 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
               onAddOpeningHours={onAddOpeningHours}
               onDeleteOpeningHours={onDeleteOpeningHours}
               onEditOpeningHours={onEditOpeningHours}
+              onToggleOpeningHoursOpenAllDayState={onToggleOpeningHoursOpenAllDayState}
               onToggleOpeningHoursClosedState={onToggleOpeningHoursClosedState}
               onToggleFreeState={onToggleFreeState}
               onAddImages={onAddMenuImages}
@@ -1031,8 +1065,9 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       onPressRightHeaderButton={onPressClose}
     >
       <View style={styles.progress_bar_wrapper}>
-        <View
-          style={[styles.progress_bar, { width: ((currentStepIndex + 1) / formHeaderTitles.length) * DEVICE_WIDTH }]}
+        <Animated.View
+          style={[styles.progress_bar, { width: progressBarAnimation }]}
+          // style={[styles.progress_bar, { width: ((currentStepIndex + 1) / formHeaderTitles.length) * DEVICE_WIDTH }]}
         />
       </View>
 
@@ -1058,7 +1093,9 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 };
 
 const styles = StyleSheet.create({
-  progress_bar_wrapper: {},
+  progress_bar_wrapper: {
+    backgroundColor: colors.WHITE,
+  },
   progress_bar: {
     height: 4,
     backgroundColor: colors.BLUE,

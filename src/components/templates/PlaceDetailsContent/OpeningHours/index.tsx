@@ -42,6 +42,12 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
   const firstTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[0] : null;
   const secondTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[1] : null;
 
+  const timeRangesForTomorrow = openingHours.days[currentDay === 6 ? 0 : currentDay + 1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '24:00' }
+  const isClosedTomorrow = timeRangesForTomorrow !== null && timeRangesForTomorrow.length === 0;
+  const firstTimeRangeForTomorrow = timeRangesForTomorrow !== null ? timeRangesForTomorrow[0] : null;
+
+  const isOpenAllDay = shownDayAndTimeRange.openTime === '00:00' && shownDayAndTimeRange.closeTime === '24:00';
+
   // * get current time
   useEffect(() => {
     const { day, time } = getCurrentTime('opening_hours');
@@ -99,7 +105,6 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
   // };
 
   // todo: refactor 2/26/2024
-  // todo: add logic for places open 24 hours a day
   const getOpenStatus = () => {
     // * if place is open past midnight from yesterday's final time range & isn't closed yet
     if (isPlaceOpenPastMidnightFromYesterday && currTime < finalTimeRangeForYesterday.closeTime) {
@@ -215,6 +220,17 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
       openTime: firstTimeRangeForToday.openTime,
       closeTime: firstTimeRangeForToday.closeTime,
     });
+    // * open 24 hours
+    if (firstTimeRangeForToday.openTime === '00:00' && firstTimeRangeForToday.closeTime === '24:00') {
+      // if it's closed tomorrow and there's less than 15 minutes until midnight
+      if (isClosedTomorrow && getTimeDifference(currTime, firstTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
+        return setOpenStatus('closes_soon');
+      }
+      if (getTimeDifference(currTime, firstTimeRangeForTomorrow?.closeTime) <= FIFTEEN_MINUTES) {
+        return setOpenStatus('closes_soon');
+      }
+      return setOpenStatus('open');
+    }
     // * 1️⃣ before openTime
     if (currTime < firstTimeRangeForToday.openTime) {
       // if place opens within 15min
@@ -280,9 +296,11 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
         <Button
           text={
             t(`opening_hours.days_abbreviated.${shownDayAndTimeRange.dayNumber}`) +
-            ' ' +
+            '  ' +
             (!shownDayAndTimeRange.openTime && !shownDayAndTimeRange.closeTime // openTime: '', closeTime: '' aka place is closed
               ? t('opening_hours.closed')
+              : isOpenAllDay
+              ? t('opening_hours.open_24_hours')
               : shownDayAndTimeRange.openTime + ' – ' + shownDayAndTimeRange.closeTime)
           }
           // text={'Sun 10AM - 11PM'} // ! delete

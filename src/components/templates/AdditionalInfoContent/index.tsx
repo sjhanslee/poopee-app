@@ -28,6 +28,7 @@ interface AdditionalInfoContentProps {
     timeType: 'openTime' | 'closeTime',
     timeInput: string,
   ) => void;
+  onToggleOpeningHoursOpenAllDayState: (dayNum: DayNumber) => void;
   onToggleOpeningHoursClosedState: (dayNum: DayNumber) => void;
   onToggleFreeState: () => void;
   onAddImages: (imageUrls: string[]) => void;
@@ -57,6 +58,7 @@ const AdditionalInfoContent = ({
   onAddOpeningHours,
   onDeleteOpeningHours,
   onEditOpeningHours,
+  onToggleOpeningHoursOpenAllDayState,
   onToggleOpeningHoursClosedState,
   onToggleFreeState,
   onAddImages,
@@ -127,80 +129,92 @@ const AdditionalInfoContent = ({
               const isTimeRangeNull = timeRanges === null;
               const isClosed = !isTimeRangeNull && timeRanges.length === 0;
               const hasTimeRanges = !isTimeRangeNull && timeRanges.length > 0;
+              const isOpenAllDay =
+                !isTimeRangeNull && timeRanges[0]?.openTime === '00:00' && timeRanges[0]?.closeTime === '24:00';
               return (
                 <View key={dayNumber}>
                   <View style={styles.day_wrapper}>
                     <Text style={styles.day_text}>{t(`opening_hours.days.${dayNumber}`)}</Text>
+                    {/* <Text style={styles.day_text}>{t(`opening_hours.days_abbreviated.${dayNumber}`)}</Text> */}
                     <View style={styles.day_time_ranges_wrapper}>
-                      {timeRanges?.map((timeRange, timeRangeIndex: number) => {
-                        const { openTime, closeTime } = timeRange;
-                        return (
-                          <View key={timeRangeIndex} style={styles.time_range_wrapper}>
-                            <TextField
-                              // labelText="Open time"
-                              // labelType="label_small"
-                              value={openTime}
-                              placeholder="00:00"
-                              onChangeText={(timeText: string) => {
-                                onEditOpeningHours(
-                                  dayNumber,
-                                  timeRangeIndex,
-                                  'openTime',
-                                  openTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
-                                    ? timeText + ':'
-                                    : openTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
-                                    ? timeText[0] // timeText.substring(0, 1)
-                                    : timeText,
-                                );
-                              }}
-                              autoFocus={openTime.length === 0}
-                              keyboardType="number-pad"
-                              wrapperStyle={styles.time_text_field_wrapper}
-                            />
-                            <TextField
-                              // labelText="Close time"
-                              // labelType="label_small"
-                              value={closeTime}
-                              placeholder="00:00"
-                              onChangeText={(timeText: string) => {
-                                onEditOpeningHours(
-                                  dayNumber,
-                                  timeRangeIndex,
-                                  'closeTime',
-                                  closeTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
-                                    ? timeText + ':'
-                                    : closeTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
-                                    ? timeText[0] // timeText.substring(0, 1)
-                                    : timeText,
-                                );
-                              }}
-                              autoFocus={openTime.length === 5}
-                              keyboardType="number-pad"
-                              wrapperStyle={styles.time_text_field_wrapper}
-                            />
-                            <IconButton
-                              icon="remove"
-                              buttonType="outlined"
-                              // theme="secondary"
-                              onPress={() => onDeleteOpeningHours(dayNumber, timeRangeIndex)}
-                            />
-                          </View>
-                        );
-                      })}
-                      <View style={styles.closed_button_and_add_button_wrapper}>
-                        {/* {isTimeRangeNull && <Text style={styles.add_hours_text}>{t('opening_hours.add_hours')}</Text>} */}
-                        {!hasTimeRanges && (
+                      {!isOpenAllDay &&
+                        timeRanges?.map((timeRange, timeRangeIndex: number) => {
+                          const { openTime, closeTime } = timeRange;
+                          return (
+                            <View key={timeRangeIndex} style={styles.time_range_wrapper}>
+                              <TextField
+                                // labelText="Open time"
+                                // labelType="label_small"
+                                value={openTime}
+                                placeholder="00:00"
+                                onChangeText={(timeText: string) => {
+                                  onEditOpeningHours(
+                                    dayNumber,
+                                    timeRangeIndex,
+                                    'openTime',
+                                    openTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
+                                      ? timeText + ':'
+                                      : openTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
+                                      ? timeText[0] // timeText.substring(0, 1)
+                                      : timeText,
+                                  );
+                                }}
+                                autoFocus={openTime.length === 0}
+                                keyboardType="number-pad"
+                                wrapperStyle={styles.time_text_field_wrapper}
+                              />
+                              <TextField
+                                // labelText="Close time"
+                                // labelType="label_small"
+                                value={closeTime}
+                                placeholder="00:00"
+                                onChangeText={(timeText: string) => {
+                                  onEditOpeningHours(
+                                    dayNumber,
+                                    timeRangeIndex,
+                                    'closeTime',
+                                    closeTime.length === 1 && timeText.length === 2 // if entering the second digit, automatically add the ':' after it
+                                      ? timeText + ':'
+                                      : closeTime.length === 3 && timeText.length === 2 // if deleting the ':', automatically delete the second digit as well
+                                      ? timeText[0] // timeText.substring(0, 1)
+                                      : timeText,
+                                  );
+                                }}
+                                autoFocus={openTime.length === 5 && closeTime !== '24:00'}
+                                keyboardType="number-pad"
+                                wrapperStyle={styles.time_text_field_wrapper}
+                              />
+                              <IconButton
+                                icon="remove"
+                                buttonType="outlined"
+                                // theme="secondary"
+                                onPress={() => onDeleteOpeningHours(dayNumber, timeRangeIndex)}
+                              />
+                            </View>
+                          );
+                        })}
+                      <View style={styles.all_day_button_closed_button_and_add_button_wrapper}>
+                        {(!hasTimeRanges || isOpenAllDay) && (
+                          <Button
+                            text={t('opening_hours.all_day')}
+                            theme="secondary"
+                            buttonType={isOpenAllDay ? 'contained' : 'outlined'}
+                            onPress={() => onToggleOpeningHoursOpenAllDayState(dayNumber)}
+                            buttonStyle={styles.all_day_or_closed_button}
+                          />
+                        )}
+                        {(!hasTimeRanges || isOpenAllDay) && (
                           <Button
                             text={t('opening_hours.closed')}
                             theme="secondary"
                             buttonType={isClosed ? 'contained' : 'outlined'}
                             onPress={() => onToggleOpeningHoursClosedState(dayNumber)}
-                            buttonStyle={styles.closed_button}
+                            buttonStyle={styles.all_day_or_closed_button}
                           />
                         )}
                         <IconButton
                           icon="add"
-                          isDisabled={(!isTimeRangeNull && timeRanges.length === 3) || isClosed}
+                          isDisabled={(!isTimeRangeNull && timeRanges.length === 3) || isClosed || isOpenAllDay}
                           onPress={() => onAddOpeningHours(dayNumber)}
                         />
                       </View>
@@ -449,18 +463,13 @@ const styles = StyleSheet.create({
     // borderColor: 'red',
     // borderWidth: 1,
   },
-  closed_button_and_add_button_wrapper: {
+  all_day_button_closed_button_and_add_button_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
-  // add_hours_text: {
-  //   marginRight: 16,
-  // },
-  closed_button: {
-    // alignSelf: 'flex-start',
-    // flex: 1,
-    marginRight: 16,
+  all_day_or_closed_button: {
+    marginRight: 8,
   },
   divider: {
     marginVertical: 12,

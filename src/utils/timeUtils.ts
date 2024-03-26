@@ -219,8 +219,7 @@ export const getTimeDifference = (time1: string, time2: string): string => {
 //   // var diff = new Date(d1 - d2);
 // };
 
-// todo: combine with same getOpenStatusText function in OpeningHours file if possible 2/29/2024
-// todo: add logic for places open 24 hours a day
+// todo: combine with same getOpenStatus function in OpeningHours file if possible 2/29/2024
 export const getOpenStatus = (openingHours: OpeningHours) => {
   // console.log('timeUtils getOpenStatus:');
   const { day: currentDay, time: currentTime } = getCurrentTime('timeUtils_getOpenStatus');
@@ -239,6 +238,10 @@ export const getOpenStatus = (openingHours: OpeningHours) => {
   const hasTwoOrMoreTimeRangesForToday = timeRangesForToday !== null && timeRangesForToday.length > 1;
   const firstTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[0] : null;
   const secondTimeRangeForToday = timeRangesForToday !== null ? timeRangesForToday[1] : null;
+
+  const timeRangesForTomorrow = openingHours.days[currentDay === 6 ? 0 : currentDay + 1]?.timeRanges ?? null; // { openTime: '00:00', closeTime: '24:00' }
+  const isClosedTomorrow = timeRangesForTomorrow !== null && timeRangesForTomorrow.length === 0;
+  const firstTimeRangeForTomorrow = timeRangesForTomorrow !== null ? timeRangesForTomorrow[0] : null;
 
   if (
     timeRangesForYesterday === null ||
@@ -320,8 +323,19 @@ export const getOpenStatus = (openingHours: OpeningHours) => {
   }
 
   // * standard, place has one time range for the day
-  // * 1️⃣ before openTime
+  // * open 24 hours
+  if (firstTimeRangeForToday.openTime === '00:00' && firstTimeRangeForToday.closeTime === '24:00') {
+    // if it's closed tomorrow and there's less than 15 minutes until midnight
+    if (isClosedTomorrow && getTimeDifference(currentTime, firstTimeRangeForToday.closeTime) <= FIFTEEN_MINUTES) {
+      return 'closes_soon';
+    }
+    if (getTimeDifference(currentTime, firstTimeRangeForTomorrow?.closeTime) <= FIFTEEN_MINUTES) {
+      return 'closes_soon';
+    }
+    return 'open';
+  }
   if (currentTime < firstTimeRangeForToday.openTime) {
+    // * 1️⃣ before openTime
     // if place opens within 15min
     if (getTimeDifference(currentTime, firstTimeRangeForToday.openTime) <= FIFTEEN_MINUTES) {
       return 'opens_soon';

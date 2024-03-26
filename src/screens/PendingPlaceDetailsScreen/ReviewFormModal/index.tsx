@@ -459,6 +459,27 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     });
   };
 
+  const onToggleOpeningHoursOpenAllDayState = (dayNum: DayNumber) => {
+    setPlace((prevInfo) => {
+      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      const updatedOpeningHours = { ...prevInfo.openingHours };
+      const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
+      const updatedDay = {
+        ...updatedWeeklyOpeningHours[dayNum],
+        timeRanges:
+          updatedWeeklyOpeningHours[dayNum].timeRanges !== null &&
+          updatedWeeklyOpeningHours[dayNum].timeRanges.length > 0 // so that if it's previously closed (timeRanges: []), it changes to [{ openTime: '00:00', closeTime: '24:00' }] instead of null
+            ? null
+            : [{ openTime: '00:00', closeTime: '24:00' }],
+      };
+      updatedWeeklyOpeningHours[dayNum] = updatedDay;
+      updatedOpeningHours.days = updatedWeeklyOpeningHours;
+      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
+      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+      return { ...prevInfo, openingHours: updatedOpeningHours };
+    });
+  };
+
   const onToggleOpeningHoursClosedState = (dayNum: DayNumber) => {
     setPlace((prevInfo) => {
       // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
@@ -466,7 +487,14 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
       const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
       const updatedDay = {
         ...updatedWeeklyOpeningHours[dayNum],
-        timeRanges: updatedWeeklyOpeningHours[dayNum].timeRanges !== null ? null : [],
+        timeRanges:
+          updatedWeeklyOpeningHours[dayNum].timeRanges !== null &&
+          !(
+            updatedWeeklyOpeningHours[dayNum]?.timeRanges[0]?.openTime === '00:00' &&
+            updatedWeeklyOpeningHours[dayNum]?.timeRanges[0]?.closeTime === '24:00'
+          )
+            ? null
+            : [],
       };
       updatedWeeklyOpeningHours[dayNum] = updatedDay;
       updatedOpeningHours.days = updatedWeeklyOpeningHours;
@@ -585,6 +613,7 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             onAddOpeningHours={onAddOpeningHours}
             onDeleteOpeningHours={onDeleteOpeningHours}
             onEditOpeningHours={onEditOpeningHours}
+            onToggleOpeningHoursOpenAllDayState={onToggleOpeningHoursOpenAllDayState}
             onToggleOpeningHoursClosedState={onToggleOpeningHoursClosedState}
             onToggleFreeState={onToggleFreeState}
             onAddImages={onAddMenuImages}

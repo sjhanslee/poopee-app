@@ -37,6 +37,7 @@
   },
 
   "header": {
+    "open": "Open",
     "male_initial": "M",
     "female_initial": "W",
     "accessible": "Accessible",
@@ -407,6 +408,8 @@
       "5": "Fri",
       "6": "Sat"
     },
+    "all_day": "All day",
+    "open_24_hours": "Open 24 hours",
     "opens_soon": "Opens soon",
     "open": "Open",
     "closes_soon": "Closes soon",
