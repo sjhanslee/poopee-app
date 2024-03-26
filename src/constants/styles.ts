@@ -4,6 +4,19 @@ import { isIos } from './dimensions';
 
 export default {
   icon: isIos ? 16 : 14,
+  shadow_darkest: {
+    ...Platform.select({
+      android: {
+        elevation: 25,
+      },
+      ios: {
+        shadowColor: colors.DARK_GRAY,
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 1,
+        shadowRadius: 10,
+      },
+    }),
+  },
   shadow_dark: {
     ...Platform.select({
       android: {

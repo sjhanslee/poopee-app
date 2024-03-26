@@ -34,9 +34,10 @@ const DailyOpeningHours = ({ dayNumber, timeRanges, isToday = false }: DailyOpen
         )}
         {timeRanges?.map((timeRange, index) => {
           const { openTime, closeTime } = timeRange;
+          const isOpenAllDay = openTime === '00:00' && closeTime === '24:00';
           return (
             <Text key={index} style={[styles.time_range_text, isToday && { fontWeight: 800 }]}>
-              {openTime} – {closeTime}
+              {isOpenAllDay ? t('opening_hours.open_24_hours') : openTime + ' – ' + closeTime}
             </Text>
           );
         })}

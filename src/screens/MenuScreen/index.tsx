@@ -134,7 +134,7 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
           </View>
         </View>
 
-        <Heading text={t('menu_screen.version') + ' ' + appVersionNumber} style={styles.app_version_number_text} />
+        <Label text={t('menu_screen.version') + ' ' + appVersionNumber} wrapperStyle={styles.app_version_number_text} />
         {!isProduction && <Heading text={`ENV: ${Config.ENV}`} style={styles.staging_env_text} />}
         {/* {!isProduction && (
           <Heading text={`ENV: ${Config.TEMP_LOG_ON_BUILD}`} style={{ marginHorizontal: 16, color: 'red' }} />

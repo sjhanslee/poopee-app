@@ -26,27 +26,27 @@ const styles = StyleSheet.create({
   image_one: {
     width: 300,
     marginRight: 4,
-    backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.LIGHTEST_GRAY,
   },
   image_two: {
     flex: 1,
-    backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.LIGHTEST_GRAY,
   },
   text_row_one: {
-    height: 30,
+    height: 27.8,
     marginVertical: 12,
     // marginHorizontal: 8,
     marginLeft: 8,
     marginRight: 32,
-    backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.LIGHTEST_GRAY,
   },
   text_row_two: {
-    height: 30,
+    height: 22.4,
     marginBottom: 12,
     // marginHorizontal: 8,
     marginLeft: 8,
     marginRight: 64,
-    backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.LIGHTEST_GRAY,
   },
 });
 

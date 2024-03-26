@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   button_overlay: {
     backgroundColor: colors.BLACK,
-    opacity: 0.12,
+    opacity: 0.06, // 0.05, 0.06, used to be 0.12
   },
 
   // * default icons

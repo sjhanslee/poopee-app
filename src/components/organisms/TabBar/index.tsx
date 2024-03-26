@@ -87,6 +87,17 @@ const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
     }
   }, [isCurrentlyOnSearchScreen]);
 
+  useEffect(() => {
+    poopeeButtonVerticalAnimation.addListener(() => {
+      // console.log('1🚩🚩🚩');
+      return;
+    });
+    poopeeButtonOpacityAnimation.addListener(() => {
+      // console.log('2🚩🚩🚩');
+      return;
+    });
+  }, []);
+
   // * FORM MODAL
   const onPressAddPlaceButton = () => {
     Alert.alert(
@@ -124,7 +135,7 @@ const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
   };
 
   return (
-    <View style={styles.tab_bar_wrapper}>
+    <View style={[styles.tab_bar_wrapper, isCurrentlyOnSearchScreen && { ...defaultStyles.shadow_dark }]}>
       {state.routes.map((route, index) => {
         // console.log('route.name', route.name);
         const { options } = descriptors[route.key];
@@ -171,7 +182,7 @@ const TabBar = ({ state, descriptors, navigation }: TabBarProps) => {
             />
             {/* {index === 1 && (
               <Animated.Image
-                // source={ImagePoopeeButton}
+                source={ImagePoopeeButton}
                 style={[
                   styles.poopee_button,
                   {
@@ -216,7 +227,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.PRIMARY,
     // borderTopWidth: 0.5,
     // borderTopColor: colors.LIGHT_GRAY,
-    ...defaultStyles.shadow_dark, // ! choose between border and shadow
+    // ...defaultStyles.shadow_dark, // ! choose between border and shadow
     // borderColor: 'green',
     // borderWidth: 1,
   },

@@ -208,9 +208,9 @@ const RestItem: React.FC<RestItemProps> = ({
                   <Icon icon={'toilet_accessible'} color={colors.DARK_GRAY} iconStyle={styles.fixture_icon} />
                 )}
                 {/* {(toilet.squatCount > 0 || toilet.hasSquatToilet) && <Icon icon={'toilet_squat'} iconStyle={styles.fixture_icon} />} */}
-                {(sink?.faucetCount > 0 || sink?.hasFaucet) && ( // todo: get rid of '?' after deleting old places without 'sink' object
+                {/* {(sink?.faucetCount > 0 || sink?.hasFaucet) && ( // todo: get rid of '?' after deleting old places without 'sink' object
                   <Icon icon={'sink'} color={colors.DARK_GRAY} iconStyle={styles.fixture_icon} />
-                )}
+                )} */}
                 {hasRestroomImages && <Icon icon={'camera'} color={colors.LIGHT_GRAY} iconStyle={styles.camera_icon} />}
               </View>
             )}
@@ -450,6 +450,8 @@ const styles = StyleSheet.create({
 
   restroom_details_wrapper: {
     marginBottom: 12,
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
 
   // * FIXTURE COUNTS
@@ -461,13 +463,17 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   horizontal_scrollable_fixture_counts_content_wrapper: {
-    paddingTop: 12,
+    // paddingTop: 12,
+    // borderColor: 'red',
+    // borderWidth: 1,
   },
 
   // * RESTROOM IMAGES
   horizontal_scrollable_images_content_wrapper: {
-    paddingVertical: 12,
+    // paddingVertical: 12,
     paddingHorizontal: 16,
+    // borderColor: 'orange',
+    // borderWidth: 5,
   },
   pressable_image_text_content: {
     marginRight: 4,
@@ -487,7 +493,9 @@ const styles = StyleSheet.create({
     // marginVertical: 24,
     marginTop: 16,
     marginBottom: 24,
-    marginHorizontal: 16,
+    // marginHorizontal: 16,
+    // borderColor: 'dodgerblue',
+    // borderWidth: 5,
   },
 });
 

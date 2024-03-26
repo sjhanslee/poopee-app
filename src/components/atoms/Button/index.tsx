@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   },
   pressed_button_overlay: {
     backgroundColor: 'black',
-    opacity: 0.12,
+    opacity: 0.04, // 0.05, 0.06, used to be 0.12
     // backgroundColor: 'green',
     // opacity: 0.3,
     // borderColor: 'red',
