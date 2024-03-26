@@ -1,133 +1,59 @@
-import React, { useState } from 'react';
-import { ImageBackground, StyleSheet, View } from 'react-native';
-import { IconButton, Text } from '@atoms';
-import { Gender, RestroomFeature } from '@types';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInUp, FadeOutDown, Layout } from 'react-native-reanimated';
+import ListCard from '../ListCard';
 import { colors, defaultStyles } from '@constants';
-import { getPlaceFullName } from '@utils';
-import TempLoadingImage from '@images/rectangle_gray.png';
-import TempDefaultImage from '@images/poopee_button.png';
+import { Coordinates, CurrentTime } from '@types';
 
-// ! COMPONENT NOT USED AT THE MOMENT
-// todo: find out if MapCard can be implemented inside MapView Callout component
+const DURATION = 200;
+const DELAY = 200;
 
 interface MapCardProps {
   place: any;
+  userCoordinates: Coordinates | null;
+  isAdmin?: boolean;
+  time: CurrentTime;
+  onPress: (place: any) => void;
 }
 
-const MapCard = ({ place }: MapCardProps) => {
-  const { name, areaName, mainImageUrl, restroomImages, restroomFeatures } = place;
-  // console.log('MapCard place:', JSON.stringify(place, null, 2));
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  const placeName = getPlaceFullName(name, areaName);
-  const images = [{ gender: '', type: '', floorCode: '', url: mainImageUrl }, ...restroomImages];
-  const currentImageUrl = images[currentImageIndex].url;
-  // console.log('currentImageUrl:', currentImageUrl);
-  // console.log('images:', JSON.stringify(images, null, 2));
-
-  const goToPreviousImage = () => {
-    setCurrentImageIndex((prevIndex) => prevIndex - 1);
-  };
-
-  const goToNextImage = () => {
-    setCurrentImageIndex((prevIndex) => prevIndex + 1);
-  };
-
-  const onPressPreviousImage = () => {
-    // console.log('onPressPreviousImage:');
-    goToPreviousImage();
-  };
-
-  const onPressNextImage = () => {
-    // console.log('onPressNextImage:');
-    goToNextImage();
-  };
-
-  const onPressRestroomFeature = (gender: Gender, feature: RestroomFeature) => {
-    // console.log('onPressRestroomFeature:', gender, feature);
-  };
-
+const MapCard: React.FC<MapCardProps> = ({ place, userCoordinates, isAdmin = false, time, onPress }) => {
   return (
-    <View onStartShouldSetResponder={() => true} style={styles.map_card_wrapper}>
-      <View style={{ flexDirection: 'row', borderColor: 'blue', borderWidth: 5 }}>
-        {restroomFeatures.map((restroomFeature) => {
-          const { gender, feature } = restroomFeature;
-          const iconName = feature === 'accessible' ? `${gender}_${feature}` : gender;
-          return (
-            <IconButton
-              key={`${gender}_${feature}`}
-              icon={`gender_${iconName}`}
-              buttonType={'text'}
-              theme={'white'}
-              isFloating
-              // isDisabled={currentImageIndex === 0}
-              onPress={() => onPressRestroomFeature(gender, feature)}
-              iconStyle={{
-                tintColor: gender === 'male' ? colors.BLUE : gender === 'female' ? colors.DANGER : colors.PURPLE,
-              }}
-            />
-          );
-        })}
+    <Animated.View
+      entering={FadeInUp.duration(DURATION)
+        .delay(DELAY)
+        .withInitialValues({ transform: [{ translateY: 30 }], opacity: 0 })}
+      exiting={FadeOutDown.duration(DURATION)
+        .delay(DELAY)
+        .withInitialValues({ transform: [{ translateY: 0 }], opacity: 1 })}
+      layout={Layout}
+      style={styles.outer_wrapper}
+    >
+      <View style={styles.inner_wrapper}>
+        <ListCard place={place} userCoordinates={userCoordinates} isAdmin={isAdmin} time={time} onPress={onPress} />
       </View>
-      <ImageBackground
-        source={mainImageUrl ? { uri: currentImageUrl } : TempDefaultImage}
-        defaultSource={TempLoadingImage}
-        resizeMode={'cover'}
-        imageStyle={styles.image}
-        style={styles.image_wrapper}
-        // style={styles.image_wrapper}
-      >
-        {/* <Text>{placeName}</Text> */}
-        <View style={styles.previous_and_next_image_buttons_wrapper}>
-          <IconButton icon={'chevron_left'} isDisabled={currentImageIndex === 0} onPress={onPressPreviousImage} />
-          <IconButton
-            icon={'chevron_right'}
-            isDisabled={currentImageIndex === images.length - 1}
-            onPress={onPressNextImage}
-          />
-        </View>
-      </ImageBackground>
-      <View style={styles.bottom_content_wrapper}>
-        <Text numberOfLines={2}>{placeName}</Text>
-      </View>
-    </View>
+    </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
-  map_card_wrapper: {
-    width: 200,
-    // borderColor: 'red',
-    // borderWidth: 1,
-  },
-  image_wrapper: {
-    height: 150,
-    padding: 8,
-    // borderColor: 'purple',
-    // borderWidth: 1,
-  },
-  image: {
-    // borderColor: 'pink',
-    // borderWidth: 1,
-  },
-  previous_and_next_image_buttons_wrapper: {
+  outer_wrapper: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
+    bottom: 4,
     left: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    // borderColor: 'blue',
-    // borderWidth: 2,
+    right: 0,
+    marginHorizontal: 16,
+    backgroundColor: colors.WHITE,
+    borderRadius: 20,
+    ...defaultStyles.shadow_dark,
+    zIndex: 1,
+    // borderColor: 'red',
+    // borderWidth: 5,
   },
-
-  bottom_content_wrapper: {
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    // borderColor: 'green',
-    // borderWidth: 1,
+  inner_wrapper: {
+    borderRadius: 20,
+    overflow: 'hidden',
+    // borderColor: 'blue',
+    // borderWidth: 5,
   },
 });
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, ImageBackground, Pressable, StyleSheet } from 'react-native';
+import Animated, { FadeIn, FadeOut, Layout } from 'react-native-reanimated';
 import { openSettings } from 'react-native-permissions';
 import Icon from '../Icon';
 import { LoadingModal, ViewImageModal } from '@templates';
@@ -13,6 +14,9 @@ import TempLoadingImage from '@images/rectangle_gray.png';
 // todo: request permission (camera & photo_library) in useEffect
 // todo: refactor onPressOption
 // todo: add error handling code in onPressOption (Promise.all)
+
+const DURATION = 200;
+const DELAY = 200;
 
 interface ImageInputProps {
   imageUrl?: string | undefined;
@@ -224,15 +228,22 @@ const ImageInput = ({
     <>
       <Pressable disabled={isDisabled} onPress={onPress} onLongPress={onLongPress} style={styles.image_input_wrapper}>
         {imageUrl ? (
-          <ImageBackground
-            source={{ uri: imageUrl }}
-            defaultSource={TempLoadingImage}
-            resizeMode={'cover'}
-            imageStyle={styles.image}
-            style={styles.image_background}
+          <Animated.View
+            entering={FadeIn.duration(DURATION).delay(DELAY)}
+            exiting={FadeOut.duration(DURATION)}
+            layout={Layout.duration(DURATION).delay(DELAY)}
+            style={{ height: '100%', width: '100%' }}
           >
-            <Icon icon={'clear'} color={colors.DARK_GRAY} iconStyle={styles.edit_icon} />
-          </ImageBackground>
+            <ImageBackground
+              source={{ uri: imageUrl }}
+              defaultSource={TempLoadingImage}
+              resizeMode={'cover'}
+              imageStyle={styles.image}
+              style={styles.image_background}
+            >
+              <Icon icon={'clear'} color={colors.DARK_GRAY} iconStyle={styles.edit_icon} />
+            </ImageBackground>
+          </Animated.View>
         ) : (
           <Icon icon={'add'} color={colors.DARK_GRAY} />
         )}
@@ -257,7 +268,7 @@ const styles = StyleSheet.create({
   },
   image_background: {
     height: '100%',
-    width: '100%',
+    // width: '100%',
     // marginHorizontal: 8,
     // borderColor: 'blue',
     // borderWidth: 2,
