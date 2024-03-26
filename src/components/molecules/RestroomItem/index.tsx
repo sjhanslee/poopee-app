@@ -130,7 +130,6 @@ const RestroomItem = ({
             icon={'camera'}
             text={imageCount.toString()}
             isVisible={hasImages}
-            isSmallIcon
             isTextOnRight
             wrapperStyle={styles.icon_text_wrapper}
           />
@@ -138,7 +137,6 @@ const RestroomItem = ({
             icon={'door'}
             text={roomCount.toString()}
             isVisible={hasRoom}
-            isSmallIcon
             isTextOnRight
             wrapperStyle={styles.icon_text_wrapper}
           />
@@ -146,7 +144,6 @@ const RestroomItem = ({
             icon={'urinal_standard'}
             text={urinalStandardCount.toString()}
             isVisible={hasUrinalStandard}
-            isSmallIcon
             isTextOnRight
             wrapperStyle={styles.icon_text_wrapper}
           />
@@ -155,7 +152,6 @@ const RestroomItem = ({
             icon={'toilet_standard'}
             text={toiletStandardCount.toString()}
             isVisible={hasToiletStandard}
-            isSmallIcon
             isTextOnRight
             wrapperStyle={styles.icon_text_wrapper}
           />
@@ -163,7 +159,6 @@ const RestroomItem = ({
             icon={'toilet_accessible'}
             text={toiletAccessibleCount.toString()}
             isVisible={hasToiletAccessible}
-            isSmallIcon
             isTextOnRight
             wrapperStyle={styles.icon_text_wrapper}
           />
@@ -171,7 +166,6 @@ const RestroomItem = ({
             icon={'temp_square'}
             text={sinkFaucetCount.toString()}
             isVisible={hasSinkFaucet}
-            isSmallIcon
             isTextOnRight
             wrapperStyle={styles.icon_text_wrapper}
           /> */}
@@ -181,7 +175,6 @@ const RestroomItem = ({
                 icon={'camera'}
                 text={imageCount.toString()}
                 isVisible={hasImages}
-                isSmallIcon
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />
@@ -189,7 +182,6 @@ const RestroomItem = ({
                 icon={'urinal_standard'}
                 text={urinalStandardCount.toString()}
                 isVisible={hasUrinalStandard}
-                isSmallIcon
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />
@@ -200,7 +192,6 @@ const RestroomItem = ({
                 icon={'toilet_standard'}
                 text={toiletStandardCount.toString()}
                 isVisible={hasToiletStandard}
-                isSmallIcon
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />
@@ -208,7 +199,6 @@ const RestroomItem = ({
                 icon={'toilet_accessible'}
                 text={toiletAccessibleCount.toString()}
                 isVisible={hasToiletAccessible}
-                isSmallIcon
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />
@@ -216,7 +206,6 @@ const RestroomItem = ({
                 icon={'sink'}
                 text={sinkFaucetCount.toString()}
                 isVisible={hasSinkFaucet}
-                isSmallIcon
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />
@@ -227,7 +216,6 @@ const RestroomItem = ({
                 icon={'camera'}
                 text={imageCount.toString()}
                 isVisible={hasImages}
-                isSmallIcon
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />
@@ -235,7 +223,6 @@ const RestroomItem = ({
                 icon={'door'}
                 text={roomCount.toString()}
                 isVisible={hasRoom}
-                isSmallIcon
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
               />

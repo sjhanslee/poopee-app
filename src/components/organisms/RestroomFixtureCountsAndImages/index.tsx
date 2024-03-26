@@ -86,7 +86,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
               />
               {/* <IconText  // ! delete
                 icon={'door'}
-                isSmallIcon
                 // isTextOnRight
                 text={roomCount + ' ' + t(`rest_item.private_room${roomCount > 1 ? 's' : ''}`)}
                 // text={roomCount + ' ' + t(`rest_item.${roomCount > 1 ? 'private_rooms' : 'private_room'}`)}
@@ -115,7 +114,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
                   // text={urinal.standardCount + ' ' + t(`rest_item.urinal${urinal.standardCount > 1 ? 's' : ''}`)}
                   // text={`${urinal.standardCount} urinals`}
                   text={urinal.standardCount}
-                  // isSmallIcon
                   isTextOnRight
                   isVisible={urinal.standardCount > 0}
                   wrapperStyle={{ marginRight: 16 }}
@@ -123,7 +121,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
                 <IconText
                   icon={'urinal_trough'}
                   text={t('rest_item.trough_urinal')}
-                  // isSmallIcon
                   isTextOnRight
                   isVisible={urinal.hasTroughUrinal}
                   wrapperStyle={{ marginRight: 16 }}
@@ -133,7 +130,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
                   // text={toilet.standardCount + ' ' + t(`rest_item.toilet${toilet.standardCount > 1 ? 's' : ''}`)}
                   // text={`${toilet.standardCount} toilets`}
                   text={toilet.standardCount}
-                  // isSmallIcon
                   isTextOnRight
                   isVisible={toilet.standardCount > 0}
                   wrapperStyle={{ marginRight: 16 }}
@@ -147,7 +143,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
                   // }
                   // text={`${toilet.accessibleCount} accessible toilets`}
                   text={toilet.accessibleCount}
-                  // isSmallIcon
                   isTextOnRight
                   isVisible={toilet.accessibleCount > 0}
                   wrapperStyle={{ marginRight: 16 }}
@@ -162,7 +157,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
                   icon={'sink'}
                   // text={sink?.faucetCount + ' ' + t(`rest_item.faucet${sink?.faucetCount > 1 ? 's' : ''}`)} // todo: get rid of '?' after deleting old places without 'sink' object
                   text={sink?.faucetCount} // todo: get rid of '?' after deleting old places without 'sink' object
-                  // isSmallIcon
                   isTextOnRight
                   isVisible={sink?.faucetCount > 0} // todo: get rid of '?' after deleting old places without 'sink' object
                 />
@@ -198,28 +192,24 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
                 {/* <IconText  // ! delete
                   icon={'urinal_standard'}
                   text={t('rest_item.urinal')}
-                  isSmallIcon
                   // isTextOnRight
                   isVisible={urinal.hasStandardUrinal}
                 />
                 <IconText
                   icon={'urinal_trough'}
                   text={t('rest_item.trough_urinal')}
-                  isSmallIcon
                   // isTextOnRight
                   isVisible={urinal.hasTroughUrinal}
                 />
                 <IconText
                   icon={'toilet_standard'}
                   text={t('rest_item.toilet')}
-                  isSmallIcon
                   // isTextOnRight
                   isVisible={toilet.hasStandardToilet}
                 />
                 <IconText
                   icon={'toilet_accessible'}
                   text={t('rest_item.accessible_toilet')}
-                  isSmallIcon
                   // isTextOnRight
                   isVisible={toilet.hasAccessibleToilet}
                 />
@@ -227,7 +217,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
                 <IconText
                   icon={'sink'}
                   text={t('rest_item.faucet')}
-                  isSmallIcon
                   // isTextOnRight
                   isVisible={sink?.hasFaucet} // todo: get rid of '?' after deleting old places without 'sink' object
                 /> */}
