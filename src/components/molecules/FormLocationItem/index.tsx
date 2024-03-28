@@ -18,7 +18,7 @@ interface LocationItemProps {
   onLongPress?: () => void;
 }
 
-const LocationItem = ({
+const FormLocationItem = ({
   description,
   imageUrl,
   restrooms,
@@ -27,7 +27,7 @@ const LocationItem = ({
   onPressDelete,
   onLongPress,
 }: LocationItemProps) => {
-  // console.log('LocationItem:', description);
+  // console.log('FormLocationItem:', description);
 
   return (
     <Pressable
@@ -85,4 +85,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LocationItem;
+export default FormLocationItem;

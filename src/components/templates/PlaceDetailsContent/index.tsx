@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Badge, Divider, Heading, IconButton, Label, Text } from '@atoms';
 import { ItemInput } from '@molecules';
-import { FloorItemList, LocItem, RestItem } from '@organisms';
+import { FloorItemList, LocationItem, RestItem } from '@organisms';
 import OpeningHours from './OpeningHours';
 import routes from '@routes';
 import { Gender, RestroomSuggestion, RestroomType } from '@types';
@@ -25,7 +25,7 @@ import TempNoImage from '@images/poopee_logo.png';
 // import MarkerImage from '@images/map_marker_blue.png';
 
 // TODO: work on component
-// todo: create RestItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocItem)
+// todo: create RestItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocationItem)
 
 const IMAGE_HEIGHT: number = 250;
 
@@ -593,7 +593,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                   // });
                   return (
                     <View key={locationImageUrl}>
-                      <LocItem
+                      <LocationItem
                         placeId={place._id}
                         floorId={place.floors[0]._id}
                         location={location}

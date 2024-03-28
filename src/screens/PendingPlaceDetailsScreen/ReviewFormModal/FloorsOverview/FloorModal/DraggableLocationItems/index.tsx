@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { gestureHandlerRootHOC } from 'react-native-gesture-handler'; // * needed for android
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button, Label, Text } from '@atoms';
-import { LocationItem, TextField } from '@molecules';
+import { FormLocationItem, TextField } from '@molecules';
 import { LocationInput } from '@types';
 import { colors, fontColors, TEMP_COMMON_FLOORS } from '@constants';
 
@@ -131,7 +131,7 @@ const DraggableLocationItems = gestureHandlerRootHOC(
           const locationImageUrl = imageUrls[0];
           return (
             <ScaleDecorator>
-              <LocationItem
+              <FormLocationItem
                 description={description}
                 imageUrl={locationImageUrl}
                 restrooms={restrooms}

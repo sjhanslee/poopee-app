@@ -6,7 +6,7 @@ export { default as ImageInputList } from './ImageInputList';
 export { default as ItemInput } from './ItemInput';
 export { default as ListCard } from './ListCard';
 export { default as ListCardSkeleton } from './ListCardSkeleton';
-export { default as LocationItem } from './LocationItem';
+export { default as FormLocationItem } from './FormLocationItem';
 export { default as MapCard } from './MapCard';
 export { default as RestroomFeatureIconList } from './RestroomFeatureIconList';
 export { default as RestroomItem } from './RestroomItem';

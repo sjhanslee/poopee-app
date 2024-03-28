@@ -3,7 +3,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { gestureHandlerRootHOC } from 'react-native-gesture-handler'; // * needed for android
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Button, Text } from '@atoms';
-import { LocationItem } from '@molecules';
+import { FormLocationItem } from '@molecules';
 import { LocationModal } from '@templates';
 import { useToggle, useTranslation } from '@hooks';
 import { FloorInput, LocationInput } from '@types';
@@ -157,7 +157,7 @@ const LocationsInfo = gestureHandlerRootHOC(
                 const { description, imageUrls, restrooms } = location;
                 const locationImageUrl = imageUrls[0];
                 return (
-                  <LocationItem
+                  <FormLocationItem
                     key={index} // ! PERHAPS locationImageUrl ????? try it
                     description={
                       floors.length === 1 && selectedFloorCode !== 'single_floor'
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     // borderWidth: 5,
   },
   vertical_scrollable_locations_content_wrapper: {
-    paddingBottom: DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON + 42 + 24, // 42 is height of 'add new location' button, 24 is distance between last LocationItem and 'add new location' button
+    paddingBottom: DISTANCE_BETWEEN_TWO_BUTTONS_AND_ADD_LOCATION_BUTTON + 42 + 24, // 42 is height of 'add new location' button, 24 is distance between last FormLocationItem and 'add new location' button
     // borderColor: 'orange',
     // borderWidth: 5,
   },
