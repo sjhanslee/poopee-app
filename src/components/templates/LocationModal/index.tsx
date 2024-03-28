@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ImageBackground, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label, Text } from '@atoms';
-import { BottomButton, RestroomItem, TextField } from '@molecules';
+import { BottomButton, FormRestroomItem, TextField } from '@molecules';
 import { FullscreenModal } from '@organisms';
 import { RestroomModal } from '@templates';
 import { useToggle, useTranslation } from '@hooks';
@@ -438,7 +438,7 @@ const LocationModal = ({
             );
             const restroom: RestroomInput | {} = restroomIndex === -1 ? {} : restrooms[restroomIndex];
             return (
-              <RestroomItem
+              <FormRestroomItem
                 key={`${gender}${type}`}
                 gender={gender}
                 type={type}

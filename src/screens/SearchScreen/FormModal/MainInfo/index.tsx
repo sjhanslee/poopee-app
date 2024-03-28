@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, ImageInput, Label, Text } from '@atoms';
-import { TextField, ImageInputList, RestroomItem } from '@molecules';
+import { TextField, ImageInputList, FormRestroomItem } from '@molecules';
 import { PlaceCategoriesModal, RestroomModal } from '@templates';
 import { CategoriesInput, Gender, RestroomInput, RestroomType } from '@types';
 import { useToggle, useTranslation } from '@hooks';
@@ -290,7 +290,7 @@ const MainInfo = ({
               );
               const restroom = restrooms[restroomIndex];
               return (
-                <RestroomItem
+                <FormRestroomItem
                   key={`${gender}${type}`}
                   gender={gender}
                   type={type}

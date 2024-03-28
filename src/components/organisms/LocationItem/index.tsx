@@ -12,7 +12,7 @@ import {
   UIManager,
   View,
 } from 'react-native';
-import RestItem from '../RestItem';
+import RestroomItem from '../RestroomItem';
 import { Button, Divider, Icon, IconButton, Label, Text } from '@atoms';
 import { IconText, RestroomFeatureIconList } from '@molecules';
 import { Gender, RestroomInput, RestroomSuggestion, RestroomType } from '@types';
@@ -111,7 +111,7 @@ const LocationItem: React.FC<LocationItemProps> = ({
       Alert.alert(
         isProduction
           ? t('common.error_alert_message')
-          : `RestItem ADD_RESTROOM_SUGGESTION onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+          : `RestroomItem ADD_RESTROOM_SUGGESTION onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
       );
     },
   });
@@ -239,8 +239,8 @@ const LocationItem: React.FC<LocationItemProps> = ({
 
   // * method 1
   const animationController = useRef(new Animated.Value(0)).current;
-  const toggleRestItem = () => {
-    console.log('toggleRestItem: isExpanded', isExpanded);
+  const toggleRestroomItem = () => {
+    console.log('toggleRestroomItem: isExpanded', isExpanded);
     const config = {
       duration: 300,
       toValue: isExpanded ? 0 : 1,
@@ -281,7 +281,7 @@ const LocationItem: React.FC<LocationItemProps> = ({
   // });
 
   const onPressGenderButton = (gender: Gender) => {
-    toggleRestItem();
+    toggleRestroomItem();
     setIsExpanded((currentState) => !currentState);
     setSelectedGender(selectedGender !== gender ? gender : null);
     const hasSharedRestroom = restrooms.some((restroom) => restroom.gender === gender && restroom.type === 'shared');
@@ -334,7 +334,7 @@ const LocationItem: React.FC<LocationItemProps> = ({
       Alert.alert(
         isProduction
           ? t('common.error_alert_message')
-          : `RestItem submitRestroomSuggestion error: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+          : `RestroomItem submitRestroomSuggestion error: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
       );
     }
   };

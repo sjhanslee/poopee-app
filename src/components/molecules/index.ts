@@ -9,7 +9,7 @@ export { default as ListCardSkeleton } from './ListCardSkeleton';
 export { default as FormLocationItem } from './FormLocationItem';
 export { default as MapCard } from './MapCard';
 export { default as RestroomFeatureIconList } from './RestroomFeatureIconList';
-export { default as RestroomItem } from './RestroomItem';
+export { default as FormRestroomItem } from './FormRestroomItem';
 export { default as TabBarItem } from './TabBarItem';
 export { default as TextField } from './TextField';
 export { default as TwoButtons } from './TwoButtons';

@@ -32,7 +32,7 @@ import { useTranslation } from '@hooks';
   // todo: install item-dragging library for floors ordering
   // todo: apply Alerts in certain actions
   ㄴ when user presses on 'X' on top right, if there are provided info so far, show modal asking 'are you sure? you'll lose all your progress'
-  // todo: show diff UI for restroom with added fixtures info/image/etc. in RestroomItem
+  // todo: show diff UI for restroom with added fixtures info/image/etc. in FormRestroomItem
   // todo: change images to imageUrls
   // todo: camera & photo library permission
   // todo: fix place.coordinates structure (remove latitudeDelta and longitudeDelta) -> it's very confusing right now

@@ -8,7 +8,7 @@ import { useTranslation } from '@hooks';
 
 // todo (not important): solve CSS problem where long 'gender and type' text requires two lines when 'AddInfo' button is shown
 
-interface RestroomItemProps {
+interface FormRestroomItemProps {
   gender: Gender;
   type: RestroomType;
   isSelected: boolean;
@@ -28,7 +28,7 @@ interface RestroomItemProps {
   onPressAddEditInfo: () => void;
 }
 
-const RestroomItem = ({
+const FormRestroomItem = ({
   gender,
   type,
   isSelected = false,
@@ -46,7 +46,7 @@ const RestroomItem = ({
   hasSinkFaucet = false,
   onPress,
   onPressAddEditInfo,
-}: RestroomItemProps) => {
+}: FormRestroomItemProps) => {
   const { t } = useTranslation();
   // console.log('===========================');
   // console.log('gender:', gender, 'type', type);
@@ -302,4 +302,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RestroomItem;
+export default FormRestroomItem;

@@ -19,7 +19,7 @@ import { ADD_RESTROOM_SUGGESTION } from '@gql';
 
 const IMAGE_HEIGHT = 150;
 
-interface RestItemProps {
+interface RestroomItemProps {
   placeId: string;
   floorId: string;
   locationId: string;
@@ -31,7 +31,7 @@ interface RestItemProps {
   onPress: () => void;
 }
 
-const RestItem: React.FC<RestItemProps> = ({
+const RestroomItem: React.FC<RestroomItemProps> = ({
   placeId,
   floorId,
   locationId,
@@ -42,9 +42,9 @@ const RestItem: React.FC<RestItemProps> = ({
   isAdmin = false,
   onPress,
 }) => {
-  // console.log('RestItem suggestedEdits:', JSON.stringify(suggestedEdits, null, 2));
-  // console.log('RestItem restroom:', JSON.stringify(restroom, null, 2));
-  // console.log('RestItem restroom:', restroom.gender, restroom.type);
+  // console.log('RestroomItem suggestedEdits:', JSON.stringify(suggestedEdits, null, 2));
+  // console.log('RestroomItem restroom:', JSON.stringify(restroom, null, 2));
+  // console.log('RestroomItem restroom:', restroom.gender, restroom.type);
   const navigation = useNavigation();
   const [addRestroomSuggestion, { loading, error, data }] = useMutation(ADD_RESTROOM_SUGGESTION, {
     onCompleted: () => {
@@ -56,7 +56,7 @@ const RestItem: React.FC<RestItemProps> = ({
       Alert.alert(
         isProduction
           ? t('common.error_alert_message')
-          : `RestItem ADD_RESTROOM_SUGGESTION onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+          : `RestroomItem ADD_RESTROOM_SUGGESTION onError: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
       );
     },
   });
@@ -149,7 +149,7 @@ const RestItem: React.FC<RestItemProps> = ({
       Alert.alert(
         isProduction
           ? t('common.error_alert_message')
-          : `RestItem submitRestroomSuggestion error: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
+          : `RestroomItem submitRestroomSuggestion error: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`,
       );
     }
   };
@@ -499,4 +499,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RestItem;
+export default RestroomItem;

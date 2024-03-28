@@ -4,7 +4,7 @@ export { default as FloorItemList } from './FloorItemList';
 export { default as FullscreenModal } from './FullscreenModal';
 export { default as LocationItem } from './LocationItem';
 export { default as OverlayModal } from './OverlayModal';
-export { default as RestItem } from './RestItem';
+export { default as RestroomItem } from './RestroomItem';
 export { default as RestroomFixtureCountsAndImages } from './RestroomFixtureCountsAndImages';
 export { default as Screen } from './Screen';
 export { default as TabBar } from './TabBar';
