@@ -72,7 +72,7 @@ if (isAndroid && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-interface LocItemProps {
+interface LocationItemProps {
   placeId: string;
   floorId: string;
   location: any; // todo: update type
@@ -85,7 +85,7 @@ interface LocItemProps {
   onPressImage: (images: string[], initialIndex: number) => void;
 }
 
-const LocationItem: React.FC<LocItemProps> = ({
+const LocationItem: React.FC<LocationItemProps> = ({
   placeId,
   floorId,
   location,

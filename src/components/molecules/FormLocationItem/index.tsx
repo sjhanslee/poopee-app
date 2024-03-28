@@ -8,7 +8,7 @@ import { getLocationRestroomFeatures } from '@utils';
 import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/no_image.png';
 
-interface LocationItemProps {
+interface FormLocationItemProps {
   description: string;
   imageUrl: string;
   restrooms: RestroomInput[];
@@ -26,7 +26,7 @@ const FormLocationItem = ({
   onPress,
   onPressDelete,
   onLongPress,
-}: LocationItemProps) => {
+}: FormLocationItemProps) => {
   // console.log('FormLocationItem:', description);
 
   return (
