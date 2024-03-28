@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Text from '../Text';
-import { fontColors } from '@constants';
+import { defaultStyles, fontColors } from '@constants';
 import { LabelType } from '@types';
 
 // todo: find out if memo works here
@@ -11,6 +11,7 @@ interface LabelProps {
   textType?: LabelType; // ! not sure if good practice -> change to textSizeType
   isRequiredField?: boolean;
   isRedText?: boolean;
+  hasShadow?: boolean;
   numberOfLines?: number;
   // textStyle?: any;
   color?: string;
@@ -22,6 +23,7 @@ const Label = ({
   textType = 'label_medium', // 'label' (fontSize: 16) / 'label_large' (fontSize: 24)
   isRequiredField = false,
   isRedText = false,
+  hasShadow = false,
   numberOfLines = 2,
   // textStyle,
   color = fontColors.DARK_GRAY,
@@ -37,6 +39,7 @@ const Label = ({
           { color },
           // textStyle,
           isRedText && styles.text_red,
+          hasShadow && styles.text_shadow,
         ]}
       >
         {text}
@@ -55,7 +58,7 @@ const styles = StyleSheet.create({
     // flex: 1,
     flexDirection: 'row',
     // borderColor: 'red',
-    // borderWidth: 10,
+    // borderWidth: 1,
   },
   text: {
     // borderColor: 'green',
@@ -63,6 +66,9 @@ const styles = StyleSheet.create({
   },
   text_red: {
     color: fontColors.RED,
+  },
+  text_shadow: {
+    ...defaultStyles.shadow_darkest,
   },
   asterisk: {
     marginLeft: 4,

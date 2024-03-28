@@ -41,7 +41,8 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
     toilet.hasAccessibleToilet ||
     urinal.standardCount ||
     urinal.hasStandardUrinal ||
-    urinal.hasTroughUrinal;
+    urinal.hasTroughUrinal ||
+    sink.faucetCount;
   const hasRestroomImages: boolean = imageUrls.length > 0;
   const hasNoInfo: boolean = !(hasFixtures || hasRestroomImages); // ! delete
 

@@ -320,7 +320,7 @@ const OpeningHours = ({ openingHours }: OpeningHoursProps) => {
                 key={dayNumber}
                 dayNumber={dayNumber}
                 timeRanges={timeRanges}
-                isToday={dayNumber === currentDay}
+                isToday={dayNumber === shownDayAndTimeRange.dayNumber}
               />
             );
           })}

@@ -16,7 +16,7 @@ import { FloorItemList, LocItem, RestItem } from '@organisms';
 import OpeningHours from './OpeningHours';
 import routes from '@routes';
 import { Gender, RestroomSuggestion, RestroomType } from '@types';
-import { colors, fontColors, isIos } from '@constants';
+import { colors, defaultStyles, fontColors, isIos } from '@constants';
 import { allFemaleRestroomsHaveNoFixturesInfo, getPlaceFullName, getPricePoint } from '@utils';
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
@@ -89,7 +89,8 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
 
   const headerAnimatedStyle = useAnimatedStyle(() => {
     return {
-      opacity: interpolate(scrollOffset.value, [IMAGE_HEIGHT / 1.66, IMAGE_HEIGHT / 1.25], [0, 1]),
+      // opacity: interpolate(scrollOffset.value, [IMAGE_HEIGHT / 1.66, IMAGE_HEIGHT / 1.25], [0, 1]),
+      opacity: interpolate(scrollOffset.value, [IMAGE_HEIGHT / 3, IMAGE_HEIGHT / 2], [0, 1]),
     };
   });
 
@@ -97,10 +98,12 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     return {
       backgroundColor: interpolateColor(
         scrollOffset.value,
-        [IMAGE_HEIGHT / 1.66, IMAGE_HEIGHT / 1.25],
+        // [IMAGE_HEIGHT / 1.66, IMAGE_HEIGHT / 1.25],
+        [IMAGE_HEIGHT / 3, IMAGE_HEIGHT / 2],
         [colors.LIGHT_GRAY, colors.PRIMARY],
       ),
-      opacity: interpolate(scrollOffset.value, [0, IMAGE_HEIGHT / 1.25], [0.7, 1]),
+      // opacity: interpolate(scrollOffset.value, [0, IMAGE_HEIGHT / 1.25], [0.7, 1]),
+      opacity: interpolate(scrollOffset.value, [0, IMAGE_HEIGHT], [0.7, 1]),
     };
   });
 
@@ -108,7 +111,8 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     return {
       tintColor: interpolateColor(
         scrollOffset.value,
-        [0, IMAGE_HEIGHT / 1.5], // Input range
+        // [0, IMAGE_HEIGHT / 1.5], // Input range
+        [IMAGE_HEIGHT / 3, IMAGE_HEIGHT / 2], // Input range
         [colors.DARK_GRAY, colors.SECONDARY],
       ),
     };
@@ -405,82 +409,64 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        {allPlaceImageUrls.length >= 2 && hasAspectRatios ? (
-          <Animated.FlatList
-            data={allPlaceImageUrls} // imageCategory: 'exterior'
-            // data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]} // imageCategory: 'exterior' // ! delete
-            renderItem={({ item, index }) => (
-              <Pressable onPress={() => onPressImage(allPlaceImageUrls, index)} style={{ flexDirection: 'row' }}>
-                <Image
-                  source={item ? { uri: item } : TempNoImage}
-                  defaultSource={TempLoadingImage}
-                  resizeMode={'cover'}
-                  style={[styles.top_image, { width: IMAGE_HEIGHT * imageAspectRatios[index] }]}
-                />
-                {index !== allPlaceImageUrls.length - 1 && (
-                  <Divider isVertical thicknessLevel="thin" style={{ backgroundColor: colors.WHITE }} />
-                )}
-              </Pressable>
-            )}
-            // TODO: ItemSeparatorComponent not working as expected in Animated.FlatList -> update react-native-reanimated? 3/7/2024
-            // ItemSeparatorComponent={() => (
-            //   <Divider
-            //     //  isTransparent
-            //     isVertical
-            //     thicknessLevel={'thick'}
-            //     // thicknessLevel={'thin'}
-            //     style={{
-            //       backgroundColor: colors.RED,
-            //       height: IMAGE_HEIGHT,
-            //     }}
-            //   />
-            // )}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            // bounces={false}
-            // style={[styles.horizontal_scrollable_top_images_wrapper]}
-            style={[styles.horizontal_scrollable_top_images_wrapper, imageYAnimatedStyle]}
-          />
-        ) : allPlaceImageUrls.length === 1 && hasAspectRatios ? (
-          <Pressable disabled={!place.mainImageUrl} onPress={() => onPressImage([place.mainImageUrl], 0)}>
+        <View>
+          {allPlaceImageUrls.length >= 2 && hasAspectRatios ? (
+            <Animated.FlatList
+              data={allPlaceImageUrls} // imageCategory: 'exterior'
+              // data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]} // imageCategory: 'exterior' // ! delete
+              renderItem={({ item, index }) => (
+                <Pressable onPress={() => onPressImage(allPlaceImageUrls, index)} style={{ flexDirection: 'row' }}>
+                  <Image
+                    source={item ? { uri: item } : TempNoImage}
+                    defaultSource={TempLoadingImage}
+                    resizeMode={'cover'}
+                    style={[styles.top_image, { width: IMAGE_HEIGHT * imageAspectRatios[index] }]}
+                  />
+                  {index !== allPlaceImageUrls.length - 1 && (
+                    <Divider isVertical thicknessLevel="thin" style={{ backgroundColor: colors.WHITE }} />
+                  )}
+                </Pressable>
+              )}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              // bounces={false}
+              style={[styles.horizontal_scrollable_top_images_wrapper, imageYAnimatedStyle]}
+            />
+          ) : allPlaceImageUrls.length === 1 && hasAspectRatios ? (
+            <Pressable disabled={!place.mainImageUrl} onPress={() => onPressImage([place.mainImageUrl], 0)}>
+              <Animated.Image
+                source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempNoImage}
+                defaultSource={TempLoadingImage}
+                resizeMode={'cover'}
+                style={[styles.full_width_image, imageYAnimatedStyle]}
+              />
+            </Pressable>
+          ) : allPlaceImageUrls.length === 0 ? (
             <Animated.Image
-              source={place.mainImageUrl ? { uri: place.mainImageUrl } : TempNoImage}
+              source={TempNoImage}
               defaultSource={TempLoadingImage}
               resizeMode={'cover'}
-              // style={[styles.full_width_image]}
               style={[styles.full_width_image, imageYAnimatedStyle]}
             />
-          </Pressable>
-        ) : allPlaceImageUrls.length === 0 ? (
-          <Animated.Image
-            source={TempNoImage}
-            defaultSource={TempLoadingImage}
-            resizeMode={'cover'}
-            // style={[styles.full_width_image]}
-            style={[styles.full_width_image, imageYAnimatedStyle]}
-          />
-        ) : (
-          <Animated.Image
-            source={TempLoadingImage}
-            defaultSource={TempLoadingImage}
-            resizeMode={'cover'}
-            // style={[styles.full_width_image]}
-            style={[styles.full_width_image, imageYAnimatedStyle]}
-          />
-        )}
-
-        <View style={styles.white_background}>
-          <View style={styles.place_name_and_badges_wrapper}>
+          ) : (
+            <Animated.Image
+              source={TempLoadingImage}
+              defaultSource={TempLoadingImage}
+              resizeMode={'cover'}
+              style={[styles.full_width_image, imageYAnimatedStyle]}
+            />
+          )}
+          <View pointerEvents="none" style={styles.place_name_text_wrapper}>
             <Heading
               text={getPlaceFullName(place.name, place.areaName)}
               numberOfLines={3}
               style={styles.place_name_text}
             />
-            {/* <Heading // todo: find out why it's still rendering twice
-            text={placeFullName}
-            numberOfLines={3}
-            style={styles.place_name_text}
-          /> */}
+          </View>
+        </View>
+
+        <View style={styles.white_background}>
+          <View style={styles.badges_and_opening_hours_wrapper}>
             <View style={styles.badges_wrapper}>
               {getAvailabilityText() && (
                 <Badge
@@ -552,9 +538,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             <OpeningHours openingHours={place.openingHours} />
           </View>
 
-          <Divider
-          // style={styles.line_divider} // ! delete
-          />
+          <Divider />
 
           {isMultiFloor ? (
             <FloorItemList
@@ -635,9 +619,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
 
           {place.menu.imageUrls.length > 0 && (
             <>
-              <Divider
-              // style={styles.line_divider} // ! delete
-              />
+              <Divider />
               <View style={styles.section_wrapper}>
                 <Label
                   text={t('place_details_content.menu')}
@@ -680,9 +662,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
 
           {place.items.length > 0 && (
             <>
-              <Divider
-              // style={styles.line_divider} // ! delete
-              />
+              <Divider />
               <View style={styles.section_wrapper}>
                 <Label
                   // text={
@@ -721,9 +701,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             </>
           )}
 
-          <Divider
-          // style={styles.line_divider} // ! delete
-          />
+          <Divider />
 
           <View style={styles.section_wrapper}>
             <Label text={t('place_details_content.map')} wrapperStyle={styles.section_label} />
@@ -795,16 +773,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.WHITE,
   },
 
-  // * PLACE NAME and BADGES
-  place_name_and_badges_wrapper: {
+  // * BADGES and OPENING HOURS
+  badges_and_opening_hours_wrapper: {
     paddingTop: 24,
     paddingBottom: 12,
     // paddingVertical: 24,
     paddingHorizontal: 16,
   },
+  place_name_text_wrapper: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    left: 16,
+  },
   place_name_text: {
-    marginBottom: 16,
-    color: fontColors.DARK_GRAY,
+    color: fontColors.WHITE,
+    ...defaultStyles.shadow_darkest,
   },
   badges_wrapper: {
     flexDirection: 'row',
@@ -861,11 +845,11 @@ const styles = StyleSheet.create({
     height: 200,
     width: '100%',
   },
-  map_marker_image: {
-    width: 25,
-    height: 33,
-    bottom: 16.5, // * half of height
-  },
+  // map_marker_image: {
+  //   width: 25,
+  //   height: 33,
+  //   bottom: 16.5, // * half of height
+  // },
   circular_marker: {
     width: 16,
     height: 16,
@@ -873,13 +857,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
   },
-
-  // ! delete
-  // line_divider: {
-  //   height: 1,
-  //   marginHorizontal: 16,
-  //   marginVertical: 24,
-  // },
 });
 
 export default PlaceDetailsContent;

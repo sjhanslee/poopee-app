@@ -10,6 +10,7 @@ interface IconButtonProps {
   buttonType?: ButtonType; // todo: rename to variant
   buttonShapeType?: 'rounded' | 'rounded_corners' | 'rectangle'; // todo: rename to shape
   theme?: ButtonTheme;
+  showDefaultIconColor?: boolean;
   hideColorChange?: boolean;
   isFloating?: boolean;
   isDisabled?: boolean;
@@ -30,6 +31,7 @@ const IconButton = ({
   buttonType = 'contained',
   buttonShapeType = 'rounded',
   theme = buttonType === 'contained' ? 'primary' : buttonType === 'outlined' ? 'secondary' : 'dark_gray',
+  showDefaultIconColor,
   hideColorChange = false,
   isFloating = false,
   isDisabled = false,
@@ -79,7 +81,7 @@ const IconButton = ({
               styles.default_button,
               styles[buttonType],
               styles[buttonShapeType],
-              styles[`${buttonType}_button_${theme}`],
+              !showDefaultIconColor && styles[`${buttonType}_button_${theme}`],
               isFloating && styles.floating,
               isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
               showOpacityChange && styles.pressed_button_opacity,
@@ -97,7 +99,7 @@ const IconButton = ({
                 { height: iconSize, width: iconSize },
                 // styles[`${theme}_icon`],
                 // buttonType === 'text' && styles.dark_gray_icon,
-                styles[`${buttonType}_button_icon_${theme}`],
+                !showDefaultIconColor && styles[`${buttonType}_button_icon_${theme}`],
                 isDisabled && styles.disabled_icon,
                 iconStyle,
                 iconAnimatedStyle,
