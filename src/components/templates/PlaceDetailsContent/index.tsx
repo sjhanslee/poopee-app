@@ -549,7 +549,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             />
           ) : isSingleFloor ? (
             placeIsRestroom ? (
-              <View style={styles.section_wrapper}>
+              <View style={[styles.section_wrapper, styles.restroom_item_wrapper]}>
                 <Label text={t('place_details_content.restroom_info')} wrapperStyle={styles.section_label} />
                 <RestroomItem
                   placeId={place._id}
@@ -780,6 +780,9 @@ const styles = StyleSheet.create({
   section_label: {
     marginHorizontal: 16,
     marginBottom: 16,
+  },
+  restroom_item_wrapper: {
+    overflow: 'hidden',
   },
 
   // * MENU

@@ -24,24 +24,26 @@ import routes from '@routes';
 import TempLoadingImage from '@images/rectangle_gray.png';
 
 const RESTROOM_IMAGE_HEIGHT = 150;
+const DURATION = 400;
+const DELAY = 200;
 
 const toggleAnimation = {
   duration: 600,
   create: {
-    duration: 400,
-    delay: 200,
+    duration: DURATION,
+    delay: DELAY,
     property: LayoutAnimation.Properties.opacity,
     type: LayoutAnimation.Types.easeInEaseOut,
   },
   update: {
-    duration: 400,
-    delay: 200,
+    duration: DURATION,
+    delay: DELAY,
     property: LayoutAnimation.Properties.opacity,
     type: LayoutAnimation.Types.easeInEaseOut,
   },
   delete: {
-    duration: 400,
-    delay: 200,
+    duration: DURATION,
+    delay: DELAY,
     property: LayoutAnimation.Properties.opacity,
     type: LayoutAnimation.Types.easeInEaseOut,
   },
