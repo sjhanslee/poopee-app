@@ -37,7 +37,7 @@ export interface PlaceInput {
   // imageUrls: GraphQLUploadImages;
   // imageUrls?: string[];
   openingHours: OpeningHours;
-  isFree: boolean;
+  isFree: boolean | null;
   menu: Menu;
   items: ItemInput[];
   paymentOption: PaymentOption;
@@ -61,8 +61,8 @@ export type TimeRanges = { openTime: string; closeTime: string }[] | null;
 export type DayNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface PaymentOption {
-  isCashOnly: boolean;
-  requiresTax: boolean;
+  isCashOnly: boolean | null;
+  requiresTax: boolean | null;
 }
 
 export type AccessMethod =

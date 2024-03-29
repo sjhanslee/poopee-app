@@ -262,6 +262,36 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
     });
   };
 
+  const onUpdateFreeState = (pressedButtonState: boolean) => {
+    setPlace((prevInfo) => {
+      return { ...prevInfo, isFree: prevInfo.isFree === pressedButtonState ? null : pressedButtonState };
+    });
+  };
+
+  const onUpdateTaxState = (pressedButtonState: boolean) => {
+    setPlace((prevInfo) => {
+      return {
+        ...prevInfo,
+        paymentOption: {
+          ...prevInfo.paymentOption,
+          requiresTax: prevInfo.paymentOption.requiresTax === pressedButtonState ? null : pressedButtonState,
+        },
+      };
+    });
+  };
+
+  const onUpdateCashOnlyState = (pressedButtonState: boolean) => {
+    setPlace((prevInfo) => {
+      return {
+        ...prevInfo,
+        paymentOption: {
+          ...prevInfo.paymentOption,
+          isCashOnly: prevInfo.paymentOption.isCashOnly === pressedButtonState ? null : pressedButtonState,
+        },
+      };
+    });
+  };
+
   const onToggleFreeState = () => {
     setPlace((prevInfo) => {
       return { ...prevInfo, isFree: !prevInfo.isFree };
@@ -615,7 +645,9 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             onEditOpeningHours={onEditOpeningHours}
             onToggleOpeningHoursOpenAllDayState={onToggleOpeningHoursOpenAllDayState}
             onToggleOpeningHoursClosedState={onToggleOpeningHoursClosedState}
-            onToggleFreeState={onToggleFreeState}
+            onUpdateFreeState={onUpdateFreeState}
+            onUpdateTaxState={onUpdateTaxState}
+            onUpdateCashOnlyState={onUpdateCashOnlyState}
             onAddImages={onAddMenuImages}
             onDeleteImage={onDeleteMenuImage}
             onReplaceImage={onReplaceMenuImage}
@@ -623,8 +655,6 @@ const ReviewFormModal = ({ placeId, submittedPlace, isVisible, onClose }: Review
             onAddItem={onAddItem}
             onDeleteItem={onDeleteItem}
             onEditItem={onEditItem}
-            onToggleTaxState={onToggleTaxState}
-            onToggleCashOnlyState={onToggleCashOnlyState}
             onChangeAccessMethod={onChangeAccessMethod}
             //
             hasBottomButton // !

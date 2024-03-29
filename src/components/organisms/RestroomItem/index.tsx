@@ -147,11 +147,11 @@ const RestroomItem: React.FC<RestroomItemProps> = ({
 
   // * for PlaceDetailsContent, if place has one gender, expand RestroomItem
   useEffect(() => {
-    if (keepExpanded) {
+    if (keepExpanded && restrooms.length > 0) {
       setSelectedGender(genders[0]);
       setSelectedType(restrooms[0].type);
     }
-  }, [keepExpanded]);
+  }, [keepExpanded, restrooms]);
 
   const getRestroomImageWidths = async () => {
     if (restroomImageUrls == null) return;

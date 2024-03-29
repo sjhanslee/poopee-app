@@ -121,7 +121,7 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
         { dayNumber: 6, timeRanges: null },
       ],
     },
-    isFree: false,
+    isFree: null,
     menu: { imageUrls: [] },
     items: [
       // {
@@ -132,8 +132,8 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       // },
     ],
     paymentOption: {
-      isCashOnly: false,
-      requiresTax: false,
+      isCashOnly: null,
+      requiresTax: null,
     },
     accessMethods: [],
   });
@@ -746,26 +746,32 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     });
   };
 
-  const onToggleFreeState = () => {
+  const onUpdateFreeState = (pressedButtonState: boolean) => {
     setPlace((prevInfo) => {
-      return { ...prevInfo, isFree: !prevInfo.isFree };
+      return { ...prevInfo, isFree: prevInfo.isFree === pressedButtonState ? null : pressedButtonState };
     });
   };
 
-  const onToggleTaxState = () => {
+  const onUpdateTaxState = (pressedButtonState: boolean) => {
     setPlace((prevInfo) => {
       return {
         ...prevInfo,
-        paymentOption: { ...prevInfo.paymentOption, requiresTax: !prevInfo.paymentOption.requiresTax },
+        paymentOption: {
+          ...prevInfo.paymentOption,
+          requiresTax: prevInfo.paymentOption.requiresTax === pressedButtonState ? null : pressedButtonState,
+        },
       };
     });
   };
 
-  const onToggleCashOnlyState = () => {
+  const onUpdateCashOnlyState = (pressedButtonState: boolean) => {
     setPlace((prevInfo) => {
       return {
         ...prevInfo,
-        paymentOption: { ...prevInfo.paymentOption, isCashOnly: !prevInfo.paymentOption.isCashOnly },
+        paymentOption: {
+          ...prevInfo.paymentOption,
+          isCashOnly: prevInfo.paymentOption.isCashOnly === pressedButtonState ? null : pressedButtonState,
+        },
       };
     });
   };
@@ -998,7 +1004,9 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
             onEditOpeningHours={onEditOpeningHours}
             onToggleOpeningHoursOpenAllDayState={onToggleOpeningHoursOpenAllDayState}
             onToggleOpeningHoursClosedState={onToggleOpeningHoursClosedState}
-            onToggleFreeState={onToggleFreeState}
+            onUpdateFreeState={onUpdateFreeState}
+            onUpdateTaxState={onUpdateTaxState}
+            onUpdateCashOnlyState={onUpdateCashOnlyState}
             onAddImages={onAddMenuImages}
             onDeleteImage={onDeleteMenuImage}
             onReplaceImage={onReplaceMenuImage}
@@ -1006,8 +1014,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
             onAddItem={onAddItem}
             onDeleteItem={onDeleteItem}
             onEditItem={onEditItem}
-            onToggleTaxState={onToggleTaxState}
-            onToggleCashOnlyState={onToggleCashOnlyState}
             onChangeAccessMethod={onChangeAccessMethod}
           />
         ) : (
@@ -1034,7 +1040,9 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
               onEditOpeningHours={onEditOpeningHours}
               onToggleOpeningHoursOpenAllDayState={onToggleOpeningHoursOpenAllDayState}
               onToggleOpeningHoursClosedState={onToggleOpeningHoursClosedState}
-              onToggleFreeState={onToggleFreeState}
+              onUpdateFreeState={onUpdateFreeState}
+              onUpdateTaxState={onUpdateTaxState}
+              onUpdateCashOnlyState={onUpdateCashOnlyState}
               onAddImages={onAddMenuImages}
               onDeleteImage={onDeleteMenuImage}
               onReplaceImage={onReplaceMenuImage}
@@ -1042,8 +1050,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
               onAddItem={onAddItem}
               onDeleteItem={onDeleteItem}
               onEditItem={onEditItem}
-              onToggleTaxState={onToggleTaxState}
-              onToggleCashOnlyState={onToggleCashOnlyState}
               onChangeAccessMethod={onChangeAccessMethod}
             />
           );

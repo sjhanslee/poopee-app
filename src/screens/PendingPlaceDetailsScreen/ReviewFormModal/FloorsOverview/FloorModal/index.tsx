@@ -43,7 +43,7 @@ const FloorModal = ({
   onClose,
   onDone,
 }: FloorModalProps) => {
-  console.log('initialFloorMapImageUrl:', initialFloorMapImageUrl);
+  // console.log('initialFloorMapImageUrl:', initialFloorMapImageUrl);
   const [showFloorTextField, toggleFloorTextField] = useToggle();
   const [showLocationModal, toggleLocationModal] = useToggle();
   const { t } = useTranslation();

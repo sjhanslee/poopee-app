@@ -1,11 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ItemModal from '../ItemModal';
 import { Button, Divider, IconButton, Label, Text } from '@atoms';
 import { ImageInputList, ItemInput, TextField, TwoButtons } from '@molecules';
 import { useToggle, useTranslation } from '@hooks';
 import { AccessMethod, DayNumber, ItemInput as ItemInputType, Menu, OpeningHours, PaymentOption } from '@types';
+import { colors } from '@constants';
 // import TempDefaultItemImage from '@images/poopee_button.png';
 
 // todo: refactor hasBottomButton & onPressSubmit-related code
@@ -15,7 +16,7 @@ import { AccessMethod, DayNumber, ItemInput as ItemInputType, Menu, OpeningHours
 
 interface AdditionalInfoContentProps {
   openingHours?: OpeningHours;
-  isFree: boolean;
+  isFree: boolean | null;
   menu: Menu;
   items: ItemInputType[];
   paymentOption: PaymentOption;
@@ -30,7 +31,9 @@ interface AdditionalInfoContentProps {
   ) => void;
   onToggleOpeningHoursOpenAllDayState: (dayNum: DayNumber) => void;
   onToggleOpeningHoursClosedState: (dayNum: DayNumber) => void;
-  onToggleFreeState: () => void;
+  onUpdateFreeState: (pressedButton: boolean) => void;
+  onUpdateTaxState: (pressedButton: boolean) => void;
+  onUpdateCashOnlyState: (pressedButton: boolean) => void;
   onAddImages: (imageUrls: string[]) => void;
   onDeleteImage: (selectedImageUrl: string) => void;
   onReplaceImage: (prevImageUrl: string, newImageUrl: string) => void;
@@ -38,8 +41,6 @@ interface AdditionalInfoContentProps {
   onAddItem: (item: ItemInputType) => void;
   onDeleteItem: (itemIndex: number) => void;
   onEditItem: (itemIndex: number, item: ItemInputType) => void;
-  onToggleTaxState: () => void;
-  onToggleCashOnlyState: () => void;
   onChangeAccessMethod: (accessMethod: AccessMethod | 'n_a') => void;
   //
   hasBottomButton?: boolean; // !
@@ -60,7 +61,9 @@ const AdditionalInfoContent = ({
   onEditOpeningHours,
   onToggleOpeningHoursOpenAllDayState,
   onToggleOpeningHoursClosedState,
-  onToggleFreeState,
+  onUpdateFreeState,
+  onUpdateTaxState,
+  onUpdateCashOnlyState,
   onAddImages,
   onDeleteImage,
   onReplaceImage,
@@ -68,8 +71,6 @@ const AdditionalInfoContent = ({
   onAddItem,
   onDeleteItem,
   onEditItem,
-  onToggleTaxState,
-  onToggleCashOnlyState,
   onChangeAccessMethod,
   //
   hasBottomButton = false, // !
@@ -227,7 +228,22 @@ const AdditionalInfoContent = ({
           </View>
 
           <Label text={t('additional_info_content.is_free')} wrapperStyle={styles.section_label} />
-          <Switch value={isFree} onValueChange={onToggleFreeState} style={styles.switch} />
+          <View style={[styles.yes_and_no_buttons_wrapper, { marginHorizontal: 16 }]}>
+            <Button
+              text={t('common.yes')}
+              buttonType={isFree ? 'contained' : 'outlined'}
+              theme="secondary"
+              onPress={() => onUpdateFreeState(true)}
+              buttonStyle={[styles.yes_button, { borderColor: colors.SECONDARY, borderWidth: 1 }]}
+            />
+            <Button
+              text={t('common.no')}
+              buttonType={isFree === false ? 'contained' : 'outlined'}
+              theme="secondary"
+              onPress={() => onUpdateFreeState(false)}
+              buttonStyle={{ borderColor: colors.SECONDARY, borderWidth: 1 }}
+            />
+          </View>
 
           <Label
             text={t('additional_info_content.menu_photos')}
@@ -327,11 +343,41 @@ const AdditionalInfoContent = ({
           <View style={{ flexDirection: 'row', marginTop: 12, marginBottom: 24 }}>
             <View style={{ flex: 1, marginHorizontal: 16 }}>
               <Label text={t('additional_info_content.requires_tax')} wrapperStyle={{ marginBottom: 12 }} />
-              <Switch value={paymentOption.requiresTax} onValueChange={onToggleTaxState} />
+              <View style={styles.yes_and_no_buttons_wrapper}>
+                <Button
+                  text={t('common.yes')}
+                  buttonType={paymentOption.requiresTax ? 'contained' : 'outlined'}
+                  theme="secondary"
+                  onPress={() => onUpdateTaxState(true)}
+                  buttonStyle={[styles.yes_button, { borderColor: colors.SECONDARY, borderWidth: 1 }]}
+                />
+                <Button
+                  text={t('common.no')}
+                  buttonType={paymentOption.requiresTax === false ? 'contained' : 'outlined'}
+                  theme="secondary"
+                  onPress={() => onUpdateTaxState(false)}
+                  buttonStyle={{ borderColor: colors.SECONDARY, borderWidth: 1 }}
+                />
+              </View>
             </View>
             <View style={{ flex: 1, marginHorizontal: 16 }}>
               <Label text={t('additional_info_content.is_cash_only')} wrapperStyle={{ marginBottom: 12 }} />
-              <Switch value={paymentOption.isCashOnly} onValueChange={onToggleCashOnlyState} />
+              <View style={styles.yes_and_no_buttons_wrapper}>
+                <Button
+                  text={t('common.yes')}
+                  buttonType={paymentOption.isCashOnly ? 'contained' : 'outlined'}
+                  theme="secondary"
+                  onPress={() => onUpdateCashOnlyState(true)}
+                  buttonStyle={[styles.yes_button, { borderColor: colors.SECONDARY, borderWidth: 1 }]}
+                />
+                <Button
+                  text={t('common.no')}
+                  buttonType={paymentOption.isCashOnly === false ? 'contained' : 'outlined'}
+                  theme="secondary"
+                  onPress={() => onUpdateCashOnlyState(false)}
+                  buttonStyle={{ borderColor: colors.SECONDARY, borderWidth: 1 }}
+                />
+              </View>
             </View>
           </View>
 
@@ -475,9 +521,15 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
 
-  switch: {
+  yes_and_no_buttons_wrapper: {
+    flexDirection: 'row',
     marginTop: 8,
-    marginHorizontal: 16,
+    // marginHorizontal: 16,
+    // borderColor: 'red',
+    // borderWidth: 1,
+  },
+  yes_button: {
+    marginRight: 8,
   },
 
   section_label: {

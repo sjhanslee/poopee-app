@@ -204,7 +204,7 @@ const FormRestroomItem = ({
               />
               <IconText
                 icon={'sink'}
-                text={sinkFaucetCount.toString()}
+                text={sinkFaucetCount === null ? '' : sinkFaucetCount.toString()}
                 isVisible={hasSinkFaucet}
                 isTextOnRight
                 wrapperStyle={styles.icon_text_wrapper}
