@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Heading } from '@atoms';
+import { Button, Divider, Heading } from '@atoms';
 import { BottomButton } from '@molecules';
 import { FilterItemList, FullscreenModal } from '@organisms';
 import { PlaceCategoriesModal } from '@templates';
@@ -19,6 +19,7 @@ import {
   TEMP_GENERAL_CATEGORIES,
   TEMP_RESTROOM_FEATURES,
   TEMP_RESTROOM_TYPES,
+  colors,
 } from '@constants';
 import { useToggle, useTranslation } from '@hooks';
 
@@ -28,13 +29,6 @@ import { useToggle, useTranslation } from '@hooks';
 // todo: Heading + 'Any' Button + Buttons components are repetitive; create reusable component (organism)
 // todo: apply flexWrap to buttons wrapper or add horizontal ScrollView
 
-// const TEMP_FEATURES = [
-//   { id: 1, name: 'accessible_toilet', icon: 'add' },
-//   { id: 2, name: 'baby_changing_station', icon: 'add' },
-//   { id: 3, name: 'private_room', icon: 'add' },
-//   { id: 4, name: 'bidet', icon: 'add' },
-// ];
-
 interface FilterModalProps {
   initialFilters: Filters;
   isVisible: boolean;
@@ -43,7 +37,6 @@ interface FilterModalProps {
 }
 
 const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModalProps) => {
-  // console.log('initialFilters:', JSON.stringify(initialFilters, null, 2));
   const [showCategoriesModal, toggleCategoriesModal] = useToggle();
   const { t } = useTranslation();
 
@@ -72,7 +65,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     filterCategory: ButtonFilterCategory,
     selectedButton: Gender | RestroomType | RestroomFeature,
   ) => {
-    // console.log('updateButtonFilterCategory:', filterCategory, selectedButton);
     setFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
       const prevFilterCategory: (Gender | RestroomType | RestroomFeature)[] = prevFilters[filterCategory];
@@ -125,7 +117,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
     selectedCategory: 'any' | 'public' | CommonSpecificCategory,
     generalCategory?: string, // * only for CommonSpecificCategory
   ) => {
-    // console.log('onPressCategory:', selectedCategory, generalCategory);
     let isSelecting: boolean;
     switch (selectedCategory) {
       case 'any':
@@ -205,7 +196,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
                     updatedSpecificCategories.push(speCat.name);
                   }
                 });
-                // console.log('updatedSpecificCategories:', JSON.stringify(updatedSpecificCategories, null, 2));
                 updatedFilters.categories[index] = {
                   ...prevFilters.categories[index],
                   specificCategories: updatedSpecificCategories,
@@ -229,12 +219,10 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   };
 
   const onPressViewAllButton = () => {
-    // console.log('onPressViewAllButton:');
     toggleCategoriesModal(); // * show categories modal
   };
 
   const onPressDoneCategoriesModal = (selectedCategories: CategoriesInput[]) => {
-    // console.log('onPressDoneCategoriesModal:', JSON.stringify(selectedCategories, null, 2));
     setFilters((prevFilters) => {
       return { ...prevFilters, categories: selectedCategories };
     });
@@ -266,7 +254,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
       headerTitleText={''}
       isVisible={isVisible}
       headerLeftButtonText={t('common.reset')}
-      // headerRightButtonIcon={'clear'}
       headerRightButtonText={t('common.cancel')}
       onPressLeftHeaderButton={onReset}
       onPressRightHeaderButton={onClose}
@@ -276,32 +263,27 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
         style={styles.vertical_scrollable_wrapper}
       >
-        <FilterItemList
-          filterCategory={'genders'}
-          allFilters={TEMP_GENDERS}
-          initialFilters={filters.genders}
-          showingAny={showingAnyGender}
-          onPressItem={onPressFilterButton}
-        />
-
-        <FilterItemList
-          filterCategory={'restroomTypes'}
-          allFilters={TEMP_RESTROOM_TYPES}
-          initialFilters={filters.restroomTypes}
-          showingAny={showingAnyRestroomType}
-          onPressItem={onPressFilterButton}
-        />
-
-        <FilterItemList
-          filterCategory={'restroomFeatures'}
-          allFilters={TEMP_RESTROOM_FEATURES}
-          initialFilters={filters.restroomFeatures}
-          showingAny={showingAnyRestroomFeature}
-          onPressItem={onPressFilterButton}
-        />
-
+        <Heading text={t('filter_modal.gender')} textType="heading_small" style={styles.heading_wrapper} />
+        <View style={styles.gender_buttons_wrapper}>
+          {TEMP_GENDERS.map((filter) => {
+            const { code, icon } = filter;
+            return (
+              <Button
+                key={code}
+                text={t(`common.${code}`)}
+                iconLeft={icon}
+                buttonSizeType={'small'}
+                theme={!showingAnyGender && filters.genders.includes(code) ? 'secondary' : 'white'}
+                showDefaultIconColor
+                onPress={() => onPressFilterButton('genders', code)}
+                buttonStyle={styles.gender_button}
+              />
+            );
+          })}
+        </View>
+        <Divider thicknessLevel="line" style={styles.divider} />
         <View style={styles.categories_header_and_view_all_button_wrapper}>
-          <Heading text={t('filter_modal.categories')} />
+          <Heading text={t('filter_modal.categories')} textType="heading_small" />
           <Button
             text={t('common.view_all')}
             iconRight={'chevron_right'}
@@ -315,7 +297,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             text={t('filter_modal.any')}
             buttonSizeType={'small'}
             theme={showingAnyCategory ? 'secondary' : 'white'}
-            isFloating // ! delete
+            hitSlop={{ top: 6, right: 8, bottom: 6, left: 8 }}
             onPress={() => onPressCategory('any')}
             buttonStyle={styles.rounded_button}
           />
@@ -323,7 +305,7 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
             text={t('place_general_categories.public')}
             buttonSizeType={'small'}
             theme={isPublicSelected ? 'secondary' : 'white'}
-            isFloating // ! delete
+            hitSlop={{ top: 6, right: 8, bottom: 6, left: 8 }}
             onPress={() => onPressCategory('public')}
             buttonStyle={styles.rounded_button}
           />
@@ -340,13 +322,29 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
                 text={t(`place_specific_categories.${specificCategory}`)}
                 buttonSizeType={'small'}
                 theme={isSelected ? 'secondary' : 'white'}
-                isFloating // ! delete
+                hitSlop={{ top: 6, right: 8, bottom: 6, left: 8 }}
                 onPress={() => onPressCategory(specificCategory, generalCategory)}
                 buttonStyle={styles.rounded_button}
               />
             );
           })}
         </View>
+        <Divider thicknessLevel="line" style={styles.divider} />
+        <FilterItemList
+          filterCategory={'restroomFeatures'}
+          allFilters={TEMP_RESTROOM_FEATURES}
+          initialFilters={filters.restroomFeatures}
+          showingAny={showingAnyRestroomFeature}
+          onPressItem={onPressFilterButton}
+        />
+        <Divider thicknessLevel="line" style={styles.divider} />
+        <FilterItemList
+          filterCategory={'restroomTypes'}
+          allFilters={TEMP_RESTROOM_TYPES}
+          initialFilters={filters.restroomTypes}
+          showingAny={showingAnyRestroomType}
+          onPressItem={onPressFilterButton}
+        />
       </ScrollView>
 
       <>
@@ -362,61 +360,51 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         )}
       </>
 
-      <BottomButton
-        text={t('common.apply')}
-        //
-        isDisabled={false}
-        onPress={() => onApply(filters)}
-      />
+      <BottomButton text={t('common.apply')} isDisabled={false} onPress={() => onApply(filters)} />
     </FullscreenModal>
   );
 };
 
 const styles = StyleSheet.create({
-  vertical_scrollable_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 5,
-  },
+  vertical_scrollable_wrapper: {},
   vertical_scrollable_content_wrapper: {
-    // paddingVertical: 24,
-    paddingBottom: 24,
-    // borderColor: 'blue',
-    // borderWidth: 5,
+    paddingVertical: 24,
+  },
+
+  heading_wrapper: {
+    marginHorizontal: 16,
+  },
+  gender_buttons_wrapper: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: 12,
+  },
+  gender_button: {
+    marginTop: 12,
+    marginHorizontal: 4,
+  },
+
+  divider: {
+    marginVertical: 24,
+    marginHorizontal: 16,
+    backgroundColor: colors.GRAY_LINE_1,
   },
 
   categories_header_and_view_all_button_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 24,
     marginLeft: 16,
     marginBottom: 12,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
-  // ! delete
-  // heading_wrapper: {
-  //   marginTop: 24,
-  //   marginHorizontal: 16,
-  //   marginBottom: 12,
-  //   // borderColor: 'blue',
-  //   // borderWidth: 1,
-  // },
   rounded_button: {
     marginHorizontal: 8,
     marginBottom: 12,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
   category_buttons_wrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginHorizontal: 8,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
-  // button: {
-  //   marginBottom: 8,
-  // },
   button_view_all: {
     alignSelf: 'flex-end',
   },

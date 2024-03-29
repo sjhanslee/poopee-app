@@ -1,8 +1,11 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, Heading } from '@atoms';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Heading, Label } from '@atoms';
 import { ButtonFilterCategory, Gender, RestroomFeature, RestroomType } from '@types';
 import { useTranslation } from '@hooks';
+import { colors, fontColors } from '@constants';
+import TempLoadingImage from '@images/rectangle_gray.png';
+// import TempNoImage from '@images/poopee_logo.png';
 
 // todo (after implementing useTranslations): change camelCase Heading text to snake_case ("<Heading text={filterCategory}")
 
@@ -40,39 +43,63 @@ const FilterItemList = ({
     }
   };
 
+  const getImages = (code: string) => {
+    switch (code) {
+      case 'shared':
+        return 'https://pp-images-prod.s3.us-east-1.amazonaws.com/03%3A40%3A19.945Z-240884878.jpeg';
+      // return 'https://pp-images-prod.s3.us-east-1.amazonaws.com/15%3A17%3A27.935Z-470066257.jpeg';
+      case 'private':
+        return 'https://pp-images-prod.s3.us-east-1.amazonaws.com/16%3A13%3A27.183Z-837622491.jpeg';
+      case 'standard':
+        return 'https://pp-images-prod.s3.us-east-1.amazonaws.com/16%3A25%3A47.558Z-837896992.jpeg';
+      case 'accessible':
+        return 'https://pp-images-prod.s3.us-east-1.amazonaws.com/16%3A25%3A47.600Z-178307292.jpeg';
+      default: // do nothing
+        return 'default text (this shouldnt show)';
+    }
+  };
+
   return (
     <>
-      <Heading text={t(`filter_modal.${getHeading()}`)} style={styles.heading_wrapper} />
+      <Heading text={t(`filter_modal.${getHeading()}`)} textType="heading_small" style={styles.heading_wrapper} />
       <View style={styles.buttons_wrapper}>
-        <Button
-          text={t('filter_modal.any')}
-          buttonShapeType={'rectangle'}
-          buttonSizeType={'small'}
-          theme={showingAny ? 'secondary' : 'white'}
-          isFloating // ! delete
-          onPress={() => onPressItem(filterCategory, 'any')}
-          buttonStyle={styles.any_button}
-          overlayStyle={styles.any_button}
-        />
         {allFilters.map((filter, index, array) => {
           const { code, icon } = filter;
-          const isLastFilter = index === array.length - 1;
           return (
-            <Button
+            <Pressable
               key={code}
-              text={t(`common.${code}`)}
-              // text={t(`filter_modal.${code}`)}
-              iconLeft={code === 'shared' || code === 'private' ? undefined : icon}
-              // iconLeft={icon} // ! temporarily commented out
-              buttonShapeType={'rectangle'}
-              buttonSizeType={'small'}
-              theme={!showingAny && initialFilters.includes(code) ? 'secondary' : 'white'}
-              showDefaultIconColor={filterCategory === 'genders'}
-              isFloating // ! delete
               onPress={() => onPressItem(filterCategory, code)}
-              buttonStyle={isLastFilter && styles.last_button}
-              overlayStyle={isLastFilter && styles.last_button}
-            />
+              style={({ pressed }) => {
+                return {
+                  flex: 1,
+                  alignItems: 'center',
+                  marginRight: index === 0 ? 8 : 0,
+                  backgroundColor: !showingAny && initialFilters.includes(code) ? colors.SECONDARY : colors.WHITE,
+                  borderColor: !showingAny && initialFilters.includes(code) ? colors.SECONDARY : colors.BACKGROUND,
+                  borderWidth: 4,
+                  borderRadius: 25,
+                  opacity: pressed ? 0.4 : 1,
+                  overflow: 'hidden',
+                };
+              }}
+            >
+              <Image
+                source={{ uri: getImages(code) }}
+                defaultSource={TempLoadingImage}
+                resizeMode={'cover'}
+                style={styles.image}
+              />
+              <Label
+                text={
+                  code === 'private'
+                    ? t('common.single_occupancy').charAt(0).toUpperCase() + t('common.single_occupancy').slice(1)
+                    : t(`common.${code}`)
+                }
+                textType="label_small"
+                color={!showingAny && initialFilters.includes(code) ? fontColors.PRIMARY : fontColors.DARK_GRAY}
+                wrapperStyle={{ marginVertical: 12 }}
+              />
+            </Pressable>
           );
         })}
       </View>
@@ -82,27 +109,22 @@ const FilterItemList = ({
 
 const styles = StyleSheet.create({
   heading_wrapper: {
-    marginTop: 24,
     marginHorizontal: 16,
     marginBottom: 12,
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
   buttons_wrapper: {
     flexDirection: 'row',
     justifyContent: 'center',
-    // flexWrap: 'wrap',
-    // paddingHorizontal: 16,
-    // borderColor: 'red',
-    // borderWidth: 1,
+    marginHorizontal: 16,
   },
+  image: {
+    width: '100%',
+    height: 100,
+  },
+
   any_button: {
     borderTopLeftRadius: 30,
     borderBottomLeftRadius: 30,
-  },
-  last_button: {
-    borderTopRightRadius: 30,
-    borderBottomRightRadius: 30,
   },
 });
 
