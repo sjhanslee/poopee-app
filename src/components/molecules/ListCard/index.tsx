@@ -1,12 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import IconText from '../IconText';
 import RestroomFeatureIconList from '../RestroomFeatureIconList';
 import { Badge, Divider, Heading, Label, Text } from '@atoms';
-import { Coordinates, CurrentTime, OpenStatus } from '@types';
-import { colors, defaultStyles, fontColors, isIos } from '@constants';
+import { Coordinates, OpenStatus } from '@types';
+import { colors, fontColors, isIos } from '@constants';
 import {
   reformatImperialDistance,
   reformatMetricDistance,
@@ -35,17 +35,16 @@ import TempNoImage from '@images/poopee_logo.png';
 // todo: add badges array prop ?
 
 const IMAGE_HEIGHT_200 = 200;
-const IMAGE_HEIGHT_150 = 150;
 
 interface ListCardProps {
   place: any;
   userCoordinates: Coordinates | null;
-  cardType: 'search_map' | 'search_list' | 'admin_map' | 'admin_list'; // ! delete
-  time: CurrentTime;
-  onPress: any;
+  isAdmin?: boolean;
+  currentTime: string | null;
+  onPress: (place: any) => void;
 }
 
-const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardProps) => {
+const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPress }: ListCardProps) => {
   const { t } = useTranslation();
   const isFocused = useIsFocused();
 
@@ -123,14 +122,8 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
     }
   }, [distanceInKmOrMiles, selectedMeasurementSystem]);
 
-  const isSearchScreenListContent = cardType === 'search_list';
-  // const isScreenScreen = cardType === 'search_map' || cardType === 'search_list';
-  const isAdminScreen = cardType === 'admin_map' || cardType === 'admin_list';
-  const isMapContent = cardType === 'search_map' || cardType === 'admin_map';
   // const isFree = cheapestItem === undefined || cheapestItem === null || cheapestItem.price === 0;
-  const hasNoItemInfo = cheapestItem === undefined || cheapestItem === null || cheapestItem.price === 0;
   const isPendingPlace: boolean = reviewState === 'pending' && publishState === 'pending';
-  const isApprovedPlace: boolean = reviewState === 'approved' && publishState === 'published';
   const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
 
   const photosFlatListRef = useRef(null);
@@ -151,14 +144,14 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
   // * get open status text again when user pulls to refresh
   useEffect(() => {
     // console.log('ListCard useEffect 2 line 1');
-    if (openStatus && time.time) {
+    if (openStatus && currentTime) {
       // console.log('ListCard useEffect 2 line 2');
       // console.log(name, 'openStatus:', openStatus);
       // console.log('ListCard getOpenStatusText AGAIN since time changed');
       const result = getOpenStatus(openingHours);
       setOpenStatus(result);
     }
-  }, [time.time]);
+  }, [currentTime]);
 
   // * scroll photos flat list back to beginning when place id changes
   useEffect(() => {
@@ -237,22 +230,15 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
   };
 
   return (
-    <Pressable onPress={onPress} style={[isMapContent ? styles.map_card_wrapper : styles.list_card_wrapper]}>
-      <View style={isMapContent && styles.map_card_top_content_wrapper}>
+    <Pressable onPress={() => onPress(place)} style={styles.list_card_wrapper}>
+      <View>
         {photos.length <= 1 ? (
           // todo: create atom component
           <Image
             source={imageUrls[0] ? { uri: imageUrls[0] } : TempNoImage}
             defaultSource={TempLoadingImage}
             resizeMode={'cover'}
-            style={[
-              styles.full_width_image,
-              {
-                // height: isSearchScreenListContent ? 200 : 150
-                height: IMAGE_HEIGHT_200,
-              },
-            ]}
-            // style={styles.full_width_image}
+            style={styles.full_width_image}
           />
         ) : (
           <FlatList
@@ -264,7 +250,12 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
               // todo: refactor
               const isPlaceImage: boolean = !gender;
               return (
-                <Pressable onStartShouldSetResponder={() => true} onPress={onPress}>
+                <Pressable
+                  // onStartShouldSetResponder={() => true} // not sure if necessary anymore. Seems to work without it
+                  // onPress={onPress}
+                  onPress={() => onPress(place)}
+                  style={{ backgroundColor: colors.LIGHTEST_GRAY }}
+                >
                   <ImageBackground
                     source={url ? { uri: url } : TempNoImage}
                     defaultSource={TempLoadingImage}
@@ -273,17 +264,10 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
                     style={[
                       styles.scrollable_image_wrapper,
                       {
-                        width: isPlaceImage ? 300 : 200,
-                        // width: isPlaceImage ? 300 : isSearchScreenListContent ? 200 : 150, // isPlaceImage ? 300 : 200
-                        // width: IMAGE_HEIGHT_200 * imageAspectRatios[index],
-                        // width: isSearchScreenListContent
-                        //   ? IMAGE_HEIGHT_200 * imageAspectRatios[index]
-                        //   : IMAGE_HEIGHT_150 * imageAspectRatios[index],
+                        width: isPlaceImage ? 300 : 200, // IMAGE_HEIGHT_200 * imageAspectRatios[index],
                         height: IMAGE_HEIGHT_200,
-                        // height: isSearchScreenListContent ? IMAGE_HEIGHT_200 : IMAGE_HEIGHT_150,
                       },
                     ]}
-                    // style={[styles.scrollable_image_wrapper, { height: isSearchScreenListContent ? 200 : 150 }]}
                   >
                     {gender.length > 0 && (
                       <View style={styles.restroom_image_text_wrapper}>
@@ -314,8 +298,9 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
             }}
             ItemSeparatorComponent={() => (
               <Pressable
-                onStartShouldSetResponder={() => true}
-                onPress={onPress}
+                // onStartShouldSetResponder={() => true} // not sure if necessary anymore. Seems to work without it
+                // onPress={onPress}
+                onPress={() => onPress(place)}
                 style={{ backgroundColor: colors.WHITE }}
               >
                 <Divider isVertical thicknessLevel={'thin'} />
@@ -346,7 +331,7 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
         </View>
 
         <View style={styles.badges_or_icon_texts_and_distance_wrapper}>
-          {isAdminScreen && isPendingPlace ? (
+          {isAdmin && isPendingPlace ? (
             // <>
             //   <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />
             //   <Badge text={`${imageCount} photos`} wrapperStyle={styles.badge} />
@@ -358,7 +343,6 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
                 text={locationCount + ' loc' + (locationCount === 1 ? '' : 's')}
                 // text={locationCount.toString()}
                 isVisible
-                isSmallIcon
                 isTextOnRight
                 color={colors.MEDIUM_GRAY}
               />
@@ -368,7 +352,6 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
                 text={imageCount + ' pic' + (imageCount === 1 ? '' : 's')}
                 // text={imageCount.toString()}
                 isVisible
-                isSmallIcon
                 isTextOnRight
                 color={colors.MEDIUM_GRAY}
               />
@@ -378,7 +361,6 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
                 text={itemCount + ' item' + (itemCount === 1 ? '' : 's')}
                 // text={itemCount.toString()}
                 isVisible={itemCount > 0}
-                isSmallIcon
                 isTextOnRight
                 color={colors.MEDIUM_GRAY}
               />
@@ -422,7 +404,7 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
           )}
         </View>
 
-        {isAdminScreen && (
+        {isAdmin && (
           <View style={styles.timestamps_and_place_status_wrapper}>
             <View style={styles.created_and_updated_dates_wrapper}>
               <Text style={styles.created_date_text}>{getElapsedTime(createdAt)}</Text>
@@ -450,34 +432,17 @@ const ListCard = ({ place, userCoordinates, cardType, time, onPress }: ListCardP
 };
 
 const styles = StyleSheet.create({
-  map_card_wrapper: {
-    marginHorizontal: 16,
-    // marginBottom: 16,
-    marginBottom: 4,
-    backgroundColor: colors.WHITE,
-    borderRadius: 20,
-    ...defaultStyles.shadow_dark, // ! used to not work because of overflow: 'hidden'
-    // overflow: 'hidden', // ! previously added this to prevent the corners of images from sticking out of the card without giving borderTopLeftRadius/borderTopRightRadius in map_card_top_content_wrapper
-  },
   list_card_wrapper: {
     backgroundColor: colors.WHITE,
-    ...defaultStyles.shadow_light, // ?
     overflow: isIos ? 'visible' : 'hidden', // ?
   },
 
-  // * MAP CARD TOP CONTENT
-  map_card_top_content_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 5,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    overflow: 'hidden',
-  },
+  // * TOP CONTENT
   full_width_image: {
     width: '100%',
-    // height: 1, // ! temp
+    height: IMAGE_HEIGHT_200,
     // borderColor: 'red',
-    // borderWidth: 2,
+    // borderWidth: 10,
   },
   horizontal_scrollable_images_wrapper: {
     backgroundColor: colors.SECONDARY,
@@ -551,7 +516,7 @@ const styles = StyleSheet.create({
     // borderColor: 'red',
     // borderWidth: 1,
   },
-  // isAdminScreen && isPendingPlace
+  // isAdmin && isPendingPlace
   icon_texts_wrapper: {
     flex: 1,
     flexDirection: 'row',
@@ -609,20 +574,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ListCard;
-
-{
-  /* <Badge
-          text={openStatus.toUsersLanguage()}
-          isBoldText
-          isFloating
-          textStyle={{ color: openStatus === 'open' ? fontColors.GREEN : openStatus === 'closed' || openStatus === 'temporarily_closed' ? fontColors.RED : fontColors.ORANGE }}
-          wrapperStyle={styles.floating_badge}
-          /> */
-}
-{
-  /* <Badge text={getPricePoint(cheapestItem)} isBoldText isFloating wrapperStyle={styles.floating_badge} /> */
-}
-{
-  /* <Badge text={'Newly added'} isFloating wrapperStyle={styles.floating_badge} /> */
-}
+export default memo(ListCard);

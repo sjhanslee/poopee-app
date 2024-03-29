@@ -70,8 +70,8 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
     onCompleted: () => {
       // console.log(
       //   '✅✅✅ PlaceDeetsScreen GET_PENDING_PLACE or GET_PLACE onCompleted isAdmin',
-      // isAdmin,
-      // JSON.stringify(data, null, 2),
+      //   isAdmin,
+      //   JSON.stringify(data, null, 2),
       // );
       // console.log('✅ PlaceDeetsScreen GET_PENDING_PLACE or GET_PLACE onCompleted floors', JSON.stringify(data.getPlace.floors, null, 2));
     },
@@ -236,14 +236,13 @@ const PlaceDeetsScreen: React.FC<PlaceDeetsScreenProps> = ({ navigation, route }
     return (
       <View>
         <View style={[styles.skeleton, { height: 250 }]} />
-        <View style={styles.skeleton_place_name_and_badges_wrapper}>
-          <View style={[styles.skeleton, { height: 33.3, marginBottom: 16 }]} />
+        <View style={styles.skeleton_badges__and_opening_hours_wrapper}>
           <View style={[styles.skeleton, { height: 22, width: '80%', marginBottom: 12 }]} />
           <View style={[styles.skeleton, { height: 40, width: '90%', marginBottom: 12 }]} />
         </View>
         <Divider />
         <View style={[styles.skeleton, { height: 27.7, marginTop: 24, marginHorizontal: 16, marginBottom: 16 }]} />
-        <View style={{ height: 150, backgroundColor: colors.LIGHTEST_GRAY }} />
+        <View style={{ height: 200, backgroundColor: colors.LIGHTEST_GRAY }} />
       </View>
     );
   }
@@ -317,7 +316,7 @@ const styles = StyleSheet.create({
   skeleton: {
     backgroundColor: colors.LIGHTEST_GRAY,
   },
-  skeleton_place_name_and_badges_wrapper: {
+  skeleton_badges__and_opening_hours_wrapper: {
     marginTop: 24,
     marginHorizontal: 16,
   },

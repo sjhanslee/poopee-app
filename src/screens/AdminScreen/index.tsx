@@ -31,6 +31,7 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   // const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>(null); // { latitude: 40.735927, longitude: -73.990302 }
   const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>({ latitude: 0, longitude: 0 }); // ! temp
   const [places, setPlaces] = useState([]);
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -217,6 +218,10 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
     }
   };
 
+  const updateSelectedPlaceId = (id: string | null) => {
+    setSelectedPlaceId(id);
+  };
+
   // * TAB
   const toggleCurrentTab = () => setCurrentTab((prevTab) => (prevTab === 'map' ? 'list' : 'map'));
   // * PLACE CARD
@@ -268,7 +273,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
         // places={data.getPlacesNearby}
         places={places}
         userCoordinates={adminCoordinates}
-        cardType={'admin_map'}
         isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
         isVisible={currentTab === 'map'}
         isAdmin
@@ -276,26 +280,19 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
         getUserCoordinates={getAdminCoordinates}
         onPressPlaceCard={onPressPlaceCard}
         // * no need for onRegionChangeComplete
+        selectedPlaceId={selectedPlaceId}
+        updateSelectedPlaceId={updateSelectedPlaceId}
       />
       <ListContent
         // places={data.getPlacesNearby}
         places={places}
         userCoordinates={adminCoordinates}
-        cardType={'admin_list'}
         isVisible={currentTab === 'list'}
+        isAdmin
         refreshing={refreshing}
         loading={loading} // ! not needed
         hasError={hasError} // ! not needed
         currentTime={currentTime}
-        ListHeaderComponent={
-          places.length
-            ? () => (
-                <View style={styles.list_header_wrapper}>
-                  <Text type={'label'}>{places.length} places</Text>
-                </View>
-              )
-            : null
-        }
         onPressPlaceCard={onPressPlaceCard}
         onRefresh={onPullToRefresh}
       />

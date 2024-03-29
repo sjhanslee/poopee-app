@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { Divider, Icon, Label, Text } from '@atoms';
+import { Divider, Icon, Label } from '@atoms';
 import { IconText } from '@molecules';
-import routes from '@routes';
 import { useTranslation } from '@hooks';
-import { RestroomInput, RestroomSuggestion } from '@types';
-import { colors, fontColors } from '@constants';
+import { RestroomInput } from '@types';
+import { fontColors } from '@constants';
 import TempLoadingImage from '@images/rectangle_gray.png';
 
 // todo: refactor;
@@ -15,34 +13,26 @@ const IMAGE_HEIGHT = 150;
 
 interface RestroomFixtureCountsAndImagesProps {
   restroom: RestroomInput; // ! restroom has _id and __typename, which shouldn't be in RestroomInput?
-  // suggestedEdits: RestroomSuggestion[];
   onPressImage: (imageUrl: string) => void;
 }
 
-const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesProps> = ({
-  restroom,
-  // suggestedEdits,
-  onPressImage,
-}) => {
-  // const navigation = useNavigation();
+const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesProps> = ({ restroom, onPressImage }) => {
   const { t } = useTranslation();
 
   const [imageWidths, setImageWidths] = useState<number[]>([]);
-  // console.log('⭐️🚽 RestroomFixtureCountsAndImages restroom:', JSON.stringify(restroom, null, 2));
-  // console.log('🚽 RestroomFixtureCountsAndImages imageWidths:', JSON.stringify(imageWidths, null, 2));
 
   const { _id, gender, type, imageUrls, roomCount, toilet, urinal, sink } = restroom;
 
   const hasFixtures: boolean =
-    roomCount ||
-    toilet.standardCount ||
-    toilet.accessibleCount ||
+    roomCount > 0 ||
+    toilet.standardCount > 0 ||
+    toilet.accessibleCount > 0 ||
     toilet.hasStandardToilet ||
     toilet.hasAccessibleToilet ||
-    urinal.standardCount ||
+    urinal.standardCount > 0 ||
     urinal.hasStandardUrinal ||
     urinal.hasTroughUrinal ||
-    sink.faucetCount;
+    sink.faucetCount > 0;
   const hasRestroomImages: boolean = imageUrls.length > 0;
   const hasNoInfo: boolean = !(hasFixtures || hasRestroomImages); // ! delete
 
@@ -71,9 +61,7 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
   };
 
   return (
-    <View
-    // style={{ borderColor: 'red', borderWidth: 1 }}
-    >
+    <View>
       {hasFixtures && (
         <View style={styles.private_room_count_and_horizontal_scrollable_fixture_info_wrapper}>
           {type === 'private' && (
@@ -85,14 +73,6 @@ const RestroomFixtureCountsAndImages: React.FC<RestroomFixtureCountsAndImagesPro
                 isVisible={roomCount > 0}
                 wrapperStyle={{ marginHorizontal: 16 }}
               />
-              {/* <IconText  // ! delete
-                icon={'door'}
-                // isTextOnRight
-                text={roomCount + ' ' + t(`rest_item.private_room${roomCount > 1 ? 's' : ''}`)}
-                // text={roomCount + ' ' + t(`rest_item.${roomCount > 1 ? 'private_rooms' : 'private_room'}`)}
-                // text={`${roomCount} private ${roomCount === 1 ? 'room' : 'rooms'}`}
-                isVisible={roomCount > 0}
-              /> */}
               <Divider isVertical thicknessLevel={'line'} />
             </View>
           )}
@@ -271,27 +251,19 @@ const styles = StyleSheet.create({
   private_room_count_and_horizontal_scrollable_fixture_info_wrapper: {
     flexDirection: 'row',
     paddingBottom: 12,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   private_room_count_and_vertical_divider_wrapper: {
     flexDirection: 'row',
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
   horizontal_scrollable_fixture_counts_content_wrapper: {
     paddingHorizontal: 16,
     alignItems: 'center',
-    // borderColor: 'green',
-    // borderWidth: 5,
   },
 
   // * RESTROOM IMAGES
   horizontal_scrollable_images_content_wrapper: {
     paddingVertical: 12,
     paddingHorizontal: 16,
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
   pressable_image_text_content: {
     marginRight: 4,

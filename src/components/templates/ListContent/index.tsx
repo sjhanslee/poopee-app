@@ -175,7 +175,7 @@ ListContentProps) => {
         //     />
         //   );
         // }}
-        initialNumToRender={2}
+        initialNumToRender={5}
         // maxToRenderPerBatch={5}
         ListHeaderComponent={places.length ? ListHeaderComponent : null}
         ListEmptyComponent={ListEmptyComponent}

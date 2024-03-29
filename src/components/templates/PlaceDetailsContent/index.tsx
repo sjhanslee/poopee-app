@@ -551,28 +551,17 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             placeIsRestroom ? (
               <View style={styles.section_wrapper}>
                 <Label text={t('place_details_content.restroom_info')} wrapperStyle={styles.section_label} />
-                {place.floors[0].locations[0].restrooms.map((restroom, index, array) => {
-                  const { _id, gender, type, imageUrls, roomCount, toilet, urinal } = restroom; // todo: delete _id here, a pending place doesn't have _id yet (TypeError: property is not configurable)
-                  const genderAndRestroomType = `${gender}_${type}`;
-                  const suggestedEdits = restroomSuggestions?.filter((suggestion) => {
-                    return suggestion.restroom.gender === gender && suggestion.restroom.type === type;
-                  });
-                  // console.log(gender, type, 'suggestedEdits:', JSON.stringify(suggestedEdits, null, 2));
-                  return (
-                    <RestroomItem
-                      key={genderAndRestroomType}
-                      placeId={place._id}
-                      floorId={place.floors[0]._id}
-                      locationId={place.floors[0].locations[0]._id}
-                      restroom={restroom}
-                      suggestedEdits={suggestedEdits}
-                      isSelected={genderAndRestroomType === selectedRestroom}
-                      isOnlyRestroom={array.length === 1}
-                      isAdmin={isAdmin}
-                      onPress={() => onPressRestroom(genderAndRestroomType)} // todo: make sure red underline is gone by the time React Navigation-related typescript is applied
-                    />
-                  );
-                })}
+                <RestroomItem
+                  placeId={place._id}
+                  floorId={place.floors[0]._id}
+                  locationId={place.floors[0].locations[0]._id}
+                  restrooms={place.floors[0].locations[0].restrooms}
+                  restroomSuggestions={restroomSuggestions}
+                  keepExpanded={place.floors[0].locations[0].restrooms.every((restroom, index, array) => {
+                    return restroom.gender === array[0].gender;
+                  })}
+                  isAdmin={isAdmin}
+                />
               </View>
             ) : (
               <View style={styles.section_wrapper}>
@@ -598,11 +587,8 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                         floorId={place.floors[0]._id}
                         location={location}
                         restroomSuggestions={restroomSuggestions}
-                        // isSelected={array.length === 1 || locationImageUrl === selectedLocationImageUrl}
-                        isSelected={locationImageUrl === selectedLocationImageUrl}
-                        isSingleLocation={array.length === 1}
                         isAdmin={isAdmin}
-                        onPress={() => onPressLocationItem(locationImageUrl)}
+                        keepExpanded
                         onPressImage={() => onPressImage(location.imageUrls, 0)}
                       />
                       {index !== array.length - 1 && <Divider isTransparent thicknessLevel={'thick'} />}
@@ -630,8 +616,8 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                   // todo: create ItemInputList organism
                   horizontal
                   showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
-                  style={styles.horizontal_scrollable_items_wrapper}
+                  contentContainerStyle={styles.horizontal_scrollable_menu_items_content_wrapper}
+                  style={styles.horizontal_scrollable_menu_items_wrapper}
                 >
                   {place.menu.imageUrls.map((imageUrl, index, array) => {
                     return (
@@ -664,39 +650,24 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             <>
               <Divider />
               <View style={styles.section_wrapper}>
-                <Label
-                  // text={
-                  //   place.generalCategory === 'food_and_drink'
-                  //     ? t('place_details_content.menu')
-                  //     : t('place_details_content.things_to_buy')
-                  // }
-                  text={t('place_details_content.items')}
-                  wrapperStyle={styles.section_label}
-                />
-                <ScrollView
-                  // todo: create ItemInputList organism
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
-                  style={styles.horizontal_scrollable_items_wrapper}
-                >
-                  {place.items?.map((item, index) => {
-                    const { name, price, currencyCode, imageUrls } = item;
-                    const imageUrl = imageUrls[0];
-                    return (
-                      <View key={index} style={styles.item_wrapper}>
-                        <ItemInput
-                          name={name}
-                          price={price}
-                          currencyCode={currencyCode}
-                          requiresTax={place.paymentOption.requiresTax}
-                          imageUrl={imageUrl}
-                          isViewOnly
-                        />
-                      </View>
-                    );
-                  })}
-                </ScrollView>
+                <Label text={t('place_details_content.items')} wrapperStyle={styles.section_label} />
+                {place.items?.map((item, index) => {
+                  const { name, price, currencyCode, imageUrls } = item;
+                  const imageUrl = imageUrls[0];
+                  return (
+                    <View key={index} style={styles.item_wrapper}>
+                      <ItemInput
+                        name={name}
+                        price={price}
+                        currencyCode={currencyCode}
+                        requiresTax={place.paymentOption.requiresTax}
+                        imageUrl={imageUrl}
+                        isViewOnly
+                        onPress={() => onPressImage(imageUrls, 0)}
+                      />
+                    </View>
+                  );
+                })}
               </View>
             </>
           )}
@@ -812,6 +783,10 @@ const styles = StyleSheet.create({
   },
 
   // * MENU
+  horizontal_scrollable_menu_items_content_wrapper: {
+    paddingHorizontal: 8,
+  },
+  horizontal_scrollable_menu_items_wrapper: {},
   pressable_image_text_content: {
     marginHorizontal: 8,
   },
@@ -824,22 +799,8 @@ const styles = StyleSheet.create({
     borderRadius: 15,
   },
 
-  // * PRICE LIST
-  horizontal_scrollable_items_content_wrapper: {
-    paddingHorizontal: 8,
-    // borderColor: 'yellow',
-    // borderWidth: 5,
-  },
-  horizontal_scrollable_items_wrapper: {
-    // paddingTop: 12,  // ! delete
-    // borderColor: 'green',
-    // borderWidth: 5,
-  },
-  item_wrapper: {
-    marginHorizontal: 8,
-    // borderColor: 'blue',
-    // borderWidth: 1,
-  },
+  // * ITEMS
+  item_wrapper: {},
 
   map: {
     height: 200,
@@ -853,7 +814,6 @@ const styles = StyleSheet.create({
   circular_marker: {
     width: 16,
     height: 16,
-    // borderColor: colors.SECONDARY,
     borderWidth: 1,
     borderRadius: 12,
   },

@@ -1,26 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { NestableScrollContainer } from 'react-native-draggable-flatlist';
-import { useNavigation } from '@react-navigation/native';
-import { Button, Divider, IconButton, Label, Text } from '@atoms';
-import { BottomButton, ImageInputList } from '@molecules';
-import { FullscreenModal, RestroomFixtureCountsAndImages } from '@organisms';
+import React, { useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useMutation } from '@apollo/client';
 import ViewImageModal from '../ViewImageModal';
-import routes from '@routes';
+import { Button, Divider, Label } from '@atoms';
+import { BottomButton } from '@molecules';
+import { FullscreenModal, RestroomFixtureCountsAndImages } from '@organisms';
 import { useToggle, useTranslation } from '@hooks';
 import { RestroomInput, RestroomSuggestion } from '@types';
-import TempLoadingImage from '@images/rectangle_gray.png';
 import { APPROVE_RESTROOM_SUGGESTION, DELETE_RESTROOM_SUGGESTION } from '@gql';
 import { isProduction } from '@constants';
-import { useMutation } from '@apollo/client';
 
 const IMAGE_HEIGHT = 150;
 
 interface SuggestedEditsModalProps {
   initialRestroom: RestroomInput;
-
   suggestedEdits: RestroomSuggestion[];
-
   // restroomIndex?: number; // * not needed when updating restroom info for approved places - 5/30/2023
   isVisible: boolean;
   // isApprovedPlace?: boolean; // ! probs don't need this prop, can create logic using restroomIndex (if restroomIndex is undefined, it's an approved place)
@@ -35,7 +29,6 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
   isVisible,
   onClose,
 }) => {
-  const navigation = useNavigation();
   const { t } = useTranslation();
   const [showViewImageModal, toggleViewImageModal] = useToggle();
 
@@ -118,12 +111,12 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
   };
 
   const approveSuggestion = async (suggestionId: string) => {
-    // console.log('approveSuggestion: LINE 1');
+    console.log('approveSuggestion: LINE 1', suggestionId);
     try {
       const result = await approveRestroomSuggestion({
         variables: { approveRestroomSuggestionId: suggestionId },
       });
-      // console.log('🎉 approveSuggestion result', JSON.stringify(result, null, 2));
+      console.log('🎉 approveSuggestion result', JSON.stringify(result, null, 2));
       if (result.data.approveRestroomSuggestion.msg === 'success') {
         // const deleteResult
       }
@@ -192,8 +185,6 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
                     flexDirection: 'row',
                     justifyContent: 'center',
                     marginTop: 12,
-                    // borderColor: 'red',
-                    // borderWidth: 5,
                   }}
                 >
                   <Button
@@ -232,19 +223,12 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
 };
 
 const styles = StyleSheet.create({
-  vertical_scrollable_wrapper: {
-    // borderColor: 'yellow',
-    // borderWidth: 5,
-  },
+  vertical_scrollable_wrapper: {},
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
   },
 
-  suggested_edits_wrapper: {
-    // marginBottom: 24,
-    // borderColor: 'red',
-    // borderWidth: 5,
-  },
+  suggested_edits_wrapper: {},
   label_wrapper: {
     marginHorizontal: 16,
     marginBottom: 12,
@@ -254,8 +238,6 @@ const styles = StyleSheet.create({
   horizontal_scrollable_images_content_wrapper: {
     paddingVertical: 12,
     paddingHorizontal: 16,
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
   pressable_image_text_content: {
     marginRight: 4,

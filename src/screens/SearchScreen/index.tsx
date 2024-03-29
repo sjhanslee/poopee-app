@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, StyleSheet, View } from 'react-native';
+import { NavigationProp } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLazyQuery } from '@apollo/client';
 import Header from './Header';
 import FilterModal from './FilterModal';
@@ -49,13 +51,14 @@ import { getCurrentTime, getOpenStatus, getPermissions, getUserCoordinates, roun
 // const LIMIT: number = 1;
 
 interface SearchScreenProps {
-  navigation: any;
+  navigation: NavigationProp<ReactNavigation.RootParamList>;
 }
 
 const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // * ⭐️CUSTOM HOOKS
   const [showFilterModal, toggleFilterModal] = useToggle();
   const { t } = useTranslation();
+  const { top: topInset } = useSafeAreaInsets();
 
   // * ⭐️STATES
   const [currentTab, setCurrentTab] = useState<'map' | 'list'>('map');
@@ -71,6 +74,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // const [offset, setOffset] = useState<number>(0);
   // console.log('🤥 offset:', offset);
   const [places, setPlaces] = useState([]); // todo: find out if I can get rid of this state (and just use data.getPlacesNearby)
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null); // todo: change initial value to null instead of ''
   const [showOpenPlacesOnly, setShowOpenPlacesOnly] = useState<boolean>(false);
   const [showFreePlacesOnly, setShowFreePlacesOnly] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -95,49 +99,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   //   !filters.restroomTypes.length &&
   //   !filters.restroomFeatures.length &&
   //   !filters.categories.length;
-
-  useEffect(() => {
-    if (data?.getPlacesNearby === undefined) return;
-    if (showOpenPlacesOnly && showFreePlacesOnly) {
-      // console.log('1️⃣');
-      const newPlaces = data.getPlacesNearby.filter((place) => {
-        const { openingHours, isFree } = place;
-        const openStatus = getOpenStatus(openingHours);
-        return (openStatus === 'open' || openStatus === 'closes_soon') && isFree;
-      });
-      setPlaces(newPlaces);
-    } else if (showOpenPlacesOnly) {
-      // console.log('2️⃣');
-      const newPlaces = data.getPlacesNearby.filter((place) => {
-        const openStatus = getOpenStatus(place.openingHours);
-        return openStatus === 'open' || openStatus === 'closes_soon';
-      });
-      setPlaces(newPlaces);
-    } else if (showFreePlacesOnly) {
-      // console.log('3️⃣');
-      const newPlaces = data.getPlacesNearby.filter((place) => {
-        return place.isFree;
-      });
-      setPlaces(newPlaces);
-    } else {
-      // console.log('4️⃣');
-      setPlaces(data.getPlacesNearby);
-    }
-  }, [showOpenPlacesOnly, showFreePlacesOnly]);
-
-  // console.log(
-  //   // '🔍⭐️ SearchScreen:',
-  //   // 'USER_COORDS',
-  //   // JSON.stringify(userCoordinates, null, 2),
-  //   // 'SEARCH_REGION',
-  //   // JSON.stringify(searchRegion, null, 2),
-  //   // 'IS_ANIMATING',
-  //   // isAnimatingToUserCoordinates,
-  //   // 'FILTERS',
-  //   // JSON.stringify(filters, null, 2),
-  //   'PLACES',
-  //   JSON.stringify(places, null, 2),
-  // );
 
   // * ⭐️GRAPHQL APOLLO CLIENT HOOK
   const [getPlaces, { loading, error, data, refetch }] = useLazyQuery(GET_PLACES_NEARBY, {
@@ -171,47 +132,6 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       // const FETCH_END_TIME = new Date();
       // const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
       // console.log('🔍🔥⏰ GET_PLACES_NEARBY *********', FETCH_SECONDS, 'SECONDS *********');
-      // todo (after MVP): solve aspect ratio-related issue
-      // const getImageAspectRatios = async () => {
-      //   console.log('📷 getImageAspectRatios: 1️');
-      //   const aspectRatios = await Promise.all(
-      //     // [{ url: data.getPlacesNearby.mainImageUrl }, ...data.getPlacesNearby.restroomImages].map((image) => {
-      //     data.getPlacesNearby.forEach((place, index) => {
-      //       const { mainImageUrl, restroomImages } = place;
-      //       [{ url: mainImageUrl || '' }, ...restroomImages].map((image) => {
-      //         return new Promise((resolve, reject) => {
-      //           Image.getSize(
-      //             image.url,
-      //             (width, height) => {
-      //               try {
-      //                 console.log('📷 getImageAspectRatios: 2');
-      //                 const aspectRatio = parseFloat((width / height).toFixed(2)); // * rounded to 2 decimal places
-      //                 console.log(index, place.name, 'aspectRatio:', aspectRatio);
-      //                 resolve(aspectRatio);
-      //               } catch (err) {
-      //                 console.log(index, '1️⃣ ❌❌❌ err:', JSON.stringify(err, null, 2));
-      //                 reject(err);
-      //               }
-      //             },
-      //             (err) => {
-      //               console.log('INDEX', index, '2️⃣ ❌❌❌ err:', err.message);
-      //               reject(err);
-      //             },
-      //           );
-      //         });
-      //       });
-      //     }),
-      //   )
-      //     .catch((err) => {
-      //       console.log('3️⃣ ❌❌❌ err:', err.message);
-      //       // Alert.alert(`ListCard err: ${err.message}`);
-      //     })
-      //     .finally(() => {
-      //       console.log('🍇🍇🍇 aspectRatios:', JSON.stringify(aspectRatios, null, 2));
-      //       // setImageAspectRatios(aspectRatios as number[]);
-      //     });
-      // };
-      // getImageAspectRatios();
       if (data.getPlacesNearby.length === 0) {
         setNoResults(true);
         setPlaces([]); // ! not sure if necessary
@@ -235,6 +155,55 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     },
   });
 
+  // console.log(
+  //   '🔍⭐️ SearchScreen:',
+  //   'places.length',
+  //   places.length,
+  //   // 'USER_COORDS',
+  //   // JSON.stringify(userCoordinates, null, 2),
+  //   // 'SEARCH_REGION latitudeDelta',
+  //   // searchRegion?.latitudeDelta,
+  //   // 'SEARCH_REGION longitudeDelta',
+  //   // searchRegion?.longitudeDelta,
+  //   // 'SEARCH_REGION',
+  //   // JSON.stringify(searchRegion, null, 2),
+  //   // 'IS_ANIMATING',
+  //   // isAnimatingToUserCoordinates,
+  //   // 'FILTERS',
+  //   // JSON.stringify(filters, null, 2),
+  //   // 'PLACES',
+  //   // JSON.stringify(places, null, 2),
+  // );
+
+  useEffect(() => {
+    if (data?.getPlacesNearby === undefined) return;
+    if (showOpenPlacesOnly && showFreePlacesOnly) {
+      // console.log('1️⃣');
+      const newPlaces = data.getPlacesNearby.filter((place) => {
+        const { openingHours, isFree } = place;
+        const openStatus = getOpenStatus(openingHours);
+        return (openStatus === 'open' || openStatus === 'closes_soon') && isFree;
+      });
+      setPlaces(newPlaces);
+    } else if (showOpenPlacesOnly) {
+      // console.log('2️⃣');
+      const newPlaces = data.getPlacesNearby.filter((place) => {
+        const openStatus = getOpenStatus(place.openingHours);
+        return openStatus === 'open' || openStatus === 'closes_soon';
+      });
+      setPlaces(newPlaces);
+    } else if (showFreePlacesOnly) {
+      // console.log('3️⃣');
+      const newPlaces = data.getPlacesNearby.filter((place) => {
+        return place.isFree;
+      });
+      setPlaces(newPlaces);
+    } else {
+      // console.log('4️⃣');
+      setPlaces(data.getPlacesNearby);
+    }
+  }, [showOpenPlacesOnly, showFreePlacesOnly]);
+
   // * get current time
   useEffect(() => {
     const { day, time } = getCurrentTime('search1');
@@ -243,7 +212,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
 
   // * fetch-related useEffect
   useEffect(() => {
-    // console.log('🔍1️⃣ SearchScreen fetch-related useEffect:');
+    // console.log('🔍1️⃣ SearchScreen fetch-related useEffect:', searchRegion);
     if (searchRegion) {
       // if (!initialRef.current) {
       // console.log('🔍1️⃣ 💦💦💦 SearchScreen fetch-related useEffect getPlaces:', JSON.stringify(searchRegion, null, 2));
@@ -251,6 +220,9 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       // FETCH_START_TIME = new Date();
       // fetchPlaces();
     }
+    // return () => {
+    //   console.log('UNMOUNT');
+    // };
   }, [searchRegion?.latitude, searchRegion?.longitude, searchRegion?.longitudeDelta, filters]);
 
   // useEffect(() => {
@@ -293,6 +265,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
           onPressFree={toggleFreePlacesOnlyState}
           onApplyFilter={onApplyHeaderFilter}
           onPressFiltersButton={toggleFilterModal}
+          updateSelectedPlaceId={updateSelectedPlaceId}
         />
       ),
     });
@@ -301,6 +274,10 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   // const onPressOpen = () => {
   //   toggleOpenPlacesOnlyState()
   // }
+
+  const updateSelectedPlaceId = (id: string | null) => {
+    setSelectedPlaceId(id);
+  };
 
   const toggleOpenPlacesOnlyState = () => {
     setShowOpenPlacesOnly((prevState) => !prevState);
@@ -333,29 +310,30 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     };
   }, []);
 
-  const getUserCoordinatesAndSetSearchRegion = async () => {
+  const getUserCoordinatesAndSetSearchRegion = useCallback(async () => {
     // console.log('🔍🔧3️⃣ ℹ️ SearchScreen getUserCoordinatesAndSetSearchRegion LINE_1:');
     const result = await getUserCoordinates();
+    // console.log('result:', JSON.stringify(result, null, 2));
     if (typeof result !== 'string') {
       // console.log('🔍🔧3️⃣ ℹ️ ✅ SearchScreen getUserCoordinatesAndSetSearchRegion update USER_COORDS:');
       setUserCoordinates(result);
       // ! delete if not needed (setSearchRegion should only be in onRegionChangeComplete?)
-      if (searchRegion === null) {
-        // console.log(
-        //   '🔍🔧3️⃣ ℹ️ ✅✅ SearchScreen getUserCoordinatesAndSetSearchRegion searchRegion is null: update SEARCH_REGION & IS_ANIMATING:',
-        // );
-        setSearchRegion({
-          ...result,
-          latitudeDelta: 0.00519, // 0.0051902
-          longitudeDelta: 0.005837, // 0.0058368
-        });
-      }
+      // if (searchRegion === null) {
+      //   // console.log(
+      //   //   '🔍🔧3️⃣ ℹ️ ✅✅ SearchScreen getUserCoordinatesAndSetSearchRegion searchRegion is null: update SEARCH_REGION & IS_ANIMATING:',
+      //   // );
+      //   setSearchRegion({
+      //     ...result,
+      //     latitudeDelta: 0.00519, // 0.0051902
+      //     longitudeDelta: 0.005837, // 0.0058368
+      //   });
+      // }
       setIsAnimatingToUserCoordinates(true);
     } else {
       // console.log('🔍🔧3️⃣ ℹ️ ❌ getUserCoordinatesAndSetSearchRegion error:', result);
       setErrorMessage(`getUserCoordinatesAndSetSearchRegion -> getUserCoordinates error: ${result}`);
     }
-  };
+  }, []);
 
   // todo: work on watchUserCoordinates
   // const watchUserCoordinates = () => {
@@ -417,9 +395,14 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         getUserCoordinatesAndSetSearchRegion();
       } else {
         setUserCoordinates(null);
+        setSearchRegion({
+          latitude: 41.4515,
+          longitude: -76.695203,
+          latitudeDelta: 11.606013,
+          longitudeDelta: 8.635193,
+        });
       }
     } catch (err) {
-      // console.log('🔍🔧1️⃣ 🏁❌ SearchScreen onLoadScreen err:', err);
       setErrorMessage(`onLoadScreen -> getPermissions error: ${err}`);
     }
   };
@@ -459,56 +442,69 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
   const goToPlaceDetailsScreen = (place: any) =>
     navigation.navigate(routes.PLACE_DEETS, { placeBasicInfo: place, isAdmin: false });
   // navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place, isAdmin: false });
-  const onPressPlaceCard = (place: any) => goToPlaceDetailsScreen(place);
+  const onPressPlaceCard = useCallback((place: any) => {
+    goToPlaceDetailsScreen(place);
+  }, []);
+
+  // useEffect(() => {
+  //   console.log('SearchScreen useEffect onPressPlaceCard 🔥🔥🔥🔥🔥🔥🔥:');
+  // }, [onPressPlaceCard]);
 
   // todo: change isDifferentRegion logic (choose between 6 or 7 decimals. only compare either latitudeDelta or longitudeDelta (whichever is larger/being used?)) -> currently being rendered an extra time
-  const onRegionChangeComplete = (region, details) => {
-    // console.log('🔍🔧4️⃣ 🌏 SearchScreen onRegionChangeComplete LINE_1:');
-    if (searchRegion === null) {
-      // console.log('🔍🔧4️⃣ 🌏 ❌ SearchScreen onRegionChangeComplete: searchRegion is null: RETURN');
-      return;
-    }
-    const latitude = roundDecimalNumber(region.latitude);
-    const longitude = roundDecimalNumber(region.longitude);
-    const latitudeDelta = roundDecimalNumber(region.latitudeDelta);
-    const longitudeDelta = roundDecimalNumber(region.longitudeDelta);
-    // console.log(
-    //   '🔍🔧4️⃣ 🌏 SearchScreen onRegionChangeComplete:',
-    //   JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
-    // );
-    // console.log('🔍🔧4️⃣ SearchScreen onRegionChangeComplete:', JSON.stringify(details, null, 2));
-    // console.log('🔍🔧4️⃣ SearchScreen onRegionChangeComplete:', details?.isGesture);
-    const isDifferentLatitude = latitude !== searchRegion?.latitude;
-    const isDifferentLongitude = longitude !== searchRegion?.longitude;
-    const latitudeDeltaDividedByHeight = latitudeDelta / (DEVICE_HEIGHT - 88);
-    const longitudeDeltaDividedByWidth = longitudeDelta / DEVICE_WIDTH;
-    const isUsingLongitudeDelta = longitudeDeltaDividedByWidth > latitudeDeltaDividedByHeight;
-    const isDifferentDelta = isUsingLongitudeDelta
-      ? longitudeDelta !== searchRegion?.longitudeDelta
-      : latitudeDelta !== searchRegion?.latitudeDelta;
-    const isDifferentRegion = isDifferentLatitude || isDifferentLongitude || isDifferentDelta;
-    // isDifferentLatitude && console.log('isDiffLat:', isDifferentLatitude);
-    // isDifferentLongitude && console.log('isDiffLon:', isDifferentLongitude);
-    // console.log('latDeltaDividedByHeight:', latitudeDeltaDividedByHeight);
-    // console.log('lonDeltaDividedByWidth:', longitudeDeltaDividedByWidth);
-    // console.log('isUsingLonDelta:', isUsingLongitudeDelta);
-    // isDifferentDelta && console.log('isDiffDelta:', isDifferentDelta);
-    // console.log('IS_DIFF_REGION:', isDifferentRegion);
-    if (isDifferentDelta) {
-      setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta })); // update latitudeDelta -> need it for positioning selected marker at top area of map
-      // setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta, longitudeDelta }));
-    }
-    if (isDifferentRegion) {
+  const onRegionChangeComplete = useCallback(
+    (region, details) => {
+      const latitude = roundDecimalNumber(region.latitude);
+      const longitude = roundDecimalNumber(region.longitude);
+      const latitudeDelta = roundDecimalNumber(region.latitudeDelta);
+      const longitudeDelta = roundDecimalNumber(region.longitudeDelta);
       // console.log(
-      //   '🔍🔧4️⃣ 🌏 ✅ 😈 DIFF REGION, INIT:',
-      //   JSON.stringify(searchRegion, null, 2),
-      //   'NEW',
+      //   '🔍🔧4️⃣ 🌏 SearchScreen onRegionChangeComplete:',
       //   JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
       // );
-      // todo: uncomment setSearchRegion below after https://github.com/heypoopee/poopee-server/issues/41 is implemented
-      // setSearchRegion({ latitude, longitude, latitudeDelta, longitudeDelta });
-    }
-  };
+      if (searchRegion === null) {
+        // console.log('🔍🔧4️⃣ 🌏 ❌ SearchScreen onRegionChangeComplete: searchRegion is null: RETURN', userCoordinates);
+        if (userCoordinates) {
+          setSearchRegion({ ...userCoordinates, latitudeDelta, longitudeDelta });
+        }
+        return;
+      }
+      // console.log('🔍🔧4️⃣ SearchScreen onRegionChangeComplete:', JSON.stringify(details, null, 2));
+      // console.log('🔍🔧4️⃣ SearchScreen onRegionChangeComplete:', details?.isGesture);
+      const isDifferentLatitude = latitude !== searchRegion?.latitude;
+      const isDifferentLongitude = longitude !== searchRegion?.longitude;
+      const latitudeDeltaDividedByHeight = latitudeDelta / (DEVICE_HEIGHT - 88);
+      const longitudeDeltaDividedByWidth = longitudeDelta / DEVICE_WIDTH;
+      const isUsingLongitudeDelta = longitudeDeltaDividedByWidth > latitudeDeltaDividedByHeight;
+      // console.log('SearchScreen onRegionChangeComplete isUsingLongitudeDelta:', isUsingLongitudeDelta);
+      const isDifferentDelta = isUsingLongitudeDelta
+        ? longitudeDelta !== searchRegion?.longitudeDelta
+        : latitudeDelta !== searchRegion?.latitudeDelta;
+      const isDifferentRegion = isDifferentLatitude || isDifferentLongitude || isDifferentDelta;
+      // isDifferentLatitude && console.log('isDiffLat:', isDifferentLatitude);
+      // isDifferentLongitude && console.log('isDiffLon:', isDifferentLongitude);
+      // console.log('latDeltaDividedByHeight:', latitudeDeltaDividedByHeight);
+      // console.log('lonDeltaDividedByWidth:', longitudeDeltaDividedByWidth);
+      // console.log('isUsingLonDelta:', isUsingLongitudeDelta);
+      // isDifferentDelta && console.log('isDiffDelta:', isDifferentDelta);
+      // console.log('IS_DIFF_REGION:', isDifferentRegion);
+      // console.log('SearchScreen onRegionChangeComplete isDifferentDelta:', isDifferentDelta);
+      if (isDifferentDelta) {
+        // setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta })); // update latitudeDelta -> need it for positioning selected marker at top area of map
+        setSearchRegion((prevRegion) => ({ ...prevRegion, latitudeDelta, longitudeDelta })); // need to use this because when user zooms in or out, and then presses the current location button, and then presses on a marker on the lower half of the map, the animation to the selected marker isn't accurate because longitudeDelta isn't updated
+      }
+      if (isDifferentRegion) {
+        // console.log(
+        //   '🔍🔧4️⃣ 🌏 ✅ 😈 DIFF REGION, INIT:',
+        //   JSON.stringify(searchRegion, null, 2),
+        //   'NEW',
+        //   JSON.stringify({ latitude, longitude, latitudeDelta, longitudeDelta }, null, 2),
+        // );
+        // todo: uncomment setSearchRegion below after https://github.com/heypoopee/poopee-server/issues/41 is implemented
+        // setSearchRegion({ latitude, longitude, latitudeDelta, longitudeDelta });
+      }
+    },
+    [searchRegion, userCoordinates],
+  );
 
   // todo
   const onApplyFilters = (updatedFilters: Filters) => {
@@ -546,7 +542,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
     getPlaces();
   };
 
-  const onPullToRefresh = () => {
+  const onPullToRefresh = useCallback(() => {
     // console.log('SEARCH SCREEN onPullToRefresh', refreshing);
     setRefreshing(true);
     const { day, time } = getCurrentTime('search2');
@@ -557,11 +553,16 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       setCurrentTime({ day, time });
       setRefreshing(false);
     });
-  };
+  }, []);
 
   return (
     <View style={styles.screen_wrapper}>
-      {loading && <ActivityIndicator pointerEvents={'none'} style={styles.loading_indicator} />}
+      {loading && (
+        <ActivityIndicator
+          pointerEvents={'none'}
+          style={[styles.loading_indicator, { top: isMapTab ? topInset + 14 : 24 }]}
+        />
+      )}
       {hasError && (
         // {error && (
         <>
@@ -580,17 +581,7 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
       <MapContent
         // places={data.getPlacesNearby} // ! shouldn't use this logic
         places={places}
-        // places={
-        //   showOpenPlacesOnly
-        //     ? places.filter((place) => {
-        //         const openStatus = getOpenStatus(place.openingHours);
-        //         console.log('MapContent openStatus:', openStatus);
-        //         return openStatus === 'open' || openStatus === 'closes_soon';
-        //       })
-        //     : places
-        // }
         userCoordinates={userCoordinates}
-        cardType={'search_map'}
         isAnimatingToUserCoordinates={isAnimatingToUserCoordinates}
         isVisible={isMapTab}
         currentTime={currentTime}
@@ -601,12 +592,12 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         // latitudeDelta={currentLatitudeDelta}
         latitudeDelta={searchRegion?.latitudeDelta}
         // longitudeDelta={searchRegion?.longitudeDelta}
+        selectedPlaceId={selectedPlaceId}
+        updateSelectedPlaceId={updateSelectedPlaceId}
       />
       <ListContent
-        // places={data.getPlacesNearby} // ! shouldn't use this logic
         places={places}
         userCoordinates={userCoordinates}
-        cardType={'search_list'}
         isVisible={!isMapTab}
         refreshing={refreshing}
         loading={loading}
@@ -614,34 +605,29 @@ const SearchScreen = ({ navigation }: SearchScreenProps) => {
         // loading={loading || !noResults} // * added '!noResults' state because 'loading' is initially false (for a split second)
         hasError={hasError}
         currentTime={currentTime}
-        ListHeaderComponent={
-          places.length
-            ? () => (
-                <View style={styles.list_header_wrapper}>
-                  <Text type={'label'}>{places.length} places</Text>
-                </View>
-              )
-            : null
-        }
         onPressPlaceCard={onPressPlaceCard}
         onRefresh={onPullToRefresh}
         // onEndReached={fetchPlaces}
       />
 
+      {isMapTab && (
+        <IconButton
+          icon="filter"
+          // theme={noFilters ? 'primary' : 'secondary'}
+          isFloating
+          hitSlop={{ top: 12, right: 8, bottom: 12, left: 12 }}
+          onPress={toggleFilterModal}
+          // buttonStyle={styles.button}
+          pressableStyle={styles.filter_button_pressable}
+        />
+      )}
       <IconButton
         icon={isMapTab ? 'list' : 'map'}
         isFloating
+        hitSlop={{ top: 12, right: 8, bottom: 12, left: 12 }}
         onPress={toggleCurrentTab}
         // buttonStyle={styles.button}
         pressableStyle={styles.tab_button_pressable}
-      />
-      <IconButton
-        icon="filter"
-        // theme={noFilters ? 'primary' : 'secondary'}
-        isFloating
-        onPress={toggleFilterModal}
-        // buttonStyle={styles.button}
-        pressableStyle={styles.filter_button_pressable}
       />
 
       {showFilterModal && (
@@ -664,7 +650,6 @@ const styles = StyleSheet.create({
 
   loading_indicator: {
     position: 'absolute',
-    top: 16, // 24
     right: 16,
     zIndex: 1,
   },
@@ -690,25 +675,18 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
 
-  list_header_wrapper: {
-    alignItems: 'center',
-    marginBottom: 24,
-    // borderColor: 'red',
-    // borderWidth: 5,
-  },
-
   // button: {
   // backgroundColor: colors.WHITE,
   // backgroundColor: colors.BACKGROUND,
   // },
-  tab_button_pressable: {
-    position: 'absolute',
-    bottom: 24,
-    right: 8,
-  },
   filter_button_pressable: {
     position: 'absolute',
     bottom: 96,
+    right: 8,
+  },
+  tab_button_pressable: {
+    position: 'absolute',
+    bottom: 24,
     right: 8,
   },
 });

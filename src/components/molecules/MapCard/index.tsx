@@ -25,11 +25,17 @@ const MapCard: React.FC<MapCardProps> = ({ place, userCoordinates, isAdmin = fal
       exiting={FadeOutDown.duration(DURATION)
         .delay(DELAY)
         .withInitialValues({ transform: [{ translateY: 0 }], opacity: 1 })}
-      layout={Layout}
+      layout={Layout.duration(DURATION)}
       style={styles.outer_wrapper}
     >
       <View style={styles.inner_wrapper}>
-        <ListCard place={place} userCoordinates={userCoordinates} isAdmin={isAdmin} time={time} onPress={onPress} />
+        <ListCard
+          place={place}
+          userCoordinates={userCoordinates}
+          isAdmin={isAdmin}
+          currentTime={time.time}
+          onPress={onPress}
+        />
       </View>
     </Animated.View>
   );
@@ -46,14 +52,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     ...defaultStyles.shadow_dark,
     zIndex: 1,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
   inner_wrapper: {
     borderRadius: 20,
     overflow: 'hidden',
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
 });
 
