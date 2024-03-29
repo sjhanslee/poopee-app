@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   text_button_icon_white: { tintColor: colors.WHITE }, // ✅
 
   // * DISABLED
-  disabled_contained_button: { backgroundColor: colors.GRAY_LINE_1 }, // only for contained button
+  disabled_contained_button: { backgroundColor: colors.LIGHTEST_GRAY }, // only for contained button
   disabled_text: { color: fontColors.LIGHT_GRAY },
   disabled_icon: { tintColor: colors.LIGHT_GRAY },
 

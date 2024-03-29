@@ -39,7 +39,21 @@ const ItemInput = ({
   };
 
   return (
-    <Pressable disabled={isViewOnly} onPress={onPress} style={styles.item_input_wrapper}>
+    <Pressable
+      disabled={isViewOnly && !imageUrl}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.item_input_wrapper,
+        {
+          flexDirection: isViewOnly ? 'row' : 'column',
+          width: isViewOnly ? '100%' : 100,
+          paddingHorizontal: isViewOnly ? 16 : 0,
+          paddingVertical: isViewOnly ? 8 : 0,
+          // opacity: isViewOnly && pressed ? 0.7 : 1,
+          backgroundColor: isViewOnly && pressed ? colors.LIGHTEST_GRAY : null,
+        },
+      ]}
+    >
       <View style={styles.square_image_wrapper}>
         {isAddedItem ? (
           <ImageBackground
@@ -60,78 +74,82 @@ const ItemInput = ({
                 pressableStyle={styles.edit_button_pressable}
               />
             )}
-            <Badge
-              // text={getCurrencySymbol(currencyCode) + price.toString()}
-              text={getCurrencySymbol(currencyCode) + price.toFixed(2)}
-              // text={getCurrencySymbol(currencyCode) + price.toFixed(2) + (requiresTax ? ' + tax' : '')}
-              isFloating
-              wrapperStyle={styles.price_badge}
-            />
+            {!isViewOnly && (
+              <Badge
+                text={getCurrencySymbol(currencyCode) + price.toFixed(2)}
+                isFloating
+                wrapperStyle={styles.price_badge}
+              />
+            )}
           </ImageBackground>
         ) : (
-          <Icon icon={'add'} />
+          <Icon icon={'add'} iconStyle={styles.add_icon} />
         )}
       </View>
 
-      {requiresTax && (
-        <Text type={'label_small'} style={{ textAlign: 'center' }}>
-          + tax
-        </Text>
-      )}
+      {isViewOnly ? (
+        <View style={styles.view_only_text_content_wrapper}>
+          {name.length > 0 && (
+            <Text numberOfLines={5} style={styles.name_text}>
+              {name}
+            </Text>
+          )}
+          <View style={styles.view_only_price_content_wrapper}>
+            <Text type={'label_small'} style={styles.view_only_price}>
+              {getCurrencySymbol(currencyCode) + price.toFixed(2)}
+            </Text>
+            {requiresTax && <Text style={styles.tax_text}>+ tax</Text>}
+          </View>
+        </View>
+      ) : (
+        <>
+          {requiresTax && (
+            <Text type={'label_small'} style={styles.tax_text}>
+              + tax
+            </Text>
+          )}
 
-      {name.length > 0 && (
-        <Text
-          // numberOfLines={2}
-          style={styles.name_text}
-        >
-          {name}
-        </Text>
+          {name.length > 0 && (
+            <Text numberOfLines={5} style={[styles.name_text, { marginTop: 8 }]}>
+              {name}
+            </Text>
+          )}
+        </>
       )}
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  item_input_wrapper: {
-    width: 100,
-    // borderColor: 'blue',
-    // borderWidth: 1,
-  },
+  item_input_wrapper: {},
   square_image_wrapper: {
-    alignItems: 'center',
     justifyContent: 'center',
     height: 100,
-    // width: 100,
-    backgroundColor: colors.GRAY_LINE_1,
+    width: 100,
+    backgroundColor: colors.LIGHTEST_GRAY,
     borderRadius: 15,
-    // borderColor: 'red',
-    // borderWidth: 1,
     overflow: 'hidden',
   },
   image_background: {
     height: '100%',
     width: '100%',
-    // marginHorizontal: 8,
   },
   image: {
+    // height: '100%',
+    // width: '100%',
     // borderRadius: 10,
   },
-  edit_icon: {
-    // borderColor: 'red',
-    // borderWidth: 1,
-    // ...defaultStyles.shadow_dark,
+  add_icon: {
+    alignSelf: 'center',
   },
+  edit_icon: {},
   edit_button: {
     padding: 4,
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
   edit_button_pressable: {
     position: 'absolute',
     top: 0,
     right: 0,
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
   price_badge: {
     position: 'absolute',
@@ -139,8 +157,26 @@ const styles = StyleSheet.create({
     left: 4,
     marginRight: 4, // * for the large, long numbers
   },
-  name_text: {
+
+  view_only_text_content_wrapper: {
+    flex: 1,
+    alignItems: 'flex-start',
+    marginLeft: 8,
+    marginVertical: 8,
+  },
+  view_only_price_content_wrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 8,
+  },
+  view_only_price: {
+    marginRight: 8,
+  },
+
+  name_text: {
+    textAlign: 'center',
+  },
+  tax_text: {
     textAlign: 'center',
   },
 });

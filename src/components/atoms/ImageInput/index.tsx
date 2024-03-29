@@ -262,29 +262,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     height: 100,
     width: 100,
-    backgroundColor: colors.GRAY_LINE_1,
+    backgroundColor: colors.LIGHTEST_GRAY,
     borderRadius: 15,
     overflow: 'hidden',
   },
   image_background: {
     height: '100%',
-    // width: '100%',
-    // marginHorizontal: 8,
-    // borderColor: 'blue',
-    // borderWidth: 2,
   },
-  image: {
-    // borderRadius: 10,
-    // borderColor: 'red',
-    // borderWidth: 2,
-  },
+  image: {},
   edit_icon: {
     position: 'absolute',
     top: 4,
     right: 4,
-    // ...defaultStyles.shadow_dark,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
 });
 
