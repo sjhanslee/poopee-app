@@ -111,12 +111,12 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
   };
 
   const approveSuggestion = async (suggestionId: string) => {
-    console.log('approveSuggestion: LINE 1', suggestionId);
+    // console.log('approveSuggestion: LINE 1', suggestionId);
     try {
       const result = await approveRestroomSuggestion({
         variables: { approveRestroomSuggestionId: suggestionId },
       });
-      console.log('🎉 approveSuggestion result', JSON.stringify(result, null, 2));
+      // console.log('🎉 approveSuggestion result', JSON.stringify(result, null, 2));
       if (result.data.approveRestroomSuggestion.msg === 'success') {
         // const deleteResult
       }
