@@ -43,7 +43,6 @@ const FloorModal = ({
   onClose,
   onDone,
 }: FloorModalProps) => {
-  // console.log('initialFloorMapImageUrl:', initialFloorMapImageUrl);
   const [showFloorTextField, toggleFloorTextField] = useToggle();
   const [showLocationModal, toggleLocationModal] = useToggle();
   const { t } = useTranslation();
@@ -58,10 +57,6 @@ const FloorModal = ({
 
   // * location-related states
   const [selectedLocationIndex, setSelectedLocationIndex] = useState<number>(-1);
-
-  // console.log('FloorModal floorCode:', floorCode);
-  // console.log('🌸 FloorModal locations:', JSON.stringify(locations, null, 2));
-  // console.log('FloorModal floorCode state:', floorCode, JSON.stringify(locations, null, 2));
 
   const isNewFloor = !initialFloorCode;
 
@@ -157,7 +152,6 @@ const FloorModal = ({
   };
 
   const onPressDoneLocationModal = (currentFloorCode: string, location: LocationInput) => {
-    // console.log('onPressDoneLocationModal:', JSON.stringify(location, null, 2));
     const isNewLocation = selectedLocationIndex === -1;
     if (isNewLocation) {
       addNewLocation(location); // * adding a new location
@@ -187,9 +181,7 @@ const FloorModal = ({
   };
 
   const onPressDone = () => {
-    console.log('FloorModal onPressDone:');
     onDone(floorCode, locations, floorMapImageUrl); // * call function to update floor in upper state (if isNewFloor and is trying to add an existing floorCode, will alert user)
-    // onClose(); // ! will add hide modal logic in FloorsOverview -> onDoneFloorModal instead
   };
 
   return (
@@ -208,7 +200,6 @@ const FloorModal = ({
           imageStyle={styles.floor_map_image}
           style={styles.floor_map_image_background}
         >
-          {/* <View style={{ borderColor: 'red', borderWidth: 5 }}></View> */}
           {locations.map((location, index) => {
             const { floorMapCoordinates } = location;
             return (
@@ -275,7 +266,6 @@ const FloorModal = ({
             isVisible={showLocationModal}
             onClose={onPressCloseLocationModal}
             onDone={onPressDoneLocationModal}
-            //
             floorMapImageUrl={floorMapImageUrl}
             initialFloorMapCoordinates={locations[selectedLocationIndex]?.floorMapCoordinates}
           />
@@ -289,17 +279,12 @@ const styles = StyleSheet.create({
   floor_map_image_background: {
     marginTop: 12,
     height: 300,
-    // width: '100%',
-    // marginHorizontal: 8,
     borderColor: colors.GRAY_LINE_1,
     borderTopWidth: 1,
     borderBottomWidth: 1,
   },
   floor_map_image: {
     height: '100%',
-    // borderRadius: 10,
-    // borderColor: 'green',
-    // borderWidth: 5,
   },
 
   add_a_new_location_button: {

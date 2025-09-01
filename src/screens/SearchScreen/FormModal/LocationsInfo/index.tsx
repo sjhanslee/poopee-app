@@ -137,8 +137,6 @@ const LocationsInfo = gestureHandlerRootHOC(
                     </ScaleDecorator>
                   );
                 }}
-                // onDragBegin={() => console.log('onDragBegin')}
-                // onRelease={() => console.log('onRelease')}
                 onDragEnd={({ data }) => onDragEndFloorButton(data)}
                 horizontal
                 showsHorizontalScrollIndicator={false}

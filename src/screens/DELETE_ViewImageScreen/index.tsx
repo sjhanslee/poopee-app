@@ -31,22 +31,17 @@ const ViewImageScreen: React.FC<ViewImageScreenProps> = ({ navigation, route }) 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [imageDimension, setImageDimension] = useState({ width: 0, height: 0 });
-  // console.log('isLoading', isLoading, 'errorMessage:', errorMessage);
-  // console.log(isLoading, 'ViewImageScreen imageDimension:', JSON.stringify(imageDimension, null, 2));
 
   // * get dimensions of image
   useEffect(() => {
-    // console.log('useEffect Image.getSize');
     setIsLoading(true);
     const onSuccess = (width: number, height: number) => {
-      // console.log('Image.getSize onSuccess:', width, height);
       setImageDimension((prevDimension) => {
         const newHeight = (height * DEVICE_WIDTH) / width;
         return { ...prevDimension, height: newHeight };
       });
     };
     const onError = (err) => {
-      // console.log('Image.getSize onError:');
       clearTimeout(timeoutId);
       setIsLoading(false);
       setErrorMessage(
@@ -61,9 +56,7 @@ const ViewImageScreen: React.FC<ViewImageScreenProps> = ({ navigation, route }) 
   }, []);
 
   useEffect(() => {
-    // console.log('useEffect timeoutId:');
     timeoutId = setTimeout(() => {
-      // console.log('HELLO');
       setIsLoading(false);
       setErrorMessage(isProduction ? t('common.error_alert_message') : '1️⃣ failed to load within 15 seconds');
     }, TIMEOUT_DURATION);
@@ -76,19 +69,15 @@ const ViewImageScreen: React.FC<ViewImageScreenProps> = ({ navigation, route }) 
   }, [errorMessage]);
 
   const onLoadStart = () => {
-    // console.log('onLoadStart:');
   };
 
   // * invoked when loading either succeeds or fails
   const onLoadEnd = () => {
-    // console.log('onLoadEnd:');
     clearTimeout(timeoutId);
     setIsLoading(false);
-    // setErrorMessage(null);
   };
 
   const onError = () => {
-    // console.log('onError:');
     setIsLoading(false);
     setErrorMessage(isProduction ? t('common.error_alert_message') : '2️⃣ failed to load within 15 seconds');
     clearTimeout(timeoutId);

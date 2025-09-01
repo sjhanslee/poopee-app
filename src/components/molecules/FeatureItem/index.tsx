@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
+import { ImageSourcePropType, StyleSheet, View } from 'react-native';
 import { Text } from '@atoms';
 import { colors } from '@constants';
 
@@ -16,14 +16,11 @@ const FeatureItem = ({
   text,
   iconSource,
   isSelected = false,
-}: // onPress
-FeatureItemProps) => {
-  // console.log('⭐️  FeatureItem:', isSelected, text);
+}: FeatureItemProps) => {
 
   return (
     <>
       <View style={styles.icon}>{isSelected && <Text>✔️</Text>}</View>
-      {/* <Image source={iconSource} style={styles.image} /> */}
       <View style={styles.text_wrapper}>
         <Text numberOfLines={2} style={styles.text}>
           {text}
@@ -31,29 +28,9 @@ FeatureItemProps) => {
       </View>
     </>
   );
-  // return (
-  //   <Pressable onPress={onPress} style={styles.wrapper}>
-  //     <View style={styles.icon}>{isSelected && <Text>✔️</Text>}</View>
-  //     {/* <Image source={iconSource} style={styles.image} /> */}
-  //     <View style={styles.text_wrapper}>
-  //       <Text numberOfLines={2} style={styles.text}>
-  //         {text}
-  //       </Text>
-  //     </View>
-  //   </Pressable>
-  // );
 };
 
 const styles = StyleSheet.create({
-  // wrapper: {
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  //   width: '50%',
-  //   paddingVertical: 9, // or 12
-  //   paddingHorizontal: 16,
-  //   borderColor: colors.GRAY_LINE_1,
-  //   borderWidth: 1,
-  // },
   icon: {
     justifyContent: 'center',
     alignItems: 'center',
@@ -72,5 +49,4 @@ const styles = StyleSheet.create({
   },
 });
 
-// export default memo(FeatureItem); // works but commenting out
 export default FeatureItem;

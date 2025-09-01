@@ -46,7 +46,6 @@ const IconButton = ({
   iconAnimatedStyle,
   buttonAnimatedStyle,
 }: IconButtonProps) => {
-  // console.log('⭐️ IconButton:', icon);
 
   return (
     <Pressable
@@ -55,22 +54,6 @@ const IconButton = ({
       onPress={onPress}
       onLongPress={onLongPress}
       style={pressableStyle}
-      // ! delete
-      // style={({ pressed }) => {
-      //   console.log('pressed 1:', pressed);
-      //   const showOpacityChange = buttonType === 'text' && !hideColorChange && !isDisabled && pressed;
-      //   return [
-      //     styles.default_button,
-      //     styles[buttonType],
-      //     styles[buttonShapeType],
-      //     styles[`${buttonType}_button_${theme}`],
-      //     isFloating && styles.floating,
-      //     isDisabled && styles.disabled_contained_button, // todo: need more code for various types of buttons
-      //     showOpacityChange && styles.pressed_button_opacity,
-      //     buttonStyle,
-      //     // buttonAnimatedStyle,
-      //   ];
-      // }}
     >
       {({ pressed }) => {
         const showOpacityChange = buttonType === 'text' && !hideColorChange && !isDisabled && pressed;
@@ -97,8 +80,6 @@ const IconButton = ({
               iconStyle={[
                 styles.default_icon,
                 { height: iconSize, width: iconSize },
-                // styles[`${theme}_icon`],
-                // buttonType === 'text' && styles.dark_gray_icon,
                 !showDefaultIconColor && styles[`${buttonType}_button_icon_${theme}`],
                 isDisabled && styles.disabled_icon,
                 iconStyle,
@@ -124,7 +105,6 @@ const styles = StyleSheet.create({
 
   // * button types
   contained: {
-    // backgroundColor: colors.PRIMARY,
   },
   outlined: {
     padding: 11, // * need this since "borderWidth: 1" takes up length as well
@@ -195,7 +175,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.GRAY_LINE_1,
   },
   disabled_icon: {
-    // tintColor: colors.MEDIUM_GRAY,
     tintColor: colors.LIGHT_GRAY,
   },
 
@@ -214,11 +193,6 @@ const styles = StyleSheet.create({
 
   // * default icons
   default_icon: {
-    // height: 24,
-    // width: 24,
-    // borderColor: 'red', // ! delete
-    // borderWidth: 1, // ! delete
-    // backgroundColor: colors.GRAY_LINE_1, // ! delete
   },
 
   floating: {

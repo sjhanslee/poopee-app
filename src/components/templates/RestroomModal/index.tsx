@@ -43,14 +43,11 @@ const RestroomModal = ({
     gender: initialRestroom.gender, // * will not change
     type: initialRestroom.type, // * will not change
     imageUrls: [...initialRestroom.imageUrls],
-    // general: { ... initialRestroom.general },
     roomCount: initialRestroom.roomCount,
     toilet: { ...initialRestroom.toilet },
     urinal: { ...initialRestroom.urinal },
     sink: { ...initialRestroom.sink },
   });
-  // console.log('1️⃣ RestroomModal initialRestroom:', JSON.stringify({ ...initialRestroom, _id: undefined }, null, 2));
-  // console.log('2️⃣ RestroomModal restroom:', JSON.stringify(restroom, null, 2));
 
   const isNotFemale = restroom.gender !== 'female';
   const isSharedRestroom = restroom.type === 'shared';
@@ -67,16 +64,7 @@ const RestroomModal = ({
   const noSinkInfo: boolean = isSharedRestroom ? sink.faucetCount === 0 : !sink.hasFaucet;
   const noFixtureInfo: boolean = noRoomCount && noUrinalInfo && noToiletInfo && noSinkInfo;
   const noAddedInfo: boolean = noImage && noFixtureInfo;
-  // console.log('noImage:', noImage);
-  // console.log('noRoomCount:', noRoomCount);
-  // console.log('noUrinalInfo:', noUrinalInfo);
-  // console.log('noToiletInfo:', noToiletInfo);
-  // console.log('noSinkInfo:', noSinkInfo);
-  // console.log('noFixtureInfo:', noFixtureInfo);
-  // console.log('noAddedInfo:', noAddedInfo);
-
   const isSameInfo: boolean = JSON.stringify({ ...initialRestroom, _id: undefined }) === JSON.stringify(restroom);
-  // console.log('isSameInfo:', isSameInfo);
 
   // * SHARED RESTROOM (fixed setState ✅)
   const onUpdateFixtureCount = (fixture: Fixture, feature: CountableRestroomFeature, amount: number) => {
@@ -161,17 +149,11 @@ const RestroomModal = ({
   };
 
   const onPressDone = () => {
-    // console.log('onPressDone:');
     if (isApprovedPlace) {
       // * if user is adding/editing restroom info for an approved place
-      // if (isSuggestion) {
-      // }
-      // console.log('onPressDone isApprovedPlace:');
       onDone(restroom);
     } else {
       // * if user/admin is adding/editing restroom info in Add Place Form or Admin Screen
-      // console.log('onPressDone isNOTApprovedPlace:');
-      // onDone(restroomIndex, restroom); // * call function to save restroom in upper state
       onDone(restroom, restroomIndex); // * call function to save restroom in upper state
       onClose(); // * close restroom modal
     }
@@ -365,9 +347,7 @@ const RestroomModal = ({
 
       <BottomButton
         text={isApprovedPlace ? t('common.submit') : t('common.done')}
-        // isDisabled={isApprovedPlace ? true : false}
-        // isDisabled={isSuggestion ? noAddedInfo || isSameInfo : false} // 6/17/2023
-        isDisabled={isSuggestion ? noImage || noFixtureInfo || isSameInfo : false} // 6/17/2023
+        isDisabled={isSuggestion ? noImage || noFixtureInfo || isSameInfo : false}
         onPress={onPressDone}
       />
     </FullscreenModal>

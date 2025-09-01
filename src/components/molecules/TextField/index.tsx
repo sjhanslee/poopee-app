@@ -54,9 +54,7 @@ const TextField = ({
           placeholder={placeholder}
           value={value}
           onChangeText={onChangeText}
-          // onChangeText={(text: string) => onChangeText(name, text)}
           onBlur={onBlur}
-          // onEndEditing={() => console.log('onEndEditing')}
           onSubmitEditing={onSubmitEditing}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
@@ -76,21 +74,15 @@ const styles = StyleSheet.create({
   label_and_text_field_wrapper: {
     marginHorizontal: 16,
     marginBottom: 24,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
 
   // ! temp
   currency_symbol_and_text_field_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    // borderColor: 'black',
-    // borderWidth: 1,
   },
   currency_symbol_text: {
     marginRight: 4,
-    // borderColor: 'orange',
-    // borderWidth: 1,
   },
 
   text_field: {
@@ -98,11 +90,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     fontSize: fontSizes.body,
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
   error_message: {
-    // flex: 1,
     marginTop: 4,
     color: fontColors.RED,
   },

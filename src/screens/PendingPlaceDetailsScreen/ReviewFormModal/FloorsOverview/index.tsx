@@ -39,7 +39,6 @@ const FloorsOverview = gestureHandlerRootHOC(
     const [selectedFloorCode, setSelectedFloorCode] = useState('');
 
     const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
-    // console.log('⭐️ FloorsOverview: floors', JSON.stringify(floors, null, 2));
 
     // * when 'Add a floor' button is pressed
     const onPressAddAFloor = () => {
@@ -81,7 +80,6 @@ const FloorsOverview = gestureHandlerRootHOC(
       locations: LocationInput[],
       floorMapImageUrl?: { x: number; y: number },
     ) => {
-      // console.log('FloorsOverview onDoneFloorModal:');
       const isNewFloor = selectedFloorCode === '';
       // * adding a new floor
       if (isNewFloor) {
@@ -190,27 +188,19 @@ const FloorsOverview = gestureHandlerRootHOC(
 const styles = StyleSheet.create({
   vertical_scrollable_draggable_floor_items_wrapper: {
     flex: 1,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
   vertical_scrollable_draggable_floor_items_content_wrapper: {
     paddingVertical: 24,
-    // borderColor: 'green',
-    // borderWidth: 5,
   },
   no_floors_label_wrapper: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     height: 200,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 
   add_a_floor_button_wrapper: {
     paddingVertical: 24,
-    // borderColor: 'green',
-    // borderWidth: 5,
   },
   add_a_floor_button: {
     alignSelf: 'center',
@@ -221,9 +211,4 @@ const styles = StyleSheet.create({
   },
 });
 
-// type HocProps = FloorsOverviewProps & {};
-
-// const WrappedFloorsOverview: ComponentType<HocProps> = FloorsOverview;
-
-// export default WrappedFloorsOverview;
 export default FloorsOverview;

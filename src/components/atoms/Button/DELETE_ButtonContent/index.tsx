@@ -15,8 +15,6 @@ interface ButtonContentProps {
 }
 
 const ButtonContent = ({ text, iconLeft, iconRight, buttonShapeType = 'rounded', textStyle }: ButtonContentProps) => {
-  // console.log('⭐️ ButtonContent:', text);
-
   return (
     <>
       {iconLeft && <Image source={icons[iconLeft]} style={styles.icon_left} />}
@@ -36,23 +34,17 @@ const ButtonContent = ({ text, iconLeft, iconRight, buttonShapeType = 'rounded',
 const styles = StyleSheet.create({
   // todo: delete 'text' style
   text: {
-    // includeFontPadding: false, // for some reason this solves the problem of android text being below center
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
   icon_left: {
     height: 24,
     width: 24,
     marginRight: 8,
-    // backgroundColor: colors.GRAY_LINE_1,
   },
   icon_right: {
     height: 24,
     width: 24,
     marginLeft: 8,
-    // backgroundColor: colors.GRAY_LINE_1,
   },
 });
 
-// export default memo(ButtonContent); // works but commenting out
 export default ButtonContent;

@@ -188,12 +188,8 @@ const RestroomItem: React.FC<RestroomItemProps> = ({
     Animated.timing(animationController, config).start();
     LayoutAnimation.configureNext(
       toggleAnimation,
-      () => {
-        // console.log('onAnimationDidEnd');
-      },
-      () => {
-        // console.log('onAnimationDidFail');
-      },
+      () => {},
+      () => {},
     );
   };
 
@@ -225,10 +221,8 @@ const RestroomItem: React.FC<RestroomItemProps> = ({
       restroom: updatedRestroom,
       // restroom: { ...updatedRestroom },
     };
-    // console.log('⭐️ submitRestroomSuggestion restroomSuggestion:', JSON.stringify(restroomSuggestion, null, 2));
     try {
       const result = await addRestroomSuggestion({ variables: { restroomSuggestion } });
-      // console.log('🎉 submitRestroomSuggestion result', JSON.stringify(result, null, 2));
     } catch (err) {
       Alert.alert(
         isProduction

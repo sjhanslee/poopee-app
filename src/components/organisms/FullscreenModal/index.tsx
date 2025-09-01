@@ -37,7 +37,6 @@ const FullscreenModal = ({
   onPressLeftHeaderButton,
   onPressRightHeaderButton,
 }: FullscreenModalProps) => {
-  // console.log('⭐️ FullscreenModal:', headerTitleText, STATUS_BAR_HEIGHT);
 
   return (
     <Modal
@@ -45,10 +44,6 @@ const FullscreenModal = ({
       statusBarTranslucent // android only
       transparent={true}
       visible={isVisible}
-      // onRequestClose={() => {
-      //   Alert.alert('Modal has been closed.');
-      //   setModalVisible(!modalVisible);
-      // }}
     >
       <Header
         titleText={headerTitleText}
@@ -71,9 +66,7 @@ const styles = StyleSheet.create({
   children_wrapper: {
     flex: 1,
     backgroundColor: colors.BACKGROUND,
-    // backgroundColor: colors.WHITE,
   },
 });
 
-// export default memo(FullscreenModal); // works but commenting out
 export default FullscreenModal;

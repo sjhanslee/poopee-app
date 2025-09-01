@@ -36,11 +36,6 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
     APPROVE_RESTROOM_SUGGESTION,
     {
       onCompleted: () => {
-        // console.log('3 🗑️✅🗑️✅ APPROVE_RESTROOM_SUGGESTION onCompleted 🗑️✅🗑️✅');
-        // const APPROVE_RESTROOM_SUGGESTION_END_TIME = new Date();
-        // const APPROVE_RESTROOM_SUGGESTION_SECONDS = (APPROVE_RESTROOM_SUGGESTION_END_TIME.getTime() - APPROVE_RESTROOM_SUGGESTION_START_TIME.getTime()) / 1000;
-        // console.log('4 onCompleted APPROVE_RESTROOM_SUGGESTION *********', APPROVE_RESTROOM_SUGGESTION_SECONDS, 'SECONDS *********');
-        // console.log('5 onCompleted approveData:', JSON.stringify(approveData, null, 2));
         Alert.alert('Success!', 'The suggestion has been approved.', [
           {
             text: 'Close',
@@ -64,11 +59,6 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
     DELETE_RESTROOM_SUGGESTION,
     {
       onCompleted: () => {
-        // console.log('3 🗑️✅🗑️✅ DELETE_PLACE onCompleted 🗑️✅🗑️✅');
-        // const DELETE_PLACE_END_TIME = new Date();
-        // const DELETE_PLACE_SECONDS = (DELETE_PLACE_END_TIME.getTime() - DELETE_PLACE_START_TIME.getTime()) / 1000;
-        // console.log('4 onCompleted DELETE_PLACE *********', DELETE_PLACE_SECONDS, 'SECONDS *********');
-        // console.log('5 onCompleted deleteData:', JSON.stringify(deleteData, null, 2));
         Alert.alert('Success!', 'The suggestion has been deleted.', [
           {
             text: 'Close',
@@ -91,10 +81,8 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
   const [selectedImageUrl, setSelectedImageUrl] = useState<string>('');
 
   const restroom = initialRestroom;
-  // console.log('restroom:', JSON.stringify(restroom, null, 2));
 
   const onPressImage = (imageUrl: string) => {
-    // console.log('onPressImage:', imageUrl);
     setSelectedImageUrl(imageUrl);
     toggleViewImageModal(); // * show view image modal
   };
@@ -111,14 +99,11 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
   };
 
   const approveSuggestion = async (suggestionId: string) => {
-    // console.log('approveSuggestion: LINE 1', suggestionId);
     try {
       const result = await approveRestroomSuggestion({
         variables: { approveRestroomSuggestionId: suggestionId },
       });
-      // console.log('🎉 approveSuggestion result', JSON.stringify(result, null, 2));
       if (result.data.approveRestroomSuggestion.msg === 'success') {
-        // const deleteResult
       }
     } catch (err) {
       if (isProduction) {
@@ -142,11 +127,9 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
   };
 
   const deleteSuggestion = async (suggestionId: string) => {
-    // console.log('2 deleteSuggestion:');
     try {
       // DELETE_PLACE_START_TIME = new Date();
       const result = await removeRestroomSuggestion({ variables: { removeRestroomSuggestionId: suggestionId } });
-      // console.log('6 🎉 deleteSuggestion result', JSON.stringify(result, null, 2));
     } catch (err) {
       if (isProduction) {
         Alert.alert(t('common.error_alert_message'));
@@ -176,7 +159,6 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
         <View style={styles.suggested_edits_wrapper}>
           <Label text={t('suggested_edits_modal.suggested_edits')} wrapperStyle={styles.label_wrapper} />
           {suggestedEdits.map((suggestedEdit, index, array) => {
-            // console.log('suggestedEdit:', JSON.stringify(suggestedEdit, null, 2));
             return (
               <View key={index}>
                 <RestroomFixtureCountsAndImages restroom={suggestedEdit.restroom} onPressImage={onPressImage} />
@@ -215,7 +197,6 @@ const SuggestedEditsModal: React.FC<SuggestedEditsModalProps> = ({
 
       <BottomButton
         text={t('common.close')}
-        // isDisabled={isApprovedPlace ? true : false}
         onPress={onClose}
       />
     </FullscreenModal>

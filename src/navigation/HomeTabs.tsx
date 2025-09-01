@@ -13,7 +13,6 @@ const HomeTabs = () => {
   const focusedScreenOrStack = state.routes[state.index].name;
   const screenIndexWithinStack: number | undefined = state.routes[state.index]?.state?.index;
   const isAdminScreenFocused = focusedScreenOrStack === routes.ADMIN_STACK && screenIndexWithinStack === 1;
-  // console.log('isAdminScreenFocused:', isAdminScreenFocused);
 
   return (
     <Tab.Navigator
@@ -28,31 +27,11 @@ const HomeTabs = () => {
         initialParams={{ focusedIcon: 'map-search', unfocusedIcon: 'map-search-outline' }} // ! update
         options={{
           headerShown: true,
-          // headerMode: 'float', // defaults to 'float' on ios, 'screen' on android
           tabBarAccessibilityLabel: 'Search',
           tabBarLabel: 'search', // * need to be all lowercase for translation
           unmountOnBlur: isAdminScreenFocused, // * conditionally set this to true when user is in 'AdminScreen'
         }}
       />
-      {/* <Tab.Screen
-      name={routes.TEMP}
-      component={TempScreen}
-      initialParams={{ focusedIcon: 'map-search', unfocusedIcon: 'map-search-outline' }} // ! update
-      options={{ tabBarAccessibilityLabel: 'TEMP', tabBarLabel: 'TEMP' }}
-    /> */}
-      {/* <Tab.Screen
-      name={routes.FAVORITES}
-      component={FavoritesScreen}
-      initialParams={{ focusedIcon: 'heart', unfocusedIcon: 'heart-outline' }}
-      options={{
-        headerShown: true,
-        headerStyle: { backgroundColor: colors.PRIMARY },
-        headerTintColor: fontColors.SECONDARY,
-        headerTitleAlign: 'center', // for android
-        tabBarAccessibilityLabel: 'Favorites',
-        tabBarLabel: 'Favorites',
-      }}
-    /> */}
       <Tab.Screen
         name={routes.MENU_STACK}
         component={MenuStack}

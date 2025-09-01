@@ -50,10 +50,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
 
   const [openStatus, setOpenStatus] = useState<OpenStatus | null>(null);
   const [selectedMeasurementSystem, setSelectedMeasurementSystem] = useState<'metric' | 'imperial' | null>(null);
-  // console.log('ListCard place:', JSON.stringify(place, null, 2));
-  // console.log('ListCard openStatus:', openStatus);
-  // console.log('ListCard selectedMeasurementSystem:', selectedMeasurementSystem);
-  // console.log('ListCard isFocused:', isFocused);
 
   const {
     _id,
@@ -61,11 +57,9 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
     publishState,
     name,
     areaName,
-    // generalCategory, // ! not needed
     specificCategory,
     coordinates: placeCoordinates,
     imageUrls,
-    // mainImageUrl, // todo: not needed -> delete in GraphQL query
     restroomImages,
     imageCount, // ! only in Admin Screen ListContent
     restroomFeatures,
@@ -75,13 +69,8 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
     openingHours,
     cheapestItem, // ! only in Search Screen ListContent
     paymentOption,
-    // accessMethods,
-    // rating, // * not in MVP
-    // reviewCount, // * not in MVP
     createdAt, // ! WIP by Josh (need to delete previously created places)
     updatedAt,
-    // placeName, // ! delete * newly added // ! need to review related code
-    // distance, // * newly added in 1/13/2023 -> "200m", "1.5km"
   } = place;
 
   // array of place main images & restroomImages
@@ -90,14 +79,7 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
     ...restroomImages,
   ];
 
-  // ! delete
-  // const images = useMemo(
-  //   () => [{ gender: '', type: '', floorCode: '', url: imageUrls[0] }, ...restroomImages],
-  //   [imageUrls, restroomImages],
-  // );
-
   const distanceInKmOrMiles = useMemo(() => {
-    // console.log('USEMEMO 1111');
     if (!userCoordinates || !selectedMeasurementSystem) {
       return null;
     }
@@ -107,11 +89,9 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
       selectedMeasurementSystem,
     );
   }, [userCoordinates, placeCoordinates.latitude, placeCoordinates.longitude, selectedMeasurementSystem]);
-  // }, [userCoordinates.latitude, userCoordinates.longitude, placeCoordinates.latitude, placeCoordinates.longitude]);
 
   // * distance in text form (ex. "100m", "1.4km")
   const distanceText = useMemo(() => {
-    // console.log('USEMEMO 2222');
     if (typeof distanceInKmOrMiles !== 'number') {
       return null;
     }
@@ -127,7 +107,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
   const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
 
   const photosFlatListRef = useRef(null);
-  // console.log('refreshing:', refreshing);
 
   // * get stored measurement system ('metric' or 'imperial') in AsyncStorage
   useEffect(() => {
@@ -137,17 +116,12 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
   // * get open status text on mount AND also when _id changes for both MapContent and ListContent
   useEffect(() => {
     const result = getOpenStatus(openingHours);
-    // console.log('result:', result);
     setOpenStatus(result);
   }, [_id]);
 
   // * get open status text again when user pulls to refresh
   useEffect(() => {
-    // console.log('ListCard useEffect 2 line 1');
     if (openStatus && currentTime) {
-      // console.log('ListCard useEffect 2 line 2');
-      // console.log(name, 'openStatus:', openStatus);
-      // console.log('ListCard getOpenStatusText AGAIN since time changed');
       const result = getOpenStatus(openingHours);
       setOpenStatus(result);
     }
@@ -177,10 +151,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
     switch (specificCategory) {
       case 'public_restroom':
         return t('list_card.pay_to_use');
-      // case 'public_atrium':
-      // case 'public_building':
-      // case 'public_library':
-      // case 'community_center':
       case 'coffee_shop':
       case 'juice_bar':
       case 'bakery':
@@ -251,8 +221,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
               const isPlaceImage: boolean = !gender;
               return (
                 <Pressable
-                  // onStartShouldSetResponder={() => true} // not sure if necessary anymore. Seems to work without it
-                  // onPress={onPress}
                   onPress={() => onPress(place)}
                   style={{ backgroundColor: colors.LIGHTEST_GRAY }}
                 >
@@ -298,8 +266,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
             }}
             ItemSeparatorComponent={() => (
               <Pressable
-                // onStartShouldSetResponder={() => true} // not sure if necessary anymore. Seems to work without it
-                // onPress={onPress}
                 onPress={() => onPress(place)}
                 style={{ backgroundColor: colors.WHITE }}
               >
@@ -320,28 +286,14 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
       <View style={styles.bottom_content_wrapper}>
         <View style={styles.title_and_ratings_wrapper}>
           <Heading text={getPlaceFullName(name, areaName)} textType={'heading_small'} />
-          {/* <View style={styles.ratings_outer_wrapper}>
-          <View style={styles.ratings_inner_wrapper}>
-            <Image source={icons[`rating_${getRatingIconAndColor()[0]}`]} style={styles.rating_icon} />
-            <Text style={[styles.rating_number, { color: fontColors[getRatingIconAndColor()[1]] }]}>
-              {rating?.toFixed(1)}
-            </Text>
-          </View>
-        </View> */}
         </View>
 
         <View style={styles.badges_or_icon_texts_and_distance_wrapper}>
           {isAdmin && isPendingPlace ? (
-            // <>
-            //   <Badge text={`${locationCount} locations`} wrapperStyle={styles.badge} />
-            //   <Badge text={`${imageCount} photos`} wrapperStyle={styles.badge} />
-            //   <Badge text={`${itemCount} items`} wrapperStyle={styles.badge} />
-            // </>
             <View style={styles.icon_texts_wrapper}>
               <IconText
                 icon={'marker'}
                 text={locationCount + ' loc' + (locationCount === 1 ? '' : 's')}
-                // text={locationCount.toString()}
                 isVisible
                 isTextOnRight
                 color={colors.MEDIUM_GRAY}
@@ -350,7 +302,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
               <IconText
                 icon={'camera'}
                 text={imageCount + ' pic' + (imageCount === 1 ? '' : 's')}
-                // text={imageCount.toString()}
                 isVisible
                 isTextOnRight
                 color={colors.MEDIUM_GRAY}
@@ -359,7 +310,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
               <IconText
                 icon={'box'}
                 text={itemCount + ' item' + (itemCount === 1 ? '' : 's')}
-                // text={itemCount.toString()}
                 isVisible={itemCount > 0}
                 isTextOnRight
                 color={colors.MEDIUM_GRAY}
@@ -387,13 +337,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
                 <Badge text={getPricePoint(cheapestItem) + '~'} isBoldText wrapperStyle={styles.badge} />
               )}
               <Badge text={t(`place_specific_categories.${specificCategory}`)} wrapperStyle={styles.badge} />
-              {/* {locationCount > 1 && (
-                <Badge
-                  text={locationCount + ' ' + t('list_card.locations')}
-                  // text={`${locationCount} locations`}
-                  wrapperStyle={styles.badge}
-                />
-              )} */}
               {paymentOption?.isCashOnly && <Badge text={t('common.cash_only')} />}
             </View>
           )}
@@ -414,7 +357,6 @@ const ListCard = ({ place, userCoordinates, isAdmin = false, currentTime, onPres
               text={
                 isPendingPlace ? 'PENDING' : isApprovedPlaceWithSuggestedEdits ? 'APPROVED w/ suggestions' : 'APPROVED'
               }
-              // textType={'label_small'}
               color={
                 isPendingPlace
                   ? fontColors.ORANGE
@@ -441,24 +383,14 @@ const styles = StyleSheet.create({
   full_width_image: {
     width: '100%',
     height: IMAGE_HEIGHT_200,
-    // borderColor: 'red',
-    // borderWidth: 10,
   },
   horizontal_scrollable_images_wrapper: {
     backgroundColor: colors.SECONDARY,
-    // borderColor: 'orange',
-    // borderWidth: 5,
   },
   scrollable_image_wrapper: {
-    // width: 300,
-    // height: 1, // ! temp
     padding: 8, // ! not sure if necessary
-    // borderColor: 'orange',
-    // borderWidth: 5,
   },
   scrollable_image: {
-    // borderColor: 'green',
-    // borderWidth: 2,
   },
   restroom_image_text_wrapper: {
     flexDirection: 'row',
@@ -466,7 +398,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 2,
     paddingHorizontal: 4,
-    // backgroundColor: colors.WHITE,
     backgroundColor: '#ffffffd1',
     borderRadius: 5,
   },
@@ -481,51 +412,23 @@ const styles = StyleSheet.create({
   // * BOTTOM CONTENT
   bottom_content_wrapper: {
     paddingVertical: 12,
-    // paddingHorizontal: 8,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
 
   title_and_ratings_wrapper: {
     flexDirection: 'row',
     marginHorizontal: 8,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
-  // * need ratings_outer_wrapper for cases where the place full name is two lines long (need to align ratings to top)
-  // ratings_outer_wrapper: {
-  //   marginLeft: 8,
-  // },
-  // ratings_inner_wrapper: {
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  // },
-  // rating_icon: {
-  //   marginRight: 4,
-  // },
-  // rating_number: {
-  //   fontWeight: 'bold',
-  // },
 
   badges_or_icon_texts_and_distance_wrapper: {
     flexDirection: 'row',
-    // alignItems: 'center',
     marginHorizontal: 8,
-    // marginRight: 8,
-    // marginBottom: 12,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   // isAdmin && isPendingPlace
   icon_texts_wrapper: {
     flex: 1,
     flexDirection: 'row',
     marginTop: 12,
-    // marginHorizontal: 8,
     marginRight: 8,
-    // marginBottom: 12,
-    // borderColor: 'dodgerblue',
-    // borderWidth: 1,
   },
   icon_text_divider: {
     marginHorizontal: 12,
@@ -535,12 +438,9 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    // borderColor: 'orange',
-    // borderWidth: 5,
   },
   badge: {
     marginTop: 12,
-    // marginHorizontal: 4,
     marginRight: 8,
     backgroundColor: colors.LIGHTEST_GRAY,
   },
@@ -553,15 +453,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     marginTop: 12,
     marginHorizontal: 8,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
   created_and_updated_dates_wrapper: {
     flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   created_date_text: {
     marginRight: 8,
@@ -569,8 +465,6 @@ const styles = StyleSheet.create({
   place_status_text: {
     flex: 1,
     justifyContent: 'flex-end',
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
 });
 

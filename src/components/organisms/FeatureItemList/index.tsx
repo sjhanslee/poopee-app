@@ -33,8 +33,6 @@ const FeatureItemList = ({
   onPressItem,
   style,
 }: FeatureItemListProps) => {
-  // console.log('FeatureItemList currentStatus:', currentStatus, 'currentFeatures', currentFeatures);
-  // console.log('⭐️ FeatureItemList:', labelText);
 
   const isSelected = (name: string) => {
     if (canOnlySelectOne) {
@@ -46,10 +44,8 @@ const FeatureItemList = ({
   // * if isViewOnly = true, onPress function won't be called
   const onPress = (name: string) => {
     if (category) {
-      // console.log('FeatureItemList onPress HAHAHHAHAHAHHAHAHAHHA');
       onPressItem(category, name);
     } else {
-      // console.log('FeatureItemList onPress BABABBABABABBABABAB');
       onPressItem(name);
     }
   };
@@ -63,10 +59,8 @@ const FeatureItemList = ({
           return (
             <Pressable key={id} disabled={isViewOnly} onPress={() => onPress(name)} style={styles.feature_item_wrapper}>
               <FeatureItem
-                // key={id} // ! delete
                 text={name}
                 isSelected={isSelected(name)}
-                // onPress={() => onPressItem(name)} // ! delete
               />
             </Pressable>
           );
@@ -83,14 +77,10 @@ const styles = StyleSheet.create({
   label_wrapper: {
     marginHorizontal: 16,
     marginBottom: 12,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
   feature_items_wrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    // borderColor: 'orange',
-    // borderWidth: 5,
   },
   feature_item_wrapper: {
     flexDirection: 'row',
@@ -100,10 +90,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderColor: colors.GRAY_LINE_1,
     borderWidth: 1,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 });
 
-// export default memo(FeatureItemList); // works but commenting out
 export default FeatureItemList;

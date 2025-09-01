@@ -48,14 +48,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
   const showingAnyCategory: boolean = filters.categories.length === 0;
   const isPublicSelected = filters.categories.some((category) => category.generalCategory === 'public'); // todo: refactor line (if specificCategories is between [] and [...all], this should be false (ex. if 'public_restroom' is the only specificCategory selected, this should be false) )
 
-  // console.log(
-  //   '⭐️ FilterModal:',
-  //   'INIT_FILTERS',
-  //   JSON.stringify(initialFilters, null, 2),
-  //   'FILTERS',
-  //   JSON.stringify(filters, null, 2),
-  // );
-
   // * BUTTON FILTERS (genders, restroomTypes, restroomFeatures)
   const resetButtonFilterCategory = (filterCategory: ButtonFilterCategory) => {
     setFilters((prevFilters) => ({ ...prevFilters, [filterCategory]: [] }));
@@ -74,9 +66,6 @@ const FilterModal = ({ initialFilters, isVisible, onApply, onClose }: FilterModa
         updatedFilters[filterCategory] = prevFilters[filterCategory].filter((button) => button !== selectedButton);
       } else {
         // * selecting
-        // * can choose multiple
-        // const updatedFilterCategory = [...prevFilters[filterCategory], selectedButton];
-        // updatedFilters[filterCategory] = updatedFilterCategory;
         // * can choose one only
         updatedFilters[filterCategory] = [selectedButton];
       }

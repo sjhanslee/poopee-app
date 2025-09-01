@@ -45,8 +45,6 @@ const LocationModal = ({
   const [floorMapCoordinates, setFloorMapCoordinates] = useState<{ x: number; y: number } | undefined>(
     initialFloorMapCoordinates,
   );
-  // console.log('floorMapCoordinates:', JSON.stringify(floorMapCoordinates, null, 2));
-  // console.log('LocationModal initialFloorCode:', initialFloorCode);
   const [location, setLocation] = useState<{ description: string; imageUrls: string[] }>({
     description: initialDescription,
     imageUrls: initialImageUrls,
@@ -57,13 +55,6 @@ const LocationModal = ({
   const [showFloorCodeErrorMessage, setShowFloorCodeErrorMessage] = useState(false);
   const [showLocationDescriptionErrorMessage, setShowLocationDescriptionErrorMessage] = useState(false);
   const [showRestroomsErrorMessage, setShowRestroomsErrorMessage] = useState(false);
-
-  // console.log('LocationModal initialLocation:', JSON.stringify(initialLocation, null, 2));
-  // console.log('LocationModal initialFloorCode:', initialFloorCode);
-  // console.log('LocationModal isAdminMode:', isAdminMode);
-  // console.log('LocationModal floorCode:', floorCode);
-  // console.log('🇺🇸 LocationModal location:', JSON.stringify(location, null, 2));
-  // console.log('🏳️‍🌈 LocationModal restrooms:', JSON.stringify(restrooms, null, 2));
 
   const isNewLocation: boolean =
     initialDescription.length === 0 && initialImageUrls.length === 0 && initialRestrooms.length === 0;
@@ -102,7 +93,6 @@ const LocationModal = ({
 
   // * LOCATION FLOOR
   const onPressFloorButton = (selectedFloorCode: string) => {
-    // console.log('onPressFloorButton:', floorCode, selectedFloorCode);
     const isSelectedFloor = floorCode === selectedFloorCode;
     setFloorCode(isSelectedFloor ? '' : selectedFloorCode); // floorOrder: isSelectedFloor ? 0 : order;
     setShowFloorCodeErrorMessage(isSelectedFloor); // * show floor code error message if floor is deselected
@@ -135,7 +125,6 @@ const LocationModal = ({
             type: restroomType,
             imageUrls: [],
             roomCount: 0,
-            // general: {},
             toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
             urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             sink: { hasFaucet: false },
@@ -144,7 +133,6 @@ const LocationModal = ({
             gender: gender,
             type: restroomType,
             imageUrls: [],
-            // general: {},
             toilet: { standardCount: 0, accessibleCount: 0 },
             urinal: { standardCount: 0, hasTroughUrinal: false },
             sink: { faucetCount: 0 },
@@ -220,7 +208,6 @@ const LocationModal = ({
 
   // * CLOSE LOCATION MODAL
   const onPressClose = () => {
-    // console.log('onPressClose:');
     let showAlert: boolean;
     const { description, imageUrls } = location;
     if (isNewLocation) {
@@ -268,7 +255,6 @@ const LocationModal = ({
   };
 
   const onPressFloorMap = (event: TouchEvent) => {
-    // console.log('onPressFloorMap event', event?.nativeEvent.locationX, event?.nativeEvent.locationY);
     setFloorMapCoordinates({
       x: roundDecimalNumber(event?.nativeEvent.locationX),
       y: roundDecimalNumber(event?.nativeEvent.locationY),
@@ -291,8 +277,6 @@ const LocationModal = ({
           <Pressable
             onPress={(event) => onPressFloorMap(event)}
             style={{
-              // borderColor: 'red',
-              // borderWidth: 1,
               marginBottom: 24,
             }}
           >
@@ -373,7 +357,6 @@ const LocationModal = ({
               />
               <Button
                 text={t('floors_full_name.single_floor')}
-                // text={t('location_modal.not_applicable_abbreviated')}
                 theme={floorCode === 'single_floor' ? 'primary' : 'light_gray'}
                 onPress={() => onPressFloorButton('single_floor')}
                 buttonStyle={{ marginHorizontal: 4, paddingVertical: 0 }}
@@ -385,7 +368,6 @@ const LocationModal = ({
                   <Button
                     key={id}
                     text={t(`floors_abbreviation.${id}`)}
-                    // text={tempEngShortName}
                     theme={isSelectedFloor ? 'primary' : 'light_gray'}
                     onPress={() => onPressFloorButton(id)}
                     buttonStyle={styles.floor_button_wrapper}
@@ -458,7 +440,6 @@ const LocationModal = ({
                 sinkFaucetCount={restroom.sink?.faucetCount}
                 hasSinkFaucet={restroom.sink?.faucetCount > 0 || restroom.sink?.hasFaucet}
                 onPress={() => onPressRestroomItem(gender, type, restroomIndex)}
-                // onPressAddEditInfo={() => onPressAddEditRestroomInfo(gender, type)}
                 onPressAddEditInfo={() => onPressAddEditRestroomInfo(restroomIndex)}
               />
             );
@@ -488,36 +469,24 @@ const LocationModal = ({
 
 const styles = StyleSheet.create({
   vertical_scrollable_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
-    // borderColor: 'orange',
-    // borderWidth: 5,
   },
 
   floor_map_image_background: {
     height: 300,
-    // width: '100%',
-    // marginBottom: 24,
-    // marginHorizontal: 8,
     borderColor: colors.GRAY_LINE_1,
     borderTopWidth: 1,
     borderBottomWidth: 1,
   },
   floor_map_image: {
     height: '100%',
-    // borderRadius: 10,
-    // borderColor: 'green',
-    // borderWidth: 5,
   },
 
   photos_section_wrapper: {
     marginHorizontal: 16,
     marginBottom: 24,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
   photos_section_description_text: {
     marginTop: 8,
@@ -530,14 +499,9 @@ const styles = StyleSheet.create({
   },
   horizontal_scrollable_floor_buttons_content_wrapper: {
     paddingHorizontal: 12,
-    // borderColor: 'orange',
-    // borderWidth: 1,
   },
   horizontal_scrollable_floor_buttons_wrapper: {
-    // flexGrow: 0,
     paddingVertical: 12,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   floor_button_wrapper: {
     height: 48,
@@ -545,8 +509,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
     paddingVertical: 0,
     paddingHorizontal: 0,
-    // borderRadius: 24,
-    // backgroundColor: colors.GRAY_LINE_1,
   },
 
   restrooms_label_wrapper: {

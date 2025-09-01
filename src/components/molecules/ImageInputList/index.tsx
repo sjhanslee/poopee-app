@@ -27,17 +27,11 @@ const ImageInputList = gestureHandlerRootHOC(
     onReplaceImage,
     onDragEndImageInput,
   }: ImageInputListProps) => {
-    // console.log('ImageInputList imageUrls:', JSON.stringify(imageUrls, null, 2));
-
-    // const isImageUrl
-
     const draggableImageInputListRef = useRef(null);
 
     // * if there are 3 or more images, scroll to end
     const onContentSizeChange = () => {
-      // console.log('onContentSizeChange imageUrls.length:', imageUrls.length);
       if (imageUrls.length >= 3) {
-        // console.log('onContentSizeChange SCROLL TO END');
         draggableImageInputListRef?.current?.scrollToEnd();
       }
     };
@@ -48,23 +42,11 @@ const ImageInputList = gestureHandlerRootHOC(
         keyExtractor={(item) => item}
         data={imageUrls}
         renderItem={({ item, drag, getIndex, isActive }) => {
-          // const { uri, type, name } = item;
           return (
-            <ScaleDecorator
-            // activeScale={1.05}
-            >
+            <ScaleDecorator>
               <View style={styles.image_input_wrapper}>
                 <ImageInput
                   imageUrl={item}
-                  // onChangeImage={(action: 'delete' | 'replace') => {
-                  //   if (action === 'delete') {
-                  //     console.log('=== DELETE ===');
-                  //     onDeleteImage(uri);
-                  //   } else {
-                  //     console.log('=== REPLACE ===');
-                  //     onReplaceImage(uri);
-                  //   }
-                  // }}
                   isDisabled={isActive}
                   onDeleteImage={() => onDeleteImage(item)}
                   onReplaceImage={onReplaceImage}
@@ -78,13 +60,10 @@ const ImageInputList = gestureHandlerRootHOC(
           return (
             <ImageInput
               maxNumberOfSelectableImages={maxNumberOfSelectableImages}
-              //  onChangeImage={onAddImages}
               onAddImages={onAddImages}
             />
           );
         }}
-        //   // onDragBegin={() => console.log('onDragBegin')}
-        //   // onRelease={() => console.log('onRelease')}
         onDragEnd={({ data }) => onDragEndImageInput(data)}
         onContentSizeChange={onContentSizeChange} // todo: change scrolling logic (only scroll to end when size is increased)
         horizontal
@@ -98,20 +77,14 @@ const ImageInputList = gestureHandlerRootHOC(
 
 const styles = StyleSheet.create({
   horizontal_scrollable_photos_wrapper: {
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
   horizontal_scrollable_photos_content_wrapper: {
     paddingVertical: 12, // ! temp value
     paddingHorizontal: 16,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 
   image_input_wrapper: {
     marginRight: 8,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
 });
 

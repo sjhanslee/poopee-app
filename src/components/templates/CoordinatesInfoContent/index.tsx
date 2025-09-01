@@ -42,38 +42,12 @@ const CoordinatesInfoContent = ({
   const [isMapReady, setIsMapReady] = useState(false);
   const [showBackToDroppedMarkerButton, setShowBackToDroppedMarkerButton] = useState(false);
 
-  // console.log(
-  //   '📌 CoordinatesInfoContent',
-  //   'isMovingMarker',
-  //   isMovingMarker,
-  //   'INIT_COORDS',
-  //   JSON.stringify(initialPlaceCoordinates, null, 2),
-  //   'FOCUSED_COORDS:',
-  //   JSON.stringify(focusedCoordinates, null, 2),
-  //   'USER_COORDS',
-  //   JSON.stringify(userCoordinates, null, 2),
-  //   'isMapReady',
-  //   isMapReady,
-  // );
-
   const mapRef = useRef(null);
   const initialUserCoordinatesRef = useRef(false);
   const appStateRef = useRef(AppState.currentState);
 
   const onMapReady = () => {
     setIsMapReady(true);
-    // setTimeout(() => {
-    //   setIsMapReady(true);
-    // }, 5000);
-    // console.log(
-    //   '🧭🧭🧭 onMapReady:',
-    //   'INIT_COORDS',
-    //   JSON.stringify(initialPlaceCoordinates, null, 2),
-    //   'FOCUSED_COORDS:',
-    //   JSON.stringify(focusedCoordinates, null, 2),
-    //   'USER_COORDS',
-    //   JSON.stringify(userCoordinates, null, 2),
-    // );
   };
 
   // * USER COORDINATES
@@ -83,44 +57,35 @@ const CoordinatesInfoContent = ({
 
   // * animating to user's coordinates
   useEffect(() => {
-    // console.log('00000000');
     if (userCoordinates) {
       if (initialPlaceCoordinates) {
         // * if initialPlaceCoordinates exists
         if (!initialUserCoordinatesRef.current) {
           // * skip animation the very first time (since we want the map to focus on the initialPlaceCoordinates)
-          // console.log('111111111');
           initialUserCoordinatesRef.current = true;
           return;
         }
-        // console.log('22222222');
       } else {
         // * if initialPlaceCoordinates is null
         if (!initialUserCoordinatesRef.current) {
-          // console.log('33333333');
           initialUserCoordinatesRef.current = true;
           animateToUserCoordinates(ANIMATION_SHORT_DURATION);
           return;
         }
-        // console.log('444444444');
       }
-      // console.log('555555555');
       animateToUserCoordinates(ANIMATION_STANDARD_DURATION);
     }
   }, [userCoordinates]);
 
   // * AppState change event listener on mount
   useEffect(() => {
-    // console.log('📌 CoordinatesInfoContent AppState-related useEffect MOUNT');
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current === 'background' && nextAppState === 'active') {
-        // console.log('🚩📌🚩 App has come to the foreground! 🚩📌🚩');
         onReturnFromBackground();
       }
       appStateRef.current = nextAppState;
     });
     return () => {
-      // console.log('📌 CoordinatesInfoContent AppState useEffect UNMOUNT');
       subscription.remove();
     };
   }, []);
@@ -128,11 +93,9 @@ const CoordinatesInfoContent = ({
   // * get user coordinates and update userCoordinates state
   const updateUserCoordinates = async () => {
     const result = await getUserCoordinates();
-    // console.log('getUserCoordinates result:', result);
     if (typeof result !== 'string') {
       setUserCoordinates(result);
       if (!initialPlaceCoordinates) {
-        // console.log('updateUserCoordinates updateFocusedCoordinates YAY');
         setFocusedCoordinates(result);
       }
     } else {
@@ -142,9 +105,7 @@ const CoordinatesInfoContent = ({
 
   // * on mount, ask for location permission, then either call updateUserCoordinates or setUserCoordinates to null (might be unnecessary)
   const onLoadScreen = async () => {
-    // console.log('📌🔥 CoordinatesInfoContent onLoadScreen:');
     const hasPermission = await getPermissions('location');
-    // console.log('hasPermission:', hasPermission);
     if (hasPermission) {
       updateUserCoordinates();
     } else {
@@ -154,31 +115,22 @@ const CoordinatesInfoContent = ({
 
   const onReturnFromBackground = async () => {
     try {
-      // console.log('📌💦 CoordinatesInfoContent onReturnFromBackground LINE_1:');
       const hasPermission = await getPermissions('location');
-      // console.log('📌💦 CoordinatesInfoContent onReturnFromBackground: hasPermission', hasPermission);
       // setIsAnimatingToAdminCoordinates(false); // * setIsAnimatingToAdminCoordinates might have to be called before setAdminCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
         const result = await getUserCoordinates();
-        // console.log('⭐️⭐️⭐️ onReturnFromBackground result:', JSON.stringify(result, null, 2));
         if (typeof result !== 'string') {
-          // console.log('🔥🔥🔥 onReturnFromBackground update states:');
           setUserCoordinates({ latitude: result.latitude, longitude: result.longitude });
-          // setErrorMessage('');
         } else {
-          // console.log('🔥🔥🔥❌❌❌ onReturnFromBackground error:', result);
-          // setErrorMessage(result);
         }
       } else {
         setUserCoordinates(null);
       }
     } catch (error) {
-      // console.log('📌 CoordinatesInfoContent onReturnFromBackground error:', error);
     }
   };
 
   const animateToUserCoordinates = (duration: number) => {
-    // console.log('📌💨💘 CoordinatesInfoContent animateToUserCoordinates:', JSON.stringify(userCoordinates, null, 2));
     mapRef.current?.animateToRegion(
       {
         ...userCoordinates,
@@ -189,7 +141,6 @@ const CoordinatesInfoContent = ({
     ); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
   };
   const alertUserToGrantPermission = () => {
-    // console.log('🗺📣 MapContent alertUserToGrantPermission:');
     Alert.alert(
       t('map_content.no_location_permission_alert_title'),
       t('map_content.no_location_permission_alert_message'),
@@ -201,7 +152,6 @@ const CoordinatesInfoContent = ({
   };
 
   const onPressLocationButton = () => {
-    // console.log('🗺🧭 onPressLocationButton old userCoords: ', JSON.stringify(userCoordinates, null, 2));
     if (userCoordinates) {
       updateUserCoordinates();
     } else {
@@ -220,7 +170,6 @@ const CoordinatesInfoContent = ({
     const isDifferentCoordinates =
       focusedCoordinates?.latitude !== initialPlaceCoordinates?.latitude ||
       focusedCoordinates?.longitude !== initialPlaceCoordinates?.longitude;
-    // console.log('🥶 onPressDone isDifferentCoordinates:', isDifferentCoordinates);
     // * if user has moved the map after toggling isMovingMarker state, update place.coordinates
     if (focusedCoordinates && isDifferentCoordinates) {
       onUpdatePlaceCoordinates(focusedCoordinates); // * update ReviewFormModal coordinates state
@@ -232,7 +181,6 @@ const CoordinatesInfoContent = ({
   // * FOCUSEDCOORDINATES
   // todo
   const onRegionChangeComplete = (region: any) => {
-    // console.log('onRegionChangeComplete region:', JSON.stringify(region, null, 2));
     // const { latitude, longitude } = region;
     const latitude = roundDecimalNumber(region.latitude);
     const longitude = roundDecimalNumber(region.longitude);
@@ -244,7 +192,6 @@ const CoordinatesInfoContent = ({
     // * show 'back to dropped marker' button (top right)
     const hasMovedCoordinates =
       latitude !== initialPlaceCoordinates?.latitude || longitude !== initialPlaceCoordinates?.longitude;
-    // console.log('🥶 onRegionChangeComplete hasMovedCoordinates:', hasMovedCoordinates);
 
     if (hasMovedCoordinates) {
       setShowBackToDroppedMarkerButton(true);
@@ -253,7 +200,6 @@ const CoordinatesInfoContent = ({
 
   // * BACK TO DROPPED MARKER BUTTON
   const onPressBackToDroppedMarker = () => {
-    // mapRef.current.animateToRegion({ ...initialPlaceCoordinates, latitudeDelta: 0.01, longitudeDelta: 0.01 }, ANIMATION_STANDARD_DURATION); // * animate to coordinates saved in ReviewFormModal -> place -> coordinates
     mapRef.current.animateToRegion(
       { ...initialPlaceCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 },
       ANIMATION_STANDARD_DURATION,
@@ -262,15 +208,6 @@ const CoordinatesInfoContent = ({
   };
 
   const onPressNext = () => {
-    // console.log(
-    //   'onPressNext:',
-    //   'INIT_COORDS',
-    //   JSON.stringify(initialPlaceCoordinates, null, 2),
-    //   'FOCUSED_COORDS:',
-    //   JSON.stringify(focusedCoordinates, null, 2),
-    //   'USER_COORDS',
-    //   JSON.stringify(userCoordinates, null, 2),
-    // );
     // * if place.coordinates has not been set yet & focused coordinates is not null
     if (!initialPlaceCoordinates && focusedCoordinates) {
       onUpdatePlaceCoordinates(focusedCoordinates); // * update ReviewFormModal coordinates state
@@ -282,9 +219,6 @@ const CoordinatesInfoContent = ({
     <View style={styles.coordinates_info_wrapper}>
       <MapView
         ref={mapRef}
-        // * initialRegion should always be the place coordinates. should choose latitudeDelta/longitudeDelta that is zoomed in
-        // initialRegion={{ ...initialPlaceCoordinates, latitudeDelta: 0.01, longitudeDelta: 0.01 }} // ! TEMP delta values
-        // initialRegion={{ ...initialPlaceCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }} // ! TEMP delta values
         initialRegion={
           initialPlaceCoordinates
             ? {
@@ -293,37 +227,22 @@ const CoordinatesInfoContent = ({
                 longitudeDelta: 0.0058368,
               }
             : undefined
-        } // ! TEMP delta values
-        // region={}
+        }
         loadingEnabled
         showsUserLocation
-        // showsPointsOfInterest={false}
-        // onMapReady={() => getUserLocation()}
         onMapReady={() => onMapReady()}
-        // onMapLoaded={() => console.log('🥲🥲🥲 onMapLoaded')}
-        // onTouchStart={() => console.log('onTouchStart')}
-        // onPanDrag={() => console.log('onPanDrag')}
-        // onTouchMove={() => console.log('onTouchMove')}
         onRegionChangeComplete={onRegionChangeComplete}
         loadingIndicatorColor={colors.SECONDARY}
         loadingBackgroundColor={colors.PRIMARY}
         compassOffset={{ x: -8, y: 16 }}
         style={styles.map}
-        // customMapStyle={mapStyles2}
       >
         {initialPlaceCoordinates && (
           <Marker
             coordinate={initialPlaceCoordinates}
             pinColor={colors.BLUE}
-            // style={{ borderColor: 'blue', borderWidth: 5 }}
           />
         )}
-        {/* {!isProduction && userCoordinates && (
-          <Marker // * TEMP MARKER
-            coordinate={userCoordinates}
-            pinColor={colors.RED}
-          />
-        )} */}
       </MapView>
 
       {isMapReady && (
@@ -333,7 +252,6 @@ const CoordinatesInfoContent = ({
               {isMovingMarker && (
                 <Button
                   text={t('common.cancel')}
-                  // iconRight={'clear'}
                   theme={'light_gray'}
                   isFloating
                   onPress={onPressCancel}
@@ -342,7 +260,6 @@ const CoordinatesInfoContent = ({
               )}
               <Button
                 text={isMovingMarker ? t('common.done') : t('coordinates_info_content.move_marker')}
-                // iconRight={'rating_satisfied'}
                 isFloating
                 onPress={isMovingMarker ? onPressDone : onPressMoveMarker}
                 buttonStyle={styles.move_marker_button}
@@ -374,7 +291,6 @@ const CoordinatesInfoContent = ({
                 style={[
                   styles.map_marker_image,
                   {
-                    // * map_marker width: 50, height: 66
                     bottom: isNewIos ? 50 : 33, // * 50 is more accurate for iPhone 12 Pro (real device)
                   },
                 ]}
@@ -387,11 +303,9 @@ const CoordinatesInfoContent = ({
             iconRight={'chevron_right'}
             isFloating
             isDisabled={(!initialPlaceCoordinates && !focusedCoordinates) || isMovingMarker}
-            // buttonShapeType={'rounded_corners'}
             onPress={onPressNext}
             buttonStyle={styles.next_button}
           />
-          {/* <View style={{ position: 'absolute', width: 1, height: 1, backgroundColor: 'red' }} /> */}
         </>
       )}
     </View>
@@ -403,15 +317,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    // backgroundColor: 'green',
   },
 
   map: {
     position: 'absolute',
     height: '100%',
     width: '100%',
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
 
   top_buttons_wrapper: {
@@ -421,22 +332,14 @@ const styles = StyleSheet.create({
   },
   cancel_button: {
     marginRight: 16,
-    // borderColor: 'purple',
-    // borderWidth: 5,
   },
   move_marker_button: {
-    // borderColor: 'green',
-    // borderWidth: 5,
   },
 
   user_location_button: {
     position: 'absolute',
     top: 80,
     right: 8,
-    // right:
-    // borderColor: 'red',
-    // borderWidth: 5,
-    // backgroundColor: colors.RED,
   },
   back_to_dropped_marker_button: {
     position: 'absolute',
@@ -445,24 +348,12 @@ const styles = StyleSheet.create({
   },
 
   map_marker_image: {
-    // width: 36,
-    // height: 54,
-    // bottom: 27,
-    // width: 50,
-    // height: 66,
-    // bottom: 50, // * 50 is more accurate for iPhone 12 Pro (real device)
-    // bottom: 33, // * map_marker width: 50, height: 66
-    // ! delete shadow-related styles
-    // borderColor: 'transparent', // * need this for android elevation
-    // ...defaultStyles.shadow_dark,
     opacity: 0.7,
   },
 
   next_button: {
     position: 'absolute',
     bottom: BOTTOM_INSET + 12, // or BOTTOM_INSET, BOTTOM_INSET + 30
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
 });
 

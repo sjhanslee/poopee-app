@@ -5,7 +5,6 @@ import { NavigationProp, ParamListBase, RouteProp } from '@react-navigation/nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Divider, Heading, IconButton, Text } from '@atoms';
 import { LocationItem } from '@organisms';
-// import RestroomLocationInfoModal from './RestroomLocationInfoModal'; // ! delete
 import routes from '@routes';
 import { colors, defaultStyles, fontColors } from '@constants';
 import { useTranslation } from '@hooks';
@@ -37,16 +36,9 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
   const { t } = useTranslation();
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
 
-  // console.log('🍔 floors:', JSON.stringify(floors, null, 2));
   const [selectedFloorCode, setSelectedFloorCode] = useState<string>(initialFloorCode);
   const [selectedLocationImageUrl, setSelectedLocationImageUrl] = useState<string | null>(null);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
-  // const [floorMapImageDimensions, setFloorMapImageDimensions] = useState({ width: 0, height: 0 });
-  // const [filters, setFilters] = useState<string[]>([]);
-  // console.log('FloorGuideScreen selectedFloorCode:', selectedFloorCode);
-  // console.log('FloorGuideScreen selectedLocationImageUrl:', selectedLocationImageUrl);
-  // console.log('FloorGuideScreen selectedLocationId:', selectedLocationId);
-  // console.log('⭐️ filters:', filters);
 
   // todo: make sure I actually need each variable below
   const selectedFloorIndex = floors.findIndex((floor) => floor.floorCode === selectedFloorCode);
@@ -55,14 +47,6 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
   const selectedLocationIndex = locations.findIndex((location) => location._id === selectedLocationId);
   const selectedLocation = locations[selectedLocationIndex];
   const selectedFloorId = floors[selectedFloorIndex]._id;
-  // console.log('selectedLocationIndex:', JSON.stringify(selectedLocationIndex, null, 2));
-  // console.log('selectedLocation:', JSON.stringify(selectedLocation, null, 2));
-  // const selectedLocation = locations.findIndex((location) => location.imageUrls[0] === selectedLocationImageUrl);
-  // console.log('========');
-  // console.log('selectedFloorIndex:', selectedFloorIndex);
-  // console.log('selectedFloor:', JSON.stringify(selectedFloor, null, 2));
-  // console.log('locations:', JSON.stringify(locations, null, 2));
-  // console.log('selectedLocation:', JSON.stringify(selectedLocation, null, 2));
 
   // * Header-related useEffect
   useEffect(() => {
@@ -105,40 +89,16 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
     });
   }, [navigation, floors, selectedFloorCode, t, topInset]);
 
-  // ! temp commented out
-  // const firstRenderRef = useRef(true);
-  // const imageScaleRef = useRef(new Animated.Value(1)).current;
-  // useEffect(() => {
-  //   // * return on initial render
-  //   if (firstRenderRef.current) {
-  //     firstRenderRef.current = false;
-  //     return;
-  //   }
-
-  //   // * get dimensions of image
-  //   // console.log(selectedFloorCode, 'floorMapImageUrl:', selectedFloor.floorMapImageUrl);
-  //   Image.getSize(selectedFloor.floorMapImageUrl, (width, height) => {
-  //     // console.log('width:', width, 'height', height);
-  //     setFloorMapImageDimensions({ width, height });
-  //   });
-
-  //   imageScaleRef.setValue(1);
-  // }, [selectedFloorCode]);
-
   const onPressFloorButton = (floorCode: string) => {
-    // console.log('onPressFloorButton floorCode:', floorCode, selectedLocationId);
     if (selectedLocationId) {
-      // console.log('NULLIFY SELECTED LOCATION ID', selectedLocationId);
       setSelectedLocationId(null);
     }
     // * return if already on that particular floor
     if (selectedFloorCode === floorCode) {
-      // console.log('1️⃣ return if already on that particular floor');
       return;
     }
     // * if currently has a selected restroom location, deselect that location
     if (selectedLocationImageUrl) {
-      // console.log('2️⃣ if currently has a selected restroom location, deselect that location');
       setSelectedLocationImageUrl(null);
     }
     setSelectedFloorCode(floorCode);
@@ -163,15 +123,6 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
         onPress={onPressOutsideLocationDot}
         style={styles.floor_guide_screen_pressable}
       >
-        {/* {currentRestroomLocationId !== null && (  // ! delete
-        <RestroomLocationInfoModal
-          titleText={currentRestroomLocation.locationDescriptor || `near ${currentRestroomLocation.nearbyPlace}`}
-          restroomLocationImageUrl={currentRestroomLocation.mainImageUrl} // ! temp value
-          genders={currentRestroomLocation.genders}
-          // isVisible={currentRestroomLocationId !== null}
-          // onClose={() => setCurrentRestroomLocationId(null)}
-        />
-      )} */}
         {selectedFloor?.floorMap?.imageUrl ? (
           <>
             <Heading text={t(`floors_full_name.${selectedFloorCode}`)} style={styles.floor_map_heading} />
@@ -186,8 +137,6 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
                 const { _id, floorMapCoordinates } = location;
                 // todo: fix problem where the dots don't have _id when admins are in FloorGuideScreen. Most likely has to do with the fact that we don't fetch _id in getPendingPlace query 8/2/2023
                 const isSelected = _id === selectedLocationId;
-                // console.log('location:', JSON.stringify(location, null, 2));
-                // console.log(_id, 'isSelected:', isSelected);
                 return (
                   <Pressable
                     key={index}
@@ -197,8 +146,6 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
                       {
                         width: 24,
                         height: 24,
-                        // width: isSelected ? 48 : 24,
-                        // height: isSelected ? 48 : 24,
                         left: floorMapCoordinates?.x,
                         top: floorMapCoordinates?.y,
                         borderRadius: isSelected ? 24 : 12,
@@ -206,7 +153,6 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
                         borderColor: colors.WHITE,
                         borderWidth: 1,
                         transform: [{ translateX: -13 }, { translateY: -13 }],
-                        // transform: [{ translateX: isSelected ? -25 : -13 }, { translateY: isSelected ? -25 : -13 }],
                       },
                     ]}
                   />
@@ -220,7 +166,6 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
               styles.vertical_scrollable_location_items_content_wrapper,
               { paddingBottom: bottomInset + 24 },
             ]}
-            // style={{ borderColor: 'green', borderWidth: 5 }}
           >
             <Heading text={t(`floors_full_name.${selectedFloorCode}`)} style={styles.no_floor_map_heading} />
             <View style={styles.location_count_wrapper}>
@@ -265,7 +210,6 @@ const FloorGuideScreen: React.FC<FloorGuideScreenProps> = ({ navigation, route }
           exiting={FadeOutDown.duration(DURATION)
             .delay(DELAY)
             .withInitialValues({ transform: [{ translateY: 0 }], opacity: 1 })}
-          // layout={Layout}
           style={[styles.floor_map_location_item_wrapper, { paddingBottom: bottomInset }]}
         >
           <LocationItem
@@ -294,14 +238,12 @@ const styles = StyleSheet.create({
   },
   back_button: {
     padding: 6,
-    // opacity: 0.7,
   },
   // * FLOOR BUTTONS
   horizontal_scrollable_floor_buttons_content_wrapper: {
     paddingHorizontal: 8,
   },
   horizontal_scrollable_floor_buttons_wrapper: {
-    // paddingBottom: 4,
   },
   floor_button: {
     height: 48,
@@ -334,8 +276,6 @@ const styles = StyleSheet.create({
   // * FLOOR MAP
   floor_map_image_wrapper: {
     height: 300,
-    // width: '100%',
-    // marginHorizontal: 8,
     backgroundColor: colors.LIGHTEST_GRAY,
     borderColor: colors.LIGHTEST_GRAY,
     borderBottomWidth: 1,
@@ -346,7 +286,6 @@ const styles = StyleSheet.create({
   },
   marker: {
     position: 'absolute',
-    // backgroundColor: colors.RED,
   },
 
   // * LOCATIONS
@@ -367,8 +306,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.WHITE,
     zIndex: 1,
     ...defaultStyles.shadow_dark,
-    // borderTopRightRadius: 30,
-    // borderTopLeftRadius: 30,
   },
 });
 

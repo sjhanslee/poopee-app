@@ -25,7 +25,6 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
   onLongPress,
 }) => {
   const { t } = useTranslation();
-  // console.log("TabBarItem rendered");
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,7 +37,6 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
     >
       <Icon icon={labelText || 'temp_square'} iconStyle={[styles.label_icon, { opacity: isFocused ? 1 : 0.4 }]} />
       <Text style={[styles.label_text, { opacity: isFocused ? 1 : 0.4 }]}>{t(`tab_bar_item.${labelText}`)}</Text>
-      {/* <Text style={styles.label_text}>{labelText}</Text> */}
     </Pressable>
   );
 };
@@ -48,12 +46,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    // width: DEVICE_WIDTH / 5,
     paddingTop: 8,
     paddingHorizontal: 8,
     paddingBottom: isNewIos ? 0 : 8,
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
   label_icon: {
     marginBottom: 4,
@@ -63,10 +58,7 @@ const styles = StyleSheet.create({
     color: fontColors.SECONDARY,
     fontSize: 13, // 12
     fontWeight: 'bold',
-    // borderColor: 'black',
-    // borderWidth: 1,
   },
 });
 
-// export default memo(TabBarItem); // works but commenting out
 export default TabBarItem;

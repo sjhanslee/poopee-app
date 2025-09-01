@@ -42,14 +42,11 @@ const DraggableLocationItems = gestureHandlerRootHOC(
   }: DraggableLocationItemsProps) => {
     return (
       <DraggableFlatList
-        // extraData={floorCode}
         ListHeaderComponent={() => {
           return (
             <>
               {isNewFloor && (
-                <View
-                // style={{ borderColor: 'red', borderWidth: 1 }}
-                >
+                <View>
                   <Label
                     text={'Which floor?'}
                     isRequiredField
@@ -109,10 +106,6 @@ const DraggableLocationItems = gestureHandlerRootHOC(
                       isRequiredField
                       showErrorMessage={showFloorCodeErrorMessage}
                       errorMessage={'required'}
-                      // onChangeText={(text: string) => {
-                      //   console.log('hello');
-                      //   onChangeFloorCode(text);
-                      // }}
                       onChangeText={onChangeFloorCode}
                       onBlur={onBlurFloorCodeField}
                       wrapperStyle={styles.text_field_wrapper}
@@ -157,13 +150,9 @@ const DraggableLocationItems = gestureHandlerRootHOC(
 const styles = StyleSheet.create({
   vertical_scrollable_wrapper: {
     flex: 1,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
-    // borderColor: 'orange',
-    // borderWidth: 1,
   },
 
   floors_section_label: {
@@ -179,15 +168,10 @@ const styles = StyleSheet.create({
     color: fontColors.RED,
   },
   horizontal_scrollable_floor_buttons_wrapper: {
-    // flexGrow: 0,
     paddingVertical: 12,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   horizontal_scrollable_floor_buttons_content_wrapper: {
     paddingHorizontal: 12,
-    // borderColor: 'orange',
-    // borderWidth: 1,
   },
   floor_button_wrapper: {
     height: 48,
@@ -195,28 +179,20 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
     paddingVertical: 0,
     paddingHorizontal: 0,
-    // borderRadius: 24,
-    // backgroundColor: colors.GRAY_LINE_1,
   },
   text_field_wrapper: {
     marginHorizontal: 16,
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
 
   locations_section_label: {
     marginHorizontal: 16,
     marginBottom: 12,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
   no_locations_label_wrapper: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     height: 200,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 });
 

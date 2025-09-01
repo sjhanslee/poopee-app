@@ -25,7 +25,6 @@ const TwoButtons = ({
   onPressLeftButton,
   onPressRightButton,
 }: TwoButtonsProps) => {
-  // console.log('⭐️⭐️⭐️ TwoButtons', BOTTOM_INSET);
   return (
     <View style={styles.buttons_wrapper}>
       {leftButtonText.length > 0 && (
@@ -34,9 +33,7 @@ const TwoButtons = ({
           buttonType={leftButtonType}
           buttonShapeType={'rounded_corners'}
           theme={leftButtonTheme}
-          // isDisabled={}
           onPress={onPressLeftButton}
-          // textStyle={}
           buttonStyle={styles.button_left}
         />
       )}
@@ -53,38 +50,21 @@ const TwoButtons = ({
 };
 
 const styles = StyleSheet.create({
-  // buttons_wrapper: {
-  //   position: 'absolute',
-  //   bottom: BOTTOM_INSET,
-  //   flexDirection: 'row',
-  //   paddingHorizontal: 16,
-  //   borderColor: 'red',
-  //   borderWidth: 5,
-  // },
   buttons_wrapper: {
-    // position: 'absolute',
-    // bottom: 0,
     flexDirection: 'row',
     paddingTop: 12, // or 8, 16 (should be the same value as BottomButton marginTop)
     paddingHorizontal: 16,
     paddingBottom: BOTTOM_INSET, // or BOTTOM_INSET + 12
     backgroundColor: colors.BACKGROUND, // ! delete -> unnecessary
-    // borderTopColor: colors.GRAY_LINE_1,
-    // borderTopWidth: 1,
-    // borderColor: 'orange',
-    // borderWidth: 5,
     ...defaultStyles.shadow_light,
   },
   button_left: {
     flex: 1,
     marginRight: 16,
-    // backgroundColor: colors.GRAY_LINE_1,
   },
   button_right: {
     flex: 1,
-    // ...defaultStyles.shadow_dark,
   },
 });
 
-// export default memo(TwoButtons); // works but commenting out
 export default TwoButtons;

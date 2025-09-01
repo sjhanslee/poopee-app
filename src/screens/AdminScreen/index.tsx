@@ -28,7 +28,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   const { t } = useTranslation();
 
   const [currentTab, setCurrentTab] = useState<'list' | 'map'>('map');
-  // const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>(null); // { latitude: 40.735927, longitude: -73.990302 }
   const [adminCoordinates, setAdminCoordinates] = useState<Coordinates | null>({ latitude: 0, longitude: 0 }); // ! temp
   const [places, setPlaces] = useState([]);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
@@ -36,19 +35,10 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   const [isAnimatingToAdminCoordinates, setIsAnimatingToAdminCoordinates] = useState<boolean>(false);
   const [refreshing, setRefreshing] = useState(false);
   const [currentTime, setCurrentTime] = useState<CurrentTime>({ day: null, time: null });
-  // console.log('AdminScreen currentTime:', JSON.stringify(currentTime, null, 2));
 
   const appStateRef = useRef(AppState.currentState);
 
   const hasError: boolean = errorMessage.length > 0;
-
-  // console.log(
-  //   '📨1️⃣ AdminScreen:',
-  //   'adminCoords',
-  //   JSON.stringify(adminCoordinates, null, 2),
-  //   'isAnimating',
-  //   isAnimatingToAdminCoordinates,
-  // );
 
   // * fetching data
   const { loading, error, data, refetch, networkStatus } = useQuery(GET_PLACES_NEARBY_FOR_ADMIN, {
@@ -60,27 +50,17 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
       categories: [],
       reviewStates: [], // todo: UNCOMMENT WHEN READY
       publishStates: [], // todo: UNCOMMENT WHEN READY
-      // reviewStates: ['pending', 'approved'], // todo: UNCOMMENT WHEN READY
-      // publishStates: ['pending', 'published'], // todo: UNCOMMENT WHEN READY
       limit: 200,
       offset: 0,
     },
     fetchPolicy: 'no-cache', // ! temp
     notifyOnNetworkStatusChange: true,
     onCompleted: () => {
-      // console.log('⭐️ GET_PLACES_NEARBY_FOR_ADMIN onCompleted', JSON.stringify(data, null, 2));
       const FETCH_END_TIME = new Date();
       const FETCH_SECONDS = (FETCH_END_TIME.getTime() - FETCH_START_TIME.getTime()) / 1000;
-      // console.log(
-      //   'GET_PLACES_NEARBY_FOR_ADMIN *********',
-      //   FETCH_SECONDS,
-      //   'SECONDS *********',
-      //   data.getPlacesNearby.length + ' places',
-      // );
       setPlaces(data.getPlacesNearby);
     },
     onError: () => {
-      // console.log('AdminScreen onError', error);
       if (error?.message) {
         setErrorMessage(
           isProduction
@@ -99,7 +79,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
 
   // * alert admin with error message
   useEffect(() => {
-    // console.log('AdminScreen error message-related useEffect:');
     if (errorMessage) {
       Alert.alert(errorMessage);
     }
@@ -108,31 +87,12 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   // * headerRight IconButton
   useEffect(() => {
     navigation.setOptions({
-      // headerTitleContainerStyle: { borderColor: 'red', borderWidth: 5 },
-      // header: () => (
-      //   <ScrollView
-      //     horizontal
-      //     showsHorizontalScrollIndicator={false}
-      //     contentContainerStyle={styles.horizontal_scrollable_common_filter_buttons_content_wrapper}
-      //     style={styles.horizontal_scrollable_common_filter_buttons_wrapper}
-      //   >
-      //     <Button
-      //       text={'Pending'}
-      //       buttonSizeType={'small'}
-      //       // theme={initialFilters.restroomFeatures.includes('accessible') ? 'secondary' : 'white'}
-      //       isFloating
-      //       // onPress={() => onApplyFilter('restroomFeatures', 'accessible')}
-      //       buttonStyle={styles.common_filter_button}
-      //     />
-      //   </ScrollView>
-      // ),
       headerRight: () => (
         <IconButton
           icon={currentTab === 'map' ? 'list' : 'map'}
           buttonType={'text'}
           theme={'secondary'}
           onPress={toggleCurrentTab}
-          // buttonStyle={{ marginRight: 4, marginBottom: 8 }}
         />
       ),
     });
@@ -140,36 +100,28 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
 
   // * Location permission on mount
   useEffect(() => {
-    // console.log('📨 AdminScreen MOUNT: call onLoadScreen');
     onLoadScreen();
-    // return () => console.log('📨 AdminScreen UNMOUNT');
   }, []);
 
   // * AppState change event listener on mount
   useEffect(() => {
-    // console.log('📨 AdminScreen AppState-related useEffect MOUNT');
     const subscription = AppState.addEventListener('change', (nextAppState) => {
       if (appStateRef.current === 'background' && nextAppState === 'active') {
-        // console.log('🚩📨🚩 App has come to the foreground! 🚩📨🚩');
         onReturnFromBackground();
       }
       appStateRef.current = nextAppState;
     });
     return () => {
-      // console.log('📨 AdminScreen AppState useEffect UNMOUNT');
       subscription.remove();
     };
   }, []);
 
   const getAdminCoordinates = async () => {
     const result = await getUserCoordinates();
-    // console.log('⭐️⭐️⭐️ getAdminCoordinates result:', JSON.stringify(result, null, 2));
     if (typeof result !== 'string') {
-      // console.log('🔥🔥🔥 getAdminCoordinates update states:');
       setAdminCoordinates(result);
       setIsAnimatingToAdminCoordinates(true);
     } else {
-      // console.log('🔥🔥🔥❌❌❌ getAdminCoordinates error:', result);
       setErrorMessage(`AdminScreen getAdminCoordinates error: ${result}`);
     }
   };
@@ -178,35 +130,26 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
 
   const onLoadScreen = async () => {
     try {
-      // console.log('📨🔥 AdminScreen onLoadScreen LINE_1:');
       const hasPermission = await getPermissions('location');
-      // console.log('📨🔥 AdminScreen onLoadScreen: hasPermission', hasPermission);
       if (hasPermission) {
         await getAdminCoordinates();
       } else {
         setAdminCoordinates(null);
       }
     } catch (err) {
-      // console.log('AdminScreen onLoadScreen error:', err);
       setErrorMessage(`AdminScreen onLoadScreen error: ${err}`);
     }
   };
 
   const onReturnFromBackground = async () => {
     try {
-      // console.log('📨💦 AdminScreen onReturnFromBackground LINE_1:');
       const hasPermission = await getPermissions('location');
-      // console.log('📨💦 AdminScreen onReturnFromBackground: hasPermission', hasPermission);
       setIsAnimatingToAdminCoordinates(false); // * setIsAnimatingToAdminCoordinates might have to be called before setAdminCoordinates (to prevent animateToRegion when granted -> go to background -> change to blocked -> back to foreground)
       if (hasPermission) {
         const result = await getUserCoordinates();
-        // console.log('⭐️⭐️⭐️ onReturnFromBackground result:', JSON.stringify(result, null, 2));
         if (typeof result !== 'string') {
-          // console.log('🔥🔥🔥 onReturnFromBackground update states:');
           setAdminCoordinates({ latitude: result.latitude, longitude: result.longitude });
-          // setErrorMessage('');
         } else {
-          // console.log('🔥🔥🔥❌❌❌ onReturnFromBackground error:', result);
           setErrorMessage(`AdminScreen onReturnFromBackground error 1: ${result}`);
         }
       } else {
@@ -214,7 +157,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
       }
     } catch (err) {
       setErrorMessage(`AdminScreen onReturnFromBackground error 2: ${err}`);
-      // console.log('SearchScreen onReturnFromBackground error:', err);
     }
   };
 
@@ -227,19 +169,14 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
   // * PLACE CARD
   const goToPendingPlaceDetailsScreen = (place: any) => {
     // ! delete + rename this function
-    // navigation.navigate(routes.PENDING_PLACE_DETAILS, { placeBasicInfo: place });
     navigation.navigate(routes.PLACE_DEETS, { placeBasicInfo: place, isAdmin: true });
-    // navigation.navigate(routes.PLACE_DETAILS, { placeBasicInfo: place, isAdmin: true });
   };
   const onPressPlaceCard = (place: any) => goToPendingPlaceDetailsScreen(place);
 
   const onPullToRefresh = () => {
-    // console.log('ADMIN SCREEN onPullToRefresh', refreshing);
     setRefreshing(true);
     const { day, time } = getCurrentTime('admin3');
-    // console.log('1');
     refetch().then(() => {
-      // console.log('1.5');
       setCurrentTime({ day, time });
       setRefreshing(false);
     });
@@ -249,11 +186,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
     setErrorMessage('');
     refetch();
   };
-
-  // console.log('networkStatus:', networkStatus, networkStatus === NetworkStatus.refetch);
-  // if (networkStatus === NetworkStatus.refetch) return <Text>Refetching!</Text>;
-  // if (loading) return null;
-  // if (error) return `Error! ${error}`;
 
   return (
     <View style={styles.screen_wrapper}>
@@ -270,7 +202,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
       )}
 
       <MapContent
-        // places={data.getPlacesNearby}
         places={places}
         userCoordinates={adminCoordinates}
         isAnimatingToUserCoordinates={isAnimatingToAdminCoordinates}
@@ -284,7 +215,6 @@ const AdminScreen = ({ navigation }: AdminScreenProps) => {
         updateSelectedPlaceId={updateSelectedPlaceId}
       />
       <ListContent
-        // places={data.getPlacesNearby}
         places={places}
         userCoordinates={adminCoordinates}
         isVisible={currentTab === 'list'}
@@ -318,7 +248,6 @@ const styles = StyleSheet.create({
   },
   common_filter_button: {
     marginHorizontal: 4,
-    // backgroundColor: colors.BACKGROUND,
     borderColor: 'blue',
     borderWidth: 1,
   },
@@ -332,21 +261,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1,
-    // borderColor: 'red',
-    // borderWidth: 5,
-    // backgroundColor: 'black',
-    // opacity: 0.5,
   },
   loading_indicator: {
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
 
   try_again_button_wrapper: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    // zIndex: 1,
   },
 
   list_header_wrapper: {

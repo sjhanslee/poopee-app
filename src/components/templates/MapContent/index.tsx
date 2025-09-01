@@ -56,24 +56,10 @@ const MapContent = ({
 MapContentProps) => {
   const { t } = useTranslation();
 
-  // const [selectedPlaceId, setSelectedPlaceId] = useState(''); // todo: change initial value to null instead of ''
   const [mapHeight, setMapHeight] = useState<number>(0);
 
   const mapRef = useRef(null);
-  // const markerScales = useRef(
-  //   places.map(() => {
-  //     return new Animated.Value(1);
-  //   }),
-  // ).current;
   const markerScales = useRef([]).current;
-
-  // useEffect(() => {
-  //   console.log('places', JSON.stringify(places, null, 2), 'places.length', places.length);
-  //   if (places.length > 0) {
-  //     markerScales.length = 0; // Clear the existing values
-  //     markerScales.push(...places.map(() => new Animated.Value(1)));
-  //   }
-  // }, [places]);
 
   useEffect(() => {
     if (places.length > 0) {
@@ -101,64 +87,19 @@ MapContentProps) => {
     }
   }, [userCoordinates, isAnimatingToUserCoordinates]);
 
-  // ! delete
-  // const getUserLocation = () => {
-  //   console.log('🧭 getUserLocation:');
-  // };
-
-  // const getCircularMarkerColor = (placeGeneralCategory: string) => {
-  //   switch (placeGeneralCategory) {
-  //     case 'public':
-  //       // return colors.GREEN;
-  //       // return '#66ff66';
-  //       // return '#00cc00';
-  //       return '#85e085';
-  //     // return '#00e600';
-  //     case 'food_and_drink':
-  //       return '#33ccff';
-  //     // return colors.PRIMARY;
-  //     // return colors.DANGER;
-  //     case 'shopping':
-  //       return '#ff6666';
-  //     // return colors.RED;
-  //     // return colors.PRIMARY;
-  //     case 'transportation':
-  //       return colors.MEDIUM_GRAY;
-  //     // return colors.BLUE;
-  //     case 'arts_and_entertainment':
-  //       return colors.PURPLE;
-  //     case 'other':
-  //       // return colors.WHITE;
-  //       return colors.MEDIUM_GRAY;
-  //     default:
-  //       return colors.SECONDARY;
-  //   }
-  // };
-
   const animateMarker = (index: number) => {
     Animated.spring(markerScales[index], {
       toValue: 2, // 1.5
       useNativeDriver: true,
     }).start();
-    // Animated.timing(markerScales[index], {
-    //   toValue: 1.5,
-    //   duration: 300,
-    //   useNativeDriver: true,
-    // }).start();
   };
 
   // Reset the marker's scale when it's deselected
   const resetMarker = (index: number) => {
-    // console.log('resetMarker:', index);
     Animated.spring(markerScales[index], {
       toValue: 1,
       useNativeDriver: true,
     }).start();
-    // Animated.timing(markerScales[index], {
-    //   toValue: 1,
-    //   duration: 300,
-    //   useNativeDriver: true,
-    // }).start();
   };
 
   const onLayoutMap = (event: any) => {
@@ -167,7 +108,6 @@ MapContentProps) => {
   };
 
   const onPressMarker = async (event: MarkerPressEvent, placeId: string) => {
-    // console.log('onPressMarker:', placeId);
     // * Do nothing if the same marker is pressed again
     if (selectedPlaceId === placeId) {
       return;
@@ -175,25 +115,11 @@ MapContentProps) => {
     // * Deselect the previously selected marker
     if (selectedPlaceId !== null) {
       resetMarker(selectedPlaceIndex);
-      // ! delete
-      // Animated.timing(markerScales[selectedPlaceIndex], {
-      //   toValue: 1, // Set the initial scale value (normal size)
-      //   duration: 300,
-      //   useNativeDriver: true,
-      // }).start();
     }
     // * Select the new marker
-    // setSelectedPlaceId(placeId); // ! delete
     updateSelectedPlaceId(placeId);
     const index = places.findIndex((place) => place._id === placeId);
     animateMarker(index);
-    // ! delete
-    // Animated.timing(markerScales[index], {
-    //   toValue: 1.5,
-    //   duration: 300,
-    //   useNativeDriver: true,
-    // }).start();
-
     // * ChatGPT helped me - 4/18/2023
     const { latitude, longitude }: Coordinates = event.nativeEvent.coordinate;
     const { x, y } = await mapRef.current?.pointForCoordinate({ latitude, longitude });
@@ -203,10 +129,8 @@ MapContentProps) => {
 
     // * if marker is located behind ListCard component (i.e. bottom part of screen), animate to marker coordinates
     if (y > mapHeight / 2) {
-      // if (y > mapHeight - MAP_CARD_HEIGHT) {
       mapRef.current?.animateToRegion(
         { latitude: newLatitude, longitude },
-        // { latitude: latitude - latitudeDelta / 5, longitude, latitudeDelta, longitudeDelta }, // ! not sure why "latitudeDelta / 5" gives me the desired result but will keep this for now - 6/30/2023
         500,
       );
     }
@@ -214,33 +138,14 @@ MapContentProps) => {
 
   // map height = DEVICE_HEIGHT - (StatusBar + Header + TabBar + BOTTOM_INSET)
   const onPressMap = (event: MapPressEvent) => {
-    // console.log('onPressMap:');
-    // console.log('onPressMap:', JSON.stringify(event.nativeEvent.position, null, 2));
     // * if there is no selected place id OR if selecting another place while there is a selected place id, return
     if (!selectedPlaceId || event.nativeEvent.action === 'marker-press') {
       return;
     }
     // * deselect selectedPlaceId
-    // setSelectedPlaceId(''); // ! delete
     updateSelectedPlaceId(null);
     resetMarker(selectedPlaceIndex);
-    // ! delete
-    // Animated.timing(markerScales[selectedPlaceIndex], {
-    //   toValue: 1,
-    //   duration: 300,
-    //   useNativeDriver: true,
-    // }).start();
   };
-
-  // ! temp
-  // const onPressMapMarker = (event: MarkerPressEvent) => {
-  //   console.log('onPressMapMarker:', JSON.stringify(event.nativeEvent.position, null, 2));
-  // };
-
-  // ! temp
-  // const onSelectMarker = (event: MarkerSelectEvent) => {
-  //   console.log('onSelectMarker:', JSON.stringify(event.nativeEvent.position, null, 2));
-  // };
 
   const alertUserToGrantPermission = () => {
     Alert.alert(
@@ -256,28 +161,20 @@ MapContentProps) => {
   const onPressLocationButton = () => {
     if (userCoordinates) {
       getUserCoordinates(); // get user's coordinates (and setSearchRegion for SearchScreen only)
-      // clearTimeout(timeoutId);
-      // timeoutId = setTimeout(() => {
-      //   getUserCoordinates(); // get user's coordinates
-      // }, 200);
     } else {
       alertUserToGrantPermission();
     }
   };
 
   const animateToCurrentLocation = useCallback(() => {
-    // console.log('MapContent animateToCurrentLocation:');
     mapRef.current?.animateToRegion(
       { ...userCoordinates, latitudeDelta: isAdmin ? 0.1 : 0.0051902, longitudeDelta: isAdmin ? 0.1 : 0.0058368 },
       1000,
     );
-    // mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.1, longitudeDelta: 0.1 }, 1000); // ! temp // latitudeDelta: 0.011902, longitudeDelta: 0.08368
-    // mapRef.current?.animateToRegion({ ...userCoordinates, latitudeDelta: 0.0051902, longitudeDelta: 0.0058368 }, 1000); // ! temporarily commented out // latitudeDelta: 0.011902, longitudeDelta: 0.08368
   }, [userCoordinates, isAdmin]);
 
   return (
     <View
-      // style={[styles.map_content_wrapper, { display: 'none', zIndex: isPlaceSelected ? 1 : 0 }]} // ! delete
       style={[
         styles.map_content_wrapper,
         {
@@ -289,101 +186,39 @@ MapContentProps) => {
     >
       <MapView
         ref={mapRef}
-        // initialRegion={{ ...userCoordinates, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
-        // initialRegion={{ ...userCoordinates, latitudeDelta: 50, longitudeDelta: 50 }}
-        // initialRegion={{ latitude: 40.735927, longitude: -73.990302, latitudeDelta: 0.3, longitudeDelta: 0.3 }}
-        // initialRegion={
-        //   isAndroid ? { latitude: 40.735927, longitude: -73.990302, latitudeDelta: 50, longitudeDelta: 50 } : undefined
-        // }
-        // region={}
         loadingEnabled
-        // followsUserLocation
         showsUserLocation
         showsMyLocationButton={false}
-        // showsPointsOfInterest={false}
-        // onMapReady={() => getUserLocation()}
-        // onTouchStart={() => console.log('START')}
         onLayout={onLayoutMap}
         onPress={(event) => onPressMap(event)}
-        // onMarkerPress={(event) => onPressMapMarker(event)}
-        // onDoublePress={() => {
-        //   console.log('DOUBLE TAP');
-        // }}
-        onMarkerSelect={(event) => {
-          // console.log('onMarkerSelect', JSON.stringify(event.nativeEvent.position, null, 2));
-        }}
-        // onMarkerDeselect={() => console.log('marker deselect')}
-        // onTouchMove={() => console.log('MOVE')}
-        // onPanDrag={() => console.log('DRAG')}
-        // onRegionChangeComplete={() => console.log('✅ ✅ ✅ onRegionChangeComplete ✅ ✅ ✅')}
-        // onRegionChangeComplete={(region, details) => onRegionChangeComplete(region, details)}
         onRegionChangeComplete={onRegionChangeComplete}
         loadingIndicatorColor={colors.PRIMARY}
         loadingBackgroundColor={colors.BLUE}
-        // loadingIndicatorColor={colors.SECONDARY}
-        // loadingBackgroundColor={colors.BACKGROUND}
         compassOffset={{ x: -8, y: 130 }} // { x: -8, y: 50 } // y: 100
         style={styles.map}
-        // customMapStyle={mapStyles2}
       >
-        {/* {!isProduction && userCoordinates && (
-          <Marker // * TEMP MARKER
-            coordinate={userCoordinates}
-            // pinColor={colors.SECONDARY}
-          />
-        )} */}
         {places.map((place, index) => {
-          // console.log('place:', index, 'markerScales[index]', markerScales, markerScales[index]);
           const {
             _id,
-            // name,
-            // areaName,
-            // generalCategory,
-            // specificCategory,
             coordinates,
             reviewState, // ! AdminScreen
             publishState, // ! AdminScreen
-            // imageUrls,
-            // mainImageUrl,
             openingHours,
-            // restroomImages,
-            // imageCount, // ! AdminScreen
-            // restroomFeatures,
-            // locationCount,
-            // cheapestItem, // ! SearchScreen
-            // itemCount, // ! AdminScreen
-            // createdAt, // ! wip
-            // updatedAt,
           } = place;
 
-          // console.log('reviewState:', reviewState);
-          // console.log('publishState:', publishState);
           const isApprovedPlace: boolean = reviewState === 'approved' && publishState === 'published';
           const isApprovedPlaceWithSuggestedEdits: boolean = reviewState === 'pending' && publishState === 'published';
           const isPendingPlace: boolean = reviewState === 'pending' && publishState === 'pending';
-          // const placeName = getPlaceFullName(name, areaName);
-          // console.log(placeName, '_id:', _id);
 
           const markerScale = markerScales.length > 0 ? markerScales[index] : new Animated.Value(1);
-          // const openStatus = getOpenClosedState(openingHours);
           const openStatus = getOpenStatus(openingHours);
 
           return (
             <Marker // ! I wanna use this one
               key={_id}
-              // title={placeName} // * part of native callout
-              // description={specificCategory} // * part of native callout
-              // image={BlueMarkerImage}
               coordinate={coordinates}
-              // anchor={{ x: 0.5, y: 1 }} // ! google maps only
-              // centerOffset={{ x: 0, y: -MARKER_HEIGHT / 2 }} // todo: uncomment when working on marker scale animation
-              // centerOffset={{ x: 0, y: 0 }} // todo: delete when working on marker scale animation
-              // centerOffset={{ x: 0, y: selectedPlaceId === _id ? (-MARKER_HEIGHT * 1.5) / 2 : -MARKER_HEIGHT / 2 }}
-              // pinColor={colors.PRIMARY} // ! only for default marker (not for custom marker)
               onPress={(event) => onPressMarker(event, _id)}
               hitSlop={{ top: 100, bottom: 100, left: 100, right: 100 }} // ! doesn't work - 6/18/2023
-              // onSelect={(event) => onSelectMarker(event)}
-              // onCalloutPress={() => onPressPlaceCard(place)}
               style={{ padding: 12 }}
             >
               <Animated.View
@@ -399,121 +234,15 @@ MapContentProps) => {
                       : isPendingPlace
                       ? colors.ORANGE
                       : colors.RED,
-                    // backgroundColor:
-                    //   !isAdmin && index % 2 === 0
-                    //     ? colors.PRIMARY
-                    //     : index % 2 !== 0
-                    //     ? colors.SECONDARY
-                    //     : isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
-                    //     ? colors.BLUE
-                    //     : isApprovedPlaceWithSuggestedEdits
-                    //     ? colors.PURPLE
-                    //     : isPendingPlace
-                    //     ? colors.ORANGE
-                    //     : colors.RED,
-                    // backgroundColor: !isAdmin
-                    //   ? getCircularMarkerColor(generalCategory)
-                    //   : // ? colors.PRIMARY
-                    //   isApprovedPlace // // added `!isAdmin` to make approved places with suggested edits BLUE in SearchScreen
-                    //   ? colors.BLUE
-                    //   : isApprovedPlaceWithSuggestedEdits
-                    //   ? colors.PURPLE
-                    //   : isPendingPlace
-                    //   ? colors.ORANGE
-                    //   : colors.RED,
-                    // borderColor: colors.WHITE,
-                    // borderColor: !isAdmin && openStatus === 'open' ? colors.SECONDARY : colors.WHITE,
-                    // borderColor: !isAdmin && index % 2 === 0 ? colors.SECONDARY : colors.MEDIUM_GRAY,
                     borderColor: !isAdmin ? colors.SECONDARY : colors.WHITE,
                     ...defaultStyles.shadow_light,
                     transform: [{ scale: markerScale || 1 }],
-                    // opacity: index % 2 === 0 ? 1 : 0.3,
                     opacity:
                       openStatus === 'opens_soon' || openStatus === 'open' || openStatus === 'closes_soon' ? 1 : 0.4,
                   },
                 ]}
               />
             </Marker>
-
-            // <Marker // ! this is marker-shaped
-            //   key={_id}
-            //   // title={placeName} // * part of native callout
-            //   // description={specificCategory} // * part of native callout
-            //   // image={BlueMarkerImage}
-            //   coordinate={coordinates}
-            //   // anchor={{ x: 0.5, y: 1 }} // ! google maps only
-            //   centerOffset={{ x: 0, y: -MARKER_HEIGHT / 2 }} // todo: uncomment when working on marker scale animation
-            //   // centerOffset={{ x: 0, y: -tempMarkerHeight / 2 }} // todo: delete when working on marker scale animation
-            //   // centerOffset={{ x: 0, y: selectedPlaceId === _id ? (-MARKER_HEIGHT * 1.5) / 2 : -MARKER_HEIGHT / 2 }}
-            //   // pinColor={colors.PRIMARY} // ! only for default marker (not for custom marker)
-            //   onPress={(event) => onPressMarker(event, _id)}
-            //   // onSelect={(event) => onSelectMarker(event)}
-            //   // onCalloutPress={() => onPressPlaceCard(place)}
-            //   // style={{ ...defaultStyles.shadow_dark }}
-            // >
-            //   <Animated.Image
-            //     source={
-            //       isApprovedPlace
-            //         ? BlueMarkerImage
-            //         : isApprovedPlaceWithSuggestedEdits
-            //         ? BlueMarkerImage // todo: change to PurpleMarkerImage
-            //         : isPendingPlace
-            //         ? BlueMarkerImage // todo: change to OrangeMarkerImage
-            //         : BlueMarkerImage // todo: change to something else
-            //     }
-            //     // style={[styles.marker, { transform: [{ scale: selectedPlaceId === _id ? markerScale : 1 }] }]}
-            //     // style={[styles.marker, { transform: [{ scale: markerScale }] }]}
-            //     style={[
-            //       styles.marker,
-            //       isAdmin && {
-            //         tintColor: isApprovedPlace
-            //           ? null
-            //           : isApprovedPlaceWithSuggestedEdits
-            //           ? colors.PURPLE
-            //           : isPendingPlace
-            //           ? colors.ORANGE
-            //           : colors.SECONDARY,
-            //       },
-            //       // { transform: [{ scale: markerScales[index] }] },
-            //       { transform: [{ scale: markerScale }] },
-            //       // { transform: [{ scale: selectedPlaceId === _id ? markerScale : 1 }] },
-            //     ]}
-            //     // style={[
-            //     //   styles.marker,
-            //     //   isAdmin && {
-            //     //     tintColor: isApprovedPlace
-            //     //       ? null
-            //     //       : isApprovedPlaceWithSuggestedEdits
-            //     //       ? colors.PURPLE
-            //     //       : isPendingPlace
-            //     //       ? colors.ORANGE
-            //     //       : colors.SECONDARY,
-            //     //   },
-            //     //   { width: tempMarkerWidth, height: tempMarkerHeight }, // todo: delete when working on marker scale animation
-            //     //   selectedPlaceId === _id && { tintColor: colors.RED }, // ! delete
-            //     // ]}
-            //   />
-            // </Marker>
-
-            // <MapMarker
-            //   key={_id}
-            //   id={_id}
-            //   coordinates={coordinates}
-            //   isSelected={selectedPlaceId === _id}
-            //   onPress={onPressMarker}
-            //   // onPress={(event) => onPressMarker(event, _id)}
-            // />
-            // <Marker
-            //   key={_id}
-            //   title={placeName}
-            //   description={specificCategory}
-            //   coordinate={coordinates}
-            //   onPress={() => onPressMarker(_id)}
-            // >
-            //   <Callout>
-            //     <MapCard place={place} />
-            //   </Callout>
-            // </Marker>
           );
         })}
       </MapView>
@@ -542,18 +271,10 @@ MapContentProps) => {
 
 const styles = StyleSheet.create({
   map_content_wrapper: {
-    // flex: 1,
-    // justifyContent: 'center',
-    // alignItems: 'center',
-    // backgroundColor: 'red',
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
   map: {
-    // position: 'absolute',
     height: '100%',
     width: '100%',
-    // backgroundColor: 'yellow',
   },
 
   user_location_button: {
@@ -569,63 +290,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '100%',
   },
-
-  // ! delete
-  // marker: {
-  //   width: 20, // 50 or 20 // todo: uncomment when working on marker scale animation
-  //   height: MARKER_HEIGHT, // 66 or 26.4 // todo: uncomment when working on marker scale animation
-  //   // ...defaultStyles.shadow_dark,
-  // },
   circular_marker: {
     width: 16,
     height: 16,
-    // borderColor: colors.SECONDARY,
     borderWidth: 1,
     borderRadius: 8,
   },
 });
 
 export default memo(MapContent);
-
-// interface MapMarkerProps {
-//   id: string;
-//   coordinates: Coordinates;
-//   isSelected: boolean;
-//   onPress: (event: MarkerPressEvent, placeId: string) => Promise<void>;
-// }
-
-// const MapMarker: React.FC<MapMarkerProps> = ({ id, coordinates, isSelected, onPress }) => {
-//   console.log('MapMarker:', id, isSelected);
-//   const markerScale = useRef(new Animated.Value(1)).current;
-
-//   // const markerStyle = {
-//   //   transform: [{ scale: markerScale }],
-//   // };
-
-//   const handleMarkerPress = (event: MarkerPressEvent) => {
-//     console.log('handleMarkerPress:');
-//     Animated.spring(markerScale, {
-//       toValue: isSelected ? 1 : 1.5,
-//       useNativeDriver: true,
-//     }).start();
-//     onPress(event, id);
-//   };
-
-//   return (
-//     <Marker
-//       coordinate={coordinates}
-//       // anchor={{ x: 0.5, y: 1 }} // ! google maps only
-//       centerOffset={{ x: 0, y: -MARKER_HEIGHT / 2 }}
-//       // centerOffset={{ x: 0, y: selectedPlaceId === _id ? (-MARKER_HEIGHT * 1.5) / 2 : -MARKER_HEIGHT / 2 }}
-//       onPress={(event) => handleMarkerPress(event)}
-//       // onSelect={(event) => onSelectMarker(event)}
-//       style={{ ...defaultStyles.shadow_dark }}
-//     >
-//       <Animated.Image
-//         source={BlueMarkerImage}
-//         // style={[styles.marker, { transform: [{ scale: selectedPlaceId === _id ? markerScale : 1 }] }]}
-//         style={[styles.marker, { transform: [{ scale: markerScale }] }]}
-//       />
-//     </Marker>
-//   );
-// };

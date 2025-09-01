@@ -17,49 +17,15 @@ interface PlaceDetailsScreenProps {
 const PlaceDetailsScreen = ({ navigation, route }) => {
   const { t } = useTranslation();
 
-  // const { placeId, placeName } = route.params;
   const { placeBasicInfo } = route.params;
-  const {
-    _id,
-    name,
-    areaName,
-    generalCategory,
-    specificCategory,
-    coordinates,
-    imageUrls,
-    mainImageUrl,
-    restroomImages,
-    restroomFeatures,
-    locationCount,
-    createdAt,
-    updatedAt,
-  } = placeBasicInfo;
-  /* stuff I can also pass through route.params
-      _id,
-      name,
-      areaName,
-      generalCategory
-      specificCategory
-      coordinates
-      imageUrls
-      mainImageUrl
-      restroomImages
-      restroomFeatures
-      locationCount
-      createdAt
-      updatedAt
-  */
+  const { _id } = placeBasicInfo;
 
   const { loading, error, data, refetch } = useQuery(GET_PLACE, {
-    // variables: { getPlaceId: placeId },
     variables: { getPlaceId: _id },
     fetchPolicy: 'no-cache', // ! temp
-    // returnPartialData: true,
     onCompleted: () => {
-      // console.log('✅ PlaceDetailsScreen onCompleted', JSON.stringify(data, null, 2));
     },
     onError: () => {
-      // console.log('PlaceDetailsScreen onError:', JSON.stringify(error, null, 4));
       Alert.alert(
         isProduction
           ? t('common.error_alert_message')
@@ -69,11 +35,8 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
   });
 
   const onPressTryAgain = () => {
-    // console.log('onPressTryAgain:');
     refetch()
-      .then(() => {
-        // console.log('onPressTryAgain refetched');
-      })
+      .then(() => {})
       .catch((err) => {
         Alert.alert(
           isProduction
@@ -101,12 +64,6 @@ const PlaceDetailsScreen = ({ navigation, route }) => {
       </Screen>
     );
   }
-
-  // const { specificCategory, imageUrls, floors, items } = data.getPlace;
-  // const mainImageUrl = imageUrls[0];
-  const { floors, items } = data.getPlace;
-  const tempCheapestItem = { price: 3.5, currencyCode: 'USD' };
-  const tempPricePoint = '$999';
 
   return <PlaceDetailsContent place={{ ...data.getPlace, ...placeBasicInfo }} />;
 };

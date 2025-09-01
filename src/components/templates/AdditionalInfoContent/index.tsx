@@ -83,9 +83,6 @@ const AdditionalInfoContent = ({
   const { top: topInset } = useSafeAreaInsets();
 
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(-1);
-  // console.log('AdditionalInfoContent openingHours:', JSON.stringify(openingHours, null, 2));
-  // console.log('AdditionalInfoContent items:', JSON.stringify(items, null, 2));
-  // console.log('AdditionalInfoContent menu:', JSON.stringify(menu, null, 2));
 
   const draggableItemsRef = useRef(null);
 
@@ -95,14 +92,12 @@ const AdditionalInfoContent = ({
 
   // * add new item
   const onPressNewItem = () => {
-    // console.log('AdditionalInfoContent onPress NEW item');
     toggleItemModal(); // * open item modal
   };
 
   // * edit item
   // todo: delete item param (unused)
   const onPressItem = (item: any, index: number) => {
-    // console.log('AdditionalInfoContent onPress item', JSON.stringify(item, null, 2));
     toggleItemModal(); // * open item modal
     setSelectedItemIndex(index);
   };
@@ -136,7 +131,6 @@ const AdditionalInfoContent = ({
                 <View key={dayNumber}>
                   <View style={styles.day_wrapper}>
                     <Text style={styles.day_text}>{t(`opening_hours.days.${dayNumber}`)}</Text>
-                    {/* <Text style={styles.day_text}>{t(`opening_hours.days_abbreviated.${dayNumber}`)}</Text> */}
                     <View style={styles.day_time_ranges_wrapper}>
                       {!isOpenAllDay &&
                         timeRanges?.map((timeRange, timeRangeIndex: number) => {
@@ -144,8 +138,6 @@ const AdditionalInfoContent = ({
                           return (
                             <View key={timeRangeIndex} style={styles.time_range_wrapper}>
                               <TextField
-                                // labelText="Open time"
-                                // labelType="label_small"
                                 value={openTime}
                                 placeholder="00:00"
                                 onChangeText={(timeText: string) => {
@@ -165,8 +157,6 @@ const AdditionalInfoContent = ({
                                 wrapperStyle={styles.time_text_field_wrapper}
                               />
                               <TextField
-                                // labelText="Close time"
-                                // labelType="label_small"
                                 value={closeTime}
                                 placeholder="00:00"
                                 onChangeText={(timeText: string) => {
@@ -188,7 +178,6 @@ const AdditionalInfoContent = ({
                               <IconButton
                                 icon="remove"
                                 buttonType="outlined"
-                                // theme="secondary"
                                 onPress={() => onDeleteOpeningHours(dayNumber, timeRangeIndex)}
                               />
                             </View>
@@ -264,42 +253,6 @@ const AdditionalInfoContent = ({
             wrapperStyle={[styles.section_label, { marginTop: 12 }]}
           />
           <Text style={styles.section_description}>{t('additional_info_content.things_to_buy_description')}</Text>
-          {/* <DraggableFlatList
-          ref={draggableItemsRef}
-          keyExtractor={(item, index) => index} // ! need a suitable key in order to use DraggableFlatlist
-          data={items}
-          renderItem={({ item, drag, getIndex, isActive }) => {
-            const { name, price, currencyCode, imageUrls } = item;
-            const index = getIndex();
-            console.log(index, 'item:', JSON.stringify(item, null, 2));
-            const itemImageUrl = imageUrls[0];
-            return (
-              <ScaleDecorator>
-                <View style={styles.item_input_wrapper}>
-                  <ItemInput
-                    name={name}
-                    price={price}
-                    currencyCode={currencyCode}
-                    imageUrl={itemImageUrl}
-                    isViewOnly={isActive}
-                    onPress={() => onPressItem(item, index)}
-                    onDelete={() => onDeleteItem(index)}
-                    onLongPress={drag}
-                  />
-                </View>
-              </ScaleDecorator>
-            );
-          }}
-          ListFooterComponent={() => {
-            return <ItemInput onPress={onPressNewItem} />;
-          }}
-          onDragEnd={({ data }) => onDragEndItemInput(data)}
-          onContentSizeChange={scrollToEnd}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.horizontal_scrollable_items_content_wrapper}
-          containerStyle={styles.horizontal_scrollable_items_wrapper}
-        /> */}
 
           <ScrollView
             ref={draggableItemsRef}
@@ -311,7 +264,6 @@ const AdditionalInfoContent = ({
           >
             {items.map((item, index) => {
               const { name, price, currencyCode, imageUrls } = item;
-              // console.log(index, 'item:', JSON.stringify(item, null, 2));
               const itemImageUrl = imageUrls[0];
               return (
                 <View key={index} style={styles.item_input_wrapper}>
@@ -381,9 +333,7 @@ const AdditionalInfoContent = ({
             </View>
           </View>
 
-          <View
-          // style={{ borderColor: 'blue', borderWidth: 5 }}
-          >
+          <View          >
             <Label
               text={t('additional_info_content.access_method')}
               wrapperStyle={{ marginHorizontal: 16, marginBottom: 12 }}
@@ -393,7 +343,6 @@ const AdditionalInfoContent = ({
                 flexDirection: 'row',
                 flexWrap: 'wrap',
                 marginHorizontal: 12,
-                // borderColor: 'red', borderWidth: 1
               }}
             >
               <Button
@@ -424,7 +373,6 @@ const AdditionalInfoContent = ({
                 onPress={() => onChangeAccessMethod('passcode_on_receipt')}
                 buttonStyle={styles.access_method_button}
               />
-              {/* <Button text={t('additional_info_content.passcode_is_on_wall')} buttonStyle={styles.access_method_button} /> */}
               <Button
                 text={t('additional_info_content.ask_to_buzz_you_in')}
                 theme={accessMethods.includes('ask_to_buzz_you_in') ? 'secondary' : 'white'}
@@ -453,12 +401,6 @@ const AdditionalInfoContent = ({
           onPressLeftButton={onPressSave}
           onPressRightButton={onPressSubmit}
         />
-        // <BottomButton
-        //   // text={t('common.submit')}
-        //   text={isSubmitting ? t('additional_info_content.submitting') : t('common.submit')} // ! delete if not used
-        //   isDisabled={isSubmitting} // ! delete if not used
-        //   onPress={onPressSubmit}
-        // />
       )}
     </>
   );
@@ -466,8 +408,6 @@ const AdditionalInfoContent = ({
 
 const styles = StyleSheet.create({
   vertical_scrollable_wrapper: {
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
   vertical_scrollable_content_wrapper: {
     paddingVertical: 24,
@@ -477,13 +417,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginHorizontal: 16,
     marginBottom: 24,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   day_wrapper: {
     flexDirection: 'row',
-    // borderColor: 'orange',
-    // borderWidth: 5,
   },
   day_text: {
     flex: 1,
@@ -492,22 +428,16 @@ const styles = StyleSheet.create({
   },
   day_time_ranges_wrapper: {
     flex: 2,
-    // borderColor: 'purple',
-    // borderWidth: 1,
   },
   time_range_wrapper: {
     flexDirection: 'row',
     marginBottom: 8,
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
   time_text_field_wrapper: {
     flex: 1,
     marginRight: 16,
     marginBottom: 0,
     marginLeft: 0,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   all_day_button_closed_button_and_add_button_wrapper: {
     flexDirection: 'row',
@@ -524,9 +454,6 @@ const styles = StyleSheet.create({
   yes_and_no_buttons_wrapper: {
     flexDirection: 'row',
     marginTop: 8,
-    // marginHorizontal: 16,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   yes_button: {
     marginRight: 8,
@@ -538,26 +465,17 @@ const styles = StyleSheet.create({
   section_description: {
     marginTop: 8,
     marginHorizontal: 16,
-    // marginBottom: 12,
-    // borderColor: 'black',
-    // borderWidth: 1,
   },
   horizontal_scrollable_items_wrapper: {
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
   horizontal_scrollable_items_content_wrapper: {
     alignItems: 'flex-start', // ! delete if DraggableFlatlist is used
     paddingVertical: 12, // ! temp value
     paddingHorizontal: 16,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 
   item_input_wrapper: {
     marginRight: 8,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
 
   access_method_button: {

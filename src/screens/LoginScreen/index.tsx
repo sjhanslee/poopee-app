@@ -9,8 +9,6 @@ import routes from '@routes';
 import { useTranslation } from '@hooks';
 import { isProduction } from '@constants';
 
-// const GET_ACCESS_STATUS = 'TEMP_QUERY';
-
 interface LoginScreenProps {
   navigation: NavigationProp<ReactNavigation.RootParamList>;
 }
@@ -56,7 +54,6 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       body: JSON.stringify({ password: userInfo.password }),
     })
       .then((response) => {
-        // console.log('response:', JSON.stringify(response, null, 2));
         if (response.status === 200) {
           // * Password is correct (status 200)
           navigation.navigate(routes.ADMIN);
@@ -88,17 +85,6 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
         contentContainerStyle={styles.vertical_scrollable_text_fields_content_wrapper}
         style={styles.vertical_scrollable_text_fields_wrapper}
       >
-        {/* <TextField
-          labelText={'Username'}
-          placeholder={'dennis'}
-          value={userInfo.username}
-          isRequiredField
-          // showErrorMessage={true}
-          errorMessage={'Required'}
-          onChangeText={(text: string) => onChangeText('username', text)}
-          // onBlur={onBlurPlaceNameField}
-          // autoCapitalize={'words'}
-        /> */}
         <TextField
           labelText={t('login_screen.password')}
           placeholder={t('login_screen.password_placeholder')}
@@ -108,7 +94,6 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           errorMessage={errorMessageText}
           secureTextEntry
           onChangeText={(text: string) => onChangeText('password', text)}
-          // onBlur={onBlurPlaceNameField}
           onSubmitEditing={onLogin}
           autoCapitalize={'none'}
           autoFocus // ! delete?
@@ -132,13 +117,11 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   screen_wrapper: {
-    // marginTop: 24,
   },
   vertical_scrollable_text_fields_content_wrapper: {
     paddingVertical: 24,
   },
   vertical_scrollable_text_fields_wrapper: {
-    // flex: 1,
   },
 
   activity_indicator: {

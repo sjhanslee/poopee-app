@@ -48,11 +48,9 @@ const ImageInput = ({
   const { t } = useTranslation();
 
   const [loading, setLoading] = useState(false);
-  // console.log('loading:', loading);
 
   // * ADDING
   const alertAddingPhotoOption = (action: 'add' | 'replace') => {
-    // console.log('alertAddingPhotoOption:');
     Alert.alert(
       t('image_input.add_photo_alert_title'),
       t('image_input.add_photo_alert_message'),
@@ -81,13 +79,9 @@ const ImageInput = ({
     Alert.alert(
       t('image_input.edit_photo_alert_title'),
       t('image_input.edit_photo_alert_message'),
-      // 'What would you like to do?', // ! temp text // Delete or Replace?
-      // 'Choose from options', // ! temp text (Are you sure you want to delete this image?)
       [
         { text: t('common.delete'), onPress: onDeleteImage, style: 'destructive' }, // style works only on iOS
-        // { text: 'Delete', onPress: () => onChangeImage('delete'), style: 'destructive' }, // style works only on iOS
         { text: t('image_input.replace'), onPress: () => alertAddingPhotoOption('replace'), style: 'default' }, // style works only on iOS
-        // { text: 'Replace', onPress: () => onChangeImage('replace'), style: 'default' }, // style works only on iOS
         { text: t('image_input.view_image'), onPress: toggleViewImageModal, style: 'default' }, // style works only on iOS
         { text: t('common.cancel'), style: 'cancel' }, // style works only on iOS
       ],
@@ -100,21 +94,17 @@ const ImageInput = ({
 
   // * ONPRESS
   const onPress = () => {
-    // console.log('ImageInput onPress line 1');
     // * imageUrl is present -> DELETE or REPLACE / no imageUrl -> ADD
     if (imageUrl) {
       alertEditingPhotoOption();
     } else {
       alertAddingPhotoOption('add');
     }
-    // imageUrl ? alertEditingPhotoOption() : alertAddingPhotoOption('add');
   };
 
   const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'photo_library') => {
-    // console.log('🗾 ImageInput onPressOption LINE_1:');
     try {
       const hasPermission = await getPermissions(option);
-      // console.log('🗾 ImageInput onPressOption hasPermission:', hasPermission);
       if (hasPermission) {
         const imageFiles =
           option === 'camera'
@@ -122,7 +112,6 @@ const ImageInput = ({
             : await choosePhotoFromLibrary(maxNumberOfSelectableImages, maxWidthOrHeight);
         // TODO: add error handling code
         if (imageFiles) {
-          // console.log('onPressOption imageFiles:');
           timeoutId = setTimeout(() => {
             Alert.alert(isProduction ? t('common.error_alert_message') : 'Timeout after 30 seconds', '', [
               { text: 'Close', onPress: () => setLoading(false) },
@@ -131,15 +120,10 @@ const ImageInput = ({
 
           setLoading(true);
           const START_TIME = new Date();
-          // console.log('SETLOADING TRUE');
 
           const resultImageUrls = await Promise.all(
             imageFiles.map(async (imageFile, index) => {
-              // if (index === 1) {
-              //   throw new Error('FAKE ERROR'); // ! delete code
-              // }
               const uploadedImageUrl = await uploadImage(imageFile);
-              // console.log('uploadedImageUrl:', uploadedImageUrl);
               return uploadedImageUrl;
             }),
           )
@@ -149,42 +133,24 @@ const ImageInput = ({
                   ? t('common.error_alert_message')
                   : `ImageInput onPressOption Promise.all error', ${error.message}`,
               );
-              // console.error('ImageInput onPressOption Promise.all error', error);
               return false;
             })
             .finally(() => {
-              // console.log('ImageInput onPressOption Promise.all finally');
               const END_TIME = new Date();
               const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
-              // console.log('===========', SECONDS, 'SECONDS ===========');
               setTimeout(() => {
                 setLoading(false);
-                // console.log('SETLOADING FALSE');
               }, 1000);
               clearTimeout(timeoutId);
             });
-          // const END_TIME = new Date();
-          // const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000;
-          // console.log('===========', SECONDS, 'SECONDS ===========');
-
-          // console.log(
-          //   '⭐️ ImageInput onPressOption PARALLEL resultImageUrls:',
-          //   JSON.stringify(resultImageUrls, null, 2),
-          // );
 
           if (resultImageUrls.length > 0) {
             if (action === 'add') {
-              // console.log('🫁🫁🫁 ADDDDDDDDDDD');
-              // onAddImages(maxNumberOfSelectableImages === 1 ? resultImageUrls[0] : resultImageUrls); // ! temporarily commented out
               onAddImages(resultImageUrls);
             } else {
-              // console.log('🫁🫁🫁 REPLACEEEEEEE');
               onReplaceImage(imageUrl, resultImageUrls[0]);
             }
           }
-          // else {
-          //   Alert.alert('FAILED TO UPLOAD IMAGES. PLEASE TRY AGAIN');
-          // }
         }
       } else {
         alertUserToGrantPermission(option);
@@ -204,25 +170,6 @@ const ImageInput = ({
       ],
     );
   };
-
-  // const onPressOption = async (action: 'add' | 'replace', option: 'camera' | 'photo_library') => {
-  //   // console.log('👆 ImageInput onPressOption action', action.toUpperCase(), 'option:', option.toUpperCase());
-  //   const newImageUrls = await (option === 'camera'
-  //     ? takePhoto()
-  //     : choosePhotoFromLibrary(maxNumberOfSelectableImages));
-
-  //   // console.log('ImageInput onPressOption newImageUrls result:', JSON.stringify(newImageUrls, null, 2));
-  //   if (newImageUrls) {
-  //     if (action === 'add') {
-  //       // console.log('🫁🫁🫁 ADDDDDDDDDDD');
-  //       onAddImages(maxNumberOfSelectableImages === 1 ? newImageUrls[0] : newImageUrls);
-  //     } else {
-  //       // console.log('🫁🫁🫁 REPLACEEEEEEE');
-  //       onReplaceImage(imageUrl, newImageUrls[0]);
-  //     }
-  //     // onChangeImage(imageFile);
-  //   }
-  // };
 
   return (
     <>

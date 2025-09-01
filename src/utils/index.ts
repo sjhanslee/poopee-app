@@ -81,7 +81,6 @@ export const getFloorRestroomFeatures = (floorLocations: any) => {
       }
     }
   });
-  // console.log('👿👿👿👿👿👿 getFloorRestroomFeatures restroomFeatures:', JSON.stringify(restroomFeatures, null, 2));
   return restroomFeatures;
 };
 
@@ -133,7 +132,6 @@ export const getLocationRestroomFeatures = (restrooms: any) => {
       // todo: add baby changing station-related code
     }
   });
-  // console.log('🥶🥶🥶🥶🥶 getLocationRestroomFeatures restroomFeatures:', JSON.stringify(restroomFeatures, null, 2));
 
   return restroomFeatures;
 };
@@ -201,70 +199,48 @@ const PERMISSION_TYPES: any = {
 };
 
 export const getPermissions = async (permissionType: PermissionType) => {
-  // console.log('🛠 utils#1 getPermissions LINE_1:');
   try {
     // todo: check both ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION for android
     // ㄴ const checkPermission = isIos ? await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE) : await checkMultiple(...)
     // const permission = isIos ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
     const permission = PERMISSION_TYPES[permissionType][platformType];
-    // console.log('🛠 utils#1 getPermissions permission:', permission);
     const checkPermission = await check(permission);
-    // console.log('🛠 ✅ utils#1 getPermissions CHECK:', checkPermission);
-    // if (checkPermission === RESULTS.UNAVAILABLE) {}; // finally came across this when trying to access photo library in android simulator
-    // if (checkPermission === RESULTS.LIMITED) {}; // * ex. when user only allows access to selected photos in photo library
+
     if (checkPermission === RESULTS.DENIED) {
       const requestPermission = await request(permission);
-      // console.log('🛠 ✅ utils#1 getPermissions REQUEST:', requestPermission);
-      // if (requestPermission === RESULTS.DENIED) {}; // ! not sure if needed (android)
       return requestPermission === RESULTS.GRANTED;
     } else {
       return checkPermission === RESULTS.GRANTED || checkPermission === RESULTS.LIMITED; // todo: make sure 'limited' works (I think it's supposed to only show selected photos in the photo library)
     }
   } catch (error) {
-    console.warn('🛠 ❌ utils#1 getPermissions error', error);
     return false;
     // todo: setErrorMessage
     // todo: add "try again" Alert if this shows up
-  } finally {
-    // console.log('🛠 utils#1 getPermissions FINALLY');
   }
 };
 
 export const getUserCoordinates = async () => {
-  // console.log('🛠 utils#2 getUserCoordinates:');
-  // const START_TIME = new Date(); // ! temp
   return new Promise((resolve, reject) => {
     Geolocation.getCurrentPosition(
       (position) => {
         const { coords } = position;
         const latitude = roundDecimalNumber(coords.latitude);
         const longitude = roundDecimalNumber(coords.longitude);
-        // const END_TIME = new Date(); // ! temp
-        // const SECONDS = (END_TIME.getTime() - START_TIME.getTime()) / 1000; // ! temp
-        // console.log('🛠 ⏰ utils#2 getUserCoordinates ===========', SECONDS, 'SECONDS ==========='); // ! temp
         const coordinates: Coordinates = { latitude, longitude };
-        // console.log('🛠 ✅ utils#2 getUserCoordinates success, coordinates:', JSON.stringify(coordinates, null, 2));
         resolve(coordinates);
-        // console.log('AFTER RESOLVE');
-        // return roundedCoordinates;
       },
       (error) => {
-        console.warn('🛠 ❌ utils#2 getUserCoordinates Geolocation error', error.message); // ✅ _ times
         // todo: add "try again" Alert if this shows up
         reject(new Error(error.message)); // todo: find out why this rejection doesn't seem to do anything
-        // reject(error.message);
       },
       {
-        // enableHighAccuracy: true, // ! delete, may be the reason why it's sometimes taking 10 seconds to get location
         enableHighAccuracy: false, // ! default is false, delete if it still doesn't fix 10 seconds delay
         accuracy: { android: 'balanced', ios: 'nearestTenMeters' },
-        // accuracy: { android: 'low', ios: 'reduced' },
         timeout: 15000, // ! temp value
         maximumAge: 20000, // ! temp value
       },
     );
   }).catch((error) => {
-    console.warn('🛠 ❌ utils#2 getUserCoordinates error', error.message);
     return error.message; // * this catch statement was crucial to eliminate unhandled Promise rejection warning
   });
 };
@@ -273,9 +249,6 @@ export const getUserCoordinates = async () => {
 const omitTypename = (key: string, value: any) => (key === '__typename' ? undefined : value);
 
 export const getCleansedObject = (obj: any) => {
-  // console.log('getCleansedObject called');
-  // console.log('BEFORE getCleansedObject obj:', JSON.stringify(obj, null, 2));
   const cleansedObject = JSON.parse(JSON.stringify(obj), omitTypename);
-  // console.log('AFTER getCleansedObject cleansedObject:', JSON.stringify(cleansedObject, null, 2));
   return cleansedObject;
 };

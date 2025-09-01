@@ -22,11 +22,6 @@ const FloorItemList = ({ placeId, floors, restroomSuggestions, isAdmin = false }
   const navigation = useNavigation();
   const { t } = useTranslation();
 
-  // const [selectedFloorCode, setSelectedFloorCode] = useState('');
-  // const [selectedLocationImageUrl, setSelectedLocationImageUrl] = useState('');
-
-  // console.log('FloorItemList placeId:', placeId, 'floors', JSON.stringify(floors, null, 2));
-
   const reversedFloors = floors.slice().reverse(); // * reverse floors without mutating the array
 
   const goToFloorGuideScreen = (floorCode: string) => {
@@ -46,7 +41,6 @@ const FloorItemList = ({ placeId, floors, restroomSuggestions, isAdmin = false }
   };
 
   const onPressFloorItem = (floorCode: string) => {
-    // console.log('onPressFloorItem:', floorCode);
     goToFloorGuideScreen(floorCode);
   };
 
@@ -63,7 +57,6 @@ const FloorItemList = ({ placeId, floors, restroomSuggestions, isAdmin = false }
       </View>
       {reversedFloors.map((floor) => {
         const { floorCode, order, restroomFeatures, locations } = floor;
-        // const isSelectedFloor = selectedFloorCode === floorCode; // ! delete (old)
         return (
           <FloorItem
             key={floorCode}

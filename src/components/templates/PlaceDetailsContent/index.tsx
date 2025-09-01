@@ -21,8 +21,6 @@ import { allFemaleRestroomsHaveNoFixturesInfo, getPlaceFullName, getPricePoint }
 import { useTranslation } from '@hooks';
 import TempLoadingImage from '@images/rectangle_gray.png';
 import TempNoImage from '@images/poopee_logo.png';
-// import TempNoImage from '@images/no_image.png';
-// import MarkerImage from '@images/map_marker_blue.png';
 
 // TODO: work on component
 // todo: create RestroomItemList component and move selectedRestroom state, onPressRestroom function there (same for same logic in LocationItem)
@@ -41,32 +39,24 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
   const navigation = useNavigation();
   const { top: topInset } = useSafeAreaInsets();
   const { t } = useTranslation();
-  // console.log('🅰️ 🅰️ 🅰️ PlaceDetailsContent:', JSON.stringify(getCleansedObject(place), null, 2));
-  // console.log('🅰️ PlaceDetailsContent restroomSuggestions:', JSON.stringify(restroomSuggestions, null, 2));
 
   const [imageAspectRatios, setImageAspectRatios] = useState<number[]>([]); // * width/height ratio (ex. width: 1600, height: 900 -> 16/9)
 
   const [selectedRestroom, setSelectedRestroom] = useState<string | null>(null); // * ONLY FOR PLACE = RESTROOM
   const [selectedLocationImageUrl, setSelectedLocationImageUrl] = useState<string | null>(
     null,
-    // 'https://poopee-image-bucket.s3.us-west-1.amazonaws.com/02%3A46%3A06.063Z-244839064.jpeg',
   ); // * ONLY FOR SINGLE FLOOR PLACES WITH MULTIPLE LOCATIONS
 
   const restroomImageUrls: string[] = place.restroomImages.map((image) => image.url);
   const allPlaceImageUrls: string[] = place.imageUrls; // todo: rename variable since it won't be all the images (in the future, at least)
-  // const allPlaceImageUrls: string[] = [...place.imageUrls, ...restroomImageUrls]; // todo: rename variable since it won't be all the images (in the future, at least)
-  // const allPlaceImageUrls: string[] = place.imageUrls;
-  // console.log('🍔🍔🍔 🍔🍔🍔 🍔🍔🍔 allPlaceImageUrls:', JSON.stringify(allPlaceImageUrls, null, 2));
   const hasAspectRatios: boolean = allPlaceImageUrls.length === imageAspectRatios.length;
   const isMultiFloor: boolean = place.floors.length > 1;
-  // const isSingleFloor = place.floors.length === 1 && place.floors[0].floorCode === 'single_floor';
   const isSingleFloor: boolean = place.floors.length === 1;
   const placeIsRestroom: boolean =
     place.specificCategory === 'public_restroom' &&
     place.floors[0].floorCode === 'single_floor' &&
     place.floors[0].locations[0].description === 'single_location';
 
-  // https://www.youtube.com/watch?v=czP_egcFM9k
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollOffset = useScrollViewOffset(scrollRef);
 
@@ -89,7 +79,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
 
   const headerAnimatedStyle = useAnimatedStyle(() => {
     return {
-      // opacity: interpolate(scrollOffset.value, [IMAGE_HEIGHT / 1.66, IMAGE_HEIGHT / 1.25], [0, 1]),
       opacity: interpolate(scrollOffset.value, [IMAGE_HEIGHT / 3, IMAGE_HEIGHT / 2], [0, 1]),
     };
   });
@@ -98,11 +87,9 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     return {
       backgroundColor: interpolateColor(
         scrollOffset.value,
-        // [IMAGE_HEIGHT / 1.66, IMAGE_HEIGHT / 1.25],
         [IMAGE_HEIGHT / 3, IMAGE_HEIGHT / 2],
         [colors.LIGHT_GRAY, colors.PRIMARY],
       ),
-      // opacity: interpolate(scrollOffset.value, [0, IMAGE_HEIGHT / 1.25], [0.7, 1]),
       opacity: interpolate(scrollOffset.value, [0, IMAGE_HEIGHT], [0.7, 1]),
     };
   });
@@ -111,24 +98,17 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     return {
       tintColor: interpolateColor(
         scrollOffset.value,
-        // [0, IMAGE_HEIGHT / 1.5], // Input range
         [IMAGE_HEIGHT / 3, IMAGE_HEIGHT / 2], // Input range
         [colors.DARK_GRAY, colors.SECONDARY],
       ),
     };
   });
 
-  // const placeFullName = useMemo(() => getPlaceFullName(place.name, place.areaName), [place.name, place.areaName]); // todo: find out why it's still rendering twice
-
-  // ! removed cheapestItem from getPendingPlaces (it's in getPendingPlace though)
-  // const pricePointText = !place.cheapestItem ? t('common.free') : getPricePoint(place.cheapestItem) + '~';
-
   const placeName = getPlaceFullName(place.name, place.areaName);
 
   // * Header-related useEffect
   useEffect(() => {
     navigation.setOptions({
-      // headerTransparent: true,
       headerBackground: () => <Animated.View style={[styles.header, { height: topInset + 48 }, headerAnimatedStyle]} />,
       headerLeft: () => (
         <IconButton
@@ -153,17 +133,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
           {placeName}
         </Animated.Text>
       ),
-      // headerRight: isAdmin
-      //   ? () => (
-      //       <IconButton
-      //         icon={'more_vertical'}
-      //         buttonType={'text'}
-      //         theme={'secondary'}
-      //         onPress={onPressMoreOptionsButton}
-      //         // buttonStyle={{ marginRight: 4, marginBottom: 8 }}
-      //       />
-      //     )
-      //   : null,
     });
   }, [navigation]);
 
@@ -179,10 +148,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     switch (place.specificCategory) {
       case 'public_restroom':
         return t('list_card.pay_to_use');
-      // case 'public_atrium':
-      // case 'public_building':
-      // case 'public_library':
-      // case 'community_center':
       case 'coffee_shop':
       case 'juice_bar':
       case 'bakery':
@@ -240,25 +205,19 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             (width, height) => {
               try {
                 const aspectRatio = parseFloat((width / height).toFixed(2)); // * rounded to 2 decimal places
-                // console.log(index, 'aspectRatio:', aspectRatio);
                 resolve(aspectRatio);
               } catch (error) {
-                // console.log('1️⃣ ❌❌❌ error:', JSON.stringify(error, null, 2));
                 reject(error);
               }
             },
             (error) => {
-              // console.log('2️⃣ ❌❌❌ error:', error.message);
               reject(error);
             },
           );
         });
       }),
     ).catch((error) => {
-      // console.log('3️⃣ ❌❌❌ error:', error.message);
-      // Alert.alert(`ListCard error: ${error.message}`);
     });
-    // console.log('aspectRatios:', JSON.stringify(aspectRatios, null, 2));
     setImageAspectRatios(aspectRatios as number[]);
   };
 
@@ -280,7 +239,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
   };
 
   const onPressLocationItem = (locationImageUrl: string) => {
-    // console.log('onPressLocationItem:', locationImageUrl);
     if (locationImageUrl !== selectedLocationImageUrl) {
       setSelectedLocationImageUrl(locationImageUrl); // * select
     } else {
@@ -288,79 +246,11 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     }
   };
 
-  // // * ASYNC AWAIT W/ CHATGPT
-  // const onPressMap = () => {
-  //   const options = ['Cancel', 'Google Maps'];
-  //   if (isIos) {
-  //     options.push('Apple Maps');
-  //   }
-
-  //   ActionSheetIOS.showActionSheetWithOptions(
-  //     {
-  //       options,
-  //       cancelButtonIndex: 0,
-  //       userInterfaceStyle: 'light',
-  //     },
-  //     async (buttonIndex) => {
-  //       try {
-  //         const scheme = Platform.select({ ios: 'maps://', android: 'geo:0,0' });
-  //         const latLng = `${place.coordinates.latitude},${place.coordinates.longitude}`;
-  //         const label = getPlaceFullName(place.name, place.areaName);
-  //         const url = Platform.select({
-  //           ios: `${scheme}?q=${label}&ll=${latLng}`,
-  //           // ios: `http://maps.apple.com/?daddr=${latLng}`,
-  //           // ios: `https://www.google.com/maps/search/?api=1&query=${label}&center=${latLng}`,
-  //           android: `${scheme}?q=${latLng}(${label})`,
-  //         });
-  //         console.log('url:', url);
-  //         switch (buttonIndex) {
-  //           // cancel action
-  //           case 0:
-  //             break;
-  //           case 1:
-  //             // * Open Google Maps on iOS
-  //             if (isIos) {
-  //               const isGoogleMapsSupported = await Linking.canOpenURL('comgooglemaps://');
-  //               console.log('Google Maps isSupported:', isGoogleMapsSupported);
-  //               if (isGoogleMapsSupported) {
-  //                 Linking.openURL('comgooglemaps://?q=' + label);
-  //               } else {
-  //                 Alert.alert("Can't open Google Maps");
-  //               }
-  //             } else {
-  //               // * Open Google Maps on Android
-  //               Linking.openURL(url as string);
-  //             }
-  //             break;
-  //           case 2:
-  //             // * Open Apple Maps on iOS
-  //             if (isIos) {
-  //               const isAppleMapsSupported = await Linking.canOpenURL('maps://');
-  //               console.log('Apple Maps isSupported:', isAppleMapsSupported);
-  //               if (isAppleMapsSupported) {
-  //                 Linking.openURL(url as string);
-  //               } else {
-  //                 Alert.alert("Can't open Apple Maps");
-  //               }
-  //             }
-  //             break;
-  //           default:
-  //             break;
-  //         }
-  //       } catch (error) {
-  //         Alert.alert(`onPressMap ERROR: ${error?.message} | ${error?.networkError?.result?.errors[0].message}`);
-  //       }
-  //     },
-  //   );
-  // };
-
   // * ASYNC AWAIT
   const onPressMap = () => {
     ActionSheetIOS.showActionSheetWithOptions(
       {
-        // options: ['Cancel', 'Google Maps', 'Apple Maps'],
         options: ['Cancel', isIos ? 'Apple Maps' : 'Google Maps'],
-        // destructiveButtonIndex: 2,
         cancelButtonIndex: 0,
         userInterfaceStyle: 'light',
       },
@@ -370,7 +260,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
         const label = getPlaceFullName(place.name, place.areaName);
         const url = Platform.select({
           ios: `${scheme}${label}@${latLng}`,
-          // ios: `http://maps.apple.com/?daddr=${latLng}`,
           android: `${scheme}${latLng}(${label})`,
         });
         switch (buttonIndex) {
@@ -383,7 +272,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
             if (isSupported) {
               // * Open Apple Maps for iOS / Google Maps for Android
               Linking.openURL(url as string);
-              // Linking.openURL('comgooglemaps://?q=Your%20Location');
             } else {
               // * Maps app is not available
               Alert.alert("Can't open Maps");
@@ -400,10 +288,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
     <>
       <Animated.ScrollView
         ref={scrollRef}
-        // onScroll={(event) => {
-        //   const scrolling = event.nativeEvent.contentOffset.y;
-        //   console.log('onScroll scrolling:', scrolling);
-        // }}
         scrollEventThrottle={16}
         scrollIndicatorInsets={{ right: 1 }}
         contentContainerStyle={styles.vertical_scrollable_content_wrapper}
@@ -413,7 +297,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
           {allPlaceImageUrls.length >= 2 && hasAspectRatios ? (
             <Animated.FlatList
               data={allPlaceImageUrls} // imageCategory: 'exterior'
-              // data={[{ gender: '', type: '', floorCode: '', url: place.mainImageUrl }, ...place.restroomImages]} // imageCategory: 'exterior' // ! delete
               renderItem={({ item, index }) => (
                 <Pressable onPress={() => onPressImage(allPlaceImageUrls, index)} style={{ flexDirection: 'row' }}>
                   <Image
@@ -429,7 +312,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
               )}
               horizontal
               showsHorizontalScrollIndicator={false}
-              // bounces={false}
               style={[styles.horizontal_scrollable_top_images_wrapper, imageYAnimatedStyle]}
             />
           ) : allPlaceImageUrls.length === 1 && hasAspectRatios ? (
@@ -475,9 +357,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                   wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
                 />
               )}
-              {/* {pricePointText != null && (
-              <Badge text={pricePointText} wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]} />
-            )} */}
               {place.cheapestItem && (
                 <Badge
                   text={getPricePoint(place.cheapestItem) + '~'}
@@ -493,13 +372,8 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                         'place_details_content.specific_category_missing',
                       )})`
                 }
-                // textStyle={!place.specificCategory && { color: 'red' }}
                 wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
               />
-              {/* <Badge
-              text={place.specificCategory || `${place.generalCategory} (specific category missing)`}
-              wrapperStyle={styles.gray_badge}
-            /> */}
               {place.paymentOption.isCashOnly && (
                 <Badge
                   text={t('common.cash_only')}
@@ -519,8 +393,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                 <Badge
                   text={t('place_details_content.female_fixture_info_missing')}
                   textStyle={{ color: fontColors.RED }}
-                  // wrapperStyle={styles.badge_with_margin_right}
-                  // wrapperStyle={styles.gray_badge}
                   wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
                 />
               )}
@@ -530,7 +402,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                   isBoldText
                   textStyle={{ color: fontColors.PURPLE }}
                   wrapperStyle={[styles.badge_with_margin_right, styles.gray_badge]}
-                  // wrapperStyle={styles.badge_with_margin_right}
                 />
               )}
             </View>
@@ -574,12 +445,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                   wrapperStyle={styles.section_label}
                 />
                 {place.floors[0].locations.map((location, index, array) => {
-                  // console.log('😎 location:', JSON.stringify(location, null, 2));
                   const locationImageUrl = location.imageUrls[0];
-                  // console.log('isSelected', locationImageUrl === selectedLocationImageUrl);
-                  // const suggestedEdits = restroomSuggestions?.filter((suggestion) => {
-                  //   return suggestion.restroom.gender === gender && suggestion.restroom.type === type;
-                  // });
                   return (
                     <View key={locationImageUrl}>
                       <LocationItem
@@ -609,11 +475,9 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
               <View style={styles.section_wrapper}>
                 <Label
                   text={t('place_details_content.menu')}
-                  // text={t('place_details_content.menu')}
                   wrapperStyle={styles.section_label}
                 />
                 <ScrollView
-                  // todo: create ItemInputList organism
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.horizontal_scrollable_menu_items_content_wrapper}
@@ -633,11 +497,7 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
                           defaultSource={TempLoadingImage}
                           resizeMode={'cover'}
                           style={[styles.image]}
-                          // style={[styles.image, { width: imageWidths[index] }]}
                         />
-                        {/* <Text numberOfLines={3} style={{ width: 100, marginTop: 12, textAlign: 'center' }}>
-                    temp temp temp temp temp
-                  </Text> */}
                       </Pressable>
                     );
                   })}
@@ -691,15 +551,12 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
               zoomEnabled={false}
               rotateEnabled={false}
               scrollEnabled={false}
-              // showsPointsOfInterest={false}
               onPress={onPressMap}
               loadingIndicatorColor={colors.SECONDARY}
               loadingBackgroundColor={colors.PRIMARY}
               style={styles.map}
-              // customMapStyle={mapStyles2}
             >
               <Marker coordinate={place.coordinates}>
-                {/* <Image source={MarkerImage} style={styles.map_marker_image} /> */}
                 <View
                   style={[styles.circular_marker, { backgroundColor: colors.PRIMARY, borderColor: colors.SECONDARY }]}
                 />
@@ -717,8 +574,6 @@ const PlaceDetailsContent = ({ place, restroomSuggestions, isAdmin = false, chil
 const styles = StyleSheet.create({
   header: {
     backgroundColor: colors.PRIMARY,
-    // height: 108, // 100, 103?
-    // height: 120,
   },
 
   vertical_scrollable_wrapper: {
@@ -748,7 +603,6 @@ const styles = StyleSheet.create({
   badges_and_opening_hours_wrapper: {
     paddingTop: 24,
     paddingBottom: 12,
-    // paddingVertical: 24,
     paddingHorizontal: 16,
   },
   place_name_text_wrapper: {
@@ -809,11 +663,6 @@ const styles = StyleSheet.create({
     height: 200,
     width: '100%',
   },
-  // map_marker_image: {
-  //   width: 25,
-  //   height: 33,
-  //   bottom: 16.5, // * half of height
-  // },
   circular_marker: {
     width: 16,
     height: 16,

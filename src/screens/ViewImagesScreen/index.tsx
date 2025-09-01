@@ -34,33 +34,13 @@ const ViewImagesScreen: React.FC<ViewImagesScreenProps> = ({ navigation, route }
     <View style={styles.view_images_screen_wrapper}>
       <Gallery
         data={images}
-        // renderItem={}
         keyExtractor={(item, index) => index}
         initialIndex={initialIndex}
-        // numToRender={}
         emptySpaceWidth={0}
-        // doubleTapScale={}
-        // doubleTapEnabled={}
-        // doubleTapInterval={}
         maxScale={3}
-        // pinchEnabled={false} // ! delete
-        // disableTransitionOnScaledImage // ! delete
-        // hideAdjacentImagesOnScaledImage // ! not sure if working
-        // disableVerticalSwipe
-        // disableSwipeUp
         loop
-        // containerDimensions={}
-        // onScaleChange={() => console.log('onScaleChange')}
-        // onScaleChangeRange={{start, end}}
         onIndexChange={onIndexChange}
-        // onSwipeToClose={() => console.log('onSwipeToClose')}
         onSwipeToClose={onClose}
-        // onTap={() => console.log('onTap')}
-        // onDoubleTap={() => console.log('onDoubleTap')}
-        // onLongPress={() => console.log('onLongPress')}
-        // onScaleStart={() => console.log('onScaleStart')}
-        // onScaleEnd={() => console.log('onScaleEnd')}
-        // onPanStart={() => console.log('onPanStart')}
         style={styles.gallery_wrapper}
       />
       <IconButton
@@ -77,12 +57,8 @@ const ViewImagesScreen: React.FC<ViewImagesScreenProps> = ({ navigation, route }
 const styles = StyleSheet.create({
   view_images_screen_wrapper: {
     flex: 1,
-    // borderColor: 'blue',
-    // borderWidth: 5,
-    // backgroundColor: 'blue',
   },
   gallery_wrapper: {
-    // backgroundColor: colors.SECONDARY,
   },
   exit_button: {
     position: 'absolute',

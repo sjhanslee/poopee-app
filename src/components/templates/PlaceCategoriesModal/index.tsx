@@ -30,27 +30,17 @@ const PlaceCategoriesModal = ({
   const { t } = useTranslation();
 
   const [selectedCategories, setSelectedCategories] = useState(initialSelectedCategories);
-  // console.log('1️⃣PlaceCategoriesModal INIT_CAT:', JSON.stringify(initialSelectedCategories, null, 2));
-  // console.log('2️⃣PlaceCategoriesModal SELE_CAT:', JSON.stringify(selectedCategories, null, 2));
 
   const expandAllCategoryContent = type === 'filter';
 
-  // useEffect(() => {
-  //   console.log('PlaceCategoriesModal MOUNT');
-  //   return () => console.log('PlaceCategoriesModal UN_MOUNT');
-  // }, []);
-
   const onPressGeneralCategory = (generalCategory: string) => {
-    // console.log('onPressGeneralCategory:', generalCategory);
     if (type === 'add_place') {
       const isSelecting = selectedCategories.length === 0 || selectedCategories[0].generalCategory !== generalCategory;
-      // console.log('isSelecting:', isSelecting);
       setSelectedCategories(isSelecting ? [{ generalCategory, specificCategories: [] }] : []);
     }
     if (type === 'filter') {
       // todo: rename 'isSelecting' -> it doesn't make sense here since part of the logic in 'deselecting' section is actually selecting (the last setSelectedCategories)
       const isSelecting = selectedCategories.every((category) => category.generalCategory !== generalCategory);
-      // console.log('onPressGeneralCategory type === filter isSelecting:', isSelecting);
       if (isSelecting) {
         // * selecting
         setSelectedCategories((prevCategories) => {
@@ -82,7 +72,6 @@ const PlaceCategoriesModal = ({
   };
 
   const onPressSpecificCategory = (generalCategory: string, specificCategory: string) => {
-    // console.log('onPressSpecificCategory:', generalCategory, specificCategory);
     if (type === 'add_place') {
       const isSelecting = selectedCategories[0].specificCategories[0] !== specificCategory;
       setSelectedCategories((prevCategories) => {
@@ -93,11 +82,8 @@ const PlaceCategoriesModal = ({
       const generalCategoryIndex = selectedCategories.findIndex(
         (category) => category.generalCategory === generalCategory,
       );
-      // console.log('generalCategoryIndex:', generalCategoryIndex);
       const isGeneralCategoryAlreadySelected = generalCategoryIndex !== -1;
-      // console.log('isGeneralCategoryAlreadySelected:', isGeneralCategoryAlreadySelected);
       const specificCategories = selectedCategories[generalCategoryIndex]?.specificCategories;
-      // console.log('specificCategories:', specificCategories?.length);
       // todo: refactor 'isSelecting' variable
       const isSelecting =
         !isGeneralCategoryAlreadySelected || // general category is not selected yet
@@ -106,7 +92,6 @@ const PlaceCategoriesModal = ({
       //   isGeneralCategoryAlreadySelected &&
       //   (specificCategories.length === 0 || specificCategories.includes(specificCategory))
       // );
-      // console.log('isSelecting:', isSelecting);
       if (isSelecting) {
         // * selecting
         if (isGeneralCategoryAlreadySelected) {
@@ -121,7 +106,6 @@ const PlaceCategoriesModal = ({
               ...prevCategories[generalCategoryIndex],
               specificCategories: updatedSpecificCategories,
             };
-            // console.log('🥲1️⃣ updatedCategories:', JSON.stringify(updatedCategories, null, 2));
             return updatedCategories;
           }); // ✅ fixed
         } else {
@@ -130,7 +114,6 @@ const PlaceCategoriesModal = ({
             const updatedCategories = [...prevCategories];
             const newCategory = { generalCategory, specificCategories: [specificCategory] };
             updatedCategories.push(newCategory);
-            // console.log('🥲2️⃣ updatedCategories:', JSON.stringify(updatedCategories, null, 2));
             return updatedCategories;
           }); // ✅
         }
@@ -138,12 +121,10 @@ const PlaceCategoriesModal = ({
         // * deselecting
         // * specificCategories: [] -> add all specific categories except 1
         if (specificCategories.length === 0) {
-          // console.log('deselecting');
           // todo: fix
           setSelectedCategories((prevCategories) => {
             const updatedCategories = [...prevCategories];
             const index = allCategories.findIndex((category) => category.name === generalCategory);
-            // console.log('index:', index);
             const updatedSpecificCategories: string[] = [];
             allCategories[index].specificCategories.forEach((speCat) => {
               const isNotSelectedCategory = speCat.name !== specificCategory;
@@ -155,7 +136,6 @@ const PlaceCategoriesModal = ({
               ...prevCategories[generalCategoryIndex],
               specificCategories: updatedSpecificCategories,
             };
-            // console.log('🥲4️⃣ updatedCategories:', JSON.stringify(updatedCategories, null, 2));
             return updatedCategories;
           }); // ✅ fixed
         }
@@ -163,14 +143,12 @@ const PlaceCategoriesModal = ({
         else {
           const isOnlySelectedSpecificCategory =
             selectedCategories[generalCategoryIndex].specificCategories.length === 1;
-          // console.log('isOnlySelectedSpecificCategory:', isOnlySelectedSpecificCategory);
           if (isOnlySelectedSpecificCategory) {
             // * is the last selected specific category -> delete general category object
             setSelectedCategories((prevCategories) => {
               const updatedCategories = prevCategories.filter(
                 (category) => category.generalCategory !== generalCategory,
               );
-              // console.log('🥲5️⃣ updatedCategories:', JSON.stringify(updatedCategories, null, 2));
               return updatedCategories;
             }); // ✅
           } else {
@@ -186,7 +164,6 @@ const PlaceCategoriesModal = ({
                 ...prevCategories[generalCategoryIndex],
                 specificCategories: updatedSpecificCategories,
               };
-              // console.log('🥲6️⃣ updatedCategories:', JSON.stringify(updatedCategories, null, 2));
               return updatedCategories;
             }); // ✅ fixed
           }
@@ -207,24 +184,19 @@ const PlaceCategoriesModal = ({
         {allCategories.map((generalCategory, index) => {
           const { name, icon, specificCategories } = generalCategory;
           const generalCategoryIndex = selectedCategories.findIndex((category) => category.generalCategory === name);
-          // todo: refactor allSpecificCategoriesSelected and isGeneralCategorySelected
           const allSpecificCategoriesSelected =
             selectedCategories[generalCategoryIndex]?.specificCategories.length === 0 ||
             selectedCategories[generalCategoryIndex]?.specificCategories.length === specificCategories.length;
           const isGeneralCategorySelected =
             type === 'add_place' ? generalCategoryIndex !== -1 : allSpecificCategoriesSelected;
-          // console.log('isGeneralCategorySelected:', isGeneralCategorySelected);
           return (
             <View key={name}>
               <Button
                 text={t(`place_general_categories.${name}`)}
-                // iconLeft={icon} // ! temporarily commented out
                 iconRight={isGeneralCategorySelected ? 'check' : undefined}
                 buttonShapeType={'rectangle'}
                 buttonSizeType={'large'}
-                // theme={'white'}
                 theme={isGeneralCategorySelected ? 'secondary' : 'white'} // ! delete
-                // showDefaultIconColor // todo: uncomment line after finding right icons for each general category
                 onPress={() => onPressGeneralCategory(name)}
                 textStyle={styles.general_category_text}
                 buttonStyle={[styles.general_category_button_wrapper, { borderTopWidth: index === 0 ? 5 : 0 }]}
@@ -232,16 +204,11 @@ const PlaceCategoriesModal = ({
               {(expandAllCategoryContent || isGeneralCategorySelected) && (
                 <View style={styles.specific_categories_wrapper}>
                   {specificCategories.map((specificCategory) => {
-                    // todo: refactor isSpecificCategorySelected
                     const isSpecificCategorySelected =
                       type === 'add_place'
                         ? selectedCategories[0].specificCategories[0] === specificCategory.name
                         : selectedCategories[generalCategoryIndex]?.specificCategories.length === 0 ||
                           selectedCategories[generalCategoryIndex]?.specificCategories.includes(specificCategory.name);
-                    // const isSpecificCategorySelected =
-                    //   selectedCategories[generalCategoryIndex]?.specificCategories.length === 0 ||
-                    //   selectedCategories[generalCategoryIndex]?.specificCategories.includes(specificCategory.name);
-                    // console.log('isSpecificCategorySelected:', isSpecificCategorySelected);
                     return (
                       <Button
                         key={specificCategory.name}
@@ -250,8 +217,6 @@ const PlaceCategoriesModal = ({
                         buttonShapeType={'rectangle'}
                         buttonSizeType={'small'}
                         theme={'light_yellow'}
-                        // theme={isSpecificCategorySelected ? 'secondary' : 'light_yellow'} // ! delete
-                        // showDefaultIconColor
                         numberOfLines={2}
                         onPress={() => onPressSpecificCategory(generalCategory.name, specificCategory.name)}
                         textStyle={styles.specific_category_text}
@@ -282,8 +247,6 @@ const PlaceCategoriesModal = ({
 const styles = StyleSheet.create({
   vertical_scrollable_category_items_content_wrapper: {
     paddingVertical: 24,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 
   general_category_button_wrapper: {
@@ -293,35 +256,23 @@ const styles = StyleSheet.create({
   },
   general_category_text: {
     marginRight: 8,
-    // marginHorizontal: 8, // ! temporarily commented out
-    // borderColor: 'purple',
-    // borderWidth: 1,
   },
 
   specific_categories_wrapper: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    // borderColor: 'orange',
-    // borderWidth: 5,
     borderBottomColor: colors.GRAY_LINE_1,
     borderBottomWidth: 5,
   },
   specific_category_button_wrapper: {
     justifyContent: 'flex-start',
     width: '50%',
-    // height: 72, // height of two lines of text (55 in iPhone 12 Pro with second biggest text size set in iPhone Settings) + paddingVertical (8 * 2 = 16), will have to change if font changes
-    // height: 62, // height of two lines of text (44.3) + paddingVertical (8 * 2 = 16), will have to change if font changes
     minHeight: 62,
-    // height: 60.3, // height of two lines of text (44.3) + paddingVertical (8 * 2 = 16), will have to change if font changes
     paddingVertical: 8,
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
   specific_category_text: {
     flex: 1,
     textAlign: 'left',
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
 });
 

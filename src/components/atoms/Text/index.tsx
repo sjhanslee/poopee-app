@@ -7,7 +7,6 @@ interface TextProps {
   type?: HeadingType | LabelType | BodyType | 'button' | 'button_large';
   children: any;
   numberOfLines?: number;
-  // onTextLayout?: (event) => void;
   excludeFontPadding?: boolean;
   style?: any;
 }
@@ -16,16 +15,13 @@ const AppText = ({
   type = 'body',
   children,
   numberOfLines,
-  // onTextLayout,
   excludeFontPadding,
   style,
   ...props
 }: TextProps) => {
-  // console.log('⭐️ Text:', children);
   return (
     <Text
       numberOfLines={numberOfLines}
-      // onTextLayout={onTextLayout}
       style={[styles.default_text, styles[type], { includeFontPadding: !excludeFontPadding }, style]}
       {...props}
     >
@@ -64,17 +60,14 @@ const styles = StyleSheet.create({
 
   // * Label
   label: {
-    // todo: add font color
     fontSize: fontSizes.label,
     fontWeight: '800',
   },
   label_small: {
-    // todo: add font color
     fontSize: fontSizes.label_small,
     fontWeight: '800',
   },
   label_medium: {
-    // todo: add font color
     fontSize: fontSizes.label_medium,
     fontWeight: '800',
   },
@@ -99,7 +92,6 @@ const styles = StyleSheet.create({
 
   // * Button
   button: {
-    // color: fontColors.RED, // ! delete or change to a different color
     fontSize: fontSizes.button,
     textAlign: 'center',
   },
@@ -108,13 +100,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textAlign: 'center',
   },
-  // heading_large: {
-  //   fontSize: fontSizes.heading_large,
-  // },
-  // body_large: {
-  //   fontSize: fontSizes.body_large,
-  // },
 });
 
-// export default memo(AppText); // works but commenting out
 export default AppText;

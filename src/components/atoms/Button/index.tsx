@@ -55,7 +55,6 @@ const AppButton = ({
   buttonStyle,
   overlayStyle,
 }: ButtonProps) => {
-  // console.log('⭐️ Button:', `${theme}_${buttonType}`, '|', text);
 
   return (
     <Pressable
@@ -137,8 +136,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    // borderColor: 'transparent', // ! bad code * need this to make height the same for all button types
-    // borderWidth: 1,
     overflow: isAndroid ? 'hidden' : 'visible', // * needed for android (overlay is rectangle/sticking out without it)
   },
   pressed_button_opacity: {
@@ -167,7 +164,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   rectangle: {
-    // paddingVertical: 16, // ! bad code
   },
 
   // * contained button colors/themes
@@ -249,44 +245,25 @@ const styles = StyleSheet.create({
     top: 0,
     right: 0,
     bottom: 0,
-    left: 0,
-    // backgroundColor: 'blue',
-    // borderColor: 'blue',
-    // borderWidth: 1,
+    left: 0
   },
   pressed_button_overlay: {
     backgroundColor: 'black',
     opacity: 0.04, // 0.05, 0.06, used to be 0.12
-    // backgroundColor: 'green',
-    // opacity: 0.3,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
 
   // todo: delete 'text' style
   // * default text & icons
   default_text: {
-    // includeFontPadding: false, // for some reason this solves the problem of android text being below center
-    // borderColor: 'green', // ! delete
-    // borderWidth: 1, // ! delete
-    // backgroundColor: 'green',
-    // color: 'red', // ! delete
   },
   default_icon_left: {
     marginRight: 8,
-    // backgroundColor: colors.GRAY_LINE_1, // ! temp
-    // borderColor: 'blue', // ! temp
-    // borderWidth: 1, // ! temp
   },
   default_icon_right: {
     marginLeft: 8,
-    // backgroundColor: colors.GRAY_LINE_1, // ! temp
-    // borderColor: 'blue', // ! temp
-    // borderWidth: 1, // ! temp
   },
 
   floating: isAndroid ? { ...defaultStyles.shadow_light } : { ...defaultStyles.shadow_dark },
 });
 
-// export default memo(AppButton);
 export default AppButton;

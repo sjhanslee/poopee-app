@@ -27,7 +27,6 @@ const FormLocationItem = ({
   onPressDelete,
   onLongPress,
 }: FormLocationItemProps) => {
-  // console.log('FormLocationItem:', description);
 
   return (
     <Pressable
@@ -73,7 +72,6 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   description_text: {
-    // flex: 1,
     marginRight: 36, // (IconButton width: 48 + right: 4) - padding: 16
     marginBottom: 8,
   },

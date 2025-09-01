@@ -79,17 +79,13 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   // * ⭐️ GRAPHQL APOLLO CLIENT HOOK
   const [createPlace, { loading, error, data }] = useMutation(CREATE_PLACE, {
     onCompleted: () => {
-      // console.log('⭐️✅⭐️✅ CREATE_PLACE onCompleted ⭐️✅⭐️✅');
       const CREATE_PLACE_END_TIME = new Date();
-      const CREATE_PLACE_SECONDS = (CREATE_PLACE_END_TIME.getTime() - CREATE_PLACE_START_TIME.getTime()) / 1000;
-      // console.log('CREATE_PLACE *********', CREATE_PLACE_SECONDS, 'SECONDS *********');
-      // setIsSubmitted(true);
+
       Alert.alert('Thank you!', 'Your submission has been sent.', [
         { text: 'Close', onPress: onClose }, // * close form modal
       ]);
     },
     onError: () => {
-      // console.log('CREATE_PLACE onError', error?.message);
       Alert.alert(
         isProduction
           ? t('common.error_alert_message')
@@ -99,8 +95,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   });
 
   // * ⭐️ STATES
-  // const [isSubmitted, setIsSubmitted] = useState(false); // ! delete if not used
-  // const [loading, setLoading] = useState(false); // ! delete
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [place, setPlace] = useState<PlaceInput>({
     name: '', // Macys Herald Square
@@ -108,7 +102,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     generalCategory: '', // shopping
     specificCategory: null, // department_store
     coordinates: null, // or { latitude: null, longitude: null }
-    // imageUrls: ['https://via.placeholder.com/130/ffd600/?text=1', 'https://via.placeholder.com/130/ffd600/?text=2'], // ['url']
     imageUrls: [], // ['url']
     openingHours: {
       days: [
@@ -123,126 +116,14 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     },
     isFree: null,
     menu: { imageUrls: [] },
-    items: [
-      // {
-      //   name: 'initial item blah haha yeah bro lets go initial item blah haha yeah bro lets go initial item blah haha yeah bro lets go',
-      //   price: 15.01,
-      //   currencyCode: 'USD', // 'USD', 'KRW'
-      //   imageUrls: [], // only one image
-      // },
-    ],
+    items: [],
     paymentOption: {
       isCashOnly: null,
       requiresTax: null,
     },
     accessMethods: [],
   });
-  const [floors, setFloors] = useState<FloorInput[]>([
-    // {
-    //   floorCode: 'floor_1',
-    //   order: 0,
-    //   locations: [
-    //     // {
-    //     //   description: 'AAA',
-    //     //   imageUrls: ['https://via.placeholder.com/130/008000/?text=1'],
-    //     //   // imageUrls: [],
-    //     //   restrooms: [
-    //     //     {
-    //     //       gender: 'male',
-    //     //       type: 'shared',
-    //     //       imageUrls: ['https://via.placeholder.com/130/ffd600/?text=restroompic'],
-    //     //       // imageUrls: [],
-    //     //       urinal: { standardCount: 1, hasTroughUrinal: true },
-    //     //       toilet: { standardCount: 1, accessibleCount: 1 },
-    //     //     },
-    //     //     {
-    //     //       gender: 'male',
-    //     //       type: 'private',
-    //     //       roomCount: 3,
-    //     //       imageUrls: [],
-    //     //       urinal: { hasStandardUrinal: true, hasTroughUrinal: true },
-    //     //       toilet: { hasStandardToilet: true, hasAccessibleToilet: true },
-    //     //     },
-    //     //     {
-    //     //       gender: 'female',
-    //     //       type: 'shared',
-    //     //       imageUrls: [],
-    //     //       urinal: { standardCount: 2, hasTroughUrinal: true },
-    //     //       toilet: { standardCount: 2, accessibleCount: 2 },
-    //     //     },
-    //     //   ],
-    //     // },
-    //     {
-    //       description: 'BBB',
-    //       imageUrls: ['https://via.placeholder.com/130/008000/?text=2'],
-    //       // imageUrls: [],
-    //       restrooms: [
-    //         {
-    //           gender: 'male',
-    //           type: 'shared',
-    //           imageUrls: [],
-    //           urinal: { standardCount: 3, hasTroughUrinal: false },
-    //           toilet: { standardCount: 3, accessibleCount: 3 },
-    //           sink: { faucetCount: 2 },
-    //         },
-    //       ],
-    //     },
-    //   ],
-    // },
-    // {
-    //   floorCode: 'floor_2',
-    //   order: 1,
-    //   locations: [
-    //     {
-    //       description: 'AAA',
-    //       imageUrls: ['https://via.placeholder.com/130/ff0000/?text=3'],
-    //       // imageUrls: [],
-    //       restrooms: [
-    //         {
-    //           gender: 'male',
-    //           type: 'shared',
-    //           imageUrls: [],
-    //           urinal: { standardCount: 4, hasTroughUrinal: false },
-    //           toilet: { standardCount: 4, accessibleCount: 4 },
-    //           sink: { faucetCount: 3 },
-    //         },
-    //         {
-    //           gender: 'unisex',
-    //           type: 'shared',
-    //           imageUrls: [],
-    //           urinal: { standardCount: 5, hasTroughUrinal: false },
-    //           toilet: { standardCount: 5, accessibleCount: 5 },
-    //           sink: { faucetCount: 8 },
-    //         },
-    //       ],
-    //     },
-    //     {
-    //       description: 'BBB',
-    //       imageUrls: ['https://via.placeholder.com/130/ff0000/?text=4'],
-    //       // imageUrls: [],
-    //       restrooms: [
-    //         {
-    //           gender: 'male',
-    //           type: 'private',
-    //           imageUrls: [],
-    //           roomCount: 1,
-    //           urinal: { hasStandardUrinal: true, hasTroughUrinal: true },
-    //           toilet: { hasStandardToilet: true, hasAccessibleToilet: true },
-    //           sink: { hasFaucet: true },
-    //         },
-    //         {
-    //           gender: 'female',
-    //           type: 'shared',
-    //           imageUrls: [],
-    //           urinal: { standardCount: 7, hasTroughUrinal: false },
-    //           toilet: { standardCount: 7, accessibleCount: 7 },
-    //           sink: { faucetCount: 1 },
-    //         },
-    //       ],
-    //     },
-    //   ],
-    // },
-  ]);
+  const [floors, setFloors] = useState<FloorInput[]>([]);
   const [showNameErrorMessage, setShowNameErrorMessage] = useState(false);
   const [showCategoryErrorMessage, setShowCategoryErrorMessage] = useState(false);
   const [showPlacePhotoErrorMessage, setShowPlacePhotoErrorMessage] = useState(false);
@@ -250,20 +131,8 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // * ⭐️ VARIABLES
   const formHeaderTitles = isRestroomBuilding ? RESTROOM_BUILDING_FORM_HEADER_TITLES : PLACE_FORM_HEADER_TITLES;
-  // console.log('⏰ FormModal formHeaderTitles:', formHeaderTitles);
   const isFirstStep = currentStepIndex === 0;
   const isLastStep = currentStepIndex === formHeaderTitles.length - 1;
-
-  // console.log('⭐️ FormModal place:', JSON.stringify(place, null, 2));
-  // console.log('⭐️ FormModal place.coordinates:', JSON.stringify(place.coordinates, null, 2));
-  // console.log('⭐️ FormModal place.imageUrls:', JSON.stringify(place.imageUrls, null, 2));
-  // console.log('⭐️ FormModal place.generalCategory:', place.generalCategory);
-  // console.log('⭐️ FormModal place.specificCategory:', place.specificCategory);
-  // console.log('⭐️ FormModal place.items:', JSON.stringify(place.items, null, 2));
-  // console.log('⭐️ FormModal place.isFree:', JSON.stringify(place.isFree, null, 2));
-  // console.log('⭐️ FormModal place.paymentOption:', JSON.stringify(place.paymentOption, null, 2));
-  // console.log('⭐️ FormModal place.accessMethods:', JSON.stringify(place.accessMethods, null, 2));
-  // console.log('⭐️ FormModal floors:', floors.length, JSON.stringify(floors, null, 2));
 
   const progressBarAnimation = useRef(new Animated.Value(0)).current;
 
@@ -302,13 +171,9 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       case 1:
         return isRestroomBuilding ? !place.name : !(place.name && place.generalCategory);
       // todo: uncomment code below if we decide to make more fields required.
-      // return isRestroomBuilding
-      //   ? !(place.name && place.imageUrls.length && floors[0].locations[0].restrooms.length)
-      //   : !(place.name && place.generalCategory);
       case 2:
         return false;
       // todo: uncomment code below if we decide to make more fields required.
-      // return isRestroomBuilding ? false : !floors.length;
       case 3:
         return;
       default: // do nothing
@@ -323,11 +188,7 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     try {
       CREATE_PLACE_START_TIME = new Date();
       await createPlace({ variables: { place: formInfo } });
-      // const result = await createPlace({ variables: { place: formInfo } });
-      // console.log('submitForm result:', JSON.stringify(result, null, 2));
-    } catch (err) {
-      // console.log('❌ submitForm error:', JSON.stringify(err, null, 2));
-    }
+    } catch (err) {}
   };
 
   const onPressLeftButton = () => {
@@ -335,60 +196,13 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   };
 
   const onPressRightButton = () => {
-    // if (isSubmitted) {
-    //   onClose(); // * close form modal
-    //   return;
-    // }
     // * if on last step, submit form
     if (isLastStep) {
       const formData = { ...place, floors };
-      // console.log('🎉 formData 🎉', JSON.stringify(formData, null, 2));
-      // ! delete
-      // const placeInput = {
-      //   name: 'Place #4 2/22 (hard code)',
-      //   areaName: null,
-      //   generalCategory: 'shopping',
-      //   specificCategory: 'bodega',
-      //   coordinates: {
-      //     latitude: 40.746418,
-      //     longitude: -73.98018,
-      //   },
-      //   imageUrls: [],
-      //   items: [],
-      //   floors: [
-      //     {
-      //       floorCode: 'floor_1',
-      //       order: 0,
-      //       locations: [
-      //         {
-      //           description: 'AAA',
-      //           imageUrls: ['https://via.placeholder.com/130/008000/?text=1'],
-      //           restrooms: [
-      //             {
-      //               gender: 'male',
-      //               type: 'shared',
-      //               imageUrls: ['https://via.placeholder.com/130/ffd600/?text=restroompic'],
-      //               urinal: {
-      //                 standardCount: 1,
-      //                 hasTroughUrinal: true,
-      //               },
-      //               toilet: {
-      //                 standardCount: 1,
-      //                 accessibleCount: 1,
-      //               },
-      //             },
-      //           ],
-      //         },
-      //       ],
-      //     },
-      //   ],
-      // };
-      // submitForm(placeInput);
       Alert.alert('Submit', 'Are you sure you want to submit?', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Yes', onPress: () => submitForm(formData) },
       ]);
-      // submitForm(formData); // submitForm(placeInput);  // ! delete
     }
     // * else, proceed to next step
     else {
@@ -404,16 +218,12 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       case 1:
         if (isRestroomBuilding) {
           if (!place.name) setShowNameErrorMessage(true);
-          // todo: uncomment code below if we decide to make more fields required.
-          // if (!place.imageUrls.length) setShowPlacePhotoErrorMessage(true);
-          // if (!floors[0].locations[0].restrooms.length) setShowRestroomsErrorMessage(true);
         } else {
           !place.name && setShowNameErrorMessage(true);
           !place.generalCategory && setShowCategoryErrorMessage(true);
         }
         return;
       case 2: // todo for PlaceForm, not PublicRestroomForm
-        // console.log('LocationsInfo Disabled but showing error message button pressed');
         return;
       case 3:
         return;
@@ -436,33 +246,24 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // * PublicRestroomMainInfo, PlaceMainInfo
   const onChangePlaceName = (text: string) => {
-    // console.log('onChangePlaceName:', text);
     setPlace((prevInfo) => ({ ...prevInfo, name: text }));
   };
 
   const onBlurPlaceNameField = () => {
-    // console.log('onBlurPlaceNameField show error message?:', !place.name);
     setShowNameErrorMessage(!place.name);
   };
 
   const onUpdateCategories = (generalCategory: string, specificCategory: string | null) => {
-    // console.log('onUpdateCategories:', generalCategory, specificCategory);
     setPlace((prevInfo) => ({ ...prevInfo, generalCategory, specificCategory }));
     showCategoryErrorMessage && setShowCategoryErrorMessage(false); // ! delete
   };
 
-  // const onAddImage = (imageUrl: string) => {
-  //   setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [imageUrl] }));
-  // };
   const onAddImages = (imageUrls: string[]) => {
-    // console.log('onAddImages:', JSON.stringify(imageUrls, null, 2));
     setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [...prevInfo.imageUrls, ...imageUrls] }));
     showPlacePhotoErrorMessage && setShowPlacePhotoErrorMessage(false);
   };
 
-  // const onDeleteImage = () => setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
   const onDeleteImage = (selectedImageUrl: string) => {
-    // console.log('onDeleteImage:', selectedImageUrl);
     setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: prevInfo.imageUrls.filter((imageUrl) => imageUrl !== selectedImageUrl) };
     });
@@ -470,7 +271,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // (fixed setState ✅)
   const onReplaceImage = (prevImageUrl: string, newImageUrl: string) => {
-    // console.log('onReplaceImage:', prevImageUrl, newImageUrl);
     setPlace((prevInfo) => {
       const index = prevInfo.imageUrls.indexOf(prevImageUrl);
       const updatedImageUrls = [...prevInfo.imageUrls];
@@ -481,7 +281,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // todo: add logic checking if order changed
   const onDragEndImageInput = (updatedImageUrls: string[]) => {
-    // console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
     setPlace((prevInfo) => {
       return { ...prevInfo, imageUrls: updatedImageUrls };
     });
@@ -489,7 +288,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // todo: might have to refactor code for menu images-related functions -> not sure if updating state correctly (did it in a hurry)
   const onAddMenuImages = (imageUrls: string[]) => {
-    // console.log('onAddImages:', JSON.stringify(imageUrls, null, 2));
     setPlace((prevInfo) => {
       return { ...prevInfo, menu: { ...prevInfo.menu, imageUrls: [...prevInfo.menu.imageUrls, ...imageUrls] } };
     });
@@ -498,7 +296,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // const onDeleteImage = () => setPlace((prevInfo) => ({ ...prevInfo, imageUrls: [] }));
   const onDeleteMenuImage = (selectedImageUrl: string) => {
-    // console.log('onDeleteImage:', selectedImageUrl);
     setPlace((prevInfo) => {
       return {
         ...prevInfo,
@@ -512,7 +309,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // (fixed setState ✅)
   const onReplaceMenuImage = (prevImageUrl: string, newImageUrl: string) => {
-    // console.log('onReplaceImage:', prevImageUrl, newImageUrl);
     setPlace((prevInfo) => {
       const index = prevInfo.menu.imageUrls.indexOf(prevImageUrl);
       const updatedImageUrls = [...prevInfo.menu.imageUrls];
@@ -523,7 +319,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // todo: add logic checking if order changed
   const onDragEndMenuImageInput = (updatedImageUrls: string[]) => {
-    // console.log('onDragEndImageInput:', JSON.stringify(updatedImageUrls, null, 2));
     setPlace((prevInfo) => {
       return { ...prevInfo, menu: { ...prevInfo.menu, imageUrls: updatedImageUrls } };
     });
@@ -531,7 +326,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // * selecting public restroom in MainInfo (fixed setState ✅)
   const onAddPublicRestroom = (gender: Gender, restroomType: RestroomType) => {
-    // console.log('onAddPublicRestroom:', gender, restroomType);
     if (showRestroomsErrorMessage) {
       setShowRestroomsErrorMessage(false);
     }
@@ -545,7 +339,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
             type: restroomType,
             imageUrls: [],
             roomCount: 0,
-            // general: {},
             toilet: { hasStandardToilet: false, hasAccessibleToilet: false },
             urinal: { hasStandardUrinal: false, hasTroughUrinal: false },
             sink: { hasFaucet: false },
@@ -554,7 +347,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
             gender: gender,
             type: restroomType,
             imageUrls: [],
-            // general: {},
             toilet: { standardCount: 0, accessibleCount: 0 },
             urinal: { standardCount: 0, hasTroughUrinal: false },
             sink: { faucetCount: 0 },
@@ -568,7 +360,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
 
   // * deselecting public restroom in MainInfo (fixed setState ✅)
   const onRemovePublicRestroom = (restroomIndex: number) => {
-    // console.log('onRemovePublicRestroom:', restroomIndex);
     // * update floors state
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
@@ -587,7 +378,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   // * adding public restroom images, fixture counts/booleans in MainInfo
   // (fixed setState ✅)
   const onEditPublicRestroom = (restroom: RestroomInput, restroomIndex: number) => {
-    // console.log('onEditPublicRestroom:', restroomIndex, JSON.stringify(restroom, null, 2));
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       const updatedRestrooms = [...prevFloors[0].locations[0].restrooms];
@@ -603,8 +393,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   // (fixed setState ✅)
   // todo: refactor into multiple setFloors - 3/14/2023
   const onAddLocation = (floorCode: string, location: LocationInput) => {
-    // console.log('onAddLocation location:', JSON.stringify(location, null, 2));
-    // const { description, imageUrls, restrooms } = location;
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       const floorIndex = prevFloors.findIndex((floor) => floor.floorCode === floorCode);
@@ -626,7 +414,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   // todo: refactor into multiple setFloors - 3/14/2023
   // (fixed setState ✅)
   const onDeleteLocation = (floorCode: string, locationIndex: number) => {
-    // console.log('onDeleteLocation floorCode', floorCode, 'locationIndex:', locationIndex);
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       const floorIndex = prevFloors.findIndex((floor) => floor.floorCode === floorCode);
@@ -656,9 +443,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     locationIndex: number, // initial index
     location: LocationInput,
   ) => {
-    // console.log('onEditLocation location:', JSON.stringify(location, null, 2));
-    // console.log('onEditLocation:');
-    // const { description, imageUrls, restrooms } = location;
     setFloors((prevFloors) => {
       const updatedFloors = [...prevFloors];
       const currentFloorIndex = prevFloors.findIndex((floor) => floor.floorCode === currentFloorCode);
@@ -739,7 +523,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     });
   };
   const onDragEndFloorButton = (updatedFloorsData: FloorInput[]) => {
-    // console.log('onDragEndFloorButton updatedFloorsData:', JSON.stringify(updatedFloorsData, null, 2));
     setFloors((prevFloors) => {
       const updatedFloors = updatedFloorsData.map((floor, index) => ({ ...floor, order: index }));
       return updatedFloors;
@@ -779,7 +562,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   // (fixed setState ✅)
   const onAddItem = (item: ItemInput) => {
-    // console.log('onAddItem:');
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
@@ -793,7 +575,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   // (openingHours[dayNumber].timeRanges ?? []).push(newTimeRange) // -> Josh's code
   const onAddOpeningHours = (dayNum: DayNumber) => {
     setPlace((prevInfo) => {
-      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
       const updatedOpeningHours = { ...prevInfo.openingHours };
       const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
       const updatedDay = {
@@ -805,15 +586,13 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       };
       updatedWeeklyOpeningHours[dayNum] = updatedDay;
       updatedOpeningHours.days = updatedWeeklyOpeningHours;
-      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
-      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+
       return { ...prevInfo, openingHours: updatedOpeningHours };
     });
   };
 
   const onDeleteOpeningHours = (dayNum: DayNumber, timeRangeIndex: number) => {
     setPlace((prevInfo) => {
-      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
       const updatedOpeningHours = { ...prevInfo.openingHours };
       const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
       const updatedDay = {
@@ -825,8 +604,7 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       };
       updatedWeeklyOpeningHours[dayNum] = updatedDay;
       updatedOpeningHours.days = updatedWeeklyOpeningHours;
-      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
-      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+
       return { ...prevInfo, openingHours: updatedOpeningHours };
     });
   };
@@ -837,14 +615,11 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     timeType: 'openTime' | 'closeTime',
     timeInput: string,
   ) => {
-    // console.log('onEditOpeningHours:', 'dayNum', dayNum, 'timeRangeIndex', timeRangeIndex, timeType, timeInput);
     setPlace((prevInfo) => {
-      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
       const updatedOpeningHours = { ...prevInfo.openingHours };
       const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
       const updatedTimeRanges = [...updatedWeeklyOpeningHours[dayNum].timeRanges];
       const updatedTimeRange = { ...updatedTimeRanges[timeRangeIndex], [timeType]: timeInput };
-      // console.log('updatedTimeRange:', JSON.stringify(updatedTimeRange, null, 2));
       updatedTimeRanges[timeRangeIndex] = updatedTimeRange;
       const updatedDay = {
         ...updatedWeeklyOpeningHours[dayNum],
@@ -852,15 +627,13 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       };
       updatedWeeklyOpeningHours[dayNum] = updatedDay;
       updatedOpeningHours.days = updatedWeeklyOpeningHours;
-      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
-      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+
       return { ...prevInfo, openingHours: updatedOpeningHours };
     });
   };
 
   const onToggleOpeningHoursOpenAllDayState = (dayNum: DayNumber) => {
     setPlace((prevInfo) => {
-      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
       const updatedOpeningHours = { ...prevInfo.openingHours };
       const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
       const updatedDay = {
@@ -870,15 +643,13 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       };
       updatedWeeklyOpeningHours[dayNum] = updatedDay;
       updatedOpeningHours.days = updatedWeeklyOpeningHours;
-      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
-      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+
       return { ...prevInfo, openingHours: updatedOpeningHours };
     });
   };
 
   const onToggleOpeningHoursClosedState = (dayNum: DayNumber) => {
     setPlace((prevInfo) => {
-      // console.log('1️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
       const updatedOpeningHours = { ...prevInfo.openingHours };
       const updatedWeeklyOpeningHours = [...updatedOpeningHours.days];
       const updatedDay = {
@@ -887,15 +658,13 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
       };
       updatedWeeklyOpeningHours[dayNum] = updatedDay;
       updatedOpeningHours.days = updatedWeeklyOpeningHours;
-      // console.log('updatedOpeningHours:', JSON.stringify(updatedOpeningHours, null, 2));
-      // console.log('2️⃣ prevInfo.openingHours:', JSON.stringify(prevInfo.openingHours, null, 2));
+
       return { ...prevInfo, openingHours: updatedOpeningHours };
     });
   };
 
   // (fixed setState ✅)
   const onDeleteItem = (itemIndex: number) => {
-    // console.log('onDeleteItem itemIndex:', itemIndex);
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = prevInfo.items.filter((item, index) => index !== itemIndex);
@@ -907,7 +676,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   // todo: add logic checking if string converted to number form works fine (ex. '34ffj' -> NaN, '34' -> 34)
   // (fixed setState ✅)
   const onEditItem = (itemIndex: number, item: ItemInput) => {
-    // console.log('onEditItem:', itemIndex, JSON.stringify(item, null, 2));
     setPlace((prevInfo) => {
       const updatedInfo = { ...prevInfo };
       const updatedItems = [...prevInfo.items];
@@ -917,15 +685,7 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     });
   };
 
-  // const onDragEndItemInput = (updatedItems) => {
-  //   console.log('onDragEndItemInput:');
-  //   setPlace((prevInfo) => {
-  //     return { ...prevInfo, items: updatedItems };
-  //   });
-  // };
-
   const onChangeAccessMethod = (accessMethod: AccessMethod | 'n_a') => {
-    // console.log('onChangeAccessMethod accessMethod:', accessMethod);
     // * if N/A is selected, empty array
     if (accessMethod === 'n_a') {
       setPlace((prevInfo) => {
@@ -948,13 +708,6 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
   };
 
   const renderForm = () => {
-    // if (isSubmitted) {
-    //   return (
-    //     <View style={styles.thank_you_screen}>
-    //       <Text>Thank you for your submission! :)</Text>
-    //     </View>
-    //   );
-    // }
     switch (currentStepIndex) {
       case 0:
         return (
@@ -1065,15 +818,12 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
     <FullscreenModal
       headerTitleText={t(`add_place_form.${formHeaderTitles[currentStepIndex]}`)}
       headerRightButtonIcon={'clear'}
-      // headerTitleText={isSubmitted ? 'Thank You' : formHeaderTitles[currentStepIndex]}
-      // headerRightButtonIcon={isSubmitted ? undefined : 'clear'}
       isVisible={isVisible}
       onPressRightHeaderButton={onPressClose}
     >
       <View style={styles.progress_bar_wrapper}>
         <Animated.View
           style={[styles.progress_bar, { width: progressBarAnimation }]}
-          // style={[styles.progress_bar, { width: ((currentStepIndex + 1) / formHeaderTitles.length) * DEVICE_WIDTH }]}
         />
       </View>
 
@@ -1084,10 +834,8 @@ const FormModal = ({ isRestroomBuilding, isVisible, onClose }: FormModalProps) =
           <TwoButtons
             leftButtonText={t('common.back')}
             rightButtonText={isLastStep ? t('common.submit') : t('common.next')}
-            // rightButtonText={isSubmitted ? 'Close' : isLastStep ? 'Submit' : 'Next'}
             isRightButtonDisabled={isButtonDisabled()}
             onPressLeftButton={onPressLeftButton}
-            // onPressRightButton={onPressRightButton}
             onPressRightButton={isButtonDisabled() ? onPressRightButtonDisabled : onPressRightButton}
           />
         )}
@@ -1105,15 +853,7 @@ const styles = StyleSheet.create({
   progress_bar: {
     height: 4,
     backgroundColor: colors.BLUE,
-  },
-
-  // thank_you_screen: {
-  //   flex: 1,
-  //   alignItems: 'center',
-  //   justifyContent: 'center',
-  //   borderColor: 'red',
-  //   borderWidth: 5,
-  // },
+  }
 });
 
 export default FormModal;

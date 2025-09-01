@@ -23,7 +23,6 @@ const ViewImageModal: React.FC<ViewImageModalProps> = ({ imageUrl, isVisible, on
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [imageDimension, setImageDimension] = useState<{ width: number; height: number }>({ width: 0, height: 0 }); // * actual image dimension
-  // console.log('isLoading:', isLoading, 'imageDimension:', imageDimension);
 
   // * modified image height (to fit inside modal). Used '||' operator since the initial value is NaN
   const modifiedHeight: number = (imageDimension.height * (DEVICE_WIDTH - 32)) / imageDimension.width || 0;
@@ -37,11 +36,9 @@ const ViewImageModal: React.FC<ViewImageModalProps> = ({ imageUrl, isVisible, on
   useEffect(() => {
     setIsLoading(true);
     const onSuccess = (width, height) => {
-      // console.log('Image.getSize onSuccess:', width, height);
       setImageDimension({ width, height });
     };
     const onError = (err) => {
-      // console.log('Image.getSize onError:');
       clearTimeout(timeoutId);
       setIsLoading(false);
       setErrorMessage(
@@ -56,9 +53,7 @@ const ViewImageModal: React.FC<ViewImageModalProps> = ({ imageUrl, isVisible, on
   }, []);
 
   useEffect(() => {
-    // console.log('useEffect timeoutId:');
     timeoutId = setTimeout(() => {
-      // console.log('HELLO');
       setIsLoading(false);
       setErrorMessage('1️⃣ failed to load within 15 seconds');
     }, TIMEOUT_DURATION);
@@ -71,19 +66,15 @@ const ViewImageModal: React.FC<ViewImageModalProps> = ({ imageUrl, isVisible, on
   }, [errorMessage]);
 
   const onLoadStart = () => {
-    // console.log('onLoadStart:');
   };
 
   // * invoked when loading either succeeds or fails
   const onLoadEnd = () => {
-    // console.log('onLoadEnd:');
     clearTimeout(timeoutId);
     setIsLoading(false);
-    // setErrorMessage(null);
   };
 
   const onError = () => {
-    // console.log('onError:');
     setIsLoading(false);
     setErrorMessage('2️⃣ failed to load within 15 seconds');
     clearTimeout(timeoutId);
@@ -131,7 +122,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   image: {
-    // width: DEVICE_WIDTH,
   },
   bottom_wrapper: {
     height: 20,

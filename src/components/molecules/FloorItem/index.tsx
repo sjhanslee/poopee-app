@@ -35,14 +35,11 @@ const FloorItem = ({
   onPressDelete,
   onLongPress,
 }: FloorItemProps) => {
-  // console.log('FloorItem floorMapImageUrl:', floorMapImageUrl);
   const { t } = useTranslation();
-  // console.log('🙎‍♂️ FloorItem restroomFeatures:', JSON.stringify(restroomFeatures, null, 2));
 
   return (
     <Pressable
       key={floorCode}
-      // disabled={isViewOnly} // ! temp commented out for MVP (design will have to change in future)
       onPress={onPress}
       onLongPress={onLongPress}
       style={({ pressed }) => {
@@ -54,8 +51,6 @@ const FloorItem = ({
         {isViewOnly && !isAdminMode ? (
           <Label
             text={t(`floors_abbreviation.${floorCode}`)}
-            // text={floorCode === 'floor_2' ? 'dsjfnjfndskjfnj' : floorCode}
-            // text={floorCode === 'floor_1' ? '123F' : '2F'}
             textType={'label_large'}
             wrapperStyle={styles.floor_name_label_wrapper}
           />
@@ -75,7 +70,6 @@ const FloorItem = ({
         {locationCount > 0 && (
           <View style={styles.location_icon_and_count_wrapper}>
             <Icon icon={'marker'} iconStyle={styles.location_icon} />
-            {/* <Label text={locationCount.toString()} /> */}
             <Text>{locationCount}</Text>
           </View>
         )}
@@ -87,15 +81,8 @@ const FloorItem = ({
           <View style={styles.bottom_badges_wrapper}>
             <Badge
               text={t('floors_overview.order') + ': ' + order}
-              // text={`Order: ${order}`}
               wrapperStyle={styles.badge_wrapper}
             />
-            {/* <Badge
-              text={'Reviewed'}
-              isBoldText
-              textStyle={styles.reviewed_text}
-              wrapperStyle={[styles.badge_wrapper, styles.reviewed_badge_wrapper]}
-            /> */}
           </View>
           <IconButton
             icon={'clear'}
@@ -123,16 +110,10 @@ const styles = StyleSheet.create({
 
   top_content_wrapper: {
     flexDirection: 'row',
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
   floor_name_label_wrapper: {
     width: 60, // ! temp value
-    // width: 70, // ! temp value
-    // alignSelf: 'center',
     marginRight: 8, // todo: change value to 16?
-    // borderColor: 'blue',
-    // borderWidth: 1,
   },
   floor_name_button_wrapper: {
     marginRight: 8,
@@ -140,8 +121,6 @@ const styles = StyleSheet.create({
   location_icon_and_count_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   location_icon: {
     marginRight: 4,
@@ -150,34 +129,21 @@ const styles = StyleSheet.create({
 
   restroom_feature_icons_wrapper: {
     flex: 1,
-    // flexWrap: 'wrap',
     justifyContent: 'center',
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
 
   bottom_content_wrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 8,
-    // borderColor: 'red',
-    // borderWidth: 1,
   },
   bottom_badges_wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    // borderColor: 'green',
-    // borderWidth: 1,
   },
   badge_wrapper: {
     backgroundColor: colors.GRAY_LINE_1,
   },
-  // reviewed_badge_wrapper: {
-  //   marginLeft: 8,
-  // },
-  // reviewed_text: {
-  //   color: fontColors.GREEN,
-  // },
 });
 
 export default FloorItem;

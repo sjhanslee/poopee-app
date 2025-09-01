@@ -37,13 +37,9 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
 
   const goToAdminStack = () => {
     navigation.navigate(routes.ADMIN_STACK);
-    // ! delete
-    // const isLoggedIn = false;
-    // navigation.navigate(isLoggedIn ? routes.ADMIN_STACK : routes.LOGIN);
   };
 
   const onPressMenuItem = (screenCode: string) => {
-    // console.log('onPressMenuItem:', screenCode);
     switch (screenCode) {
       case 'admin':
         goToAdminStack();
@@ -54,19 +50,12 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
       case 'settings':
         Alert.alert('Go to settings (not implemented yet)');
         break;
-      // case 'open_image': // ! delete
-      //   navigation.navigate(routes.VIEW_IMAGES, {
-      //     images: ['https://poopee-image-bucket.s3.us-west-1.amazonaws.com/15%3A47%3A56.905Z-330225917.jpeg'],
-      //     initialIndex: 0,
-      //   });
-      //   break;
       default: // do nothing
         break;
     }
   };
 
   const onPressMeasurementSystemButton = async (measurementSystem: 'metric' | 'imperial') => {
-    // console.log('onPressMeasurementSystemButton:', measurementSystem);
     try {
       // check currently stored measurement system
       const currentlyStoredMeasurementSystem = await AsyncStorage.getItem('measurement_system');
@@ -136,9 +125,6 @@ const MenuScreen = ({ navigation }: MenuScreenProps): JSX.Element => {
 
         <Label text={t('menu_screen.version') + ' ' + appVersionNumber} wrapperStyle={styles.app_version_number_text} />
         {!isProduction && <Heading text={`ENV: ${Config.ENV}`} style={styles.staging_env_text} />}
-        {/* {!isProduction && (
-          <Heading text={`ENV: ${Config.TEMP_LOG_ON_BUILD}`} style={{ marginHorizontal: 16, color: 'red' }} />
-        )} */}
       </ScrollView>
     </Screen>
   );
@@ -159,16 +145,12 @@ const styles = StyleSheet.create({
   },
   menu_item_text: {
     marginHorizontal: 8,
-    // borderColor: 'purple',
-    // borderWidth: 1,
   },
 
   distance_measurement_wrapper: {
     marginTop: 48,
     marginHorizontal: 16,
     marginBottom: 24,
-    // borderColor: 'red',
-    // borderWidth: 5,
   },
   distance_measurement_label: {
     marginBottom: 12,
@@ -176,8 +158,6 @@ const styles = StyleSheet.create({
   distance_measurement_buttons_wrapper: {
     flexDirection: 'row',
     justifyContent: 'center',
-    // borderColor: 'blue',
-    // borderWidth: 5,
   },
   metric_button: {
     borderTopLeftRadius: 30,
